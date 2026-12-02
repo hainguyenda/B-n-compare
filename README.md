@@ -4,7 +4,7 @@ App dựng video xếp hạng các nước (bản đồ sáng lên, cột 3D, co
 
 - `src/index.html`: toàn bộ app
 - `src/ball.js`: chế độ countryball
-- `src/ban-can.html`: tab **Bàn cân** (hai phe lên bàn cân: countryball bay từ bản đồ xuống đĩa cân, cân nghiêng theo tổng số). Cách viết code có ngay trong trang; mẫu: Châu Á vs Phần còn lại của thế giới
+- `src/ban-can.html`: tab **Bàn cân** (hai phe lên bàn cân: countryball bay từ bản đồ xuống đĩa cân, cân nghiêng theo tổng số). Cách viết code có ngay trong trang; mẫu: Châu Á vs Phần còn lại của thế giới. `"data": "population"` tự lấy đủ khoảng 200 nước từ bảng dân số 2024 có sẵn (không gộp "Other"), nước nhỏ bay vào rất nhanh, nước to chậm dần, nước khổng lồ rơi cuối
 - `vercel.json`: Vercel phục vụ thư mục `src/`, không cần build
 
 ## Công thức Shorts (khung 9:16)
