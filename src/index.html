@@ -35,7 +35,7 @@
   <h1>Bản Đồ Studio</h1>
   <p class="sub">Dán code → xem thử → xuất video bản đồ thế giới. Bản đồ giữ nguyên, nước nào được nhắc thì sáng lên. Chạy ngay trên trình duyệt, không tốn credit.</p>
 
-  <div class="tabs"><button id="tab1" class="tab on">Compare</button><button id="tab2" class="tab">Countryball Showdown</button></div>
+  <div class="tabs"><button id="tab1" class="tab on">Compare</button><button id="tab2" class="tab">Countryball Showdown</button><button id="tab3" class="tab">Bàn cân</button></div>
   <div class="card t1">
     <h2>1. Dán code</h2>
     <textarea id="code" spellcheck="false"></textarea>
@@ -1706,7 +1706,7 @@ function muxMp4(V, A) { // V: {w,h,fps,desc,chunks:[{d,key}]}  A: {kind,ch,sr,ti
 
 // ---------- fast export (WebCodecs, no screen recording) ----------
 const yieldNow = () => new Promise(r => { const mc = new MessageChannel(); mc.port1.onmessage = () => r(); mc.port2.postMessage(0); });
-const ENC_BTNS = ["run", "sample", "play", "seek", "export", "music", "fmt", "srun", "ssample", "sfmt", "tab1", "tab2"];
+const ENC_BTNS = ["run", "sample", "play", "seek", "export", "music", "fmt", "srun", "ssample", "sfmt", "tab1", "tab2", "tab3"];
 async function exportVideo() {
   if (!S || exporting) return;
   const xm = $("xmsg");
@@ -1818,6 +1818,8 @@ function setTab(n) {
   else { if (GJ) run(); else S = null; }
 }
 $("tab1").onclick = () => setTab(1); $("tab2").onclick = () => setTab(2);
+$("tab3").onclick = () => { if (!exporting) location.href = "ban-can.html"; };
+addEventListener("load", () => { if (location.hash === "#showdown") setTab(2); });
 $("srun").onclick = () => { ac().resume(); runShowdown(); };
 $("ssample").onclick = () => { $("scode").value = JSON.stringify(SD.SAMPLE, null, 2); runShowdown(); };
 $("sfmt").onchange = () => { if (exporting) return; $("fmt").value = $("sfmt").value; applyFormat(); if (GJ) setup(GJ); if (TAB === 2) runShowdown(); };

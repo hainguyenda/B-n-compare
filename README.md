@@ -4,6 +4,7 @@ App dựng video xếp hạng các nước (bản đồ sáng lên, cột 3D, co
 
 - `src/index.html`: toàn bộ app
 - `src/ball.js`: chế độ countryball
+- `src/ban-can.html`: tab **Bàn cân** (hai phe lên bàn cân: countryball bay từ bản đồ xuống đĩa cân, cân nghiêng theo tổng số). Cách viết code có ngay trong trang; mẫu: Châu Á vs Phần còn lại của thế giới
 - `vercel.json`: Vercel phục vụ thư mục `src/`, không cần build
 
 ## Công thức Shorts (khung 9:16)

@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bản Đồ Studio – Bàn cân</title>
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#e8e6e1; --muted:#9a9ca3; --accent:#e0a64b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:1080px; margin:0 auto; padding:28px 18px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 22px; font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; }
+  h2 { font-size:15px; margin:0 0 12px; color:var(--accent); text-transform:uppercase; letter-spacing:.06em; }
+  textarea { width:100%; height:300px; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:12px; font:13px/1.5 ui-monospace, Consolas, monospace; resize:vertical; }
+  button { background:var(--accent); color:#111; border:0; border-radius:8px; padding:10px 16px; font-weight:600; font-size:14px; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+  canvas { display:block; margin:0 auto; max-width:100%; border-radius:8px; border:1px solid var(--line); background:#000; }
+  select { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; }
+  input[type=range] { flex:1; min-width:160px; accent-color:var(--accent); }
+  .msg { font-size:13px; color:var(--muted); }
+  .err { color:#ff8a80; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td { border-top:1px solid var(--line); padding:7px 8px; vertical-align:top; }
+  td:first-child { color:var(--accent); font-family:ui-monospace, Consolas, monospace; white-space:nowrap; }
+  pre { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:12px; font-size:13px; white-space:pre-wrap; margin:10px 0 0; }
+  a { color:var(--accent); }
+  .tabs { display:flex; gap:8px; margin:0 0 16px; flex-wrap:wrap; }
+  .tab { display:inline-block; border-radius:8px; padding:10px 16px; font-weight:600; font-size:14px; text-decoration:none; color:var(--text); border:1px solid var(--line); }
+  .tab.on { background:var(--accent); color:#111; border-color:var(--accent); }
+  @media (max-width:600px) { td:first-child { white-space:normal; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bản Đồ Studio</h1>
+  <p class="sub">Hai phe lên bàn cân: mỗi nước là một quả bóng bay từ bản đồ xuống đĩa cân, cân nghiêng theo tổng số. Dán code → xem thử → xuất video. Chạy ngay trên trình duyệt, không tốn credit.</p>
+
+  <div class="tabs"><a class="tab" href="./">Compare</a><a class="tab" href="./#showdown">Countryball Showdown</a><span class="tab on">Bàn cân</span></div>
+
+  <div class="card">
+    <h2>1. Dán code</h2>
+    <textarea id="code" spellcheck="false"></textarea>
+    <div class="row">
+      <button id="run">Chạy xem thử</button>
+      <button id="sample" class="ghost">Nạp mẫu: Châu Á vs Phần còn lại</button>
+      <span class="msg" style="color:var(--text)">Khung hình:</span>
+      <select id="fmt"><option value="port">9:16 · Shorts / TikTok</option><option value="land">16:9 · YouTube</option></select>
+      <span id="msg" class="msg">Đang tải bản đồ…</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Xem trước</h2>
+    <canvas id="cv" width="1080" height="1920"></canvas>
+    <div class="row">
+      <button id="play" disabled>Phát</button>
+      <input id="seek" type="range" min="0" max="1000" value="0" disabled>
+      <span id="time" class="msg">0:00 / 0:00</span>
+    </div>
+    <div class="row">
+      <span class="msg" style="color:var(--text)">Nhạc nền:</span>
+      <select id="music"><option value="gen">Nhạc tự tạo + tiếng bóng rơi</option><option value="file">Dùng file nhạc của bạn (+ tiếng bóng rơi)</option><option value="sfx">Chỉ tiếng bóng rơi</option><option value="off">Tắt âm thanh</option></select>
+      <input id="mfile" type="file" accept="audio/*" style="display:none">
+      <span class="msg">Âm lượng</span><input id="vol" type="range" min="0" max="100" value="70" style="flex:0 1 160px">
+      <span id="amsg" class="msg"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Xuất video</h2>
+    <div class="row" style="margin-top:0">
+      <button id="export" disabled>Xuất video .mp4</button>
+      <button id="xcancel" class="ghost" style="display:none">Huỷ</button>
+      <span id="xmsg" class="msg">Video được dựng thẳng ra file .mp4 ngay trong trình duyệt (Chrome / Edge). Chỉ cần không đóng tab.</span>
+    </div>
+    <progress id="xprog" max="1000" value="0" style="display:none;width:100%;height:16px;margin-top:12px;accent-color:var(--accent)"></progress>
+  </div>
+
+  <div class="card">
+    <h2>Cách viết code</h2>
+    <table>
+      <tr><td>title</td><td>Câu hỏi to ở trên cùng. Bọc một từ trong dấu sao để tô vàng, ví dụ <code>"WHO HAS MORE *PEOPLE*?"</code>.</td></tr>
+      <tr><td>left, right</td><td>Hai phe. Mỗi phe có <b>name</b> (tên hiện trên thẻ điểm), <b>color</b> (màu phe trên bản đồ và đĩa cân), <b>region</b> và <b>countries</b>.</td></tr>
+      <tr><td>region</td><td>Vùng tô màu trên bản đồ: tên châu lục ("Asia", "Europe", "Africa", "North America", "South America", "Oceania"), một danh sách châu lục, hoặc <b>"rest"</b> = mọi nước không thuộc phe bên kia. Bỏ trống thì chỉ tô các nước có trong countries.</td></tr>
+      <tr><td>countries</td><td>Các quả bóng: <b>code</b> (mã 2 chữ cái), <b>value</b> (con số), <b>name</b> (không bắt buộc). Không có code thì thành bóng trơn màu phe, ví dụ <code>{ name: "Other Asia", value: 600000000 }</code> để gộp các nước còn lại.</td></tr>
+      <tr><td>sequence</td><td>Thứ tự thả bóng: <b>"alternate"</b> (mặc định, hai phe thay phiên) · <b>"left-first"</b> · <b>"right-first"</b> · <b>"list"</b> (thay phiên, đúng thứ tự bạn viết).</td></tr>
+      <tr><td>sideOrder</td><td>"asc" (mặc định: nhỏ trước, nước khổng lồ rơi cuối tạo cao trào) hoặc "desc" (to trước).</td></tr>
+      <tr><td>secondsPerBall</td><td>Nhịp thả bóng (mặc định 0.7 giây; nhiều nước thì tự nhanh hơn). 4 quả cuối tự chậm lại.</td></tr>
+      <tr><td>intro, suspense</td><td><b>intro</b>: số giây đứng yên ở đầu cho người xem đọc câu hỏi (mặc định 1.6). <b>suspense</b>: số giây dừng trước quả cuối cùng (mặc định 0.7, 0 để tắt).</td></tr>
+      <tr><td>unit, prefix, suffix</td><td>Đơn vị dưới con số trên thẻ điểm (people, km²…) và ký hiệu trước/sau con số ($, %…).</td></tr>
+      <tr><td>outro</td><td>Cảnh kết: <b>big</b> (mặc định "&lt;phe thắng&gt; WINS!"), <b>text</b> (mặc định so sánh hai con số), <b>seconds</b> (mặc định 4).</td></tr>
+      <tr><td>question</td><td>Câu hỏi hiện ở cuối video để kéo comment, ví dụ "Did you expect that?".</td></tr>
+      <tr><td>watermark</td><td>Tên kênh, hiện trong nhãn vàng dưới hai thẻ điểm. Để trống thì không hiện.</td></tr>
+      <tr><td>source</td><td>Dòng ghi nguồn số liệu ở dưới cùng.</td></tr>
+    </table>
+    <pre>Câu lệnh mẫu để nhờ AI viết code: "Viết code JSON cho trang Bàn cân của Bản Đồ Studio theo đúng cấu trúc của code mẫu. Chủ đề: [ví dụ: Châu Phi vs Châu Âu — bên nào nhiều dân hơn]. Mỗi phe liệt kê 10–20 nước lớn nhất kèm số liệu mới nhất, cộng một quả 'Other …' gộp phần còn lại để tổng đúng. Ghi nguồn vào source."</pre>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="ball.js"></script>
+<script>
+// ===================== sample =====================
+const SAMPLE = {
+  title: "WHO HAS MORE *PEOPLE*?",
+  unit: "people",
+  sequence: "alternate",
+  sideOrder: "asc",
+  secondsPerBall: 0.7,
+  left: {
+    name: "ASIA", color: "#E53935", region: "Asia",
+    countries: [
+      { code: "IN", value: 1450935791 }, { code: "CN", value: 1419321278 }, { code: "ID", value: 283487931 },
+      { code: "PK", value: 251269164 }, { code: "BD", value: 173562364 }, { code: "JP", value: 123753041 },
+      { code: "PH", value: 115843670 }, { code: "VN", value: 100987686 }, { code: "IR", value: 91567738 },
+      { code: "TR", value: 87473805 }, { code: "TH", value: 71668011 }, { code: "MM", value: 54500091 },
+      { code: "KR", value: 51717590 }, { code: "IQ", value: 46042015 }, { code: "AF", value: 42647492 },
+      { name: "Other Asia", value: 384000000 }
+    ]
+  },
+  right: {
+    name: "REST OF THE WORLD", color: "#3B5BDB", region: "rest",
+    countries: [
+      { code: "US", value: 345426571, name: "USA" }, { code: "NG", value: 232679478 }, { code: "BR", value: 211998573 },
+      { code: "RU", value: 144820423 }, { code: "ET", value: 132059767 }, { code: "MX", value: 130861007 },
+      { code: "EG", value: 116538258 }, { code: "CD", value: 109276265, name: "DR Congo" }, { code: "DE", value: 84552242 },
+      { code: "GB", value: 69138192, name: "UK" }, { code: "FR", value: 66548530 }, { code: "ZA", value: 64007187 },
+      { code: "CA", value: 39742430 }, { code: "AU", value: 26713205 }, { code: "AG", value: 93772, name: "Antigua" },
+      { name: "Other countries", value: 1636000000 }
+    ]
+  },
+  intro: 1.6,
+  suspense: 0.7,
+  outro: { seconds: 4 },
+  question: "Did you expect that? Comment below!",
+  watermark: "",
+  source: "Data: UN World Population Prospects 2024 (2024 estimates, rounded groups)"
+};
+
+// ===================== basics =====================
+const FONT = '"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif';
+const MAPS = [
+  "https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/geojson/ne_110m_admin_0_countries.geojson",
+  "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson"
+];
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eout = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const lerp = (a, b, k) => a + (b - a) * k;
+const back = x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const mmss = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+const say = (el, text, bad) => { el.textContent = text; el.className = "msg" + (bad ? " err" : ""); };
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+
+const cv = $("cv"), ctx = cv.getContext("2d");
+let W = 1080, H = 1920, PORT = true, L = null, GJ = null, MAPC = [], BY = {}, MP = null;
+let S = null, t = 0, playing = false, last = 0, exporting = false, cancelFlag = false;
+let AC = null, src = null, startAt = 0, track = null, userBuf = null, renderId = 0;
+const flags = {};
+
+// Layouts. pivot = centre of the beam, beam = half length, post = beam end → plate, pan = plate width.
+const LAYS = {
+  port: { W: 1080, H: 1920, title: { x: 540, y: 128, s: 80, w: 1000 }, map: [[30, 215], [1050, 735]],
+    pivot: { x: 540, y: 1300 }, beam: 305, post: 96, pan: 380, floorY: 1440,
+    cards: { y: 1505, h: 168, w: 455, lx: 290, rx: 790 }, wm: { x: 540, y: 1735 }, q: { y: 1820 }, src: { y: 1895 },
+    banner: { y: 470 } },
+  land: { W: 1920, H: 1080, title: { x: 960, y: 84, s: 62, w: 1800 }, map: [[40, 140], [900, 640]],
+    pivot: { x: 1410, y: 800 }, beam: 300, post: 80, pan: 360, floorY: 905,
+    cards: { y: 690, h: 150, w: 380, lx: 235, rx: 655 }, wm: { x: 445, y: 890 }, q: { y: 990 }, src: { y: 1062 },
+    banner: { y: 390 } }
+};
+
+// ===================== map =====================
+async function loadMap() {
+  for (const u of MAPS) { try { const r = await fetch(u); if (!r.ok) continue; GJ = await r.json(); return; } catch (e) {} }
+  throw new Error("Không tải được dữ liệu bản đồ. Kiểm tra mạng rồi tải lại trang.");
+}
+function setupMap() {
+  MAPC = []; BY = {};
+  const feats = GJ.features.filter(f => f.properties.NAME !== "Antarctica");
+  const [[x0, y0], [x1, y1]] = L.map, pad = PORT ? 14 : 12;
+  const proj = d3.geoNaturalEarth1().fitExtent([[x0 + pad, y0 + pad], [x1 - pad, y1 - pad]], { type: "FeatureCollection", features: feats });
+  const path = d3.geoPath(proj);
+  MP = { grat: new Path2D(path(d3.geoGraticule().step([30, 30])())) };
+  feats.forEach(f => {
+    const p = f.properties; let main = f.geometry;
+    if (main.type === "MultiPolygon") { let best = 0; f.geometry.coordinates.forEach(co => { const poly = { type: "Polygon", coordinates: co }, a = path.area(poly); if (a > best) { best = a; main = poly; } }); }
+    const code = p.ISO_A2_EH && p.ISO_A2_EH !== "-99" ? p.ISO_A2_EH : p.ISO_A2;
+    const [cx, cy] = path.centroid(main);
+    const c = { code, name: p.NAME, cont: p.CONTINENT, p2: new Path2D(path(f)), cx, cy };
+    MAPC.push(c); if (code && code !== "-99") BY[code] = c; if (p.ADM0_A3) BY[p.ADM0_A3] = c;
+  });
+}
+function loadFlag(code) {
+  if (!code || flags[code] || !/^[A-Z]{2}$/.test(code)) return;
+  const lc = code.toLowerCase(), srcs = ["https://flagcdn.com/w320/" + lc + ".png", "https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/" + lc + ".svg"];
+  const im = new Image(); im.crossOrigin = "anonymous"; flags[code] = { im, ok: false }; let k = 0;
+  im.onload = () => { flags[code].ok = true; };
+  im.onerror = () => { if (++k < srcs.length) im.src = srcs[k]; };
+  im.src = srcs[0];
+}
+
+// ===================== build the timeline =====================
+function parseCode(txt) {
+  const s = txt.trim(); if (!s) throw new Error("Chưa có code.");
+  try { return JSON.parse(s); } catch (e) {}
+  try { return Function('"use strict"; return (' + s.replace(/^\s*(const|let|var)\s+\w+\s*=\s*/, "").replace(/;\s*$/, "") + ");")(); }
+  catch (e) { throw new Error("Code bị lỗi cú pháp: " + e.message); }
+}
+function hexA(hex, a) { const h = hex.replace("#", ""), n = parseInt(h.length === 3 ? h.split("").map(c => c + c).join("") : h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+function shade(hex, k) { const h = hex.replace("#", ""), n = parseInt(h, 16), f = c => Math.round(clamp(k < 0 ? c * (1 + k) : c + (255 - c) * k, 0, 255)); return "rgb(" + f(n >> 16 & 255) + "," + f(n >> 8 & 255) + "," + f(n & 255) + ")"; }
+
+function build(cfg) {
+  if (!cfg || !cfg.left || !cfg.right) throw new Error('Code cần có hai phe "left" và "right".');
+  const bad = [], sides = [cfg.left, cfg.right].map((sd, k) => {
+    if (!Array.isArray(sd.countries) || !sd.countries.length) throw new Error('Phe "' + (k ? "right" : "left") + '" chưa có "countries".');
+    const color = /^#[0-9a-f]{6}$/i.test(sd.color || "") ? sd.color : (k ? "#3B5BDB" : "#E53935");
+    const items = sd.countries.map((c, i) => {
+      const code = c.code ? String(c.code).toUpperCase() : null, m = code ? BY[code] : null, v = Number(c.value);
+      if (code && !m) bad.push(code);
+      if (!(v >= 0)) throw new Error("Giá trị không hợp lệ ở " + (c.name || code || "nước thứ " + (i + 1)));
+      if (code) loadFlag(code.length === 2 ? code : null);
+      return { side: k, code, m, value: v, name: c.name || (m ? m.name : code || "?"), idx: i };
+    });
+    return { k, name: String(sd.name || (k ? "RIGHT" : "LEFT")), color, items, region: sd.region, total: items.reduce((s, x) => s + x.value, 0) };
+  });
+  // which map countries belong to which side (for colouring)
+  const own = {};
+  sides.forEach(sd => sd.items.forEach(it => { if (it.m) own[it.m.code] = sd.k; }));
+  const inReg = (c, reg) => { if (!reg) return false; const rs = Array.isArray(reg) ? reg : [reg]; return rs.some(r => String(r).toLowerCase() === String(c.cont || "").toLowerCase() || String(r).toUpperCase() === c.code); };
+  MAPC.forEach(c => {
+    if (own[c.code] !== undefined) return;
+    const a = inReg(c, sides[0].region), b = inReg(c, sides[1].region);
+    if (a) own[c.code] = 0; else if (b) own[c.code] = 1;
+  });
+  MAPC.forEach(c => { if (own[c.code] !== undefined) return; if (sides[0].region === "rest") own[c.code] = 0; else if (sides[1].region === "rest") own[c.code] = 1; });
+  // centre of each side on the map (for balls without a country)
+  sides.forEach(sd => { const cs = MAPC.filter(c => own[c.code] === sd.k); sd.home = cs.length ? { x: d3.mean(cs, c => c.cx), y: d3.mean(cs, c => c.cy) } : { x: (L.map[0][0] + L.map[1][0]) / 2, y: (L.map[0][1] + L.map[1][1]) / 2 }; });
+
+  // ball sizes (area ∝ value) and pile positions on each plate
+  const vmax = Math.max(1e-9, ...sides.flatMap(sd => sd.items.map(x => x.value)));
+  const rMax = L.pan * .27, rMin = PORT ? 15 : 13;
+  sides.forEach(sd => sd.items.forEach(it => it.r = Math.max(rMin, rMax * Math.sqrt(it.value / vmax))));
+
+  // order of the drops
+  const asc = cfg.sideOrder !== "desc", seq = cfg.sequence || "alternate";
+  const ord = sd => seq === "list" ? sd.items.slice() : sd.items.slice().sort((a, b) => asc ? a.value - b.value : b.value - a.value);
+  const A = ord(sides[0]), B = ord(sides[1]), ev = [];
+  if (seq === "left-first") ev.push(...A, ...B);
+  else if (seq === "right-first") ev.push(...B, ...A);
+  else for (let i = 0; i < Math.max(A.length, B.length); i++) { if (i < A.length) ev.push(A[i]); if (i < B.length) ev.push(B[i]); }
+
+  // stack balls on each plate in drop order (deterministic, so seeking works)
+  const piles = [[], []], hw = L.pan / 2 - 8;
+  ev.forEach(it => {
+    const P = piles[it.side], r = it.r; let best = null;
+    const lo = -hw + r * .8, hi = hw - r * .8, steps = Math.max(1, Math.ceil((hi - lo) / 3));
+    for (let s = 0; s <= steps; s++) {
+      const x = hi <= lo ? 0 : lo + (hi - lo) * s / steps; let h = r;
+      P.forEach(b => { const dx = Math.abs(b.x - x), d = r + b.r; if (dx < d) h = Math.max(h, b.h + Math.sqrt(d * d - dx * dx)); });
+      const score = h + Math.abs(x) * .06;
+      if (!best || score < best.score) best = { x, h, score };
+    }
+    it.px = best.x; it.ph = best.h; P.push({ x: best.x, h: best.h, r });
+  });
+
+  // timing
+  const n = ev.length, intro = cfg.intro ?? 1.6, base = (cfg.secondsPerBall ?? .7) * Math.min(1, 26 / n), sus = cfg.suspense ?? .7;
+  let td = intro;
+  ev.forEach((it, i) => {
+    const late = i >= n - 4, final = i === n - 1;
+    if (final && sus > 0) td += sus;
+    it.fly = .5 + .35 * (it.r / rMax);
+    it.t0 = td; it.t1 = td + it.fly;
+    td += late ? Math.max(base * 1.7, .9) : base;
+  });
+  const lastLand = Math.max(...ev.map(x => x.t1)), outroAt = lastLand + .7, outroDur = (cfg.outro && cfg.outro.seconds) || 4;
+  const winner = sides[0].total === sides[1].total ? -1 : sides[0].total > sides[1].total ? 0 : 1;
+  const big = sides.map(sd => sd.items.reduce((m, x) => !m || x.value > m.value ? x : m, null));
+  // beam wobble on each landing
+  ev.forEach(it => it.wob = (it.side ? 1 : -1) * (.03 + .09 * Math.sqrt(it.value / vmax)));
+  const conf = []; const R = rng(7); for (let i = 0; i < 90; i++) conf.push({ x: R(), d: R() * .8, v: .55 + R() * .6, s: 10 + R() * 12, c: ["#FFD43B", "#FF6B6B", "#4DABF7", "#69DB7C", "#F783AC", "#fff"][i % 6], w: R() * 6 + 2, ph: R() * 6 });
+  return { cfg, sides, ev, own, intro, outroAt, outroDur, total: outroAt + outroDur, winner, big, bad, conf, vmax };
+}
+
+// ===================== number formatting =====================
+function short(v) {
+  const a = Math.abs(v), sig = x => x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2);
+  if (a >= 1e12) return sig(v / 1e12) + "T"; if (a >= 1e9) return sig(v / 1e9) + "B"; if (a >= 1e6) return sig(v / 1e6) + "M"; if (a >= 1e3) return sig(v / 1e3) + "K";
+  return String(Math.round(v));
+}
+const fmtv = v => (S.cfg.prefix || "") + short(v) + (S.cfg.suffix || "");
+
+// ===================== drawing helpers =====================
+function font(size, w = 900) { ctx.font = w + " " + Math.round(size) + "px " + FONT; }
+function fit(txt, size, w, maxW) { font(size, w); let s = size; while (ctx.measureText(txt).width > maxW && s > 8) { s *= .94; font(s, w); } return s; }
+function outlined(txt, x, y, size, fill, maxW, lw) {
+  ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+  const s = fit(txt, size, 900, maxW); ctx.lineWidth = lw || Math.max(5, s * .17); ctx.strokeStyle = "#141a33"; ctx.strokeText(txt, x, y); ctx.fillStyle = fill; ctx.fillText(txt, x, y); ctx.restore(); return s;
+}
+// title with *accent* words in yellow
+function drawTitle(txt, x, y, size, maxW, k) {
+  const parts = String(txt).split("*").map((s, i) => ({ s, hi: i % 2 === 1 })).filter(p => p.s);
+  ctx.save(); ctx.translate(x, y); const sc = back(clamp(k)); ctx.scale(sc, sc);
+  let s = size; font(s); const width = () => parts.reduce((a, p) => a + ctx.measureText(p.s).width, 0);
+  while (width() > maxW && s > 10) { s *= .95; font(s); }
+  let cx = -width() / 2; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.textAlign = "left";
+  parts.forEach(p => { ctx.lineWidth = s * .2; ctx.strokeStyle = "#141a33"; ctx.strokeText(p.s, cx, 0); ctx.fillStyle = p.hi ? "#FFD43B" : "#fff"; ctx.fillText(p.s, cx, 0); cx += ctx.measureText(p.s).width; });
+  ctx.restore();
+}
+function pillTag(txt, x, y, size, border, a) {
+  ctx.save(); ctx.globalAlpha = a; font(size, 900); const w = ctx.measureText(txt).width + size * 1.2, h = size * 1.55;
+  ctx.fillStyle = "#fff"; ctx.strokeStyle = border; ctx.lineWidth = Math.max(3, size * .16);
+  ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#141a33"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, x, y + 1); ctx.restore();
+}
+// countryball without its ground shadow (balls are stacked, a shadow on the ball below looks dirty)
+function ball(o) {
+  let n = 0; const real = ctx;
+  const proxy = new Proxy(real, { get(obj, k) { if (k === "fill") return (...a) => { if (n++ === 0) return; obj.fill(...a); }; const v = obj[k]; return typeof v === "function" ? v.bind(obj) : v; }, set(obj, k, v) { obj[k] = v; return true; } });
+  CountryballEngine.drawCountryball(proxy, o);
+}
+
+// ===================== scene state at time t =====================
+function totalsAt(tt) {
+  const tot = [0, 0];
+  S.ev.forEach(it => { if (tt > it.t1) tot[it.side] += it.value * eout(clamp((tt - it.t1) / .45)); });
+  return tot;
+}
+function angleAt(tt) {
+  const [a, b] = totalsAt(tt), sum = a + b, AMAX = .3;
+  let ang = 0; if (sum > 0) { const d = (b - a) / sum; ang = AMAX * Math.sign(d) * Math.min(1, Math.sqrt(Math.abs(d)) * 1.5); }
+  S.ev.forEach(it => { const dt = tt - it.t1; if (dt > 0 && dt < 2.2) ang += it.wob * Math.exp(-3.2 * dt) * Math.sin(15 * dt); });
+  return clamp(ang, -.36, .36);
+}
+function geo(ang) {
+  const P = L.pivot, c = Math.cos(ang), s = Math.sin(ang);
+  const ends = [{ x: P.x - L.beam * c, y: P.y - L.beam * s }, { x: P.x + L.beam * c, y: P.y + L.beam * s }];
+  return { ends, plates: ends.map(e => ({ x: e.x, y: e.y - L.post })) };
+}
+// ball centre on screen when sitting on its plate
+const seat = (it, G) => ({ x: G.plates[it.side].x + it.px, y: G.plates[it.side].y - 6 - it.ph });
+
+// ===================== draw =====================
+function drawBackground() {
+  const fy = L.floorY, sky = ctx.createLinearGradient(0, 0, 0, fy);
+  sky.addColorStop(0, "#7cc4f7"); sky.addColorStop(1, "#d4efff");
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, fy);
+  const fl = ctx.createLinearGradient(0, fy, 0, H); fl.addColorStop(0, "#26398a"); fl.addColorStop(1, "#111a45");
+  ctx.fillStyle = fl; ctx.fillRect(0, fy, W, H - fy);
+  // stage rail with bulbs
+  ctx.fillStyle = "#F7B500"; ctx.fillRect(0, fy - 9, W, 24); ctx.fillStyle = "#141a33"; ctx.fillRect(0, fy - 12, W, 4); ctx.fillRect(0, fy + 14, W, 4);
+  for (let x = 14; x < W; x += 34) { ctx.fillStyle = "#fff6c2"; ctx.beginPath(); ctx.arc(x, fy + 3, 6, 0, 7); ctx.fill(); }
+}
+function drawMap(tt) {
+  const [[x0, y0], [x1, y1]] = L.map, rr = 26;
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(x0, y0, x1 - x0, y1 - y0, rr);
+  ctx.fillStyle = "#8fd0ff"; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = "#141a33"; ctx.stroke(); ctx.clip();
+  ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1.2; ctx.stroke(MP.grat);
+  const sent = {}; S.ev.forEach(it => { if (it.m && tt >= it.t0) sent[it.m.code] = it; });
+  const reveal = eout(seg(tt, .15, .9));
+  MAPC.forEach(c => {
+    const k = S.own[c.code];
+    let fill = "#c9d2f2";
+    if (k !== undefined) { const col = S.sides[k].color; fill = sent[c.code] ? col : (reveal > 0 ? (reveal < 1 ? shade(col, .55 + .45 * (1 - reveal)) : shade(col, .55)) : fill); }
+    ctx.fillStyle = fill; ctx.fill(c.p2);
+  });
+  ctx.lineWidth = 1; ctx.strokeStyle = "rgba(20,26,51,.55)"; MAPC.forEach(c => ctx.stroke(c.p2));
+  // pulse on the country whose ball just left
+  S.ev.forEach(it => {
+    const dt = tt - it.t0; if (!it.m || dt < 0 || dt > .6) return;
+    ctx.save(); ctx.globalAlpha = 1 - dt / .6; ctx.lineWidth = 5; ctx.strokeStyle = "#fff"; ctx.shadowColor = "#fff"; ctx.shadowBlur = 18; ctx.stroke(it.m.p2); ctx.restore();
+  });
+  ctx.restore();
+}
+function drawScale(G, ang) {
+  const P = L.pivot, fy = L.floorY;
+  // pedestal
+  ctx.save(); ctx.lineJoin = "round"; ctx.lineWidth = 6; ctx.strokeStyle = "#141a33";
+  const g1 = ctx.createLinearGradient(P.x - 60, 0, P.x + 60, 0); g1.addColorStop(0, "#d99a00"); g1.addColorStop(.5, "#ffd34d"); g1.addColorStop(1, "#c98a00");
+  ctx.fillStyle = g1; ctx.beginPath(); ctx.moveTo(P.x - 22, P.y); ctx.lineTo(P.x + 22, P.y); ctx.lineTo(P.x + 62, fy - 26); ctx.lineTo(P.x - 62, fy - 26); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(P.x - 120, fy - 34, 240, 30, 10); ctx.fill(); ctx.stroke();
+  // beam
+  ctx.save(); ctx.translate(P.x, P.y); ctx.rotate(ang);
+  const g2 = ctx.createLinearGradient(0, -16, 0, 16); g2.addColorStop(0, "#ffe27a"); g2.addColorStop(1, "#e0a000");
+  ctx.fillStyle = g2; ctx.beginPath(); ctx.roundRect(-L.beam - 22, -15, 2 * L.beam + 44, 30, 15); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#141a33"; for (let k = -3; k <= 3; k++) if (k) { ctx.beginPath(); ctx.arc(k * L.beam / 4, 0, 4, 0, 7); ctx.fill(); }
+  ctx.restore();
+  // posts + plates
+  G.ends.forEach((e, k) => {
+    const p = G.plates[k], col = S.sides[k].color, hw = L.pan / 2;
+    ctx.fillStyle = "#e0a000"; ctx.beginPath(); ctx.roundRect(e.x - 9, p.y, 18, e.y - p.y, 6); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(e.x, e.y, 13, 0, 7); ctx.fillStyle = "#ffd34d"; ctx.fill(); ctx.stroke();
+    const g3 = ctx.createLinearGradient(0, p.y - 10, 0, p.y + 34); g3.addColorStop(0, shade(col, .25)); g3.addColorStop(1, shade(col, -.35));
+    ctx.fillStyle = g3; ctx.beginPath(); ctx.moveTo(p.x - hw, p.y - 4); ctx.quadraticCurveTo(p.x, p.y + 62, p.x + hw, p.y - 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffd34d"; ctx.beginPath(); ctx.roundRect(p.x - hw - 10, p.y - 12, L.pan + 20, 16, 8); ctx.fill(); ctx.stroke();
+  });
+  // pivot cap
+  ctx.beginPath(); ctx.arc(P.x, P.y, 26, 0, 7); ctx.fillStyle = "#ffd34d"; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(P.x, P.y, 9, 0, 7); ctx.fillStyle = "#141a33"; ctx.fill();
+  ctx.restore();
+}
+function emotionOf(it, tt) {
+  const out = tt >= S.outroAt;
+  if (out && S.winner >= 0) { if (it.side !== S.winner) return "shocked"; if (S.big[it.side] === it) return "proud"; }
+  if (S.big[it.side] === it) return "determined";
+  // the side that is losing right now looks worried after a big drop on the other side
+  return "happy";
+}
+function bez(a, c, b, k) { const u = 1 - k; return { x: u * u * a.x + 2 * u * k * c.x + k * k * b.x, y: u * u * a.y + 2 * u * k * c.y + k * k * b.y }; }
+function flightPath(it, G) {
+  const a = it.m ? { x: it.m.cx, y: it.m.cy } : S.sides[it.side].home, b = seat(it, G);
+  const c = { x: (a.x + b.x) / 2 + (it.side ? 60 : -60), y: Math.min(a.y, b.y) - (PORT ? 160 : 140) };
+  return { a, b, c };
+}
+function drawBallsAndFlights(tt, G) {
+  const look = k => k ? -1 : 1;
+  // trails first
+  S.ev.forEach(it => {
+    const dt = tt - it.t0; if (dt < 0 || tt > it.t1 + .45) return;
+    const f = flightPath(it, G), k = clamp(dt / it.fly), fade = tt > it.t1 ? 1 - (tt - it.t1) / .45 : 1;
+    ctx.save(); ctx.globalAlpha = .9 * fade; ctx.setLineDash([10, 12]); ctx.lineDashOffset = -tt * 60; ctx.lineWidth = 4; ctx.strokeStyle = "#fff"; ctx.lineCap = "round";
+    ctx.beginPath(); for (let i = 0; i <= 30; i++) { const q = bez(f.a, f.c, f.b, k * i / 30); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); } ctx.stroke(); ctx.restore();
+  });
+  // seated balls (in drop order, so newer ones sit on top)
+  S.ev.forEach(it => {
+    if (tt < it.t1) return;
+    const p = seat(it, G), f = flags[it.code], dt = tt - it.t1;
+    const dp = dt < .4 ? .55 + .45 * (dt / .4) : 1;
+    const crown = tt >= S.outroAt && S.winner === it.side && S.big[it.side] === it;
+    ball({ x: p.x, groundY: p.y + it.r, radius: it.r, flagImg: f && f.ok ? f.im : null, fallbackColor: S.sides[it.side].color, emotion: emotionOf(it, tt), hasCrown: crown, dropProgress: dp, time: tt + it.idx * .41, lookDir: look(it.side) });
+  });
+  // flying balls on top
+  S.ev.forEach(it => {
+    const dt = tt - it.t0; if (dt < 0 || tt >= it.t1) return;
+    const f = flightPath(it, G), k = eio(clamp(dt / it.fly)), q = bez(f.a, f.c, f.b, k), r = lerp(it.r * .35, it.r, eout(clamp(dt / it.fly))), fl = flags[it.code];
+    ball({ x: q.x, groundY: q.y + r, radius: r, flagImg: fl && fl.ok ? fl.im : null, fallbackColor: S.sides[it.side].color, emotion: "happy", dropProgress: 1, time: tt, lookDir: look(it.side) });
+  });
+  // name tag of the most recent landing on each side
+  [0, 1].forEach(k => {
+    let lastIt = null; S.ev.forEach(it => { if (it.side === k && tt >= it.t1 - .05) lastIt = it; });
+    if (!lastIt || tt >= S.outroAt) return; const dt = tt - lastIt.t1 + .05; if (dt > 1.1) return;
+    const p = seat(lastIt, G), a = Math.min(eout(clamp(dt / .15)), 1 - seg(dt, .85, 1.1)), sz = PORT ? 30 : 24;
+    const label = lastIt.name.toUpperCase() + "  +" + fmtv(lastIt.value);
+    pillTag(label, clamp(p.x, 200, W - 200), p.y - lastIt.r - sz * 1.3 - 10 * eout(clamp(dt / .3)), sz, S.sides[k].color, a);
+  });
+}
+function drawCards(tt) {
+  const C = L.cards, tot = totalsAt(tt), out = tt >= S.outroAt;
+  [0, 1].forEach(k => {
+    const sd = S.sides[k], cx = k ? C.rx : C.lx, x = cx - C.w / 2, y = C.y, win = out && S.winner === k;
+    ctx.save();
+    if (win) { ctx.shadowColor = "#FFD43B"; ctx.shadowBlur = 30 + 12 * Math.sin(tt * 7); }
+    const g = ctx.createLinearGradient(0, y, 0, y + C.h); g.addColorStop(0, shade(sd.color, .15)); g.addColorStop(1, shade(sd.color, -.3));
+    ctx.fillStyle = g; ctx.lineWidth = 6; ctx.strokeStyle = win ? "#FFD43B" : "#fff";
+    ctx.beginPath(); ctx.roundRect(x, y, C.w, C.h, 22); ctx.fill(); ctx.shadowBlur = 0; ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = "#141a33"; ctx.beginPath(); ctx.roundRect(x - 4, y - 4, C.w + 8, C.h + 8, 25); ctx.stroke();
+    ctx.restore();
+    outlined(sd.name, cx, y + C.h * .23, PORT ? 30 : 26, "#fff", C.w - 40, 6);
+    const v = tt < S.intro ? "?" : fmtv(tot[k]);
+    outlined(v, cx, y + C.h * .6, PORT ? 74 : 62, win ? "#FFD43B" : "#fff", C.w - 40);
+    if (S.cfg.unit) outlined(String(S.cfg.unit).toUpperCase(), cx, y + C.h * .87, PORT ? 20 : 17, "rgba(255,255,255,.9)", C.w - 40, 4);
+  });
+  if (S.cfg.watermark) {
+    const wm = String(S.cfg.watermark).toUpperCase(), sz = PORT ? 30 : 24; font(sz); const w = ctx.measureText(wm).width + sz * 2.2, h = sz * 1.7;
+    ctx.save(); const g = ctx.createLinearGradient(0, L.wm.y - h / 2, 0, L.wm.y + h / 2); g.addColorStop(0, "#ffe066"); g.addColorStop(1, "#f7b500");
+    ctx.fillStyle = g; ctx.strokeStyle = "#141a33"; ctx.lineWidth = 5; ctx.beginPath(); ctx.roundRect(L.wm.x - w / 2, L.wm.y - h / 2, w, h, h / 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#141a33"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(wm, L.wm.x, L.wm.y + 1); ctx.restore();
+  }
+}
+function drawOutro(tt) {
+  const to = tt - S.outroAt; if (to < 0) return;
+  // confetti
+  if (S.winner >= 0) S.conf.forEach(c => {
+    const age = to - c.d; if (age < 0) return; const y = -30 + age * c.v * H * .45, x = c.x * W + Math.sin(age * 3 + c.ph) * 30;
+    if (y > H) return; ctx.save(); ctx.translate(x, y); ctx.rotate(age * 4 + c.ph); ctx.fillStyle = c.c; ctx.fillRect(-c.s / 2, -c.w / 2, c.s, c.w); ctx.restore();
+  });
+  const o = S.cfg.outro || {}, a = eout(clamp(to / .35)), sc = back(clamp(to / .45)), by = L.banner.y;
+  const big = o.big || (S.winner < 0 ? "IT'S A TIE!" : S.sides[S.winner].name + " WINS!");
+  const sub = o.text || (fmtv(S.sides[0].total) + "  vs  " + fmtv(S.sides[1].total) + (S.cfg.unit ? " " + S.cfg.unit : ""));
+  const bw = PORT ? 900 : 760, bh = PORT ? 250 : 210;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(W * (PORT ? .5 : 470 / 1920), by); ctx.scale(sc, sc);
+  ctx.fillStyle = "rgba(14,20,48,.9)"; ctx.strokeStyle = "#FFD43B"; ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 30); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(W * (PORT ? .5 : 470 / 1920), by); ctx.scale(sc, sc);
+  outlined(big, 0, -bh * .14, PORT ? 92 : 74, "#FFD43B", bw - 60);
+  outlined(sub, 0, bh * .26, PORT ? 40 : 34, "#fff", bw - 60, 6);
+  ctx.restore();
+  const q = S.cfg.question;
+  if (q && to > .8) {
+    const qa = eout(seg(to, .8, 1.1)), sz = PORT ? 40 : 30; ctx.save(); ctx.globalAlpha = qa; const s = fit(q, sz, 900, W - 160); const w = ctx.measureText(q).width + 70, h = s * 1.9;
+    const qx = PORT ? W / 2 : 470;
+    ctx.fillStyle = "rgba(8,12,24,.9)"; ctx.strokeStyle = "#FFD43B"; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(qx - w / 2, L.q.y - h / 2, w, h, h / 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(q, qx, L.q.y + 2); ctx.restore();
+  }
+}
+function draw(tt) {
+  ctx.save(); ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+  drawBackground();
+  drawMap(tt);
+  const ang = angleAt(tt), G = geo(ang);
+  drawScale(G, ang);
+  drawBallsAndFlights(tt, G);
+  drawCards(tt);
+  drawTitle(S.cfg.title || "", L.title.x, L.title.y, L.title.s, L.title.w, tt / .45);
+  if (S.cfg.source) { ctx.save(); font(PORT ? 19 : 16, 600); ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,255,255,.75)"; fit(S.cfg.source, PORT ? 19 : 16, 600, W - 80); ctx.fillText(S.cfg.source, W / 2, L.src.y); ctx.restore(); }
+  drawOutro(tt);
+  ctx.restore();
+}
+
+// ===================== audio =====================
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+function synthMusic(oc, out, D) {
+  const BEAT = 60 / 124, BAR = 4 * BEAT, ROOT = [45, 41, 48, 43], CH = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]];
+  const nb = oc.createBuffer(1, Math.floor(oc.sampleRate * .06), oc.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * (1 - i / nd.length);
+  const bus = oc.createGain(); bus.gain.value = .55; bus.connect(out);
+  for (let bar = 0, t0 = 0; t0 < D; bar++, t0 += BAR) {
+    for (let b = 0; b < 4; b++) {
+      const k0 = t0 + b * BEAT, o = oc.createOscillator(), e = oc.createGain();
+      o.frequency.setValueAtTime(120, k0); o.frequency.exponentialRampToValueAtTime(42, k0 + .25); e.gain.setValueAtTime(.55, k0); e.gain.exponentialRampToValueAtTime(.0001, k0 + .3);
+      o.connect(e).connect(bus); o.start(k0); o.stop(k0 + .32);
+      const h0 = k0 + BEAT / 2, hs = oc.createBufferSource(), hf = oc.createBiquadFilter(), hg = oc.createGain();
+      hs.buffer = nb; hf.type = "highpass"; hf.frequency.value = 7000; hg.gain.value = .22; hs.connect(hf).connect(hg).connect(bus); hs.start(h0);
+    }
+    for (let i = 0; i < 8; i++) { // bass on 8ths
+      const k0 = t0 + i * BEAT / 2, o = oc.createOscillator(), f = oc.createBiquadFilter(), e = oc.createGain();
+      o.type = "sawtooth"; o.frequency.value = hz(ROOT[bar % 4] - 12 + (i % 4 === 3 ? 12 : 0)); f.type = "lowpass"; f.frequency.value = 520;
+      e.gain.setValueAtTime(.0001, k0); e.gain.linearRampToValueAtTime(.16, k0 + .01); e.gain.exponentialRampToValueAtTime(.0001, k0 + BEAT / 2 - .02);
+      o.connect(f).connect(e).connect(bus); o.start(k0); o.stop(k0 + BEAT / 2);
+    }
+    const arp = CH[bar % 4]; for (let i = 0; i < 8; i++) { // plucky arp
+      const k0 = t0 + i * BEAT / 2, o = oc.createOscillator(), e = oc.createGain(); o.type = "triangle"; o.frequency.value = hz(arp[i % 3] + 12 + (i >= 4 ? 12 : 0));
+      e.gain.setValueAtTime(.0001, k0); e.gain.linearRampToValueAtTime(.06, k0 + .005); e.gain.exponentialRampToValueAtTime(.0001, k0 + .22); o.connect(e).connect(bus); o.start(k0); o.stop(k0 + .25);
+    }
+  }
+}
+function thud(oc, out, t0, g) {
+  const o = oc.createOscillator(), e = oc.createGain(); o.frequency.setValueAtTime(90, t0); o.frequency.exponentialRampToValueAtTime(32, t0 + .45);
+  e.gain.setValueAtTime(g, t0); e.gain.exponentialRampToValueAtTime(.0001, t0 + .5); o.connect(e).connect(out); o.start(t0); o.stop(t0 + .55);
+}
+function scheduleSfx(oc, out) {
+  const CE = CountryballEngine;
+  S.ev.forEach(it => {
+    const w = Math.sqrt(it.value / S.vmax);
+    if (w > .55) { CE.scheduleCartoonSfxOffline(oc, out, it.t1, "gasp_drop", .55); thud(oc, out, it.t1, .9); }
+    else if (w > .2) CE.scheduleCartoonSfxOffline(oc, out, it.t1, "boing", .5);
+    else CE.scheduleCartoonSfxOffline(oc, out, it.t1, "pop", .55);
+  });
+  if (S.winner >= 0) CE.scheduleCartoonSfxOffline(oc, out, S.outroAt, "victory_chime", .6);
+}
+async function renderTrack() {
+  const id = ++renderId, mode = $("music").value; track = null; stopAudio();
+  if (!S || mode === "off" || !window.OfflineAudioContext) { say($("amsg"), mode === "off" ? "" : "Trình duyệt không hỗ trợ âm thanh."); return; }
+  if (mode === "file" && !userBuf) { say($("amsg"), "Chọn một file nhạc (mp3, wav…)."); return; }
+  say($("amsg"), "Đang tạo âm thanh…");
+  const sr = 44100, D = S.total, oc = new OfflineAudioContext(2, Math.ceil(D * sr), sr), out = oc.createGain(); out.connect(oc.destination);
+  if (mode === "gen") synthMusic(oc, out, D);
+  if (mode === "file") { const s = oc.createBufferSource(), g = oc.createGain(); s.buffer = userBuf; s.loop = true; g.gain.value = .8; s.connect(g).connect(out); s.start(0); }
+  scheduleSfx(oc, out);
+  const buf = await oc.startRendering();
+  if (id !== renderId) return;
+  track = buf; say($("amsg"), "Âm thanh sẵn sàng.");
+  if (playing) startAudio();
+}
+function stopAudio() { if (src) { try { src.stop(); } catch (e) {} src = null; } }
+function startAudio() {
+  stopAudio(); if (!track) return;
+  AC = AC || new AudioContext(); if (AC.state === "suspended") AC.resume();
+  src = AC.createBufferSource(); src.buffer = track; const g = AC.createGain(); g.gain.value = $("vol").value / 100;
+  src.connect(g).connect(AC.destination); src.start(0, Math.min(t, track.duration - .01)); startAt = AC.currentTime - t;
+}
+
+// ===================== playback =====================
+function frame(now) {
+  if (!S || exporting) return;
+  if (playing) {
+    if (src && AC) t = AC.currentTime - startAt; else t += (now - last) / 1000;
+    if (t >= S.total) { t = S.total; playing = false; stopAudio(); $("play").textContent = "Phát lại"; }
+  }
+  last = now;
+  draw(Math.min(t, S.total - .001));
+  $("seek").value = Math.round(t / S.total * 1000);
+  $("time").textContent = mmss(t) + " / " + mmss(S.total);
+  requestAnimationFrame(frame);
+}
+let looping = false;
+function applyFormat() {
+  const f = $("fmt").value; PORT = f === "port"; L = LAYS[f]; W = L.W; H = L.H; cv.width = W; cv.height = H;
+  cv.style.width = PORT ? "min(100%, 420px)" : "100%";
+  if (GJ) setupMap();
+}
+function run() {
+  try {
+    applyFormat();
+    const cfg = parseCode($("code").value);
+    S = build(cfg); t = 0; playing = false; stopAudio(); $("play").textContent = "Phát";
+    ["play", "seek", "export"].forEach(id => $(id).disabled = false);
+    say($("msg"), (S.bad.length ? "Lưu ý: không thấy trên bản đồ: " + S.bad.join(", ") + " (nước quá nhỏ hoặc sai mã; bóng vẫn rơi, bay ra từ giữa vùng của phe đó). " : "Đã chạy: ") + S.ev.length + " quả bóng, dài " + mmss(S.total) + ".");
+    renderTrack();
+    if (!looping) { looping = true; requestAnimationFrame(n => { last = n; frame(n); }); }
+  } catch (e) { say($("msg"), e.message, true); }
+}
+$("run").onclick = run;
+$("sample").onclick = () => { $("code").value = JSON.stringify(SAMPLE, null, 2); run(); };
+$("fmt").onchange = () => { if (S) run(); };
+$("play").onclick = () => {
+  if (!S) return;
+  if (playing) { playing = false; stopAudio(); $("play").textContent = "Phát"; return; }
+  if (t >= S.total - .01) t = 0;
+  playing = true; $("play").textContent = "Dừng"; startAudio();
+};
+$("seek").oninput = () => { if (!S) return; t = $("seek").value / 1000 * S.total; if (playing) startAudio(); };
+$("music").onchange = () => { if ($("music").value === "file") $("mfile").click(); renderTrack(); };
+$("mfile").onchange = async () => {
+  const f = $("mfile").files[0]; if (!f) return;
+  try { AC = AC || new AudioContext(); userBuf = await AC.decodeAudioData(await f.arrayBuffer()); say($("amsg"), "Đã nạp: " + f.name); renderTrack(); }
+  catch (e) { say($("amsg"), "Không đọc được file nhạc này.", true); }
+};
+$("vol").oninput = () => { if (playing) startAudio(); };
+
+// ===================== MP4 writer (same as main page) =====================
+const cat = parts => { let n = 0; parts.forEach(p => n += p.length); const o = new Uint8Array(n); let k = 0; parts.forEach(p => { o.set(p, k); k += p.length; }); return o; };
+const be = (bytes, ...v) => { const o = new Uint8Array(v.length * bytes), d = new DataView(o.buffer); v.forEach((x, i) => bytes === 4 ? d.setUint32(i * 4, x >>> 0) : d.setUint16(i * 2, x)); return o; };
+const u32 = (...v) => be(4, ...v), u16 = (...v) => be(2, ...v), zeros = n => new Uint8Array(n);
+const str = s => Uint8Array.from([...s].map(c => c.charCodeAt(0)));
+const box = (type, ...p) => { const body = cat(p); return cat([u32(body.length + 8), str(type), body]); };
+const fbox = (type, ver, flags, ...p) => box(type, u32((ver << 24) | flags), ...p);
+const list32 = arr => { const o = new Uint8Array(arr.length * 4), d = new DataView(o.buffer); for (let i = 0; i < arr.length; i++) d.setUint32(i * 4, arr[i]); return o; };
+const dsc = (tag, ...p) => { const b = cat(p); return cat([Uint8Array.of(tag, b.length), b]); };
+const toU8 = b => b instanceof ArrayBuffer ? new Uint8Array(b.slice(0)) : new Uint8Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+const MATRIX = u32(0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000);
+function runs(deltas) { const o = []; deltas.forEach(d => { if (o.length && o[o.length - 1][1] === d) o[o.length - 1][0]++; else o.push([1, d]); }); return o; }
+function trak(id, kind, w, h, timescale, durTicks, durMs, entry, deltas, sizes, offsets, keys) {
+  const v = kind === "vide", rn = runs(deltas), stts = fbox("stts", 0, 0, u32(rn.length), ...rn.map(r => u32(r[0], r[1])));
+  const stbl = box("stbl", fbox("stsd", 0, 0, u32(1), entry), stts, fbox("stsc", 0, 0, u32(1, 1, 1, 1)), fbox("stsz", 0, 0, u32(0, sizes.length), list32(sizes)), fbox("stco", 0, 0, u32(offsets.length), list32(offsets)),
+    ...(keys ? [fbox("stss", 0, 0, u32(keys.length), list32(keys))] : []));
+  return box("trak",
+    fbox("tkhd", 0, 3, u32(0, 0, id, 0, durMs), zeros(8), u16(0, 0, v ? 0 : 0x100, 0), MATRIX, u32(v ? w * 65536 : 0, v ? h * 65536 : 0)),
+    box("mdia", fbox("mdhd", 0, 0, u32(0, 0, timescale, durTicks), u16(0x55c4, 0)),
+      fbox("hdlr", 0, 0, u32(0), str(kind), zeros(12), str(v ? "Video\0" : "Sound\0")),
+      box("minf", v ? fbox("vmhd", 0, 1, u16(0, 0, 0, 0)) : fbox("smhd", 0, 0, u16(0, 0)), box("dinf", fbox("dref", 0, 0, u32(1), fbox("url ", 0, 1))), stbl)));
+}
+function muxMp4(V, A) {
+  const FT = 1000, n = V.chunks.length, vDur = n * FT, vMs = Math.round(n / V.fps * 1000);
+  const items = V.chunks.map((c, i) => ({ t: i / V.fps, d: c.d, v: 1 }));
+  let aTicks = 0; if (A) A.chunks.forEach(c => { items.push({ t: aTicks / A.timescale, d: c.d, v: 0 }); aTicks += c.n; });
+  items.sort((x, y) => x.t - y.t || y.v - x.v);
+  const ftyp = box("ftyp", str("isom"), u32(512), str("isom"), str("iso2"), str("avc1"), str("mp41"));
+  const aMs = A ? Math.round(aTicks / A.timescale * 1000) : 0;
+  const mk = base => {
+    let pos = base; const vo = [], ao = [];
+    items.forEach(it => { (it.v ? vo : ao).push(pos); pos += it.d.length; });
+    const vEntry = box("avc1", zeros(6), u16(1), zeros(16), u16(V.w, V.h), u32(0x00480000, 0x00480000, 0), u16(1), zeros(32), u16(0x18, 0xffff), box("avcC", V.desc));
+    const keys = []; V.chunks.forEach((c, i) => { if (c.key) keys.push(i + 1); });
+    const traks = [trak(1, "vide", V.w, V.h, V.fps * FT, vDur, vMs, vEntry, V.chunks.map(() => FT), V.chunks.map(c => c.d.length), vo, keys)];
+    if (A) {
+      const ext = A.kind === "aac" ? fbox("esds", 0, 0, dsc(3, u16(1), Uint8Array.of(0), dsc(4, Uint8Array.of(0x40, 0x15), zeros(3), u32(192000, 192000), dsc(5, A.desc)), dsc(6, Uint8Array.of(2)))) : box("dOps", Uint8Array.of(0, A.ch), u16(A.preSkip), u32(A.sr), u16(0), Uint8Array.of(0));
+      const aEntry = box(A.kind === "aac" ? "mp4a" : "Opus", zeros(6), u16(1), zeros(8), u16(A.ch, 16, 0, 0), u32(A.timescale * 65536), ext);
+      traks.push(trak(2, "soun", 0, 0, A.timescale, aTicks, aMs, aEntry, A.chunks.map(c => c.n), A.chunks.map(c => c.d.length), ao, null));
+    }
+    return box("moov", fbox("mvhd", 0, 0, u32(0, 0, 1000, Math.max(vMs, aMs), 0x10000), u16(0x100, 0), zeros(8), MATRIX, zeros(24), u32(A ? 3 : 2)), ...traks);
+  };
+  const moovSize = mk(0).length, total = items.reduce((s2, it) => s2 + it.d.length, 0);
+  const moov = mk(ftyp.length + moovSize + 8);
+  return new Blob([ftyp, moov, u32(total + 8), str("mdat"), ...items.map(it => it.d)], { type: "video/mp4" });
+}
+
+// ===================== export (WebCodecs) =====================
+const yieldNow = () => new Promise(r => { const mc = new MessageChannel(); mc.port1.onmessage = () => r(); mc.port2.postMessage(0); });
+const ENC_BTNS = ["run", "sample", "play", "seek", "export", "music", "fmt"];
+async function exportVideo() {
+  if (!S || exporting) return;
+  const xm = $("xmsg");
+  if (!window.VideoEncoder || !window.AudioEncoder) { say(xm, "Trình duyệt này chưa hỗ trợ xuất video. Hãy dùng Chrome hoặc Edge bản mới.", true); return; }
+  if ($("music").value !== "off" && !track) { say(xm, "Âm thanh chưa tạo xong, đợi vài giây rồi bấm lại.", true); return; }
+  exporting = true; cancelFlag = false; playing = false; stopAudio(); $("play").textContent = "Phát";
+  ENC_BTNS.forEach(id => $(id).disabled = true); $("xcancel").style.display = ""; $("xprog").value = 0; $("xprog").style.display = "block";
+  const FPS = 30, t0 = performance.now(), N = Math.ceil(S.total * FPS);
+  let ph0 = t0;
+  const prog = (f, label, pf) => {
+    const k = pf ?? f, el = (performance.now() - ph0) / 1000, left = k > .02 ? el * (1 - k) / k : null;
+    $("xprog").value = f * 1000;
+    say(xm, label + ": " + Math.min(99, Math.floor(f * 100)) + "% · " + (left === null ? "đang tính thời gian còn lại…" : "còn khoảng " + mmss(left)));
+  };
+  const chk = () => { if (cancelFlag) throw new Error("__cancel"); };
+  let venc = null, aenc = null;
+  try {
+    let A = null, warn = "";
+    if (track) {
+      let pick = null;
+      for (const [kind, codec] of [["aac", "mp4a.40.2"], ["opus", "opus"]]) { try { const c = { codec, sampleRate: track.sampleRate, numberOfChannels: 2, bitrate: 192000 }; if ((await AudioEncoder.isConfigSupported(c)).supported) { pick = { kind, c }; break; } } catch (e) {} }
+      if (!pick) warn = " (trình duyệt không mã hoá được âm thanh nên video này không có tiếng)";
+      else {
+        const ach = [], out = { kind: pick.kind, ch: 2, sr: track.sampleRate, timescale: pick.kind === "aac" ? track.sampleRate : 48000, preSkip: 312, desc: null, chunks: ach };
+        let aerr = null;
+        aenc = new AudioEncoder({ output: (ch, meta) => {
+          const d = new Uint8Array(ch.byteLength); ch.copyTo(d);
+          const nn = ch.duration ? Math.round(ch.duration * out.timescale / 1e6) : 1024; ach.push({ d, n: nn });
+          if (meta && meta.decoderConfig && meta.decoderConfig.description && !out.desc) {
+            out.desc = toU8(meta.decoderConfig.description);
+            if (pick.kind === "opus" && out.desc.length >= 12 && String.fromCharCode(...out.desc.slice(0, 8)) === "OpusHead") out.preSkip = out.desc[10] | (out.desc[11] << 8);
+          }
+        }, error: e => { aerr = e; } });
+        aenc.configure(pick.c);
+        const vol = $("vol").value / 100, Lc = track.getChannelData(0), Rc = track.getChannelData(1), BL = 4096, nS = track.length;
+        for (let off = 0; off < nS; off += BL) {
+          chk(); if (aerr) throw aerr;
+          const len = Math.min(BL, nS - off), data = new Float32Array(len * 2);
+          for (let i = 0; i < len; i++) { data[i] = Lc[off + i] * vol; data[len + i] = Rc[off + i] * vol; }
+          const ad = new AudioData({ format: "f32-planar", sampleRate: track.sampleRate, numberOfFrames: len, numberOfChannels: 2, timestamp: Math.round(off / track.sampleRate * 1e6), data });
+          aenc.encode(ad); ad.close();
+          if (aenc.encodeQueueSize > 20) await yieldNow();
+          if ((off / BL) % 40 === 0) { prog(.05 * off / nS, "Đang xử lý âm thanh"); await yieldNow(); }
+        }
+        await aenc.flush(); aenc.close(); aenc = null; if (aerr) throw aerr;
+        if (!out.desc && pick.kind === "aac") out.desc = Uint8Array.of(0x12, 0x10);
+        A = out;
+      }
+    }
+    let vp = null;
+    for (const codec of ["avc1.640028", "avc1.4d0028"]) { const c = { codec, width: W, height: H, bitrate: 8e6, framerate: FPS, avc: { format: "avc" } }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { vp = c; break; } } catch (e) {} }
+    if (!vp) throw new Error("Trình duyệt không mã hoá được video H.264. Hãy dùng Chrome hoặc Edge bản mới.");
+    const vch = []; let vdesc = null, verr = null;
+    venc = new VideoEncoder({ output: (ch, meta) => {
+      const d = new Uint8Array(ch.byteLength); ch.copyTo(d); vch.push({ d, key: ch.type === "key" });
+      if (meta && meta.decoderConfig && meta.decoderConfig.description && !vdesc) vdesc = toU8(meta.decoderConfig.description);
+    }, error: e => { verr = e; } });
+    venc.configure(vp);
+    ph0 = performance.now();
+    for (let i = 0; i < N; i++) {
+      chk(); if (verr) throw verr;
+      draw(Math.min(i / FPS, S.total - .001));
+      const vf = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+      venc.encode(vf, { keyFrame: i % (FPS * 2) === 0 }); vf.close();
+      while (venc.encodeQueueSize > 8) { await new Promise(r => venc.addEventListener("dequeue", r, { once: true })); chk(); if (verr) throw verr; }
+      if (i % 8 === 0) { prog(.05 + .92 * i / N, "Đang dựng video", i / N); await yieldNow(); }
+    }
+    await venc.flush(); venc.close(); venc = null; if (verr) throw verr;
+    if (!vdesc) throw new Error("Không lấy được thông tin mã hoá video.");
+    prog(.98, "Đang đóng gói file"); await yieldNow();
+    const blob = muxMp4({ w: W, h: H, fps: FPS, desc: vdesc, chunks: vch }, A);
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = "ban-can-" + (String(S.cfg.title || "video").replace(/\*/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "video") + (PORT ? "-9x16" : "") + ".mp4"; a.click();
+    say(xm, "Xong sau " + mmss((performance.now() - t0) / 1000) + ". File .mp4 (" + (blob.size / 1048576).toFixed(0) + " MB, dài " + mmss(S.total) + ") đã được tải về máy." + warn);
+  } catch (e) {
+    say(xm, e.message === "__cancel" ? "Đã huỷ xuất video." : "Xuất video bị lỗi: " + (e.message || e), e.message !== "__cancel");
+  } finally {
+    try { if (venc && venc.state !== "closed") venc.close(); } catch (e) {} try { if (aenc && aenc.state !== "closed") aenc.close(); } catch (e) {}
+    exporting = false; ENC_BTNS.forEach(id => $(id).disabled = false); $("xcancel").style.display = "none"; $("xprog").style.display = "none"; t = 0; playing = false;
+    requestAnimationFrame(n => { last = n; frame(n); });
+  }
+}
+$("export").onclick = exportVideo;
+$("xcancel").onclick = () => { cancelFlag = true; };
+
+// ===================== start =====================
+(async () => {
+  applyFormat();
+  try { await loadMap(); setupMap(); say($("msg"), "Bản đồ sẵn sàng. Bấm “Nạp mẫu” để xem thử."); $("code").value = JSON.stringify(SAMPLE, null, 2); run(); }
+  catch (e) { say($("msg"), e.message, true); }
+})();
+</script>
+</body>
+</html>
