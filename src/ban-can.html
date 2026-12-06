@@ -104,6 +104,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="ball.js"></script>
+<script src="population.js"></script>
 <script>
 // ===================== sample =====================
 const SAMPLE = {
@@ -117,24 +118,6 @@ const SAMPLE = {
   question: "Did you find your country? Comment below!",
   watermark: "",
   source: "Data: UN World Population Prospects 2024 (2024 estimates)"
-};
-
-// Built-in data: population 2024 (UN World Population Prospects 2024, rounded). Used when "data": "population".
-const POP = Object.fromEntries(("CN 1419321278|IN 1450935791|ID 283487931|PK 251269164|BD 173562364|JP 123753041|PH 115843670|VN 100987686|IR 91567738|TR 87473805|TH 71668011|MM 54500091|KR 51717590|IQ 46042015|AF 42647492|YE 40583164|UZ 36361859|MY 35557673|SA 33962757|NP 29651054|KP 26498823|SY 24672760|TW 23213962|LK 23103565|KZ 20592571|KH 17638801|JO 11552876|AE 11027129|TJ 10590927|AZ 10336577|IL 9387021|LA 7769819|TM 7494498|KG 7186009|SG 5832387|LB 5805962|PS 5495443|OM 5281538|KW 4934507|GE 3807670|MN 3475540|QA 3048423|AM 2973840|BH 1607049|TL 1400638|CY 1358282|BT 791524|MV 527799|BN 462721|" +
-  "RU 144820423|DE 84552242|GB 69138192|FR 66548530|IT 59342867|ES 47910526|PL 38539201|UA 37860221|RO 19015088|NL 18228742|BE 11738763|CZ 10735859|SE 10606999|PT 10425292|GR 10047817|HU 9676135|AT 9120813|BY 9056696|CH 8921981|BG 6757689|RS 6736216|DK 5977412|FI 5617310|NO 5576660|SK 5506760|IE 5255017|HR 3875325|BA 3164253|MD 3034961|LT 2859110|AL 2791765|SI 2118697|LV 1871871|MK 1823009|XK 1600000|EE 1360546|LU 673036|ME 638479|MT 539607|IS 393396|AD 81938|LI 39870|MC 38631|SM 33581|" +
-  "NG 232679478|ET 132059767|EG 116538258|CD 109276265|TZ 68560157|ZA 64007187|KE 56432944|SD 50448963|UG 50015092|DZ 46814308|MA 38081173|AO 37885849|MZ 34631766|GH 34427414|MG 31964956|CI 31934230|CM 29123744|NE 27032412|ML 24478595|BF 23548781|MW 21655286|ZM 21314956|TD 20299123|SO 19009151|SN 18501984|ZW 16634373|GN 14754785|BJ 14462724|RW 14256567|BI 14047786|TN 12277109|SS 11943408|TG 9515236|SL 8642022|LY 7381023|CG 6332961|LR 5612817|CF 5330690|MR 5169395|ER 3535603|NA 3030131|GM 2759988|GA 2538952|BW 2521139|LS 2337423|GW 2201352|GQ 1892516|MU 1271169|SZ 1242822|DJ 1168722|KM 866628|CV 524877|ST 235536|SC 130418|" +
-  "US 345426571|MX 130861007|CA 39742430|GT 18406359|HT 11772557|DO 11427557|CU 10979783|HN 10825703|NI 6916140|SV 6338193|CR 5129910|PA 4515577|JM 2839175|TT 1507782|BZ 417072|BS 401283|BB 282467|LC 179744|GD 117207|VC 100616|AG 93772|DM 66205|KN 46843|" +
-  "BR 211998573|CO 52886363|AR 45696159|PE 34217848|VE 28405543|CL 19764771|EC 18135478|BO 12413315|PY 6929153|UY 3386588|GY 831087|SR 634431|" +
-  "AU 26713205|PG 10576502|NZ 5213944|FJ 928784|SB 819198|VU 327777|WS 218019|KI 134518|FM 113160|TO 104175|MH 37548|PW 17663|NR 11947|TV 9646").split("|").map(x => { const [c, v] = x.split(" "); return [c, +v]; }));
-// Short display names where the map's name is long
-const SHORT = { US: "USA", GB: "UK", CD: "DR Congo", CG: "Congo", CF: "Central African Rep.", AE: "UAE", KP: "North Korea", KR: "South Korea", DO: "Dominican Rep.", BA: "Bosnia", MK: "North Macedonia", CZ: "Czechia", SS: "South Sudan", GQ: "Eq. Guinea", CI: "Ivory Coast", LA: "Laos", RU: "Russia", IR: "Iran", SY: "Syria", VE: "Venezuela", BO: "Bolivia", TZ: "Tanzania", MD: "Moldova", PS: "Palestine", SB: "Solomon Is.", EH: "W. Sahara" };
-// Countries too small for the world map: [lat, lon, continent, name]. They show as a dot and their ball flies from there.
-const SMALL = {
-  SG: [1.35, 103.82, "Asia", "Singapore"], BH: [26.07, 50.55, "Asia", "Bahrain"], MV: [3.2, 73.22, "Asia", "Maldives"], BN: [4.53, 114.73, "Asia", "Brunei"], CY: [35.13, 33.43, "Asia", "Cyprus"], QA: [25.35, 51.18, "Asia", "Qatar"], PS: [31.9, 35.2, "Asia", "Palestine"], LB: [33.85, 35.86, "Asia", "Lebanon"], TL: [-8.87, 125.73, "Asia", "Timor-Leste"], TW: [23.7, 120.96, "Asia", "Taiwan"], KW: [29.31, 47.48, "Asia", "Kuwait"], BT: [27.51, 90.43, "Asia", "Bhutan"],
-  AD: [42.55, 1.6, "Europe", "Andorra"], MC: [43.74, 7.42, "Europe", "Monaco"], LI: [47.17, 9.56, "Europe", "Liechtenstein"], SM: [43.94, 12.46, "Europe", "San Marino"], MT: [35.94, 14.38, "Europe", "Malta"], LU: [49.82, 6.13, "Europe", "Luxembourg"], XK: [42.6, 20.9, "Europe", "Kosovo"], ME: [42.7, 19.37, "Europe", "Montenegro"],
-  MU: [-20.35, 57.55, "Africa", "Mauritius"], KM: [-11.88, 43.87, "Africa", "Comoros"], CV: [16.0, -24.0, "Africa", "Cape Verde"], ST: [0.19, 6.61, "Africa", "São Tomé"], SC: [-4.68, 55.49, "Africa", "Seychelles"], GM: [13.44, -15.31, "Africa", "Gambia"], SZ: [-26.52, 31.47, "Africa", "Eswatini"], DJ: [11.83, 42.59, "Africa", "Djibouti"], LS: [-29.61, 28.23, "Africa", "Lesotho"], GQ: [1.65, 10.27, "Africa", "Eq. Guinea"],
-  BB: [13.19, -59.54, "North America", "Barbados"], LC: [13.91, -60.98, "North America", "Saint Lucia"], GD: [12.12, -61.68, "North America", "Grenada"], VC: [13.25, -61.2, "North America", "St Vincent"], AG: [17.06, -61.8, "North America", "Antigua"], DM: [15.41, -61.37, "North America", "Dominica"], KN: [17.36, -62.78, "North America", "St Kitts & Nevis"], BS: [25.03, -77.4, "North America", "Bahamas"], TT: [10.69, -61.22, "North America", "Trinidad & Tobago"], JM: [18.11, -77.3, "North America", "Jamaica"], BZ: [17.19, -88.5, "North America", "Belize"],
-  WS: [-13.76, -172.1, "Oceania", "Samoa"], KI: [1.45, 173.0, "Oceania", "Kiribati"], FM: [6.92, 158.16, "Oceania", "Micronesia"], TO: [-21.18, -175.2, "Oceania", "Tonga"], MH: [7.13, 171.18, "Oceania", "Marshall Is."], PW: [7.51, 134.58, "Oceania", "Palau"], NR: [-0.52, 166.93, "Oceania", "Nauru"], TV: [-8.52, 179.2, "Oceania", "Tuvalu"], FJ: [-17.71, 178.07, "Oceania", "Fiji"], SB: [-9.65, 160.16, "Oceania", "Solomon Is."], VU: [-15.38, 166.96, "Oceania", "Vanuatu"]
 };
 
 // ===================== basics =====================

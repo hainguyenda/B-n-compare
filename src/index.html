@@ -42,6 +42,7 @@
     <div class="row">
       <button id="run">Chạy xem thử</button>
       <button id="sample" class="ghost">Nạp code mẫu</button>
+      <button id="sampleLong" class="ghost">Nạp mẫu video dài: mọi quốc gia</button>
       <span class="msg" style="color:var(--text)">Khung hình:</span>
       <select id="fmt"><option value="land">16:9 · YouTube</option><option value="port">9:16 · YouTube Shorts</option><option value="tiktok">9:16 · TikTok</option></select>
       <span class="msg" style="color:var(--text)">Kiểu hình:</span>
@@ -88,6 +89,10 @@
       <button id="export" disabled>Xuất video 1080p</button>
       <button id="xcancel" class="ghost" style="display:none">Huỷ</button>
       <span id="xmsg" class="msg">Video được dựng thẳng ra file .mp4 ngay trong trình duyệt, không cần quay màn hình. Chỉ cần không đóng tab.</span>
+    </div>
+    <div id="chapBox" style="display:none;margin-top:14px">
+      <div class="row" style="margin-top:0"><button id="chapCopy" class="ghost">Copy chapters</button><span id="chapMsg" class="msg">Mốc thời gian (chapters) cho phần mô tả YouTube: dán nguyên khối này vào mô tả để video có chương và người xem tua tới nước của mình thay vì thoát ra.</span></div>
+      <pre id="chap"></pre>
     </div>
     <progress id="xprog" max="1000" value="0" style="display:none;width:100%;height:16px;margin-top:12px;accent-color:var(--accent)"></progress>
   </div>
@@ -141,6 +146,21 @@
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
 <script>
+const SAMPLE_LONG = { // long 16:9 video: every country, countdown to #1
+  title: "Every Country Ranked by Population",
+  subtitle: "All countries, smallest to biggest (2024)",
+  intro: ["Every country on Earth,", "ranked by population"],
+  data: "population",
+  mode: "map",
+  unit: "people",
+  order: "countdown",
+  secondsPerCountry: 2.2,
+  quiz: true,
+  spotlight: "VN",
+  checkpointText: "Is your country still in?",
+  source: "Data: UN World Population Prospects 2024 (2024 estimates)",
+  outro: { big: "Did you find your country?", text: "Tell us in the comments where it ranked.", cta: "Which ranking should we do next?", highlight: ["IN", "CN"] }
+};
 const SAMPLE = {
   title: "The 10 Most Populated Countries",
   mode: "stack",
@@ -1184,7 +1204,16 @@ function loadFlag(code) {
   im.onerror = () => { if (++k < srcs.length) im.src = srcs[k]; };
   im.src = srcs[0];
 }
+function popCountries(cfg) { // "data": "population": every country (optionally one region, or the top N) from population.js
+  if (typeof POP === "undefined") throw new Error("Chưa tải được bảng dân số (population.js). Tải lại trang.");
+  const rs = cfg.region ? [].concat(cfg.region).map(r => String(r).toLowerCase()) : null;
+  let list = Object.keys(POP).filter(k => BY[k] && (!rs || rs.includes(String(BY[k].f.properties.CONTINENT || "").toLowerCase()))).map(k => ({ code: k, value: POP[k], name: SHORT[k] }));
+  list.sort((a, b) => b.value - a.value); if (+cfg.top > 0) list = list.slice(0, +cfg.top);
+  return list;
+}
 function build(cfg) {
+  if (cfg && cfg.data === "population" && !Array.isArray(cfg.countries)) cfg = Object.assign({}, cfg, { countries: popCountries(cfg) });
+  else if (cfg && cfg.data && cfg.data !== "population") throw new Error('"data" chỉ nhận "population". Với số liệu khác, hãy liệt kê các nước trong "countries".');
   if (!cfg || !Array.isArray(cfg.countries) || !cfg.countries.length) throw new Error('Code thiếu danh sách "countries".');
   const bad = [];
   let items = cfg.countries.map(c => {
@@ -1344,9 +1373,75 @@ function extras(t) {
   }
   ctx.restore();
 }
+// ---------- long videos: progress bar "#147 → #1" and checkpoint cards (TOP 100 / TOP 50 / TOP 10) ----------
+const MILES = [100, 50, 20, 10];
+function longOn() { return S.items.length >= 30 && S.order === "countdown"; }
+function drawProgress(t) {
+  if (!longOn() || S.cfg.progress === false) return;
+  const ci = ciAt(t), n = S.items.length; if (ci < 0 || ci >= n) return;
+  const it = S.items[ci], k = (ci + clamp((t - S.intro - S.st[ci]) / S.dur[ci])) / n, bh = PORT ? 10 : 8;
+  ctx.save(); ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+  ctx.fillStyle = "rgba(255,255,255,.14)"; ctx.fillRect(0, 0, W, bh);
+  const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, S.accent); g.addColorStop(1, "#FFE033");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W * k, bh);
+  const txt = "#" + it.rank + " → #1", fs = PORT ? 30 : 22; font(fs, 800); const w = ctx.measureText(txt).width + fs * 1.2, h = fs * 1.5, x = W - w - (PORT ? 30 : 24), y = bh + 8;
+  ctx.fillStyle = "rgba(6,10,24,.78)"; ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, x + w / 2, y + h / 2 + 1);
+  ctx.restore();
+}
+function checkpointsOf() { // [{ i, m }]: the item that opens each milestone band
+  if (!longOn() || S.cfg.checkpoints === false) return [];
+  const n = S.items.length;
+  return MILES.filter(m => m < n - 5).map(m => ({ m, i: S.items.findIndex(x => x.rank === m) })).filter(c => c.i > 0);
+}
+function drawCheckpoint(t) {
+  const cps = S.cps || (S.cps = checkpointsOf());
+  cps.forEach(c => {
+    const t0 = S.intro + S.st[c.i], a = t - t0, D = 2.4; if (a < 0 || a > D) return;
+    const al = Math.min(eout(clamp(a / .25)), 1 - seg(a, D - .35, D)), sc = .85 + .15 * back(clamp(a / .35));
+    const big = "TOP " + c.m, sub = c.m === 10 ? (S.cfg.top10Text || "The final 10. Who is #1?") : (S.cfg.checkpointText || "Is your country still in?");
+    const cx = PORT ? W / 2 : (L.map[0][0] + L.map[1][0]) / 2, cy = PORT ? H * .3 : H * .36, bw = PORT ? 760 : 680, bh = PORT ? 250 : 210;
+    ctx.save(); ctx.globalAlpha = al; ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.shadowBlur = 0;
+    ctx.fillStyle = "rgba(6,10,24,.9)"; ctx.strokeStyle = S.accent; ctx.lineWidth = 5; ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 28); ctx.fill(); ctx.stroke();
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#FFE033"; fit(big, PORT ? 110 : 96, 900, bw - 60); ctx.fillText(big, 0, -bh * .13);
+    ctx.fillStyle = "#fff"; fit(sub, PORT ? 40 : 34, 700, bw - 60); ctx.fillText(sub, 0, bh * .28);
+    ctx.restore();
+  });
+}
+// ---------- YouTube chapters (description timestamps) ----------
+function chapterBand(r) { return r === 1 ? 0 : r <= 10 ? 1 : r <= 20 ? 2 : r <= 50 ? 3 : r <= 100 ? 4 : 5; }
+function chaptersText() {
+  if (!S || S.showdown) return "";
+  const ch = [{ t: 0, label: "Intro" }]; let cur = null;
+  S.items.forEach((x, i) => {
+    const b = chapterBand(x.rank);
+    if (!cur || cur.b !== b) { cur = { b, t: S.intro + S.st[i], lo: x.rank, hi: x.rank }; ch.push(cur); }
+    cur.lo = Math.min(cur.lo, x.rank); cur.hi = Math.max(cur.hi, x.rank);
+  });
+  const range = c => c.lo === c.hi ? "#" + c.lo : S.order === "countdown" ? "#" + c.hi + " – #" + c.lo : "#" + c.lo + " – #" + c.hi;
+  ch.forEach(c => { if (c.b !== undefined) c.label = c.b === 0 ? "#1" : c.b === 1 && c.hi === 10 ? "Top 10" : range(c); });
+  if (S.e0 - (S.intro + S.itemsT) > 1) ch.push({ t: S.intro + S.itemsT, label: "Final ranking" });
+  if (S.end) ch.push({ t: S.e0, label: "Thanks for watching" });
+  // YouTube: first chapter at 0:00, at least 3, each at least 10 s long
+  if (ch.length > 1 && ch[1].t < 10) { ch.shift(); ch[0].t = 0; }
+  const out = [];
+  ch.forEach(c => {
+    const p = out[out.length - 1];
+    if (!p || c.t - p.t >= 10) { out.push(Object.assign({}, c)); return; }
+    if (p.lo !== undefined && c.lo !== undefined && c.b !== 0 && p.b !== 0) { p.lo = Math.min(p.lo, c.lo); p.hi = Math.max(p.hi, c.hi); p.label = range(p); }
+    else p.label += " & " + (c.label === "Final ranking" ? "final ranking" : c.label);
+  });
+  while (out.length > 1 && S.total - out[out.length - 1].t < 10) { const z = out.pop(); out[out.length - 1].label += " & " + z.label.toLowerCase(); }
+  if (out.length < 3) return "";
+  return out.map(c => mmss(c.t) + " " + c.label).join("\n");
+}
+function showChapters() {
+  const txt = chaptersText(); $("chapBox").style.display = txt ? "" : "none"; $("chap").textContent = txt;
+}
 function overlays(t) {
   const { cfg, intro, total } = S;
   extras(t);
+  drawCheckpoint(t); drawProgress(t);
   // intro card (the quiz takes its place when there is one)
   if (t < intro && hookOn()) {
     drawHookText(t);
@@ -1648,10 +1743,13 @@ function run() {
     build(j); t = 0; playing = true; $("play").textContent = "Tạm dừng"; stopAudio(); renderTrack();
     ["play", "seek", "export"].forEach(id => $(id).disabled = false);
     say($("msg"), S.bad.length ? "Đã chạy, nhưng không nhận ra mã nước: " + S.bad.join(", ") : "Đã chạy: " + S.items.length + " nước, dài " + mmss(S.total) + ".", S.bad.length);
+    showChapters();
   } catch (e) { say($("msg"), e instanceof SyntaxError ? "Code chưa đúng định dạng JSON: " + e.message : e.message, true); }
 }
 $("run").onclick = () => { ac().resume(); run(); };
 $("sample").onclick = () => { $("code").value = JSON.stringify(SAMPLE, null, 2); if (P) run(); };
+$("sampleLong").onclick = () => { if (exporting) return; $("fmt").value = "land"; applyFormat(); if (GJ) setup(GJ); $("code").value = JSON.stringify(SAMPLE_LONG, null, 2); if (P) run(); };
+$("chapCopy").onclick = async () => { try { await navigator.clipboard.writeText($("chap").textContent); say($("chapMsg"), "Đã copy. Dán vào mô tả video trên YouTube."); } catch (e) { say($("chapMsg"), "Không copy tự động được: bôi đen khối chữ bên dưới rồi copy.", true); } };
 $("play").onclick = () => { if (!S || exporting) return; ac().resume(); if (t >= S.total) t = 0; playing = !playing; $("play").textContent = playing ? "Tạm dừng" : "Phát"; if (playing) startAudio(); else stopAudio(); };
 $("seek").onpointerdown = () => { dragging = true; };
 const endDrag = () => { dragging = false; $("seek").blur(); };
@@ -1833,6 +1931,7 @@ requestAnimationFrame(frame);
 })();
 </script>
 <script src="ball.js"></script>
+<script src="population.js"></script>
 <script src="showdown.js"></script>
 <script src="feast.js"></script>
 </body>
