@@ -325,6 +325,7 @@ function pillTag(txt, x, y, size, border, a) {
 }
 // countryball without its ground shadow (balls are stacked, a shadow on the ball below looks dirty)
 function ball(o) {
+  if (!(o.radius > .5)) return; // a ball that has not appeared yet (or has shrunk to nothing)
   let n = 0; const real = ctx;
   const proxy = new Proxy(real, { get(obj, k) { if (k === "fill") return (...a) => { if (n++ === 0) return; obj.fill(...a); }; const v = obj[k]; return typeof v === "function" ? v.bind(obj) : v; }, set(obj, k, v) { obj[k] = v; return true; } });
   CountryballEngine.drawCountryball(proxy, o);
