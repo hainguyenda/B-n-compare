@@ -261,7 +261,7 @@ function build(cfg) {
 
   // packing inside the glass globe
   const P = L.pot, vmaxG = Math.max(...items.map(x => x.value));
-  const circ = items.map(it => ({ r: Math.max(.16, Math.sqrt(it.value / vmaxG)), it }));
+  const circ = items.map(it => ({ r: Math.max(.3, Math.sqrt(it.value / vmaxG)), it }));
   d3.packSiblings(circ); const enc = d3.packEnclose(circ), ks = P.r * .82 / enc.r;
   const drop = P.r * .9 - enc.r * ks; // the pile rests at the bottom of the globe
   circ.forEach(c => { c.it.px = P.x + (c.x - enc.x) * ks; c.it.py = P.y + drop + (c.y - enc.y) * ks; c.it.pr = c.r * ks; });
@@ -493,7 +493,7 @@ function drawMega(tt) {
   ball({ x: p.x, groundY: p.groundY - (S.megaR - r), radius: r, flagImg: megaImg(), fallbackColor: S.color, emotion: megaEmotion(tt), hasCrown: crown, dropProgress: 1, time: tt, lookDir: tt > S.cmpAt ? 1 : 0 });
   // big name while it sits where the globe was
   const na = Math.min(eout(seg(b, .3, .6)), 1 - seg(tt, S.cmpAt - .2, S.cmpAt + .2));
-  if (na > 0) { ctx.save(); ctx.globalAlpha = na; const y = Math.max(L.map[1][1] + 50, p.groundY - 2 * S.megaR - 60);
+  if (na > 0) { ctx.save(); ctx.globalAlpha = na; const y = PORT ? Math.max(L.map[1][1] + 50, p.groundY - 2 * S.megaR - 60) : Math.max(150, p.groundY - 2 * S.megaR - 50);
     outlined(S.name, p.x, y, PORT ? 76 : 60, "#FFD43B", W * (PORT ? .9 : .45)); ctx.restore(); }
 }
 function drawRivals(tt, Zm) {
