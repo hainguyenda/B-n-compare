@@ -35,7 +35,7 @@
   <h1>Bản Đồ Studio</h1>
   <p class="sub">Dán code → xem thử → xuất video bản đồ thế giới. Bản đồ giữ nguyên, nước nào được nhắc thì sáng lên. Chạy ngay trên trình duyệt, không tốn credit.</p>
 
-  <div class="tabs"><button id="tab1" class="tab on">Compare</button><button id="tab2" class="tab">Countryball Showdown</button><button id="tab3" class="tab">Bàn cân</button></div>
+  <div class="tabs"><button id="tab1" class="tab on">Compare</button><button id="tab2" class="tab">Countryball Showdown</button><button id="tab3" class="tab">Bàn cân</button><button id="tab4" class="tab">Gộp bóng</button></div>
   <div class="card t1">
     <h2>1. Dán code</h2>
     <textarea id="code" spellcheck="false"></textarea>
@@ -1819,6 +1819,7 @@ function setTab(n) {
 }
 $("tab1").onclick = () => setTab(1); $("tab2").onclick = () => setTab(2);
 $("tab3").onclick = () => { if (!exporting) location.href = "ban-can.html"; };
+$("tab4").onclick = () => { if (!exporting) location.href = "gop-bong.html"; };
 addEventListener("load", () => { if (location.hash === "#showdown") setTab(2); });
 $("srun").onclick = () => { ac().resume(); runShowdown(); };
 $("ssample").onclick = () => { $("scode").value = JSON.stringify(SD.SAMPLE, null, 2); runShowdown(); };
