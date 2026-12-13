@@ -360,27 +360,37 @@ function ropeShift(tt) {
   return s + strain;
 }
 // distance of each member from the rope centre, for the first n members of a team
-// where each of the first n members stands: one line along the rope, then a few lines just behind it (like a crowd, half hidden),
-// never on top of each other. The whole team shrinks evenly (s) until everyone fits between the centre and the edge.
+// where each of the first n members stands: a line along the rope, then a few lines behind it like a crowd.
+// Each ball behind is raised just enough that its neighbours cover it only a little (at least ~70% stays visible).
+// If a team does not fit between the centre and the screen edge, the whole team shrinks evenly (s).
+// Placement is greedy, so for one size s the first n balls never move when ball n+1 arrives: we keep one packing per size.
 const LAYC = new Map();
+function packTeam(T, s) {
+  const its = T.its, x0 = L.D0 - its[0].r * .55, Wav = W / 2 - 14 - x0 - MAXS() * .5, Hav = Math.min(L.floorY - 12 - (L.map[1][1] + (PORT ? 92 : 70)), Math.max(its[0].r * 2 * s + 10, PORT ? 300 : 210));
+  const P = []; let cx = 0, row = 0, prevR = 0;
+  for (const it of its) {
+    if (!(it.t0 < Infinity)) break;
+    const r = it.r * s;
+    let x = P.length && row === P[P.length - 1].row ? cx + Math.max(r, prevR * .2) : r;
+    if (x + r > Wav) { row++; x = r + (row % 2 ? r : 0); }
+    let y = 0;
+    while (y + 2 * r <= Hav && P.some(q => Math.hypot(x - q.cx, y + r - q.cy) < (q.row === row ? 1.02 : .92) * (r + q.r))) y += Math.max(2, r * .08);
+    if (y + 2 * r > Hav) break;
+    P.push({ x: x0 + x, y, s, row: y > 0 ? 1 : 0, cx: x, cy: y + r, r, rr: row });
+    cx = x + r * 1.02; prevR = r;
+    P[P.length - 1].row = row;
+  }
+  return P;
+}
 function layout(T, n) {
   if (n <= 0) return [];
-  const key = T.side + n; if (LAYC.has(key)) return LAYC.get(key);
-  const its = T.its.slice(0, n), x0 = L.D0 - its[0].r * .55, Wav = W / 2 - 14 - x0 - MAXS() * .5, ROWS = 5;
-  const pack = s => {
-    const P = []; let cx = 0, row = 0, ry = 0, rowMax = 0;
-    for (const it of its) {
-      const sc = s * Math.pow(.9, row), r = it.r * sc, d = 2 * r;
-      if (cx > 0 && cx + d > Wav) { if (++row >= ROWS) return { P, ok: false }; ry += rowMax * .62; rowMax = 0; cx = row % 2 ? d * .5 : 0; }
-      const sc2 = s * Math.pow(.9, row), r2 = it.r * sc2;
-      P.push({ x: x0 + cx + r2, y: ry, s: sc2, row }); cx += 2 * r2 * 1.04; rowMax = Math.max(rowMax, 2 * r2);
-    }
-    return { P, ok: true };
-  };
-  let best;
-  const full = pack(1); if (full.ok) best = full.P;
-  else { let lo = .05, hi = 1; best = pack(lo).P; for (let k = 0; k < 20; k++) { const m = (lo + hi) / 2, r = pack(m); if (r.ok) { lo = m; best = r.P; } else hi = m; } }
-  LAYC.set(key, best); return best;
+  let lv = LAYC.get(T.side); if (!lv) LAYC.set(T.side, lv = []);
+  for (let i = 0; ; i++) {
+    if (!lv[i]) { const s = Math.pow(.95, i); lv[i] = s < .05 ? null : packTeam(T, s); }
+    const P = lv[i];
+    if (!P) return T.its.slice(0, n).map((it, k) => ({ x: L.D0 + k * 4, y: 0, s: .05, row: 0 }));
+    if (P.length >= n) return P.slice(0, n).map(q => ({ x: q.x, y: q.y, s: q.s, row: q.rr ? 1 : 0 }));
+  }
 }
 function rowAt(T, tt) {
   const out = T.its.filter(it => tt >= it.t0), n = out.length; if (!n) return [];
