@@ -193,7 +193,10 @@ function loadFlag(code) {
 
 // ===================== build the timeline =====================
 function parseCode(txt) {
-  const s = txt.trim(); if (!s) throw new Error("Chưa có code.");
+  let s = txt.trim(); if (!s) throw new Error("Chưa có code.");
+  // pasted from a doc or chat: curly quotes, ``` fences or stray text such as "100%" around the code
+  s = s.replace(/[\u201C\u201D\u201E\u2033]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/```[a-z]*/gi, "");
+  const i0 = s.indexOf("{"), i1 = s.lastIndexOf("}"); if (i0 >= 0 && i1 > i0) s = s.slice(i0, i1 + 1);
   try { return JSON.parse(s); } catch (e) {}
   try { return Function('"use strict"; return (' + s.replace(/^\s*(const|let|var)\s+\w+\s*=\s*/, "").replace(/;\s*$/, "") + ");")(); }
   catch (e) { throw new Error("Code bị lỗi cú pháp: " + e.message); }
