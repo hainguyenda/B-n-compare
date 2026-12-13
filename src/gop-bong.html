@@ -63,7 +63,7 @@
     </div>
     <div class="row">
       <span class="msg" style="color:var(--text)">Nhạc nền:</span>
-      <select id="music"><option value="lib">Nhạc có sẵn + hiệu ứng</option><option value="gen">Nhạc tự tạo + hiệu ứng</option><option value="file">Dùng file nhạc của bạn (+ hiệu ứng)</option><option value="sfx">Chỉ hiệu ứng</option><option value="off">Tắt tiếng</option></select>
+      <select id="music"><option value="lib">Nhạc có sẵn (như clip mẫu)</option><option value="libfx">Nhạc có sẵn + hiệu ứng</option><option value="gen">Nhạc tự tạo + hiệu ứng</option><option value="file">Dùng file nhạc của bạn (+ hiệu ứng)</option><option value="sfx">Chỉ hiệu ứng</option><option value="off">Tắt tiếng</option></select>
       <input id="mfile" type="file" accept="audio/*" style="display:none">
       <span class="msg">Âm lượng</span><input id="vol" type="range" min="0" max="100" value="70" style="flex:0 1 160px">
       <span id="amsg" class="msg"></span>
@@ -647,13 +647,13 @@ async function renderTrack() {
   const id = ++renderId, mode = $("music").value; track = null; stopAudio();
   if (!S || mode === "off" || !window.OfflineAudioContext) { say($("amsg"), mode === "off" ? "" : "Trình duyệt không hỗ trợ âm thanh."); return; }
   if (mode === "file" && !userBuf) { say($("amsg"), "Chọn một file nhạc (mp3, wav…)."); return; }
-  if (mode === "lib" && !libBuf) { say($("amsg"), "Đang tải nhạc…"); try { AC = AC || new AudioContext(); libBuf = await AC.decodeAudioData(await (await fetch("nhac.mp3")).arrayBuffer()); } catch (e) { say($("amsg"), "Không tải được nhạc có sẵn, hãy chọn nhạc khác.", true); return; } if (id !== renderId) return; }
+  if ((mode === "lib" || mode === "libfx") && !libBuf) { say($("amsg"), "Đang tải nhạc…"); try { AC = AC || new AudioContext(); libBuf = await AC.decodeAudioData(await (await fetch("nhac.mp3")).arrayBuffer()); } catch (e) { say($("amsg"), "Không tải được nhạc có sẵn, hãy chọn nhạc khác.", true); return; } if (id !== renderId) return; }
   say($("amsg"), "Đang tạo âm thanh…");
   const sr = 44100, D = S.total, oc = new OfflineAudioContext(2, Math.ceil(D * sr), sr), out = oc.createGain(); out.connect(oc.destination);
   if (mode === "gen") synthMusic(oc, out, D);
-  if (mode === "file" || mode === "lib") { const s = oc.createBufferSource(), g = oc.createGain(); s.buffer = mode === "lib" ? libBuf : userBuf; s.loop = true; g.gain.value = .8; s.connect(g).connect(out); s.start(0);
-    if (D > 2) { g.gain.setValueAtTime(.8, D - 1.5); g.gain.linearRampToValueAtTime(0, D); } }
-  scheduleSfx(oc, out);
+  if (mode === "file" || mode === "lib" || mode === "libfx") { const s = oc.createBufferSource(), g = oc.createGain(); s.buffer = mode === "file" ? userBuf : libBuf; s.loop = true; g.gain.value = mode === "lib" ? 1 : .8; s.connect(g).connect(out); s.start(0);
+    if (D > 2) { g.gain.setValueAtTime(g.gain.value, D - 1.5); g.gain.linearRampToValueAtTime(0, D); } }
+  if (mode !== "lib") scheduleSfx(oc, out);
   const buf = await oc.startRendering();
   if (id !== renderId) return;
   track = buf; say($("amsg"), "Âm thanh sẵn sàng.");
