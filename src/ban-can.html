@@ -49,6 +49,7 @@
       <button id="sample" class="ghost">Nạp mẫu: Châu Á vs Phần còn lại</button>
       <span class="msg" style="color:var(--text)">Khung hình:</span>
       <select id="fmt"><option value="port">9:16 · Shorts / TikTok</option><option value="land">16:9 · YouTube</option></select>
+      <label style="display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="drama" checked> Kịch tính</label>
       <span id="msg" class="msg">Đang tải bản đồ…</span>
     </div>
   </div>
@@ -94,6 +95,7 @@
       <tr><td>intro, suspense</td><td><b>intro</b>: số giây đứng yên ở đầu cho người xem đọc câu hỏi (mặc định 1.6). <b>suspense</b>: số giây dừng trước quả cuối cùng (mặc định 0.7, 0 để tắt).</td></tr>
       <tr><td>unit, prefix, suffix</td><td>Đơn vị dưới con số trên thẻ điểm (people, km²…) và ký hiệu trước/sau con số ($, %…).</td></tr>
       <tr><td>outro</td><td>Cảnh kết: <b>big</b> (mặc định "&lt;phe thắng&gt; WINS!"), <b>text</b> (mặc định so sánh hai con số), <b>seconds</b> (mặc định 4).</td></tr>
+      <tr><td>drama</td><td>Mặc định bật. Biểu cảm, thông báo đổi bên dẫn trước, chênh lệch ≤ 5% và lượt cuối. Nhịp trầm đi cùng chế độ có hiệu ứng âm thanh. Tắt ô Kịch tính hoặc ghi <code>"drama": false</code> để giữ bản cũ. Không đổi điểm hay thời lượng.</td></tr>
       <tr><td>question</td><td>Câu hỏi hiện ở cuối video để kéo comment, ví dụ "Did you expect that?".</td></tr>
       <tr><td>watermark</td><td>Tên kênh, hiện trong nhãn vàng dưới hai thẻ điểm. Để trống thì không hiện.</td></tr>
       <tr><td>source</td><td>Dòng ghi nguồn số liệu ở dưới cùng.</td></tr>
@@ -104,6 +106,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="ball.js"></script>
+<script src="kai-drama.js"></script>
 <script>
 // ===================== sample =====================
 const SAMPLE = {
@@ -439,7 +442,8 @@ function drawScale(G, ang) {
   ctx.beginPath(); ctx.arc(P.x, P.y, 9, 0, 7); ctx.fillStyle = "#141a33"; ctx.fill();
   ctx.restore();
 }
-function emotionOf(it, tt) {
+function emotionOf(it, tt, behind) {
+  if (behind) return "shocked";
   const out = tt >= S.outroAt;
   if (out && S.winner >= 0) { if (it.side !== S.winner) return "shocked"; if (S.big[it.side] === it) return "proud"; }
   if (S.big[it.side] === it) return "determined";
@@ -461,13 +465,16 @@ function drawBallsAndFlights(tt, G) {
     ctx.save(); ctx.globalAlpha = (it.fast ? .55 : .9) * fade; ctx.setLineDash(it.fast ? [6, 9] : [10, 12]); ctx.lineDashOffset = -tt * 60; ctx.lineWidth = it.fast ? 2.5 : 4; ctx.strokeStyle = "#fff"; ctx.lineCap = "round";
     ctx.beginPath(); for (let i = 0; i <= 30; i++) { const q = bez(f.a, f.c, f.b, k * i / 30); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); } ctx.stroke(); ctx.restore();
   });
+  const score = S.effects && tt < S.outroAt ? totalsAt(tt) : null;
   // seated balls (in drop order, so newer ones sit on top)
   S.ev.forEach(it => {
     if (tt < it.t1) return;
     const p = seat(it, G), f = flags[it.code], dt = tt - it.t1;
     const dp = dt < .4 ? .55 + .45 * (dt / .4) : 1;
+    const behind = score && score[it.side] < score[1-it.side] && it.r >= 29;
     const crown = tt >= S.outroAt && S.winner === it.side && S.big[it.side] === it;
-    ball({ x: p.x, groundY: p.y + it.r, radius: it.r, flagImg: f && f.ok ? f.im : null, fallbackColor: S.sides[it.side].color, emotion: emotionOf(it, tt), hasCrown: crown, dropProgress: dp, time: tt + it.idx * .41, lookDir: look(it.side) });
+    ball({ x: p.x, groundY: p.y + it.r, radius: it.r, flagImg: f && f.ok ? f.im : null, fallbackColor: S.sides[it.side].color, emotion: emotionOf(it, tt, behind), hasCrown: crown, dropProgress: dp, time: tt + it.idx * .41, lookDir: look(it.side) });
+    if (behind && dt>.35) KaiDrama.sweat(p.x,p.y,it.r,it.side ? 1 : -1,tt);
   });
   // flying balls on top
   S.ev.forEach(it => {
@@ -543,7 +550,7 @@ function draw(tt) {
   drawScale(G, ang);
   drawBallsAndFlights(tt, G);
   drawCards(tt);
-  drawTitle(S.cfg.title || "", L.title.x, L.title.y, L.title.s, L.title.w, tt / .45);
+  KaiDrama.title(tt, totalsAt(tt));
   if (S.cfg.source) { ctx.save(); font(PORT ? 19 : 16, 600); ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,255,255,.75)"; fit(S.cfg.source, PORT ? 19 : 16, 600, W - 80); ctx.fillText(S.cfg.source, W / 2, L.src.y); ctx.restore(); }
   drawOutro(tt);
   ctx.restore();
@@ -580,6 +587,7 @@ function thud(oc, out, t0, g) {
   e.gain.setValueAtTime(g, t0); e.gain.exponentialRampToValueAtTime(.0001, t0 + .5); o.connect(e).connect(out); o.start(t0); o.stop(t0 + .55);
 }
 function scheduleSfx(oc, out) {
+  KaiDrama.beats(oc, out);
   const CE = CountryballEngine;
   let lastPop = -1;
   S.ev.forEach(it => {
@@ -637,7 +645,9 @@ function run() {
   try {
     applyFormat();
     const cfg = parseCode($("code").value);
-    S = build(cfg); t = 0; playing = false; stopAudio(); $("play").textContent = "Phát";
+    S = build(cfg);
+    S.effects = $("drama").checked && cfg.drama !== false;
+    S.drama = S.effects ? KaiDrama.plan(S.ev, totalsAt, false) : []; t = 0; playing = false; stopAudio(); $("play").textContent = "Phát";
     ["play", "seek", "export"].forEach(id => $(id).disabled = false);
     say($("msg"), (S.bad.length ? "Lưu ý: không thấy trên bản đồ: " + S.bad.join(", ") + " (nước quá nhỏ hoặc sai mã; bóng vẫn rơi, bay ra từ giữa vùng của phe đó). " : "Đã chạy: ") + S.ev.length + " quả bóng, dài " + mmss(S.total) + ".");
     renderTrack();
@@ -646,6 +656,7 @@ function run() {
 }
 $("run").onclick = run;
 $("sample").onclick = () => { $("code").value = JSON.stringify(SAMPLE, null, 2); run(); };
+$("drama").onchange = () => { if (S) run(); };
 $("fmt").onchange = () => { if (S) run(); };
 $("play").onclick = () => {
   if (!S) return;
@@ -711,7 +722,7 @@ function muxMp4(V, A) {
 
 // ===================== export (WebCodecs) =====================
 const yieldNow = () => new Promise(r => { const mc = new MessageChannel(); mc.port1.onmessage = () => r(); mc.port2.postMessage(0); });
-const ENC_BTNS = ["run", "sample", "play", "seek", "export", "music", "fmt"];
+const ENC_BTNS = ["run", "sample", "play", "seek", "export", "music", "fmt", "drama"];
 async function exportVideo() {
   if (!S || exporting) return;
   const xm = $("xmsg");

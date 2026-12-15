@@ -49,6 +49,7 @@
       <button id="sample" class="ghost">Nạp mẫu: Châu Phi kéo co với Trung Quốc</button>
       <span class="msg" style="color:var(--text)">Khung hình:</span>
       <select id="fmt"><option value="port">9:16 · Shorts / TikTok</option><option value="land">16:9 · YouTube</option></select>
+      <label style="display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="drama" checked> Kịch tính</label>
       <span id="msg" class="msg">Đang tải bản đồ…</span>
     </div>
   </div>
@@ -91,6 +92,7 @@
       <tr><td>rush</td><td>Khi đội thắng còn nước chưa vào, cả đám ùa vào một lượt ở cuối (mặc định bật; <b>false</b> để tắt).</td></tr>
       <tr><td>unit, prefix, suffix</td><td>Đơn vị dưới con số (people, km²…) và ký hiệu trước/sau con số ($, %…).</td></tr>
       <tr><td>outro</td><td>Cảnh kết: <b>big</b> (mặc định "AFRICA WINS!"), <b>text</b> (mặc định "IT TOOK 31 COUNTRIES"), <b>seconds</b> (mặc định 4).</td></tr>
+      <tr><td>drama</td><td>Mặc định bật. Biểu cảm, thông báo đổi bên dẫn trước, chênh lệch ≤ 5% và lượt cuối. Nhịp trầm đi cùng chế độ có hiệu ứng âm thanh. Tắt ô Kịch tính hoặc ghi <code>"drama": false</code> để giữ bản cũ. Không đổi điểm hay thời lượng.</td></tr>
       <tr><td>question, watermark, source</td><td>Câu hỏi kéo comment ở cuối, tên kênh (nhãn vàng), dòng nguồn số liệu.</td></tr>
     </table>
     <pre>Câu lệnh mẫu để nhờ AI viết code: "Viết code JSON cho trang Kéo co của Bản Đồ Studio theo đúng cấu trúc của code mẫu. Chủ đề: [ví dụ: châu Âu kéo co với Ấn Độ về dân số]."</pre>
@@ -99,6 +101,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="ball.js"></script>
+<script src="kai-drama.js"></script>
 <script>
 // ===================== sample =====================
 const SAMPLE = {
@@ -460,6 +463,10 @@ function teamBalls(T, tt, Zm, shift) {
     }
     let lean = T.dir * (.16 + .05 * Math.sin(tt * 9 + i * 1.7)) * (xs[i] && xs[i].row ? .35 : 1), emo = ahead ? "determined" : "shocked";
     if (tt >= S.endAt) { if (won) { lean *= 1 - endK; emo = tt >= S.outroAt ? "proud" : "determined"; } if (lost) { lean = lerp(lean, -T.dir * 1, eio(seg(tt, S.endAt + .45, S.endAt + 1.1))); emo = "shocked"; } }
+    if (S.effects && !flying && !ahead && tt < S.endAt && !xs[i].row) {
+      lean += T.dir * .055 * (1 + Math.sin(tt*11));
+      if (Math.sin(tt*5+i) > .35) emo = "determined";
+    }
     if (flying) lean = 0;
     list.push({ it, i, x, gy, r, lean, emo, flying, row: xs[i] ? xs[i].row : 0 });
   });
@@ -475,6 +482,8 @@ function drawTeams(tt, Zm) {
     ctx.save(); ctx.translate(b.x, b.gy); ctx.rotate(b.lean);
     const crown = S.winner && tt >= S.outroAt && b.it.side === S.winner.side && b.i === 0;
     ball({ x: 0, groundY: 0, radius: b.r, flagImg: fl(b.it.code), fallbackColor: S[b.it.side === "L" ? "A" : "B"].color, emotion: b.emo, hasCrown: crown, dropProgress: 1, time: tt + b.i * .41, lookDir: b.it.side === "L" ? 1 : -1 });
+    if (S.effects && !b.flying && !b.row && b.i<3 && b.emo==="shocked" && tt<S.endAt)
+      KaiDrama.sweat(0,-b.r,b.r,b.it.side==="L" ? -1 : 1,tt);
     ctx.restore();
   };
   // back to front: the far end of each row first
@@ -555,7 +564,7 @@ function draw(tt) {
   drawTeams(tt, Zm);
   drawCards(tt);
   drawTags(tt);
-  drawTitle(S.cfg.title || "", L.title.x, L.title.y, L.title.s, L.title.w, tt / .45);
+  KaiDrama.title(tt, [sumAt(S.A,tt),sumAt(S.B,tt)]);
   if (S.cfg.source) { ctx.save(); font(PORT ? 19 : 16, 600); ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,255,255,.75)"; fit(S.cfg.source, PORT ? 19 : 16, 600, W - 80); ctx.fillText(S.cfg.source, W / 2, L.src.y); ctx.restore(); }
   drawOutro(tt);
   ctx.restore();
@@ -592,6 +601,7 @@ function thud(oc, out, t0, g) {
   e.gain.setValueAtTime(g, t0); e.gain.exponentialRampToValueAtTime(.0001, t0 + .5); o.connect(e).connect(out); o.start(t0); o.stop(t0 + .55);
 }
 function scheduleSfx(oc, out) {
+  KaiDrama.beats(oc, out);
   const CE = CountryballEngine;
   S.joined.forEach(it => CE.scheduleCartoonSfxOffline(oc, out, it.t1, "pop", it.rush ? .2 : .5));
   if (S.winner) { CE.scheduleCartoonSfxOffline(oc, out, S.endAt + .1, "boing", .55); thud(oc, out, S.endAt + .9, .9); CE.scheduleCartoonSfxOffline(oc, out, S.endAt + .85, "gasp_drop", .5); CE.scheduleCartoonSfxOffline(oc, out, S.outroAt, "victory_chime", .6); }
@@ -643,7 +653,9 @@ function run() {
   try {
     applyFormat();
     const cfg = parseCode($("code").value);
-    S = build(cfg); t = 0; playing = false; stopAudio(); $("play").textContent = "Phát";
+    S = build(cfg);
+    S.effects = $("drama").checked && cfg.drama !== false;
+    S.drama = S.effects ? KaiDrama.plan(S.joined, time => [sumAt(S.A,time), sumAt(S.B,time)], true, S.endAt) : []; t = 0; playing = false; stopAudio(); $("play").textContent = "Phát";
     ["play", "seek", "export"].forEach(id => $(id).disabled = false);
     say($("msg"), (S.bad.length ? "Lưu ý: không thấy trên bản đồ: " + S.bad.join(", ") + " (nước quá nhỏ hoặc sai mã). " : "Đã chạy: ") + S.A.name + " (" + S.A.its.length + " nước) kéo co với " + S.B.name + " (" + S.B.its.length + " nước). " + (S.winner ? S.winner.name + " thắng" + (S.winner.its.length > 1 ? " sau " + S.usedW + " nước" : "") : "Hoà") + ", dài " + mmss(S.total) + ".");
     renderTrack();
@@ -652,6 +664,7 @@ function run() {
 }
 $("run").onclick = run;
 $("sample").onclick = () => { $("code").value = JSON.stringify(SAMPLE, null, 2); run(); };
+$("drama").onchange = () => { if (S) run(); };
 $("fmt").onchange = () => { if (S) run(); };
 $("play").onclick = () => {
   if (!S) return;
@@ -717,7 +730,7 @@ function muxMp4(V, A) {
 
 // ===================== export (WebCodecs) =====================
 const yieldNow = () => new Promise(r => { const mc = new MessageChannel(); mc.port1.onmessage = () => r(); mc.port2.postMessage(0); });
-const ENC_BTNS = ["run", "sample", "play", "seek", "export", "music", "fmt"];
+const ENC_BTNS = ["run", "sample", "play", "seek", "export", "music", "fmt", "drama"];
 async function exportVideo() {
   if (!S || exporting) return;
   const xm = $("xmsg");
