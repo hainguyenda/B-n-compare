@@ -50,6 +50,15 @@
       <span class="msg" style="color:var(--text)">Khung hình:</span>
       <select id="fmt"><option value="port">9:16 · Shorts / TikTok</option><option value="land">16:9 · YouTube</option></select>
       <label style="display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="drama" checked> Kịch tính</label>
+      <label>Bối cảnh <select id="background">
+        <option value="">Theo JSON · mặc định nền cũ</option><option value="auto">Tự động · nắng → mưa → nắng</option>
+        <option value="stadium">Sân vận động</option><option value="meadow">Đồng cỏ</option><option value="sunset">Hoàng hôn</option>
+        <option value="snow">Núi tuyết</option><option value="space">Vũ trụ</option><option value="neon">Đấu trường neon</option><option value="classic">Nền cũ</option>
+      </select></label>
+      <label>Biểu cảm <select id="expressionStyle">
+        <option value="">Theo JSON · mặc định kịch tính</option><option value="classic">Bình thường</option><option value="funny">Hài hước</option>
+        <option value="dramatic">Kịch tính</option><option value="wild">Cường điệu</option>
+      </select></label>
       <span id="msg" class="msg">Đang tải bản đồ…</span>
     </div>
   </div>
@@ -92,6 +101,8 @@
       <tr><td>rush</td><td>Khi đội thắng còn nước chưa vào, cả đám ùa vào một lượt ở cuối (mặc định bật; <b>false</b> để tắt).</td></tr>
       <tr><td>unit, prefix, suffix</td><td>Đơn vị dưới con số (people, km²…) và ký hiệu trước/sau con số ($, %…).</td></tr>
       <tr><td>outro</td><td>Cảnh kết: <b>big</b> (mặc định "AFRICA WINS!"), <b>text</b> (mặc định "IT TOOK 31 COUNTRIES"), <b>seconds</b> (mặc định 4).</td></tr>
+      <tr><td>background</td><td>classic (nền cũ), stadium, meadow, sunset, snow, space, neon, auto (mưa giữa trận, nắng trở lại lúc kết). Chọn Theo JSON để đọc code. Menu khác ưu tiên hơn JSON.</td></tr>
+      <tr><td>expressionStyle</td><td>classic (bình thường), funny (hài hước), dramatic (kịch tính), wild (cường điệu). Bật ô Kịch tính để dùng biểu cảm nâng cao. Ví dụ thêm <code>"background": "stadium", "expressionStyle": "funny"</code> vào JSON.</td></tr>
       <tr><td>drama</td><td>Mặc định bật. Biểu cảm, thông báo đổi bên dẫn trước, chênh lệch ≤ 5% và lượt cuối. Nhịp trầm đi cùng chế độ có hiệu ứng âm thanh. Tắt ô Kịch tính hoặc ghi <code>"drama": false</code> để giữ bản cũ. Không đổi điểm hay thời lượng.</td></tr>
       <tr><td>question, watermark, source</td><td>Câu hỏi kéo comment ở cuối, tên kênh (nhãn vàng), dòng nguồn số liệu.</td></tr>
     </table>
@@ -102,6 +113,7 @@
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="ball.js"></script>
 <script src="kai-drama.js"></script>
+<script src="kai-art.js"></script>
 <script>
 // ===================== sample =====================
 const SAMPLE = {
@@ -338,6 +350,14 @@ function pillTag(txt, x, y, size, border, a) {
   ctx.fillStyle = "#141a33"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, x, y + 1); ctx.restore();
 }
 function ball(o) {
+  if (S.effects && S.art.style !== 'classic' && o.radius >= 23 && o.side != null) {
+    const [a,b] = S.frameScores;
+    const lead = Math.sign(a-b)*(o.side ? -1 : 1);
+    const close = a>0 && b>0 && Math.abs(a-b)<=.05*Math.max(a,b);
+    const mood = KaiArt.mood(S.art.style,lead,close,S.frameTime>S.outroAt*.75,S.frameTime>=S.outroAt,o.arriving,o.time);
+    o.emotion = ({celebrate:'proud',cry:'shocked',sad:'tired',curious:'happy',worried:'shocked',cool:'proud',laugh:'happy',dizzy:'tired'})[mood] || mood;
+    o.mood = mood; o.decorate = KaiArt.decorate;
+  }
   if (!(o.radius > .5)) return;
   let n = 0; const real = ctx;
   const proxy = new Proxy(real, { get(obj, k) { if (k === "fill") return (...a) => { if (n++ === 0) return; obj.fill(...a); }; const v = obj[k]; return typeof v === "function" ? v.bind(obj) : v; }, set(obj, k, v) { obj[k] = v; return true; } });
@@ -403,7 +423,8 @@ function rowAt(T, tt) {
 }
 
 // ===================== draw =====================
-function drawBackground() {
+function drawBackground(tt) {
+  if (S.art.bg !== 'classic') return KaiArt.scene(ctx,S.art,W,H,L.floorY,tt,S.endAt,S.outroAt);
   const fy = L.floorY, sky = ctx.createLinearGradient(0, 0, 0, fy);
   sky.addColorStop(0, "#7cc4f7"); sky.addColorStop(1, "#d4efff");
   ctx.fillStyle = sky; ctx.fillRect(0, 0, W, fy);
@@ -481,7 +502,7 @@ function drawTeams(tt, Zm) {
   const draw1 = b => {
     ctx.save(); ctx.translate(b.x, b.gy); ctx.rotate(b.lean);
     const crown = S.winner && tt >= S.outroAt && b.it.side === S.winner.side && b.i === 0;
-    ball({ x: 0, groundY: 0, radius: b.r, flagImg: fl(b.it.code), fallbackColor: S[b.it.side === "L" ? "A" : "B"].color, emotion: b.emo, hasCrown: crown, dropProgress: 1, time: tt + b.i * .41, lookDir: b.it.side === "L" ? 1 : -1 });
+    ball({ side: b.it.side==="R", arriving:b.flying, x: 0, groundY: 0, radius: b.r, flagImg: fl(b.it.code), fallbackColor: S[b.it.side === "L" ? "A" : "B"].color, emotion: b.emo, hasCrown: crown, dropProgress: 1, time: tt + b.i * .41, lookDir: b.it.side === "L" ? 1 : -1 });
     if (S.effects && !b.flying && !b.row && b.i<3 && b.emo==="shocked" && tt<S.endAt)
       KaiDrama.sweat(0,-b.r,b.r,b.it.side==="L" ? -1 : 1,tt);
     ctx.restore();
@@ -558,7 +579,8 @@ function drawOutro(tt) {
 function draw(tt) {
   ctx.save(); ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.shadowBlur = 0;
   const Zm = zoomAt(tt);
-  drawBackground();
+  S.frameTime = tt; S.frameScores = [sumAt(S.A,tt),sumAt(S.B,tt)];
+  drawBackground(tt);
   drawMap(tt, Zm);
   drawCentreLine();
   drawTeams(tt, Zm);
@@ -653,7 +675,8 @@ function run() {
   try {
     applyFormat();
     const cfg = parseCode($("code").value);
-    S = build(cfg);
+    const art = KaiArt.choose(cfg);
+    S = build(cfg); S.art = art;
     S.effects = $("drama").checked && cfg.drama !== false;
     S.drama = S.effects ? KaiDrama.plan(S.joined, time => [sumAt(S.A,time), sumAt(S.B,time)], true, S.endAt) : []; t = 0; playing = false; stopAudio(); $("play").textContent = "Phát";
     ["play", "seek", "export"].forEach(id => $(id).disabled = false);
@@ -664,7 +687,7 @@ function run() {
 }
 $("run").onclick = run;
 $("sample").onclick = () => { $("code").value = JSON.stringify(SAMPLE, null, 2); run(); };
-$("drama").onchange = () => { if (S) run(); };
+$("background").onchange = $("expressionStyle").onchange = $("drama").onchange = () => { if (S) run(); };
 $("fmt").onchange = () => { if (S) run(); };
 $("play").onclick = () => {
   if (!S) return;
@@ -730,7 +753,7 @@ function muxMp4(V, A) {
 
 // ===================== export (WebCodecs) =====================
 const yieldNow = () => new Promise(r => { const mc = new MessageChannel(); mc.port1.onmessage = () => r(); mc.port2.postMessage(0); });
-const ENC_BTNS = ["run", "sample", "play", "seek", "export", "music", "fmt", "drama"];
+const ENC_BTNS = ["run", "sample", "play", "seek", "export", "music", "fmt", "drama", "background", "expressionStyle"];
 async function exportVideo() {
   if (!S || exporting) return;
   const xm = $("xmsg");

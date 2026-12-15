@@ -197,6 +197,9 @@ if (isMystery) {
 drawQuestionMark(ctx, 0, cy, radius, time);
 } else {
 drawFace(ctx, 0, cy, radius, emotion, lookDir, outlineW, time);
+if (opts.decorate) {
+  ctx.save(); ctx.translate(0, cy); opts.decorate(ctx, radius, opts.mood, time); ctx.restore();
+}
 }
 if (!isMystery && emotion === 'angry') {
 drawSteamPuffs(ctx, radius, cy, time);
