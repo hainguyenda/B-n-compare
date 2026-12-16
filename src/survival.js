@@ -153,7 +153,7 @@ function frameScene(shake){
  if(L.flow){
   const s=L.sim
   if(s.k!==14)shot(t-s.split+1.27,4.27,s.side*L.layout.half,s.lane==='sea'?163:s.lane==='air'?-117:0,L.layout.deep?.14:.31)
-  if(L.i<3)shot(t-2,23,0,4,.165,2.3)
+  if(L.i<2)shot(t-2,23,0,4,.165,2.3)
  }
  if(L.sim?.failed)shot(t-L.sim.split+1.2,2.8,0,-20,.135)
  if(attempt&&!ruin){
@@ -173,6 +173,7 @@ function frameScene(shake){
   dy=Math.max(zoom*304-51,Math.min(zoom*180,dy))
   if(zoom<.02)dy*=ease(zoom/.02)
  }
+ if(L.layout.air&&L.i>=2){dx*=.38;dy*=.34;zoom*=.32}
  const z=1+zoom
  c.translate(640+shake*sin(t*60),360+shake*cos(t*75))
  c.scale(z,z);c.translate(-640-dx/z,-360-dy/z)
@@ -795,11 +796,11 @@ function reliefPlan(units,begin,stop){
  return moves
 }
 function deployCrew(home){
- if(!attempt?.moves?.length)return L.flow?home.map(p=>({...p})):home
+ if(!attempt?.moves?.length)return home
  const stations=home.map(p=>({...p}))
  for(let row=0;row<3;row++){
   const move=attempt.moves.findLast(m=>m.row===row&&t>=m.start&&t<m.until+.52)
-  if(!move)continue
+  if(!move||row===1&&L.layout.air)continue
   const {side,start,until}=move
   const f=ease((t-start)/.56)*(1-ease((t-until)/.52))
   const group=stations.filter(p=>p.row===row&&onSite(p.i)).sort((a,b)=>side*(b.x-a.x))
@@ -827,7 +828,7 @@ function battle(){
  const sample=ruin?L.sim.split:t
  const sweep=ruin?ease((t-L.sim.split-1.42)/(L.sim.restart-L.sim.split-1.56)):0
  const shove=sweep*750
- const {half}=L.layout,stations=deployCrew(L.layout.stations),fronts=lanes(L),effects=[]
+ const {half}=L.layout,stations=deployCrew(L.layout.stations).map(p=>({...p})),fronts=lanes(L),effects=[]
  if(L.flow&&L.arc?.k===0&&stations.length===1&&attempt){
   const p={...stations[0]},sign=attempt.units.find(u=>u.pack===1)?.side||1
   const z=ease((t-7.73)/1.07)*(1-ease((t-11.14)/1.17))
@@ -847,6 +848,8 @@ function battle(){
    p.y-=12*sin(PI*step)
   }
  }
+ for(const p of stations)if(p.row===1&&!p.inner&&p.job==='scout'&&baseGrade()>=7)p.job='roof'
+ for(const p of stations)if(p.row===0&&p.job==='repair'&&!p.inner&&baseGrade()>=2)p.job='gate'
  const guns=stations.filter(p=>onSite(p.i)&&!p.inner&&['gate','roof','sea'].includes(p.job)).map(p=>({...p,events:[]}))
  const base=half+640
  const building=expansion()
@@ -855,6 +858,16 @@ function battle(){
   const job={land:'gate',air:'roof',sea:'sea'}[lane]
   if(!guns.some(g=>g.side===side&&g.job===job)){
    guns.push({auto:true,job,side,x:640+side*half,y:lane==='sea'?516:lane==='air'?214:374,events:[]})
+  }
+ }
+ const pods=[]
+ if(L.i>=5&&baseGrade()>=6){
+  for(const d of [-1,1]){
+   const x=640+d*(half+31)
+   plate(x-26,274,52,20,steel,4)
+   for(let j=-1;j<=1;j++)box(x+12*j-4,279,8,6,gold)
+   rod(x,277,x-d*34,301,6,steel)
+   pods.push({auto:true,job:'pod',side:d,x,y:257,events:[]})
   }
  }
  const squads=new Map()
@@ -873,12 +886,18 @@ function battle(){
     guns.push(gun)
    }
   }
-  gun.events.push({X,Y,h})
+  const model=kit(L,lane,j,side)
+  if(model===5)gun=pods.find(p=>p.side===side)||gun
+  gun.events.push({X,Y,h,k:model})
   if(minor&&t>=h&&t-h<.075){
    const cx=640+side*(X-640)
    star(cx,Y,10+sin(j+t*18)*4,gold,6);dot(cx,Y,4,white)
   }
-  if(!minor&&t>=h)effects.push([side,X,Y,t-h,lane==='sea'?mint:gold])
+  if(!minor&&t>=h){
+   const k=kit(L,lane,j,side)
+   effects.push([side,X,Y,t-h,kitColors[k]])
+   if(k===5||k===2)burst(640+side*(X-640),Y,t-h,k===5?hot:gold,12,.7)
+  }
  }
  for(let j=L.count-1;j>=0;j--){
   const unit=attempt?.units[j]
@@ -934,7 +953,7 @@ function battle(){
      if(k===10)for(let n=0;n<7;n++)dot(x+20+6*n,y-30+sin(n+t*3)*16,9,'#a8db4d6a')
      if(k===6&&fly&&!(mutation===6&&life>.47)){at(x+41,y+10);c.globalAlpha=.34;zombie(0,0,s,L.i+j,false,false,true);end()}
      if(k===9&&fly)glow(x,y-57,68,'#5deaffb8')
-     zombie(x,y,s,L.i+j,false,false,fly)
+     zombie(x,y,s,L.i+j,false,false,fly);if(!fly)carapace(x,y,s,unit)
     }
     end()
     if(flinch>.1){
@@ -954,7 +973,7 @@ function battle(){
   if(unit?.shots){
    const shots=unit.shots
    for(const at of shots){
-    if(at<t-.16||at>t+flight+.2)continue
+    if(at<t-.45||at>t+flight+.2)continue
     const aim=height(at)
     fire(side,lane,approach(at),sea?aim:aim-70*s,at,j,at!==h)
    }
@@ -1008,7 +1027,7 @@ function battle(){
   return
  }
  for(const p of stations)if(onSite(p.i)&&(p.inner||!['gate','roof','sea'].includes(p.job)))helper(p)
- for(const p of guns)defender(p,p.job==='sea'?mint:p.job==='roof'?gold:aqua,p.events.sort((a,b)=>a.h-b.h))
+ for(const p of [...guns,...pods])defender(p,p.job==='sea'?mint:p.job==='roof'?gold:aqua,p.events.sort((a,b)=>a.h-b.h))
  for(const p of stations){
   if(p.cover){
    at(p.x,p.y+p.r+1);box(-17,-4,34,4,mint,2)
@@ -1642,6 +1661,204 @@ function tracer(q,length){
  }
  c.drawImage(sprite,-72,-28,100,56)
 }
+// Saltlight: equipment and VFX share the same event track during scrub and export.
+const kitColors=['#ffcf4e','#60eaff','#ffa248','#ce87ff','#66ffc9','#ff627c','#86ccff']
+
+function kit(l,lane,j,side){
+ if(lane==='sea')return l.i>=7&&side<0?3:4
+ if(lane==='air')return l.i>=6&&side<0?3:6
+ if(l.i<1)return 0
+ if(l.type==='armor'&&j%3!==2)return 2
+ if(l.i>4&&(l.type==='armor'||side>0&&j%3===2))return 5
+ return l.i>1&&side<0?1:0
+}
+function pennant(id,x,y,d,size=1){
+ const im=flags[id]
+ if(!im?.ok)return
+ at(x,y,size)
+ rod(0,1,0,-44,3,'#97bcd1')
+ dot(0,-46,4,gold);rim(ink,1.4)
+ for(let i=0;i<10;i++){
+  const k=d===1?i:9-i,a=d===1?i*4:-40+i*4
+  const b=-42+3*sin(5*t+.6*k+x)*k/10
+  box(a,b-1,4.5,27,ink)
+  c.drawImage(im.im,i*im.im.width/10,0,im.im.width/10,im.im.height,a,b,4.32,24)
+  box(a,b,4,24,'rgba(0,18,53,'+(.12+.11*cos(t*5+.6*k+x))+')')
+ }
+ end()
+}
+function battery(){
+ if(!L.layout.air||baseGrade()<3)return
+ const w=L.layout.half
+ const power=ease((t-(L.arc?.finish||1))/.65)
+ const raised=L.arc?.k===2?power:1
+ if(!raised)return
+ for(const d of [-1,1]){
+  if(d>0&&baseGrade()<7)continue
+  const X=640+d*(w-38),Y=208
+  at(X,Y);c.scale(1,raised)
+  for(let j of [-1,1]){
+   rod(j*43,-2,j*43,-93,6,steel)
+   line(j*44,-84,j*44,-11,2,'#aecadb')
+   for(let k=0;k<4;k++)rod(j*42,-k*23,j*52,-12-k*23,3,steel)
+  }
+  poly([[-61,-86],[-37,-105],[35,-105],[61,-86]],grad(-105,-86,'#96dde4','#306285'));rim()
+  plate(-58,-89,116,9,navy,2,2)
+  for(let j=-3;j<=3;j++)box(j*14-4,-87,8,4,j===Math.floor(t*7)%7-3?white:aqua)
+  plate(-55,-7,110,22,steel,5)
+  box(-48,-4,96,7,ink)
+  for(let j=-4;j<=4;j++)line(j*10-3,1,j*10,-3,3,gold)
+  for(let j of [-1,1])dot(j*49,-2,4,mint)
+  at(-d*24,-106,1)
+  rod(0,0,0,-11,3,steel);oval(0,-12,13,4,ink)
+  oval(0,-14,3+12*abs(cos(3*t)),4,aqua);end()
+  end()
+  const p=L.layout.stations.find(p=>p.row===1&&p.side===d&&!p.inner)
+  if(p&&onSite(p.i))pennant(L.crew[p.i],X+d*46,140,d,1)
+ }
+}
+function shieldSky(){
+ if(baseGrade()<6)return
+ const s=L.sim,w=L.layout.half+76
+ const active=s?.flow&&t>=s.split&&t<s.restart
+ const f=L.chapter===6?ease((t-L.arc.finish)/1.15):1
+ if(f<=0)return
+ at(640,392);c.scale(f,f)
+ c.beginPath();c.ellipse(0,0,w,302,0,PI,tau);c.closePath()
+ c.fillStyle=grad(-302,0,'#42f9ff29','#4ee8ff07','#1afaff17');c.fill()
+ rim(active?'#ffad58ad':'#abffffac',3)
+ c.clip()
+ for(let i=-8;i<=8;i++){
+  const x=i*w/8,z=-302*Math.sqrt(1-(i/8)**2)
+  line(x,z,x*.84,0,1.5,'#b8ffff32')
+  dot(x,z,4,white)
+ }
+ if(active){
+  const a=t-s.split
+  const px=s.side*w*.87
+  for(let j=0;j<6;j++){
+   const v=(a*1.5+j/6)%1
+   oval(px,-146,60*v,130*v,'#ffba4011');rim('rgba(255,210,100,'+(.8*(1-v))+')',3)
+  }
+ }
+ for(let j=0;j<23;j++){
+  const a=PI+j*PI/22
+  const b=a+PI/44
+  line(w*cos(a),302*sin(a),w*cos(b),302*sin(b),3,'#96fffacd')
+  if(j%2===0)glow(w*cos(a),302*sin(a),26,'#4fffffc4')
+ }
+ const pulse=(t*.42)%1
+ line(-w,-302*pulse,w,-302*pulse,2,'#c2ffff4d')
+ end()
+}
+function machineBanks(){
+ const w=L.layout.half
+ for(const d of [-1,1]){
+  const x=640+d*(w+18)
+  const p=L.layout.stations.find(p=>p.side===d&&p.row===0&&!p.inner)
+  if(p&&onSite(p.i))pennant(L.crew[p.i],x+d*9,L.i>=5?229:304,d,.86)
+  if(baseGrade()<4||!L.layout.water)continue
+  at(x,443)
+  plate(-26,-19,52,27,navy)
+  for(let i=0;i<5;i++)box(-20+9*i,-14,6,16,i<(sin(5*t)*2+3)?mint:steel,2)
+  end()
+  if(!L.layout.deep)continue
+  const xx=640+d*(w+33)
+  at(xx,608)
+  plate(-34,-44,68,89,grad(-44,44,'#578599',navy,'#37688a'),10)
+  for(let j of [-1,1]){
+   plate(-35,j*35-5,70,10,steel)
+   for(let k=-2;k<=2;k++)dot(k*12,j*35,2.3,gold)
+  }
+  dot(0,0,27,ink);rim('#91bcde',3)
+  at(0,0,1,t*3*d)
+  for(let j=0;j<6;j++){c.rotate(PI/3);poly([[0,0],[2,-23],[15,-17],[8,-7]],j%2?aqua:'#54889c');rim(ink,1.5)}
+  dot(0,0,8,gold);rim();end()
+  end()
+  const diver=L.layout.stations.find(p=>p.side===d&&p.row===2)
+  if(diver&&onSite(diver.i))pennant(L.crew[diver.i],xx,571,d,.81)
+ }
+}
+function carapace(x,y,s,unit){
+ if(!unit||!unit.shots||L.type!=='armor'||unit.lane!=='land'||unit.i%3===2)return
+ const age=t-(unit.shots?.at(-2)??unit.h-.27)
+ if(age>.46)return
+ at(x-34*s,y-46*s,s,.08*sin(t*7+unit.i))
+ for(let d of [-1,1]){
+  const v=ease(age/.46)
+  at(-v*34,d*v*53+v*v*36,1,d*v*2)
+  c.globalAlpha*=1-v
+  poly([[-21,0],[-19,-27*d],[3,-41*d],[19,-28*d],[21,0]],'#445371');rim()
+  poly([[-13,0],[-12,-21*d],[2,-30*d],[11,-23*d],[12,0]],age>-.36?hot:'#84caff');rim()
+  if(age>-.52)line(-14,0,3,d*20,3,white)
+  end()
+ }
+ if(age>=0)burst(0,0,age,gold,9,.38)
+ end()
+}
+function rig(k,kick){
+ const q=kitColors[k]
+ if(k===1){
+  plate(-17,-9,72,19,steel);rod(46,0,116,0,6,ink)
+  plate(101,-6,20,12,steel);plate(9,-22,40,11,navy);dot(44,-16,6,aqua)
+  box(0,-6,46,4,q)
+ }else if(k===2){
+  plate(-21,-16,94,32,'#567960',8)
+  for(let x of [-17,0,47,66])plate(x,-18,9,36,steel,3,2)
+  poly([[74,-11],[89,-11],[107,0],[89,11],[74,11]],hot);rim()
+  star(26,0,12,gold)
+ }else if(k===3){
+  plate(-8,-12,58,24,'#644b8a')
+  for(let j=0;j<4;j++)plate(17+j*9,-17,6,34,q,3,2)
+  for(let d of [-1,1])rod(45,0,77,14*d,7,steel)
+  glow(77,0,32,'#d780ffac');dot(77,0,9,white)
+ }else if(k===4){
+  plate(-11,-16,73,32,steel,14);plate(8,-10,36,20,ink)
+  for(let j=0;j<4;j++)box(12+j*8,-6,5,12,q,2)
+  dot(62,0,16,navy);rim();dot(65,0,10,q);rim(white,2)
+ }else if(k===5){
+  plate(-8,-19,73,38,steel,12)
+  plate(44,-24,26,48,navy);box(53,-20,8,40,q)
+  dot(7,0,21,navy);rim();star(7,0,14,q,6)
+ }else{
+  for(let d of [-1,1]){
+   rod(20,0,48,d*12,8,steel);plate(45,d*12-6,47,12,navy);box(64,d*12-3,24,6,q)
+  }
+  plate(-7,-14,45,28,steel);dot(14,0,10,ink);dot(14,0,6,q)
+ }
+}
+function spell(k,x,y,X,Y,u){
+ const q=kitColors[k],arc=k===5?min(132,abs(X-x)*.44):0
+ const a=x+(X-x)*u,b=y+(Y-y)*u-4*arc*u*(1-u)
+ if(k===3){
+  if(u<.58)return
+  let lx=x,ly=y
+  for(let j=1;j<=9;j++){
+   let v=j/9,px=x+(X-x)*v,py=y+(Y-y)*v+(j===9?0:sin(j*19+t*61)*12)
+   line(lx,ly,px,py,6,'#a243ffc9');line(lx,ly,px,py,2,white)
+   lx=px;ly=py
+  }
+  return
+ }
+ at(a,b,1,Math.atan2(Y-y-4*arc*(1-2*u),X-x))
+ if(k===1){
+  line(-49,0,0,0,5,q);line(-44,0,1,0,2,white)
+ }else if(k===2){
+  for(let j=1;j<=4;j++)dot(-10-8*j,3*sin(j+8*t),3+j,'#e6e7cf77')
+  poly([[-12,-4],[-33,0],[-12,5]],gold);plate(-13,-6,21,12,white,3,2)
+  poly([[5,-7],[19,0],[5,7]],hot);rim(ink,2)
+ }else if(k===5){
+  dot(0,0,12,navy);rim(q,3);star(0,0,7,gold)
+  for(let i=1;i<=4;i++)dot(-8*i,0,4-i*.7,q)
+ }else if(k===4){
+  oval(0,0,14,7,q);rim(ink,2);dot(5,-1,4,white)
+  for(let j=1;j<4;j++){dot(-11*j,5*sin(j+t*16),3,'#afffff6b');rim(white,1)}
+ }else{
+  for(let d of [-1,1])line(-17,5*d,3,d*3,4,q)
+ }
+ end()
+}
+
 function defender(p,q,events){
  const {side,y}=p,x=640+side*(p.x-640)
  const scale=p.auto?.58:p.r/39
@@ -1649,7 +1866,9 @@ function defender(p,q,events){
  const style=tier(rank),pistol=style===0
  if(L.rush)q=[gold,'#ffb53d',mint,'#fb8cff','#4ee5ff','#ffe363'][style]
  const next=events.findLast(e=>e.h<=t+flight)||events[0]
- const tilt=next?Math.atan2(next.Y-y-13*scale,next.X-x-9*scale):0
+ const k=p.job==='pod'?5:next?.k??kit(L,p.job==='sea'?'sea':p.job==='roof'?'air':'land',0,side)
+ if(k)q=kitColors[k]
+ const tilt=k===5?-.68:next?Math.atan2(next.Y-y-13*scale,next.X-x-9*scale):0
  const age=next?t-next.h+flight:2
  const kick=age>=0&&age<.19?Math.sin(PI*age/.19):0
  const bob=1.5*sin(t*5)
@@ -1657,7 +1876,10 @@ function defender(p,q,events){
  else{plate(p.x-16,y-12,32,30,steel);dot(p.x,y,10,navy);dot(p.x,y,6,q)}
  at(640,0);c.scale(side,1);c.translate(-640,0)
  at(x+(9-6*kick)*scale,y+13*scale+bob,scale,tilt-kick*.06)
- if(pistol){
+ if(k){
+  rig(k,kick)
+  if(!p.auto)for(let xx of [6,42]){oval(xx,15,10,8,white);rim(ink,2)}
+ }else if(pistol){
   plate(6,0,15,24,'#884634',4)
   plate(1,-10,42,17,navy,4);box(5,-8,34,6,steel,2);box(32,-8,7,12,gold)
   if(!p.auto){oval(10,13,12,9,white);rim(ink,3)}
@@ -1678,14 +1900,15 @@ function defender(p,q,events){
   if(style>=4){glow(33,-1,29,q+'88');star(33,-1,10,white,5)}
  }
  }
- if(age>=0&&age<(pistol?.12:.076)){if(pistol)c.translate(-45,0);glow(90,0,50,q+'a0');star(91,0,26-90*age,gold,8);star(91,0,14,white)}
+ if(age>=0&&age<(pistol?.12:.076)){if(k)c.translate([0,30,9,-13,-14,-19,1][k],0);else if(pistol)c.translate(-45,0);glow(90,0,50,q+'a0');star(91,0,26-90*age,gold,8);star(91,0,14,white)}
  end()
  for(const e of events){
   let d=t-e.h+flight
   if(d<0||d>flight)continue
-  const a=Math.atan2(e.Y-y-13*scale,e.X-x-9*scale),u=d/flight
-  const dist=min((pistol?42:86)*scale,Math.hypot(e.X-x-9*scale,e.Y-y-13*scale)*.82)
+  const a=e.k===5?-.68:Math.atan2(e.Y-y-13*scale,e.X-x-9*scale),u=d/flight
+  const dist=min((e.k?[0,119,100,76,76,70,91][e.k]:pistol?42:86)*scale,Math.hypot(e.X-x-9*scale,e.Y-y-13*scale)*.82)
   const sx=x+9*scale+dist*cos(a),sy=y+13*scale+dist*sin(a)
+  if(e.k){spell(e.k,sx,sy,e.X,e.Y,u);continue}
   at(sx+(e.X-sx)*u,sy+(e.Y-sy)*u,1,a)
   let length=min(L.rush?34:66,Math.hypot(e.X-sx,e.Y-sy)*u)
   if(L.flow){c.scale(.76,.66);c.globalAlpha*=.91}
@@ -1789,7 +2012,8 @@ function continuous(l,wave,start,unavailable){
   hits.push({i:u.i,at:hit,cost,health:health-=cost})
  }
  for(const u of units){
-  const gap=l.rank===0?.37:max(.092,.19-l.rank*.008)
+  const variant=kit(l,u.lane,u.i,u.side)
+  const gap=variant===2||variant===5?.56:variant===1?.42:variant===3?.29:l.rank===0?.37:max(.092,.19-l.rank*.008)
   const limit=u.strikes?1.1:min(1.35,.66+.048*k)
   u.shots=[u.h]
   for(let a=u.h-gap;a>max(u.spawn+flight+.17,u.h-limit);a-=gap)if(k!==14||a<beat-1.56||a>beat+.29)u.shots.unshift(a)
@@ -2441,7 +2665,7 @@ function install(data,which=0){
  $('notice').style.color=mint;$('notice').textContent=next.length+' cấp • '+roster.length+' nước • '+clock(total)
  try{localStorage.setItem(key,$('code').value)}catch{$('notice').textContent+=' • Hãy tải JSON để lưu.'}
  $('jumpHeart').hidden=!stages.some(l=>l.flow&&l.arc?.k===14&&l.boss)
- resetRange();jump(which===0&&arguments.length===1&&$('withHook').checked?-10:next[which].start)
+ arsenalButtons();resetRange();jump(which===0&&arguments.length===1&&$('withHook').checked?-10:next[which].start)
 }
 function ball(i,x,y,r,side=1){
  if(i>=L.crew.length)return
@@ -2466,7 +2690,7 @@ const timing=(l,j)=>{
 }
 let inHook=false
 const guide=$('code').closest('.card')?.querySelector('details:last-child small')
-if(guide)guide.textContent=guide.textContent.replace('15 phút','20 phút').replace('V2.1.1','V4.0')
+if(guide)guide.textContent=guide.textContent.replace('15 phút','20 phút').replace('V2.1.1','V4.1')
 const sceneTools=document.createElement('div')
 sceneTools.style.cssText='margin:12px 0;padding:12px;border:1px solid #395260;border-radius:8px'
 sceneTools.innerHTML='<b style="color:#ffe08a">Biến cố trong trận</b><p id="twistText"></p><div class="flex"><button id="twistJump">▶ Xem biến cố</button><button id="longCut">Dùng thời lượng V2.8</button></div>'
@@ -2482,7 +2706,7 @@ $('longCut').onclick=()=>{
 }
 const perf=document.createElement('div')
 perf.className='flex';perf.style.margin='8px 0'
-perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V4.0</small>'
+perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V4.1</small>'
 $('play').parentElement.after(perf)
 $('renderSize').onchange=()=>{film.width=+$('renderSize').value;film.height=film.width*9/16;refresh()}
 $('celebrate').onclick=()=>{jump(total-stages.at(-1).sec*5.6/30);$('play').click()}
@@ -2681,6 +2905,7 @@ function draw(time,preview){
   c.drawImage(surface('sky',key,sky),0,0,1280,720)
  }
  weather()
+ if(!ruin)shieldSky()
  if(ruin){
   harbor('water')
   wreckage()
@@ -2691,7 +2916,7 @@ function draw(time,preview){
    const key=[L.i,Math.floor(t*rate),!!attempt?.boost,crisis?.kind].join('/')
    c.drawImage(surface('harbor',key,harbor),0,0,1280,720)
   }
-  gateStory();installed();damageScene();scars();twistStage(L.episode);if(L.flow)rupture();battle();consequence(link);encounter();newBuild()
+  gateStory();installed();battery();machineBanks();damageScene();scars();twistStage(L.episode);if(L.flow)rupture();battle();consequence(link);encounter();newBuild()
  }
  if(env)finishLight()
  if(!preview)guestUnit()
@@ -2846,7 +3071,11 @@ function score(l){
    let h=run?run.units[i].h:timing(l,i)
    if(l.rush)for(const hit of run.units[i].shots){
     const at=(hit-flight)*scale
-    volley.push({at,style:tier(l.rank+Number(!!run.boost)),id:i})
+    const unit=run.units[i],k=kit(l,unit.lane,i,unit.side)
+    volley.push({at,style:k?[0,2,5,3,2,5,4][k]:tier(l.rank+Number(!!run.boost)),id:i})
+    if(k===3)note(at+.27*scale,.19,735,.085,-2430)
+    if(k===4)note(at,.22,240,.09,1040)
+    if(k===2||k===5){note(at,.33,111,.24,-235);note(hit*scale,.51,68,.36,-74);note(hit*scale,.39,0,.21,0,true)}
     if(hit===h){
      note(hit*scale,.145,188,.14,-765)
      note(hit*scale,.055,0,.085,0,true)
@@ -2982,7 +3211,7 @@ function refresh(){
   $('watchLoss').hidden=$('watchRescue').hidden=!L.sim?.failed&&!L.flow
   $('watchLoss').textContent=L.flow?(L.sim.intercept?'▶ Xem chặn đàn':'▶ Xem chỗ bị phá'):'▶ Xem lượt thua'
   $('chapter').value=L.chapter||''
-  $('scriptInfo').textContent=L.arc?(L.linked?'V4.0 • LV '+L.i+' → '+(L.i+1)+' · ':'V4.0 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
+  $('scriptInfo').textContent=L.arc?(L.linked?'V4.1 • LV '+L.i+' → '+(L.i+1)+' · ':'V4.1 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
   $('buildJump').textContent=L.linked?'▶ Xem từ lúc bị tấn công':'▶ Xem xây dựng'
   $('buildJump').hidden=!L.arc
   $('incident').value=L.incident||'auto'
@@ -3084,12 +3313,12 @@ $('sample').onclick=()=>{if(confirm('Thay kịch bản hiện tại bằng bản
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;try{install(JSON.parse(await f.text()))}catch(e){error(e)}finally{$('file').value=''}}
 const shortcut=document.createElement('button')
-shortcut.textContent='V4.0 · Xuất video ↓'
+shortcut.textContent='V4.1 · Xuất video ↓'
 shortcut.onclick=()=>{stop();$('scope').closest('.card').scrollIntoView({block:'center'});$('scope').focus({preventScroll:true})}
 perf.append(shortcut)
 const desk=document.createElement('div')
 desk.style.cssText='margin:0 0 14px;padding:14px;background:#10151d;border:1px solid #34444f;border-radius:10px'
-desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V4.0 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
+desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V4.1 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
 <div id="span30" hidden><div class="flex" style="margin-top:10px"><label>Từ cấp<select id="from30"></select></label><label>Đến cấp<select id="to30"></select></label></div></div>
 <p id="length30" style="color:#91e1ce;font-weight:650;margin:12px 0 5px"></p>
 <small id="report30" style="line-height:1.7;overflow-wrap:anywhere"></small> <button id="retry30" hidden>Thử tải lại cờ</button>
@@ -3216,6 +3445,20 @@ if(opening71){
  const studio=document.createElement('a')
  studio.className='tab';studio.href='survival.html';studio.textContent='← Về kịch bản cũ'
  $('heartCut').before(studio)
+}
+const arsenalTools=document.createElement('div')
+arsenalTools.className='flex'
+arsenalTools.style.margin='10px 0'
+$('play').parentElement.after(arsenalTools)
+function arsenalButtons(){
+ arsenalTools.replaceChildren()
+ for(const [k,title,at] of [[3,'Tháp phòng không',13],[5,'Phá khiên',16.3],[8,'Tia điện',18],[14,'Vòm chắn',20],[15,'Tổng lực',20]]){
+  const l=stages.find(l=>l.chapter===k)
+  if(!l)continue
+  const b=document.createElement('button');b.textContent='▶ '+title
+  b.onclick=()=>{jump(l.start+at*l.sec/30);$('play').click()}
+  arsenalTools.append(b)
+ }
 }
 const heartCut={"version": 1, "levels": [{"name": "The Last Ferry", "sec": 42, "add": ["US"], "chapter": 1, "rooms": 0, "count": 15, "type": "sailor", "front": "land", "boss": "", "incident": "off", "ally": "NZ", "simulation": "flow"}, {"name": "Pier Nine", "sec": 45, "add": ["PH"], "chapter": 2, "rooms": 0, "count": 22, "type": "runner", "front": "land", "boss": "", "incident": "off", "ally": "TH", "simulation": "flow"}, {"name": "Incoming Wings", "sec": 50, "add": ["JP"], "chapter": 3, "rooms": 0, "count": 29, "type": "wing", "front": "auto", "boss": "", "incident": "off", "ally": "FR", "simulation": "flow"}, {"name": "Below Sea Level", "sec": 66, "add": ["ID"], "chapter": 4, "rooms": 1, "count": 35, "type": "armor", "front": "sea", "boss": "", "incident": "off", "ally": "NO", "simulation": "flow"}, {"name": "Coral Shells", "sec": 50, "add": ["AU"], "chapter": 5, "rooms": 2, "count": 36, "type": "armor", "front": "mixed", "boss": "reef", "incident": "off", "ally": "DE", "simulation": "flow"}, {"name": "Blackout Bay", "sec": 76, "add": ["VN"], "chapter": 6, "rooms": 3, "count": 45, "type": "runner", "front": "sea", "boss": "", "incident": "off", "ally": "IT", "simulation": "flow"}, {"name": "Mirror Flock", "sec": 55, "add": ["GB"], "chapter": 7, "rooms": 4, "count": 44, "type": "wing", "front": "mixed", "boss": "", "incident": "off", "ally": "ES", "simulation": "flow"}, {"name": "Into the Vortex", "sec": 85, "add": ["IN"], "chapter": 8, "rooms": 5, "count": 60, "type": "armor", "front": "sea", "boss": "", "incident": "off", "ally": "SE", "simulation": "flow"}, {"name": "Broken Deck", "sec": 54, "add": ["BR"], "chapter": 9, "rooms": 6, "count": 48, "type": "runner", "front": "mixed", "boss": "", "incident": "off", "ally": "PL", "simulation": "flow"}, {"name": "Polar Wind", "sec": 65, "add": ["FI"], "chapter": 10, "rooms": 7, "count": 58, "type": "wing", "front": "mixed", "boss": "", "incident": "off", "ally": "AR", "simulation": "flow"}, {"name": "Spore Tide", "sec": 64, "add": ["CA"], "chapter": 11, "rooms": 8, "count": 62, "type": "sailor", "front": "mixed", "boss": "", "incident": "off", "ally": "TR", "simulation": "flow"}, {"name": "The Ink Curtain", "sec": 90, "add": ["KR"], "chapter": 12, "rooms": 9, "count": 75, "type": "armor", "front": "sea", "boss": "reef", "incident": "off", "ally": "ZA", "simulation": "flow"}, {"name": "Electric Skies", "sec": 80, "add": ["SG"], "chapter": 13, "rooms": 9, "count": 76, "type": "wing", "front": "mixed", "boss": "", "incident": "off", "ally": "PT", "simulation": "flow"}, {"name": "Vanishing Horde", "sec": 89, "add": ["MX"], "chapter": 14, "rooms": 9, "count": 80, "type": "armor", "front": "mixed", "boss": "", "incident": "off", "ally": "CL", "simulation": "flow"}, {"name": "The Second Heart", "sec": 90, "add": ["MY"], "chapter": 15, "rooms": 9, "count": 80, "type": "armor", "front": "mixed", "boss": "captain", "incident": "off", "ally": "NL", "simulation": "flow"}]}
 $('heartCut').onclick=()=>{
