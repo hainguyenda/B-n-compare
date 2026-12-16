@@ -978,7 +978,7 @@ const chapters=[
 ]
 const campaign={version:1,levels:chapters.map(([name],i)=>({
  name,sec:40,add:[countries[i]],chapter:i+1,rooms:i<3?0:Math.min(9,i-2),
- count:7+3*i,type:['sailor','runner','wing','sailor','armor','runner','wing','armor','runner','wing','sailor','armor','wing','armor','runner'][i],
+ count:i>=10?48+3*(i-10):7+3*i,type:['sailor','runner','wing','sailor','armor','runner','wing','armor','runner','wing','sailor','armor','wing','armor','runner'][i],
  front:i<2?'land':'auto',boss:({4:'reef',7:'captain',11:'reef',14:'captain'})[i]||'',
  incident:['off','off','off','flood','breach','storm','off','flood','breach','storm','off','off','storm','breach','chain'][i]
 }))}
@@ -1508,16 +1508,18 @@ function simulate(l,unavailable){
  const hull=74+5*l.rooms+3*l.crew.length+11*g.repair.length+4*g.medic.length
  const armor={runner:1.18,sailor:1,armor:1.38,wing:1.14}[l.type]
  const cut1=Math.max(1,Math.floor(l.count*(.16+.16*R(l.i+4))))
- const cut2=Math.max(cut1+1,Math.floor(l.count*(.55+.22*R(l.i+9))))
+ const finale=l.i>=10&&l.rush
+ const cut2=Math.max(cut1+1,Math.floor(l.count*(finale?.48+.05*R(l.i):.55+.22*R(l.i+9))))
  const wave=Array.from({length:l.count},(_,i)=>{
   const fs=lanes(l),pack=i<cut1?0:i<cut2?1:2
   const lo=[0,cut1,cut2][pack],hi=[cut1,cut2,l.count][pack]
   const slot=i-lo
-  const lane=fs[(l.i+pack+(slot%4===3?1:0))%fs.length]
-  const side=(l.i+pack+(slot%6===5?1:0))%2?1:-1
+  const surge=finale&&pack===2
+  const lane=fs[(l.i+pack+(surge?Math.floor(slot/3):slot%4===3?1:0))%fs.length]
+  const side=(l.i+pack+(surge?Math.floor(slot/5):slot%6===5?1:0))%2?1:-1
   const guard=g[{sea:'sea',air:'roof',land:'gate'}[lane]].length
-  const arrival=[0,3.4+.65*R(l.i*3),8.8][pack]+[1.55,2.35,3.1][pack]*slot/max(1,hi-lo-1)
-  const work=(l.rush?1.55+.035*l.i:1)*armor*(guard?1:1.13)*(l.boss?1.08:1)
+  const arrival=[0,3.4+.65*R(l.i*3),surge?7.25:8.8][pack]+[1.55,2.35,surge?2.7:3.1][pack]*slot/max(1,hi-lo-1)
+  const work=(surge?1.32:1)*(l.rush?1.55+.035*l.i:1)*armor*(guard?1:1.13)*(l.boss?1.08:1)
   return {i,lane,side,pack,arrival,work}
  })
  function fight(boost,pressure=1){
@@ -1584,7 +1586,7 @@ function simulate(l,unavailable){
      u.at=min(u.at,u.spawn+(u.h-u.spawn)/reach)
     }
     const last=min(u.h,stop-.02)
-    const first=max(u.spawn+flight+.03,last-(rank?1.16:1.42))
+    const first=max(u.spawn+flight+.03,last-(finale&&u.pack===2?1.98:rank?1.16:1.42))
     u.shots=[]
     if(u.spawn>=stop)continue
     for(let at=last-gap;at>first;at-=gap)u.shots.unshift(at)
@@ -1879,6 +1881,73 @@ function draw(time){
 // The same per-level PCM buffers drive preview and offline MP4 encoding.
 const cache=new Map(),rate=48000
 let audio,source,gain,playingLevel=-1
+// Original arcade percussion. Cache the short transients instead of synthesizing
+// a new waveform for every projectile in a crowded frame.
+const soundBank=new Map()
+function clip26(style,variation){
+ const key=style*4+variation
+ if(soundBank.has(key))return soundBank.get(key)
+ const out=new Float32Array(Math.round(rate*.39))
+ const pitch=[1.18,.94,.85,.78,.71,.64][style]*(.955+.031*variation)
+ let seed=12481+key*181,low=0,mid=0,prev=0
+ for(let i=0;i<out.length;i++){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0
+  const x=seed/2147483648-1,u=i/rate
+  low+=.075*(x-low);mid+=.36*(x-mid)
+  const snap=(x-prev)*.19*Math.exp(-u*175);prev=x
+  const grit=((mid-low)*.82+low*.75)*Math.exp(-u*(style===0?23:38))
+  const kick=sin(tau*pitch*(91*u+2.9*(1-Math.exp(-u*94))))*.52*Math.exp(-u*27)
+  const body=sin(tau*(51+variation)*u)*(.13+.022*style)*Math.exp(-u*15)
+  const ring=sin(tau*pitch*(685*u+6*(1-Math.exp(-90*u))))*.11*Math.exp(-u*67)
+  const zap=style>=2?.105*sin(tau*(u*(320+style*62)+17*(1-Math.exp(-u*29))))*Math.exp(-u*34):0
+  const v=u-.044
+  const click=v>0?(x*.18+sin(tau*1510*v)*.08)*Math.exp(-v*154):0
+  out[i]=(snap+grit+kick+body+ring+zap+click)*min(1,u*3700)
+ }
+ soundBank.set(key,out)
+ return out
+}
+function mixVolley(out,list,music){
+ const level=Number($('punch').value)/100
+ if(!list.length||!level)return
+ list.sort((a,b)=>a.at-b.at)
+ const duck=new Float32Array(Math.ceil(out.length/480))
+ let last=-1,serial=0
+ for(let i=0;i<list.length;){
+  const e=list[i]
+  let j=i+1
+  while(j<list.length&&list[j].at-e.at<.033)j++
+  const gap=e.at-last
+  if(gap>.17)serial=0
+  const sample=clip26(e.style,(serial+e.id)%4)
+  const a=level*(gap>.105?.94:serial%4===0?.76:.56)*min(1.23,1+.05*(j-i-1))
+  const start=Math.round(e.at*rate)
+  for(let k=Math.max(0,Math.floor(start/480)-2);k<Math.floor(start/480)+19&&k<duck.length;k++)
+    duck[k]=max(duck[k],min(1,(19-k+Math.floor(start/480))/12))
+  for(let k=max(0,-start),n=min(sample.length,out.length-start);k<n;k++)out[start+k]+=sample[k]*a
+  last=e.at;serial++;i=j
+ }
+ if(music)for(let i=0;i<out.length;i++)out[i]-=music[i]*duck[Math.floor(i/480)]*.58
+}
+const soundPanel=document.createElement('div')
+soundPanel.className='flex'
+soundPanel.style.margin='12px 0'
+soundPanel.innerHTML='<label>Tiếng súng <b id="punchVal">100%</b><input id="punch" type="range" min="0" max="150" value="100"></label><button id="hearRush">▶ Nghe cao trào</button><button id="horde">Tăng đàn LV11–15</button>'
+$('fx').parentElement.parentElement.after(soundPanel)
+$('punch').oninput=()=>{$('punchVal').textContent=$('punch').value+'%'}
+$('punch').onchange=()=>{cache.clear();silence();refresh()}
+$('hearRush').onclick=()=>{
+ const run=L.sim?.tries.at(-1)
+ const start=run?.units.find(u=>u.pack===2)?.spawn??19
+ jump(L.start+L.sec*max(0,start-.65)/30)
+ $('play').click()
+}
+$('horde').onclick=()=>{
+ const data=structuredClone(project)
+ for(let i=10;i<min(15,data.levels.length);i++)data.levels[i].count=max(data.levels[i].count,48+3*(i-10))
+ install(data,current)
+}
+
 function score(l){
  if(cache.has(l.i))return cache.get(l.i)
  let b=new AudioBuffer({length:rate*l.sec,sampleRate:rate,numberOfChannels:1}),a=b.getChannelData(0)
@@ -1887,18 +1956,25 @@ function score(l){
   for(let j=0;j<len;j++){let u=j/rate;seed=seed*16807%2147483647
    a[k+j]+=v*min(1,u*140)*Math.exp(-5*u/d)*(noise?seed/1073741824-1:sin(tau*u*(f+slide*u*.5)))}
  }
- if($('music').checked)for(let j=0;j<4*l.sec;j++){
+ const volley=[]
+ const musical=$('music').checked
+ if(musical)for(let j=0;j<4*l.sec;j++){
   let f=[73.42,58.27,65.41,55][(Math.floor(j/8)+l.i)%4],s=j*.25
+  const tick=s*30/l.sec,peak=tick>19&&tick<25
+  if(l.sim?.failed&&tick>l.sim.split&&tick<l.sim.restart-.6)continue
+  if(peak){
+   note(s,.21,f*1.5,.089)
+   if(j%2)note(s+.125,.08,0,.042,0,true)
+  }
   if(j%2===0){note(s,.5,f,.19);note(s,.25,143,.23,-484)}
   if(j%4===2)note(s,.17,0,.075,0,true)
   if(l.boss||j%2)note(s,.32,f*[2,3,4,6,4,3,2,4][j%8],.086)
  }
+ const bed=musical&&$('fx').checked?a.slice():null
  if($('fx').checked){
   let scale=l.sec/30
   const ping=h=>{
-   const fire=(h-flight)*scale
-   note(fire,.105,0,.28,0,true);note(fire,.18,260,.23,-950)
-   note(fire,.14,920,.08,-4100)
+   volley.push({at:(h-flight)*scale,id:Math.floor(h*10),style:l.boss?5:tier(l.i)})
    note(h*scale,.22,178,.23,-660);note(h*scale,.16,0,.11,0,true)
    if(h<=24){note((h+.74)*scale,.24,100,.19,-320);note((h+.74)*scale,.15,0,.06,0,true)}
   }
@@ -1907,9 +1983,12 @@ function score(l){
    let h=run?run.units[i].h:timing(l,i)
    if(l.rush)for(const hit of run.units[i].shots){
     const at=(hit-flight)*scale
-    const amp=.16/Math.sqrt(max(1,l.count/8))
-    note(at,.068,0,amp,0,true);note(at,.076,360,amp,-1600)
-    if(hit===h)note(hit*scale,.13,180,.14,-740)
+    volley.push({at,style:tier(l.rank+Number(!!run.boost)),id:i})
+    if(hit===h){
+     note(hit*scale,.145,188,.14,-765)
+     note(hit*scale,.055,0,.085,0,true)
+     if(l.type==='armor')note(hit*scale,.12,1100,.052,-1850)
+    }
    }
    if(!Number.isFinite(h))continue
    if(!l.rush)ping(h)
@@ -1917,10 +1996,30 @@ function score(l){
    if((run?.units[i].lane??fs[(Math.floor(i/2)+i%2)%fs.length])==='sea')for(let k=0;k<3;k++)note(h*scale+k*.051,.125,270+110*k,.096,1080)
   }
   if(l.boss)for(let j=0;j<(run?.lost!=null?8:13);j++)ping(run?run.begin+(run.stop-run.begin)*(.44+.56*j/12):17.8+j*.6)
+  if(run){
+   for(let pack=0;pack<3;pack++){
+    const first=run.units.find(u=>u.pack===pack)
+    if(!first||first.spawn>=run.stop-.25)continue
+    const onset=(first.spawn+.06)*scale
+    const freq=l.boss?45:68+pack*7
+    for(let n=1;n<=5;n++)note(onset,1.15,freq*n,.097/n,-n*23)
+    note(onset,.68,0,.035,0,true)
+   }
+   if(l.boss){
+    const boom=(run.begin+.22*(run.stop-run.begin))*scale
+    note(boom,1.42,76,.32,-34);note(boom,.49,0,.13,0,true)
+   }
+  }
   if(run)for(const event of run.hits)note(event.at*scale,.2,95,.12,-220)
   }
   if(l.sim?.failed){
    const s=l.sim.split*scale
+   note(s,1.48,65,.4,-28)
+   for(let k=0;k<11;k++){
+    const onset=s+.08+k*.075+.03*R(k)
+    note(onset,.19,96+R(k)*240,.15,-310)
+    note(onset,.115,0,.12,0,true)
+   }
    note(s,.85,134,.55,-120);note(s,.68,0,.32,0,true)
    for(let j=0;j<4;j++)note((l.sim.restart-.87+.21*j)*scale,.48,[330,440,554,660][j],.17)
   }
@@ -1953,6 +2052,11 @@ function score(l){
   }
   for(let i=0;i<4;i++){note(.08*i,.52,330+i*110,.14);if(!l.arc||l.i===stages.length-1)note(26*scale+.1*i,.8,[392,494,587,784][i],.19)}
  }
+ mixVolley(a,volley,bed)
+ for(let i=0;i<a.length;i++){
+  const v=a[i]*1.32
+  a[i]=.94*v/Math.sqrt(1+v*v)
+ }
  if(cache.size>2)cache.delete(cache.keys().next().value)
  cache.set(l.i,b);return b
 }
@@ -1965,6 +2069,7 @@ function refresh(){
   for(let id of ['name','sec','rooms','count','type','boss','add'])$(id).value=id==='add'?L.add.join(' '):L[id]
   Array.from($('levels').children).forEach((b,i)=>b.classList.toggle('pick',i===current))
   $('idx').textContent=(current+1)+' / '+stages.length
+  $('horde').hidden=stages.length<11
   $('levelInfo').textContent=L.name+' • '+L.sec+'s'
   $('join').textContent=L.add.length?'Tham gia cấp này • '+L.add.join(', '):'Giữ đội hình'
   $('simulation').value=L.simulation||'rush'
@@ -1973,7 +2078,7 @@ function refresh(){
   if(L.rush)$('outcome').textContent+=' • '+tiers[tier(L.rank)]+' → '+upgrade(L.rank+1)
   $('watchLoss').hidden=$('watchRescue').hidden=!L.sim?.failed
   $('chapter').value=L.chapter||''
-  $('scriptInfo').textContent=L.arc?(L.linked?'V2.5 • LV '+L.i+' → '+(L.i+1)+' · ':'V2.5 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
+  $('scriptInfo').textContent=L.arc?(L.linked?'V2.6 • LV '+L.i+' → '+(L.i+1)+' · ':'V2.6 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
   $('buildJump').textContent=L.linked?'▶ Xem từ lúc bị tấn công':'▶ Xem xây dựng'
   $('buildJump').hidden=!L.arc
   $('incident').value=L.incident||'auto'
