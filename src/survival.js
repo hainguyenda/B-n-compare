@@ -2220,6 +2220,60 @@ function flowStatus(){
 // The final heart uses a common animation, damage and sound timeline.
 const rallyStart=21.32
 function united(l){return l?.flow&&l.arc?.k===14&&!!l.boss}
+function nova(x,y,d,size){
+ if(d<0||d>.52)return
+ const f=d/.52
+ at(x,y,size*(.48+.65*ease(f*4)))
+ c.globalAlpha*=1-ease(f)
+ glow(0,0,105,'#ff6514ca')
+ dot(0,0,18+96*f,'#ff990912');rim('#ffdc78',4*(1-f))
+ for(let i=0;i<8;i++){
+  const a=i*2.4,r=(18+48*f)*(.72+.45*R(i))
+  const X=r*cos(a),Y=r*sin(a)-f*f*42
+  dot(X,Y,21+9*f,f>.42?'#343240':'#ac3423')
+  dot(X,Y+4,20*(1-f),'#ff6b16')
+  dot(X,Y+7,14*(1-f),gold)
+ }
+ star(0,0,67*(1-f),gold,9);star(0,0,48*(1-f),white,8)
+ end()
+ burst(x,y,d*1.8,gold,14,size*.8)
+}
+function thunderDeck(age,after,finish,shells){
+ for(let j=0;j<3;j++){
+  const a=ease((age-.48-j*.07)/.38)
+  if(!a)continue
+  const x=866-50*(1-a),y=179+182*j+4*sin(t*5+j)
+  const angle=Math.atan2(kingY(min(t,finish))+77-y,kingX(t)+46-x)
+  let kick=0
+  for(const e of shells){
+   if(e.j!==j)continue
+   const u=1+(t-e.h)/.23
+   if(u<0||u>1)continue
+   kick=max(kick,sin(PI*min(1,2*u)))
+   const dx=e.X-x,dy=e.Y-y,b=Math.atan2(dy,dx)
+   const D=Math.hypot(dx,dy)
+   at(x,y,1,b)
+   const pos=83+(D-83)*u
+   line(max(81,pos-88),0,pos,0,16,'#ff561caa')
+   line(max(81,pos-70),0,pos,0,7,gold)
+   glow(pos,0,36,'#ff8e20dc');dot(pos,0,10,gold);dot(pos,0,6,white)
+   end()
+  }
+  at(x,y,a)
+  plate(-37,20,82,17,navy,6,3);box(-29,26,66,5,aqua)
+  for(const i of [-1,1])poly([[i*25-7,38],[i*25+7,38],[i*25,50+5*sin(t*43)]],aqua)
+  at(0,0,1,angle+.46*ease(after))
+  at(-12*kick,0)
+  plate(0,-13,78,26,steel,4,4)
+  box(16,-9,51,6,'#b0ccdb')
+  for(const k of [26,38,66,78])plate(k,-18,9,36,gold,2,3)
+  plate(-24,-21,48,42,navy,8,3);dot(0,0,16,steel);rim(ink,3);star(0,0,13,gold)
+  if(kick>.01){glow(89,0,54*kick,'#ff7819c0');star(92,0,36*kick,gold,7);star(92,0,23*kick,white,6)}
+  end();end();end()
+ }
+ for(const e of shells)if(e.h<finish)nova(e.X,e.Y,t-e.h,.66)
+}
+
 function assemble(l){
  const ids=[...new Set([...l.crew,...stages.slice(0,l.i+1).map(s=>s.sim?.guest).filter(Boolean)])]
  const rows=ids.length<=30?5:Math.ceil(Math.sqrt(ids.length*.77))
@@ -2230,18 +2284,25 @@ function assemble(l){
   const home=l.layout.stations.find(p=>l.crew[p.i]===id)
   const x=766-col*gap-abs(row-(rows-1)/2)*14
   const y=365+(row-(rows-1)/2)*dy
-  const shots=Array.from({length:5},(_,n)=>n===4?25.32:22.97+n*.47+.31*((i*7)%ids.length)/ids.length)
+  const shots=[]
+  for(let h=21.69+.015*(i%11)+.12*R(i);h<25.21;h+=.21-.109*ease((h-21.7)/3)+.037*R(i*31+shots.length)) shots.push(h)
+  shots.push(25.32)
   return {id,i,row,x,y,r,home,k:[1,6,2,3,4,5][(row+col)%6],shots}
  })
  const hits=actors.flatMap(p=>p.shots.map((h,n)=>({h,n,i:p.i}))).sort((a,b)=>a.h-b.h)
- return {actors,hits,finish:hits[hits.length-1].h}
+ const finish=hits[hits.length-1].h
+ const shells=[22.49,22.80,23.08,23.34,23.57,23.78,23.97,24.15,24.32,24.48,24.63,24.77,24.90,25.02,25.13,finish,finish,finish].map((h,i)=>{
+  const j=i%3,final=h===finish
+  return {j,h,X:kingX(h)+(final?46:[-87,80,-44,93,18,-82][i%6]),Y:kingY(h,l)+(final?77:[-35,11,68,-49,86,29][i%6])}
+ })
+ return {actors,hits,finish,shells}
 }
 function finishAt(l){return l.rally?.finish??25}
 function fallTime(l){return t-finishAt(l)}
 function formation(){
  const {actors,hits,finish}=L.rally
  const age=t-rallyStart,after=t-finish
- const open=ease(age/.92)
+ const speed=.253
  const A=actors.map(p=>{
   const a=ease((age-.018*(p.i%11))/.86)
   const origin=p.home?.x??(p.id===L.sim.guest?984:-60)
@@ -2253,25 +2314,26 @@ function formation(){
  // Draw all trails behind the lineup, then faces and handheld props.
  for(const p of A){
   for(let n=0;n<p.shots.length;n++){
-   const h=p.shots[n],u=1+(t-h)/flight
+   const h=p.shots[n],u=1+(t-h)/speed
    if(u<0||u>1)continue
-   const X=kingX(h)+46+11*sin(p.i*6.65),Y=kingY(h)+77+11*cos(p.i*3.02)
+   const final=h===finish
+   const X=kingX(h)+46+(final?7:39)*sin(p.i*6.65+n),Y=kingY(h)+77+(final?7:38)*cos(p.i*3.02+n)
    const x=p.x+p.r*1.25,y=p.y+10
-   const v=n===4?u:u*u*.36+u*.64
+   const v=final?u:u*u*.36+u*.64
    const a=x+(X-x)*v,b=y+(Y-y)*v-sin(v*PI)*(p.k===5?69:12)
-   const q=n===4?gold:kitColors[p.k]
+   const q=final?gold:kitColors[p.k]
    at(a,b,1,Math.atan2(Y-y,X-x))
-   line(n===4?-86:-35,0,0,0,n===4?7:5,q)
-   line(n===4?-72:-24,0,0,0,2,white)
-   dot(0,0,n===4?6:4,white)
+   line(final?-86:-45,0,0,0,final?7:5,q)
+   line(final?-72:-24,0,0,0,2,white)
+   dot(0,0,final?6:4,white)
    end()
   }
  }
  for(const p of A){
   const {id,x,y,r,k,a}=p
-  const dt=t-(p.shots.findLast(h=>h<=t+flight)??-5)+flight
-  const flash=dt>=0&&dt<.14
-  const kick=flash?sin(dt/.14*PI):0
+  const dt=t-(p.shots.findLast(h=>h<=t+speed)??-5)+speed
+  const flash=dt>=0&&dt<.078
+  const kick=flash?sin(dt/.078*PI):0
   const q=kitColors[k]
   at(x,y,r/30)
   plate(-37,26,74,9,steel,4,2)
@@ -2287,6 +2349,7 @@ function formation(){
   if(flash){const n=[0,120,105,76,79,72,92][k];star(n,0,22,q,7);star(n,0,12,white,6)}
   end();end()
  }
+ thunderDeck(age,after,finish,L.rally.shells)
  const landed=hits.filter(hit=>hit.h<=t).length
  const x=kingX(min(t,finish))+46,y=kingY(min(t,finish))+77
  if(after<0&&landed){
@@ -2294,6 +2357,7 @@ function formation(){
   for(let j=0;j<6;j++){const a=t*21+j*1.047;line(x+21*cos(a),y+21*sin(a),x+34*cos(a),y+34*sin(a),2,gold)}
  }
  if(after>=0){
+  for(let j=0;j<9;j++)nova(x+[0,-115,49,-73,-152,16,-62,56,-100][j],y+[0,-88,-103,-154,25,42,99,126,180][j],after-.089*j,j===0?1.75:1.21)
   for(let j=0;j<3;j++)burst(x-43*j,y-j*68,after-.11*j,j===1?hot:gold,28,1.43)
   at(0,0);c.globalAlpha=.21*(1-ease(after/.15));box(0,0,1280,720,white);end()
   for(let j=0;j<22;j++){
@@ -2304,9 +2368,9 @@ function formation(){
 }
 function rallyHUD(){
  const {actors,hits,finish}=L.rally
- const hp=hits.filter(h=>h.h>t).length/hits.length
+ const hp=(hits.filter(h=>h.h>t).length+12*L.rally.shells.filter(h=>h.h>t).length)/(hits.length+12*L.rally.shells.length)
  const n=actors.length
- const label=t<22.49?'ALL HANDS ON DECK':t<24.81?n+' COUNTRIES  /  ONE TARGET':t<finish?'FINAL VOLLEY':'HEART SHATTERED'
+ const label=t<22.24?'ALL HANDS ON DECK':t<24.5?n+' COUNTRIES  /  FULL POWER':t<finish?'FINAL VOLLEY':'HEART SHATTERED'
  plate(411,20,568,58,navy,10)
  text(label,695,51,24,t<finish?gold:mint,524)
  box(434,59,522,9,steel,4)
@@ -2315,9 +2379,9 @@ function rallyHUD(){
 
 function kingBeat(l){return l.sim.split}
 function kingX(u){return 1116+420*(1-ease((u-10.2)/2.8))-52*ease((u-18.6)/2.5)+12*sin(2*u)}
-function kingY(u){
- const h=u-kingBeat(L)
- return 338+9*sin(u*2.8)+121*ease((h+1.62)/.89)-176*ease((h-.1)/.92)+510*ease((u-finishAt(L))/1.34)
+function kingY(u,l=L){
+ const h=u-kingBeat(l)
+ return 338+9*sin(u*2.8)+121*ease((h+1.62)/.89)-176*ease((h-.1)/.92)+510*ease((u-finishAt(l))/1.34)
 }
 function leviathan(fire){
  if(t<10.2)return
@@ -2898,7 +2962,7 @@ const timing=(l,j)=>{
 }
 let inHook=false
 const guide=$('code').closest('.card')?.querySelector('details:last-child small')
-if(guide)guide.textContent=guide.textContent.replace('15 phút','20 phút').replace('V2.1.1','V4.3')
+if(guide)guide.textContent=guide.textContent.replace('15 phút','20 phút').replace('V2.1.1','V4.4')
 const sceneTools=document.createElement('div')
 sceneTools.style.cssText='margin:12px 0;padding:12px;border:1px solid #395260;border-radius:8px'
 sceneTools.innerHTML='<b style="color:#ffe08a">Biến cố trong trận</b><p id="twistText"></p><div class="flex"><button id="twistJump">▶ Xem biến cố</button><button id="longCut">Dùng thời lượng V2.8</button></div>'
@@ -2914,7 +2978,7 @@ $('longCut').onclick=()=>{
 }
 const perf=document.createElement('div')
 perf.className='flex';perf.style.margin='8px 0'
-perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V4.3</small>'
+perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V4.4</small>'
 $('play').parentElement.after(perf)
 $('renderSize').onchange=()=>{film.width=+$('renderSize').value;film.height=film.width*9/16;refresh()}
 $('celebrate').onclick=()=>{jump(total-stages.at(-1).sec*5.6/30);$('play').click()}
@@ -3129,7 +3193,8 @@ function draw(time,preview){
   if(L.rally&&t>=rallyStart){
    kills+=L.count
    at(0,0);c.globalAlpha=.68*ease((t-rallyStart)/.81);box(-70,-45,1450,875,'#061831');end()
-   leviathan(()=>{});formation()
+   const quake=L.rally.shells.reduce((m,e)=>max(m,t>=e.h?1-ease((t-e.h)/.17):0),0)
+   at(6*quake*sin(t*79),5*quake*cos(t*88));leviathan(()=>{});end();formation()
   }else{
   gateStory();installed();battery();machineBanks();damageScene();scars();twistStage(L.episode);if(L.flow)rupture();battle();consequence(link);encounter();newBuild()
   }
@@ -3306,9 +3371,18 @@ function score(l){
   if(l.boss&&l.flow&&l.arc?.k===14){
    for(const h of heartShots(l))ping(h)
    if(l.rally){
-    for(const e of l.rally.hits)volley.push({at:(e.h-flight)*scale,id:e.i,style:(e.i%5)+1})
+    for(const e of l.rally.hits)volley.push({at:(e.h-.253)*scale,id:e.i,style:(e.i%5)+1})
     for(let j=0;j<5;j++)note((21.37+.19*j)*scale,.48,196*2**(j/5),.14,82)
-    for(let j=0;j<4;j++)note((22.97+j*.47)*scale,.4,98,.28,-121)
+    for(const e of l.rally.shells){
+     if(e.h===l.rally.finish&&e.j)continue
+     const launch=(e.h-.23)*scale,boom=e.h*scale
+     note(launch,.42,128,.33,-386);note(launch,.15,0,.24,0,true)
+     note(boom,.86,70+e.j*8,.38,-70);note(boom,.39,0,.17,0,true)
+    }
+    for(let j=1;j<9;j++){
+     const boom=(l.rally.finish+.089*j)*scale
+     note(boom,1.15,54+13*(j%4),.41,-48);note(boom,.7,0,.2,0,true)
+    }
     const q=l.rally.finish*scale
     note(q-.41*scale,.68,63,.51,-49)
     note(q,1.74,72,.71,-43);note(q+.13,.77,0,.43,0,true)
@@ -3447,7 +3521,7 @@ function refresh(){
   $('watchLoss').hidden=$('watchRescue').hidden=!L.sim?.failed&&!L.flow
   $('watchLoss').textContent=L.flow?(L.sim.intercept?'▶ Xem chặn đàn':'▶ Xem chỗ bị phá'):'▶ Xem lượt thua'
   $('chapter').value=L.chapter||''
-  $('scriptInfo').textContent=L.arc?(L.linked?'V4.3 • LV '+L.i+' → '+(L.i+1)+' · ':'V4.3 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
+  $('scriptInfo').textContent=L.arc?(L.linked?'V4.4 • LV '+L.i+' → '+(L.i+1)+' · ':'V4.4 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
   $('buildJump').textContent=L.linked?'▶ Xem từ lúc bị tấn công':'▶ Xem xây dựng'
   $('buildJump').hidden=!L.arc
   $('incident').value=L.incident||'auto'
@@ -3550,12 +3624,12 @@ $('sample').onclick=()=>{if(confirm('Thay kịch bản hiện tại bằng bản
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;try{install(JSON.parse(await f.text()))}catch(e){error(e)}finally{$('file').value=''}}
 const shortcut=document.createElement('button')
-shortcut.textContent='V4.3 · Xuất video ↓'
+shortcut.textContent='V4.4 · Xuất video ↓'
 shortcut.onclick=()=>{stop();$('scope').closest('.card').scrollIntoView({block:'center'});$('scope').focus({preventScroll:true})}
 perf.append(shortcut)
 const desk=document.createElement('div')
 desk.style.cssText='margin:0 0 14px;padding:14px;background:#10151d;border:1px solid #34444f;border-radius:10px'
-desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V4.3 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
+desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V4.4 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
 <div id="span30" hidden><div class="flex" style="margin-top:10px"><label>Từ cấp<select id="from30"></select></label><label>Đến cấp<select id="to30"></select></label></div></div>
 <p id="length30" style="color:#91e1ce;font-weight:650;margin:12px 0 5px"></p>
 <small id="report30" style="line-height:1.7;overflow-wrap:anywhere"></small> <button id="retry30" hidden>Thử tải lại cờ</button>
