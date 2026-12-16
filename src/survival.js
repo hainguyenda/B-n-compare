@@ -29,7 +29,136 @@ function rod(x,y,X,Y,w,q){line(x,y,X,Y,w+5,ink);line(x,y,X,Y,w,q)}
 function glow(x,y,r,q){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,q);g.addColorStop(1,q.slice(0,7)+'00');dot(x,y,r,g)}
 function star(x,y,r,q,n=5){poly(Array.from({length:n*2},(_,i)=>[x+sin(i*PI/n)*r*(i%2?.44:1),y-cos(i*PI/n)*r*(i%2?.44:1)]),q)}
 function txt(s,x,y,z,q=white){c.font='bold '+z+'px Arial, sans-serif';c.textAlign='center';c.fillStyle=q;c.fillText(s,x,y,max(40,z*s.length*.49))}
+const cinema=document.createElement('div')
+cinema.className='flex'
+cinema.style.margin='10px 0'
+cinema.innerHTML='<label><input type="checkbox" id="tracking" checked> Camera điện ảnh</label><label><input type="checkbox" id="atmosphere" checked> Ánh sáng và thời tiết</label><small>Áp dụng cả khi xuất MP4</small>'
+$('play').parentElement.after(cinema)
+cinema.onchange=()=>{if(!playing&&!busy)refresh()}
+let env
+function atmosphere(time){
+ const phase=time/Math.max(1,total)
+ const night=ease((phase-.38)/.27)*(1-ease((phase-.86)/.14))
+ const dawn=ease((phase-.86)/.14)
+ const storm=ease((phase-.24)/.09)*(1-ease((phase-.5)/.08))
+ const snow=ease((phase-.54)/.06)*(1-ease((phase-.68)/.06))
+ const fog=ease((phase-.66)/.08)*(1-ease((phase-.82)/.05))
+ const rain=storm+ease((phase-.75)/.07)*(1-ease((phase-.87)/.08))
+ return {time,night,dawn,rain,snow,fog,phase}
+}
+function mixSky(a,b,f){
+ const x=parseInt(a,16),y=parseInt(b,16)
+ return 'rgb('+[16,8,0].map(k=>Math.round(((x>>k)&255)*(1-f)+((y>>k)&255)*f)).join(',')+')'
+}
+function panorama(){
+ const {time,night,dawn,rain,snow,phase}=env
+ const dusk=sin(phase*PI)
+ const top=mixSky('3099c6','111339',min(1,night+.55*rain+.36*dusk))
+ const middle=mixSky('ffdb9d','414988',min(1,night+.53*rain))
+ const low=mixSky('ff995c','df79af',night)
+ box(-100,-80,1500,620,grad(0,455,top,middle,low))
+ at(0,0);c.globalAlpha=night
+ for(let j=0;j<105;j++)dot(R(j*9)*1280,R(j+12)*268,.5+R(j)*1.2,white)
+ glow(326,152,125,'#bedfff85');dot(326,152,45,'#fffce5')
+ end()
+ at(0,0);c.globalAlpha=(1-night)*(1-rain*.7)
+ const sx=950-350*phase+350*dawn,sy=155+257*ease(phase/.62)-218*dawn
+ glow(sx,sy,234,'#ffcc74a0');dot(sx,sy,67,'#fff6c1')
+ end()
+ const cloud=mixSky('fff1d7','353464',min(1,.9*night+.58*rain))
+ for(let j=0;j<18;j++){
+  const x=((j*389-time*(3+j%5))%1720+1720)%1720-220
+  at(x,52+R(j*3)*197,.53+R(j+7));c.globalAlpha=.64
+  for(let k=0;k<5;k++)oval(k*31,4*sin(k+j),48,10+R(j+k)*18,cloud)
+  end()
+ }
+ for(let j=0;j<2;j++){
+  const q=mixSky(j?'465c72':'b57a76',j?'19264b':'41365e',min(1,night+.35*rain))
+  for(let i=-2;i<26;i++){
+   const x=i*57,y=359-95*R(i+j*17)+j*53
+   box(x,y,58,190,q)
+   if(i%3===0)line(x+13,y,x+13,y-37,4,q)
+   for(let k=0;k<9;k++)box(x+6+k%3*16,y+9+Math.floor(k/3)*18,7,8,R(i*11+k)>.78-night*.35?'#ffcd7c':'#10182755')
+  }
+ }
+ if(night<.97){
+  at(0,0);c.globalAlpha=(1-night)*(1-rain)
+  for(let j=0;j<5;j++){
+   const x=1450-((time*19+60*j)%1610),y=135+18*sin(j+time*.74)
+   for(const d of [-1,1])line(x,y,x+9*d,y-6*sin(time*5+j),2,ink)
+  }
+  end()
+ }
+ box(-100,401,1500,400,'#153852')
+ if(rain>.05&&crisis?.kind!=='storm'){
+  at(0,0);c.globalAlpha=rain
+  for(let j=0;j<135;j++){
+   const x=((j*327-time*225)%1350+1350)%1350,y=(j*147+time*670)%405
+   line(x,y,x-6,y+16,1.5,'#defaff91')
+  }
+  end()
+ }
+}
+function finishLight(){
+ const {time,night,snow,fog,rain,dawn}=env
+ at(0,0);c.globalAlpha=snow
+ if(snow>0)for(let j=0;j<103;j++){
+  const x=(j*137+time*28+17*sin(time+j))%1300
+  dot(x,(j*239+time*(46+j%23))%405,1+R(j)*2.4,white)
+ }
+ end()
+ if(fog>0)for(let j=0;j<6;j++){
+  at((time*32+j*319)%1760-220,262+R(j)*122);c.scale(1,.24);c.globalAlpha=fog*.43
+  glow(0,0,315,'#d3f8ffba');end()
+ }
+ at(0,0);c.globalAlpha=.16+.32*night
+ for(let i=0;i<5;i++){
+  const x=146+i*295+34*sin(time*.47+i)
+  poly([[x,426],[x+30,426],[x-25,700],[x-174,700]],'#67e4fc32')
+ }
+ end()
+ if(night>.01){
+  at(0,0);c.globalAlpha=night*.7
+  for(const d of [-1,1])glow(640+d*L.layout.half,398,96,'#ffc35877')
+  end()
+ }
+ if(dawn>0){at(0,0);c.globalAlpha=dawn;glow(955,194,357,'#ffce7945');end()}
+}
+function frameScene(shake){
+ if(!$('tracking').checked)return
+ let zoom=0,dx=0,dy=0
+ function shot(age,len,x,y,power,ramp=.95){
+  const a=power*ease(age/ramp)*ease((len-age)/ramp)
+  zoom+=a;dx+=x*a;dy+=y*a
+ }
+ if(L.arc){
+  const a=L.arc
+  shot(t-2.35,a.finish-1.7,a.side*320,a.lane==='sea'?240:a.lane==='air'?-315:0,L.layout.deep?.085:.205)
+ }
+ if(L.sim?.failed)shot(t-L.sim.split+1.2,2.8,0,-20,.135)
+ if(attempt&&!ruin){
+  if(L.boss)shot(t-attempt.begin,Math.min(3.4,attempt.stop-attempt.begin),L.boss==='reef'?-490:490,-65,.15)
+  const m=attempt.moves.find(m=>m.until-m.start>.82)
+  if(m&&!L.boss&&(!attempt.boost||m.start>attempt.begin+1)){
+   const start=Math.max(attempt.begin,m.start-.46)
+   shot(t-start,Math.min(attempt.stop,m.until+.56)-start,m.side*362,[-10,-150,160][m.row],L.layout.deep?.11:.17,.72)
+  }
+ }
+ if(L.i===stages.length-1)shot(t-25,5,0,22,.077,1.8)
+ // Keep both ends of the tower visible and leave room for the score.
+ if(L.layout.deep){
+  const fit=Math.min(1,.102/Math.max(.001,zoom))
+  zoom*=fit;dx*=fit;dy*=fit
+  dy=Math.max(zoom*304-51,Math.min(zoom*180,dy))
+  if(zoom<.02)dy*=ease(zoom/.02)
+ }
+ const z=1+zoom
+ c.translate(640+shake*sin(t*60),360+shake*cos(t*75))
+ c.scale(z,z);c.translate(-640-dx/z,-360-dy/z)
+}
+
 function sky(){
+ if(env)return panorama()
 box(-100,-80,1500,650,M?grad(0,460,'#141843','#703884','#ff795b'):grad(0,430,'#2587bc','#ffd6a0','#ff9a59'))
 let x=M?820:922;glow(x,215,230,'#ffcc7477');dot(x,215,81,M?'#ffa586':'#fff6c1')
 for(let i=0;i<30;i++){let u=((i*373+1600-t*(3+i%4))%1600)-200,y=50+R(i)*235;at(u,y,.6+R(i+7));for(let k=0;k<5;k++)oval(k*32,-k%2*5,55,8+R(k+i)*18,M?'#452960':'#ffe4bf');end()}
@@ -1712,7 +1841,8 @@ function draw(time){
  if(link&&link.k>3&&link.age>=link.hit)shake+=10*Math.exp(-6*(link.age-link.hit))
  const raid=expansion()
  if(raid)for(const hit of raid.impact)if(raid.time>=hit)shake+=12*Math.exp(-6*(raid.time-hit))
- at(0,0);c.translate(shake*sin(t*60),shake*cos(t*75))
+ env=$('atmosphere').checked?atmosphere(time):null
+ at(0,0);frameScene(shake)
  sky();weather()
  if(ruin){
   harbor('water')
@@ -1720,6 +1850,7 @@ function draw(time){
  }else{
   harbor();gateStory();installed();damageScene();scars();battle();consequence(link);encounter();newBuild()
  }
+ if(env)finishLight()
  guestUnit()
  end()
  if(!ruin&&(!L.arc||t>L.arc.finish+2.2&&t<25)&&(!attempt?.boost||t>L.sim.restart+1.85))readout()
@@ -1842,7 +1973,7 @@ function refresh(){
   if(L.rush)$('outcome').textContent+=' • '+tiers[tier(L.rank)]+' → '+upgrade(L.rank+1)
   $('watchLoss').hidden=$('watchRescue').hidden=!L.sim?.failed
   $('chapter').value=L.chapter||''
-  $('scriptInfo').textContent=L.arc?(L.linked?'V2.4 • LV '+L.i+' → '+(L.i+1)+' · ':'V2.4 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
+  $('scriptInfo').textContent=L.arc?(L.linked?'V2.5 • LV '+L.i+' → '+(L.i+1)+' · ':'V2.5 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
   $('buildJump').textContent=L.linked?'▶ Xem từ lúc bị tấn công':'▶ Xem xây dựng'
   $('buildJump').hidden=!L.arc
   $('incident').value=L.incident||'auto'
