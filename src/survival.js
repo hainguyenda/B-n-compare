@@ -1,8 +1,12 @@
 (()=>{
 'use strict';
-const $=id=>document.getElementById(id),film=$('film'),flags={};
+const offThread=typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope
+const settings={}
+const $=id=>offThread?settings[id]:document.getElementById(id)
+const makeCanvas=()=>offThread?new OffscreenCanvas(1,1):document.createElement("canvas")
+const film=offThread?makeCanvas():$('film'),flags={};
 function loadFlag(code) {
-  if (!code || flags[code] || !/^[A-Z]{2}$/.test(code)) return;
+  if (offThread || !code || flags[code] || !/^[A-Z]{2}$/.test(code)) return;
   const lc = code.toLowerCase(), srcs = ["https://flagcdn.com/w320/" + lc + ".png", "https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/" + lc + ".svg"];
   const im = new Image(); im.crossOrigin = "anonymous"; flags[code] = { im, ok: false }; let k = 0;
   im.onload = () => { flags[code].ok = true; inspect30(); if(!playing&&!busy)refresh(); };
@@ -32,7 +36,7 @@ function glow(x,y,r,q){
  if(r<=128){
   let img=glows.get(q)
   if(!img){
-   img=document.createElement('canvas');img.width=img.height=128
+   img=makeCanvas();img.width=img.height=128
    const ctx=img.getContext('2d'),fill=ctx.createRadialGradient(64,64,0,64,64,64)
    fill.addColorStop(0,q);fill.addColorStop(1,q.slice(0,7)+'00')
    ctx.fillStyle=fill;ctx.fillRect(0,0,128,128)
@@ -44,12 +48,14 @@ function glow(x,y,r,q){
 let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,q);g.addColorStop(1,q.slice(0,7)+'00');dot(x,y,r,g)}
 function star(x,y,r,q,n=5){poly(Array.from({length:n*2},(_,i)=>[x+sin(i*PI/n)*r*(i%2?.44:1),y-cos(i*PI/n)*r*(i%2?.44:1)]),q)}
 function txt(s,x,y,z,q=white){c.font='bold '+z+'px Arial, sans-serif';c.textAlign='center';c.fillStyle=q;c.fillText(s,x,y,max(40,z*s.length*.49))}
+if(!offThread){
 const cinema=document.createElement('div')
 cinema.className='flex'
 cinema.style.margin='10px 0'
 cinema.innerHTML='<label><input type="checkbox" id="tracking" checked> Camera điện ảnh</label><label><input type="checkbox" id="atmosphere" checked> Ánh sáng và thời tiết</label><small>Áp dụng cả khi xuất MP4</small>'
 $('play').parentElement.after(cinema)
 cinema.onchange=()=>{if(!playing&&!busy)refresh()}
+}
 let env
 function atmosphere(time){
  const phase=time/Math.max(1,total)
@@ -1734,14 +1740,16 @@ function assign(reset){
   $('roleMsg').textContent=reset?'Đã phân công tự động.':'Đã lưu phân công cấp '+(current+1)+'.'
  }catch(e){$('roleMsg').textContent=e.message}
 }
+if(!offThread){
 $('assign').onclick=()=>assign(false)
 $('auto').onclick=()=>assign(true)
+}
 const trails=new Map()
 function tracer(q,length){
  const key=q+Math.round(length/4)
  let sprite=trails.get(key)
  if(!sprite){
-  sprite=document.createElement('canvas')
+  sprite=makeCanvas()
   sprite.width=200;sprite.height=112
   const old=c;c=sprite.getContext('2d')
   c.scale(2,2);c.translate(72,28);c.lineCap='round'
@@ -2922,9 +2930,11 @@ function install(data,which=0){
  roster=[...new Set([...crew,...next.map(l=>l.sim?.guest).filter(Boolean)])]
  allies=roster.slice(crew.length)
  wins=next.filter(l=>l.sim?.failed||l.flow).length
- stop();project={...data,levels:data.levels.map((v,i)=>v.simulation!==next[i].simulation?{...v,simulation:next[i].simulation,incident:next[i].incident}:v)};stages=next;total=start;
+ if(!offThread)stop()
+ project={...data,levels:data.levels.map((v,i)=>v.simulation!==next[i].simulation?{...v,simulation:next[i].simulation,incident:next[i].incident}:v)};stages=next;total=start;
  for(const l of stages)if(united(l)&&l===stages.at(-1))l.rally=assemble(l)
  current=-1;cache.clear()
+ if(offThread)return
  crew.forEach(loadFlag)
  $('levels').replaceChildren(...next.map(l=>{let b=document.createElement('button');b.textContent=l.i+1;b.className=l.boss?'boss':'';if(l.sim?.failed)b.classList.add('retryLevel');b.title=l.name+' • '+clock(l.start)+(l.sim?.guest?' • Cứu viện '+l.sim.guest:'');b.onclick=()=>jump(l.start);return b}))
  $('seek').max=total;$('code').value=JSON.stringify(project,null,2)
@@ -2960,9 +2970,10 @@ const timing=(l,j)=>{
  if(l.count<8)return 3+21*u
  return 3+17*u+2*ease((u-.28)*24)+2*ease((u-.62)*24)
 }
-let inHook=false
+let inHook=false,perf
+if(!offThread){
 const guide=$('code').closest('.card')?.querySelector('details:last-child small')
-if(guide)guide.textContent=guide.textContent.replace('15 phút','20 phút').replace('V2.1.1','V4.4')
+if(guide)guide.textContent=guide.textContent.replace('15 phút','20 phút').replace('V2.1.1','V4.5')
 const sceneTools=document.createElement('div')
 sceneTools.style.cssText='margin:12px 0;padding:12px;border:1px solid #395260;border-radius:8px'
 sceneTools.innerHTML='<b style="color:#ffe08a">Biến cố trong trận</b><p id="twistText"></p><div class="flex"><button id="twistJump">▶ Xem biến cố</button><button id="longCut">Dùng thời lượng V2.8</button></div>'
@@ -2976,9 +2987,9 @@ $('longCut').onclick=()=>{
  for(const l of data.levels)if(l.chapter)l.sec=max(l.sec,twists[l.chapter-1][2])
  try{install(data,current)}catch(e){error(e)}
 }
-const perf=document.createElement('div')
+perf=document.createElement('div')
 perf.className='flex';perf.style.margin='8px 0'
-perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V4.4</small>'
+perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V4.5</small>'
 $('play').parentElement.after(perf)
 $('renderSize').onchange=()=>{film.width=+$('renderSize').value;film.height=film.width*9/16;refresh()}
 $('celebrate').onclick=()=>{jump(total-stages.at(-1).sec*5.6/30);$('play').click()}
@@ -2994,6 +3005,7 @@ $('replayHook').onclick=()=>{$('seek').min=-10;jump(-10);$('play').click()}
 $('withHook').onchange=()=>{
  $('seek').min=$('withHook').checked?-10:0
  if(pos<0)jump($('withHook').checked?-10:0)
+}
 }
 function teaserFrame(s){
  const last=stages.at(-1),first=stages[0],failure=stages.findLast(l=>l.sim?.failed)
@@ -3121,7 +3133,7 @@ const surfaces=new Map()
 function surface(id,key,paint){
  let layer=surfaces.get(id)
  if(!layer||layer.canvas.width!==film.width){
-  const canvas=document.createElement('canvas');canvas.width=film.width;canvas.height=film.height
+  const canvas=makeCanvas();canvas.width=film.width;canvas.height=film.height
   layer={canvas,ctx:canvas.getContext('2d'),key:null};surfaces.set(id,layer)
  }
  if(layer.key!==key){
@@ -3230,6 +3242,37 @@ function draw(time,preview){
 }
 // The same per-level PCM buffers drive preview and offline MP4 encoding.
 const cache=new Map(),rate=48000
+// Dedicated renderer uses this same timeline, including all effects and camera motion.
+if(offThread){
+ importScripts('ball.js')
+ busy=true
+ let config
+ self.onmessage=({data})=>{
+  try{
+   if(data.project){
+    config=data
+    film.width=data.width;film.height=data.height
+    Object.assign(settings,data.settings)
+    for(const [id,im] of Object.entries(data.images)){
+     // Match the image properties used by the shared Countryball renderer.
+     Object.assign(im,{complete:true,naturalWidth:im.width,naturalHeight:im.height})
+     flags[id]={im,ok:true}
+    }
+    install(data.project)
+    postMessage({ready:true})
+    return
+   }
+   const {FPS,prefix,pace,first}=config
+   for(let i=data.from;i<data.to;i++){
+    const s=i/FPS
+    draw(s<prefix?s-prefix:first+(s-prefix)*pace)
+    const frame=new VideoFrame(film,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)})
+    postMessage({i,frame},[frame])
+   }
+  }catch(err){postMessage({error:err.message})}
+ }
+ return
+}
 let audio,source,gain,playingLevel=-1
 // Original arcade percussion. Cache the short transients instead of synthesizing
 // a new waveform for every projectile in a crowded frame.
@@ -3521,7 +3564,7 @@ function refresh(){
   $('watchLoss').hidden=$('watchRescue').hidden=!L.sim?.failed&&!L.flow
   $('watchLoss').textContent=L.flow?(L.sim.intercept?'▶ Xem chặn đàn':'▶ Xem chỗ bị phá'):'▶ Xem lượt thua'
   $('chapter').value=L.chapter||''
-  $('scriptInfo').textContent=L.arc?(L.linked?'V4.4 • LV '+L.i+' → '+(L.i+1)+' · ':'V4.4 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
+  $('scriptInfo').textContent=L.arc?(L.linked?'V4.5 • LV '+L.i+' → '+(L.i+1)+' · ':'V4.5 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
   $('buildJump').textContent=L.linked?'▶ Xem từ lúc bị tấn công':'▶ Xem xây dựng'
   $('buildJump').hidden=!L.arc
   $('incident').value=L.incident||'auto'
@@ -3624,16 +3667,17 @@ $('sample').onclick=()=>{if(confirm('Thay kịch bản hiện tại bằng bản
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;try{install(JSON.parse(await f.text()))}catch(e){error(e)}finally{$('file').value=''}}
 const shortcut=document.createElement('button')
-shortcut.textContent='V4.4 · Xuất video ↓'
+shortcut.textContent='V4.5 · Xuất video ↓'
 shortcut.onclick=()=>{stop();$('scope').closest('.card').scrollIntoView({block:'center'});$('scope').focus({preventScroll:true})}
 perf.append(shortcut)
 const desk=document.createElement('div')
 desk.style.cssText='margin:0 0 14px;padding:14px;background:#10151d;border:1px solid #34444f;border-radius:10px'
-desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V4.4 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
+desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V4.5 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
 <div id="span30" hidden><div class="flex" style="margin-top:10px"><label>Từ cấp<select id="from30"></select></label><label>Đến cấp<select id="to30"></select></label></div></div>
 <p id="length30" style="color:#91e1ce;font-weight:650;margin:12px 0 5px"></p>
 <small id="report30" style="line-height:1.7;overflow-wrap:anywhere"></small> <button id="retry30" hidden>Thử tải lại cờ</button>
 <details><summary>Mốc thời gian theo file MP4</summary><pre id="marks30" style="white-space:pre-wrap;max-height:180px;overflow:auto"></pre><button id="txt30">Tải mốc thời gian .txt</button></details>`
+desk.insertAdjacentHTML('beforeend','<label style="display:block;margin-top:10px"><input type="checkbox" id="parallel45" checked> Tăng tốc dựng song song</label><small>Giữ nguyên FPS, độ phân giải và hiệu ứng. Tự chuyển về dựng tuần tự nếu cần.</small>')
 $('scope').parentElement.before(desk)
 $('scope').add(new Option('Chọn dải cấp','range'))
 function resetRange(){
@@ -3733,8 +3777,22 @@ $('export').onclick=async()=>{
    }}
   }
   film.width=+$('size').value;film.height=film.width*9/16
+  const count=min(4,Math.floor((navigator.hardwareConcurrency||2)/2),navigator.deviceMemory<=4?2:4)
+  const enabled=$('parallel45').checked&&count>=2&&window.Worker&&window.OffscreenCanvas&&window.createImageBitmap
+  const parallel=enabled?{
+   count,images:Object.entries(flags).filter(([,f])=>f.ok).map(([id,f])=>[id,f.im]),
+   init:{project,prefix,first,pace,settings:{tracking:{checked:$('tracking').checked},atmosphere:{checked:$('atmosphere').checked}}},
+   boundary(i){
+    if(i/FPS<=prefix)return true
+    const at=j=>first+(j/FPS-prefix)*pace
+    const l=stages.find(l=>at(i)<l.start+l.sec)||stages.at(-1)
+    const tick=j=>(at(j)-l.start)*30/l.sec
+    return [14,22].every(h=>Math.floor(tick(i)*h)!==Math.floor(tick(i-1)*h))
+   }
+  }:null
+  surfaces.clear()
   let began=0
-  const result=await renderSurvival({cv:film,draw:s=>draw(s<prefix?s-prefix:first+(s-prefix)*pace),track,FPS,N:frames,vol:+$('vol').value,chk,prog:(v,label)=>{
+  const result=await renderSurvival({parallel,cv:film,draw:s=>draw(s<prefix?s-prefix:first+(s-prefix)*pace),track,FPS,N:frames,vol:+$('vol').value,chk,prog:(v,label)=>{
    const now=performance.now()
    if(!began&&v>=.05)began=now
    $('progress').value=v
@@ -3747,6 +3805,7 @@ $('export').onclick=async()=>{
   }})
   download(result.blob,name+'.mp4');msg.textContent='Đã xuất '+clock(Math.round(frames/FPS))+' • '+pace+'× • '+FPS+' FPS • '+(result.blob.size/1e6).toFixed(1)+' MB'+result.warn
  }catch(e){msg.textContent=e.message}finally{
+  surfaces.clear()
   film.width=+$('renderSize').value;film.height=film.width*9/16;busy=false;buttons.forEach(b=>b.disabled=false);$('cancel').hidden=$('progress').hidden=true;refresh();inspect30()
  }
 }
