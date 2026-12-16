@@ -705,7 +705,20 @@ function abyss(x,y,s,i,dead=false){
 }
 
 // Sample the same path for actors, hit reactions and guest effects.
+function reachWall(unit,u){
+ const times=unit?.strikes
+ if(!times)return 0
+ const reach=ease((u-times[0]+.64)/.55)
+ let swing=0
+ for(const hit of times)swing=max(swing,1-ease((abs(u-hit)-.055)/.23))
+ return reach*(.76+.24*swing)
+}
 function routeAt(u,j,lane,unit){
+ const y=routeFree(u,j,lane,unit)
+ const target=lane==='air'?(L.layout.air?256:333):lane==='sea'?513:399
+ return y+(target-y)*min(1,reachWall(unit,u)*1.4)
+}
+function routeFree(u,j,lane,unit){
  if(unit?.pattern>=0){
   const p=eventAge(unit,u),v=ease(p*1.5)
   switch(unit.pattern){
@@ -727,6 +740,12 @@ function routeAt(u,j,lane,unit){
  return 399
 }
 function advance(u,unit,front){
+ const x=freeAdvance(u,unit,front),reach=reachWall(unit,u)
+ if(!reach)return x
+ const wall=front-50-28*(unit.i%4)
+ return x+(wall+(unit.lane==='sea'?27:unit.pattern===4?12:23)-x)*reach
+}
+function freeAdvance(u,unit,front){
  const z=min(1,max(0,(u-unit.spawn)/(unit.at-unit.spawn)))
  const p=eventAge(unit,u),k=unit.pattern
  const exit=front+62-28*(unit.i%4)
@@ -791,6 +810,10 @@ function deployCrew(home){
  return stations
 }
 function battle(){
+ // Carry the same actors through the collapse. The ally wave drives them out before reset.
+ const sample=ruin?L.sim.split:t
+ const sweep=ruin?ease((t-L.sim.split-1.42)/(L.sim.restart-L.sim.split-1.56)):0
+ const shove=sweep*750
  const {half}=L.layout,stations=deployCrew(L.layout.stations),fronts=lanes(L),effects=[]
  const guns=stations.filter(p=>onSite(p.i)&&!p.inner&&['gate','roof','sea'].includes(p.job)).map(p=>({...p,events:[]}))
  const base=half+640
@@ -827,11 +850,11 @@ function battle(){
  }
  for(let j=L.count-1;j>=0;j--){
   const unit=attempt?.units[j]
-  if(unit&&t<unit.spawn)continue
+  if(unit&&sample<unit.spawn)continue
   const h=unit?unit.h:timing(L,j),d=t-h,side=unit?.side??(j%2?1:-1)
   const lane=unit?.lane??fronts[(Math.floor(j/2)+j%2)%fronts.length]
   const fly=lane==='air',sea=lane==='sea',s=(unit?.pattern===4?.63:1)*(.78+.19*R(j)),speed=L.type==='runner'?171:118
-  if(d>=0)kills++
+  if(d>=0&&!ruin)kills++
   if(d>1.32)continue
   const front=base+50+28*(j%4)
   const approach=u=>advance(u,unit,front)
@@ -841,17 +864,17 @@ function battle(){
   const height=u=>routeAt(u,j,lane,unit)
   const last=unit?.shots?.findLast(a=>a<=t)
   const lag=t-(last??-10)
-  const flinch=lag<.16?sin(PI*lag/.16):0
-  const x=(unit?approach(t):X+max(0,-d)*speed)+flinch*(L.type==='armor'?4:10)
-  const y=height(t),Y=height(Number.isFinite(h)?h:t)
-  const lean=unit&&t>=unit.at?cos((t-unit.at)*tau/.84):0
+  const flinch=lag<.16?sin(PI*lag/.16)*(1-reachWall(unit,t)):0
+  const x=(unit?approach(sample)+shove:X+max(0,-d)*speed)+flinch*(L.type==='armor'?4:10)
+  const y=height(sample),Y=height(Number.isFinite(h)?h:t)
+  const lean=unit?.strikes?reachWall(unit,sample):unit&&t>=unit.at?cos((t-unit.at)*tau/.84):0
   if(x<1410){
    at(640,0);c.scale(side,1);c.translate(-640,0)
    if(d<0){
     if(sea||fly){
      for(let m=1;m<=4;m++){
-      const v=t-.042*m
-      const a=unit?advance(v,unit,front):x+m*10
+      const v=sample-.042*m
+      const a=unit?advance(v,unit,front)+shove:x+m*10
       if(sea){dot(a+55+m*5,height(v)-m*4,3+m,'#85faff42');rim('#99faff99',1)}
       else line(a+42,height(v)-55+m*5,a+65,height(v)-55+m*5,2,'#fff1cd91')
      }
@@ -895,6 +918,7 @@ function battle(){
    }else fall(X,Y,s,j+L.i,d,false,fly)
    end()
   }
+  if(ruin)continue
   if(unit?.shots){
    const shots=unit.shots
    for(const at of shots){
@@ -914,13 +938,13 @@ function battle(){
   const side=L.boss==='reef'?-1:1,size=L.boss==='reef'?1.92:2.07
   const bossStart=attempt?.begin??(L.arc?9:3)
   const span=(attempt?.stop??25)-bossStart
-  const bossX=u=>1450-(1450-base-214)*ease((u-bossStart)/(span*.29))-12*ease((u-bossStart-span*.46)/(span*.42))
+  const bossX=u=>1450-(1450-base-214)*ease((u-bossStart)/(span*.29))-12*ease((u-bossStart-span*.46)/(span*.42))-(attempt?.lost!=null?91*ease((u-attempt.stop+1.05)/.8):0)
   let damage=0
   for(let j=0;j<13;j++){
    const h=attempt?bossStart+span*(.44+.56*j/12):(178+j*6)/10
    if(attempt?.lost!=null&&j>=8)continue
    if(t>=h)damage++
-   fire(side,'land',bossX(h)-16,399-size*(70+12*sin(j)),h,j)
+   if(!ruin)fire(side,'land',bossX(h)-16,399-size*(70+12*sin(j)),h,j)
   }
   at(640,0);c.scale(side,1);c.translate(-640,0)
   if(t<25){
@@ -928,7 +952,7 @@ function battle(){
    const recoil=damage&&age<.21?sin(PI*age/.21):0
    const phase=L.episode?.k===14&&attempt?.boost?t-L.episode.start:-10
    const collapse=ease((phase+.6)*2)*(1-ease((phase-.12)*3))
-   at(bossX(t)+recoil*11,399,1+ease((phase-.12)*3)*.17,recoil*.08-collapse*.91)
+   at(bossX(sample)+shove+recoil*11,399,1+ease((phase-.12)*3)*.17,recoil*.08-collapse*.91)
    if(phase>.12){
     for(let n=0;n<7;n++){const a=-.55+n*.25;rod(10,-127,90*cos(a),-157+95*sin(a),7,n%2?gold:hot)}
     glow(0,-130,125,'#ff753699')
@@ -939,7 +963,16 @@ function battle(){
   }
   else{kills++;fall(bossX(25),399,size,0,t-25,true)}
   end()
-  if(!inHook&&t>bossStart+.4&&t<25){plate(708,18,304,59,navy,13);txt(L.boss==='reef'?'CORAL TITAN':'DROWNED CAPTAIN',860,49,21);box(720,58,280*(1-damage/13),8,hot,4)}
+  if(!ruin&&!inHook&&t>bossStart+.4&&t<25){plate(702,18,304,59,navy,13);txt(L.boss==='reef'?'CORAL TITAN':'DROWNED CAPTAIN',860,49,21);box(720,58,280*(1-damage/13),8,hot,4)}
+ }
+ if(ruin){
+  if(sweep>0&&sweep<1)for(const side of [-1,1]){
+   const x=640+side*(half+shove)
+   glow(x,373,118,'#57ffe4b0')
+   line(x,135,x,605,10,'#3affde77');line(x,152,x,590,4,white)
+   for(let j=0;j<6;j++)poly([[x-side*24,197+j*66],[x,214+j*66],[x-side*24,231+j*66]],mint)
+  }
+  return
  }
  for(const p of stations)if(onSite(p.i)&&(p.inner||!['gate','roof','sea'].includes(p.job)))helper(p)
  for(const p of guns)defender(p,p.job==='sea'?mint:p.job==='roof'?gold:aqua,p.events.sort((a,b)=>a.h-b.h))
@@ -1723,7 +1756,7 @@ function simulate(l,unavailable){
    }
    units.push({...enemy,contact,end})
   }
-  if(l.boss)for(let x of [5.5,10.3])hits.push({x,i:-1,cost:Math.ceil(18/(1+boost))})
+  // Damage comes only from a living attacker at the wall.
   hits.sort((a,b)=>a.x-b.x)
   const history=[]
   let lost=null
@@ -1755,8 +1788,13 @@ function simulate(l,unavailable){
  const restart=split+Math.min(3.6,(25-start)*.22)
  function schedule(attempt,begin,stop){
   const lead=l.rush?1.62:.82
-  const ratio=(stop-begin-lead)/Math.max(1,attempt.finish)
-  const time=x=>begin+lead+x*ratio
+  // Make the first breach readable even when several contacts are nearly simultaneous.
+  const lastHit=attempt.lost==null?stop:stop-.23
+  const origin=begin+lead,firstHit=attempt.history[0]?.x
+  const stretch=attempt.lost!=null&&firstHit<attempt.finish
+  const pivot=stretch?origin+(lastHit-origin)*min(.49,firstHit/attempt.finish):lastHit
+  const time=x=>stretch?(x<firstHit?origin+(pivot-origin)*x/firstHit:
+   pivot+(lastHit-pivot)*(x-firstHit)/(attempt.finish-firstHit)):origin+(lastHit-origin)*x/max(.01,attempt.finish)
   const units=attempt.units.map(u=>({...u,pattern:attempt.boost?u.pattern:-1,spawn:time(u.arrival)-.74,at:time(u.contact),
    h:u.end<=attempt.finish?time(u.end):Infinity}))
   if(l.rush){
@@ -1778,6 +1816,10 @@ function simulate(l,unavailable){
    }
   }
   const hits=attempt.history.map(h=>({...h,at:time(h.x)}))
+  for(const hit of hits){
+   const unit=units[hit.i]
+   ;(unit.strikes??=[]).push(hit.at)
+  }
   return {...attempt,begin,stop,units,hits,moves:reliefPlan(units,begin,stop)}
  }
  const tries=[schedule(first,start,failed?split:25)]
@@ -1801,6 +1843,17 @@ function guestUnit(){
  const x=right?1335-u*242:style>=2?176:-55+u*242
  const y=(style===3?544+235*(1-u):style===2?149-215*(1-u):149)+6*sin(t*5)-18*sin(u*PI)
  const f=flags[s.guest]
+ if(ruin&&since>1.27){
+  const push=ease((since-1.42)/(s.restart-s.split-1.56))
+  const alpha=ease((since-1.27)*6)*(1-ease(push*1.8))
+  c.save();c.globalAlpha=alpha
+  for(const side of [-1,1]){
+   const edge=640+side*(L.layout.half+750*push)
+   line(x,y,edge,369,9,'#47ffdf88');line(x,y,edge,369,3,mint)
+   glow(edge,369,78,'#6cffeccc')
+  }
+  c.restore()
+ }
  at(x+(right?270:-270)*ease(t-25),y)
  if(style===3){
   oval(0,0,55,41,'#6affff33');rim(mint,3)
@@ -1861,17 +1914,14 @@ function wreckage(){
   const w=(half+22)*.4
   for(let j=-2;j<=2;j++){
    const x=640+j*w
-   at(x,floor+drop*(96+42*R(j+4)),1,drop*(j*.28+.12))
-   c.scale(1,1-drop*.64);c.translate(-x,-floor)
+   at(x,floor+drop*(4+8*R(j+4)),1,drop*(j*.28+.12))
+   c.scale(1,1-drop*.72);c.translate(-x,-floor)
    c.globalAlpha=1-rise
    c.beginPath();c.rect(x-w/2-1,80,w+2,606);c.clip()
    c.drawImage(debris,0,0,1280,720);end()
   }
  }
- for(let side of [-1,1])for(let j=0;j<3;j++){
-  at(640+side*(half+65+j*41-95*drop),399-j%2*3,.8)
-  c.globalAlpha=1-rise;c.scale(side,1);zombie(0,0,1,j);end()
- }
+ battle()
  for(let i=0;i<44;i++){
   let v=Math.max(0,u-.006*i),x=640+(R(i*7)-.5)*half*2.6
   if(v<1.5){
@@ -1919,25 +1969,39 @@ function hullOverlay(){
  if(!attempt)return
  const s=L.sim,boosted=!!attempt.boost
  const event=attempt.hits.findLast(e=>e.at<=t)
- const hp=event?.health??attempt.capacity
+ const hp=ruin?Math.round(attempt.capacity*ease((t-s.restart+1.25)/1.25)):(event?.health??attempt.capacity)
  const frac=hp/attempt.capacity,q=frac>.5?mint:frac>.23?gold:hot
+ if(event&&!ruin){
+  for(const hit of attempt.hits){
+   if(hit.at>t)break
+   const unit=attempt.units[hit.i],x=640+unit.side*L.layout.half,y=unit.lane==='air'?(L.layout.air?205:290):unit.lane==='sea'?513:349
+   at(x,y+(unit.i%3-1)*13);c.scale(-unit.side,1)
+   for(let j=0;j<3;j++)line(j*8,j%2?8:-6,(j+1)*8,j%2?-6:8,3,ink)
+   if(t-hit.at<.29){glow(0,0,52,'#ff6438cc');star(0,0,22*(1-ease((t-hit.at)/.29)),gold,8)}
+   end()
+  }
+ }
  if(event&&t-event.at<.25&&!ruin){
   const d=t-event.at
   const a=event.i<0?(L.boss==='reef'?-1:1):attempt.units[event.i].side
   const lane=attempt.units[event.i]?.lane
-  burst(640+a*L.layout.half,lane==='sea'?524:lane==='air'?203:368,d,hot,7,.52)
+  burst(640+a*L.layout.half,lane==='sea'?513:lane==='air'?(L.layout.air?205:290):349,d,hot,7,.52)
  }
  if(t<2.6||t>=26)return
  plate(397,15,298,41,navy,11)
- txt('BASE',432,41,16,white);box(465,30,151,11,steel,5)
+ txt(ruin&&hp?'FIX':'BASE',432,41,16,white);box(465,30,151,11,steel,5)
  if(hp)box(465,30,151*frac,11,q,5)
  txt(Math.ceil(100*frac)+'%',655,42,21,q)
  if(ruin){
   const rescue=t-s.split>1.1
-  if(rescue&&L.rush)return
+  if(rescue&&L.rush){
+   const label=hp?'REBUILDING':t-s.split>1.42?'PUSHBACK':'RESCUE'
+   plate(520,636,240,46,navy,11);txt(label,640,667,23,mint)
+   return
+  }
   const label=rescue?s.guest+'  •  REBUILDING':'BASE DOWN'
-  plate(429,263,422,99,navy,14);txt(label,640,311,39,rescue?mint:hot)
-  txt('LEVEL '+(L.i+1)+'   /   RETRY',640,342,22,white)
+  plate(429,591,422,94,navy,14);txt(label,640,632,36,rescue?mint:hot)
+  txt('LEVEL '+(L.i+1)+'   /   BREACH',640,664,22,white)
  }else if(boosted&&t<s.restart+1.85){
   plate(431,660,418,51,navy,10);txt('TRY 2   +   '+s.guest+'   /   '+L.count+' ZOMBIES',640,695,24,mint)
  }else if(t>=25&&t<26){
@@ -2017,7 +2081,7 @@ const timing=(l,j)=>{
 }
 let inHook=false
 const guide=$('code').closest('.card')?.querySelector('details:last-child small')
-if(guide)guide.textContent=guide.textContent.replace('15 phút','20 phút').replace('V2.1.1','V3.0')
+if(guide)guide.textContent=guide.textContent.replace('15 phút','20 phút').replace('V2.1.1','V3.0.1')
 const sceneTools=document.createElement('div')
 sceneTools.style.cssText='margin:12px 0;padding:12px;border:1px solid #395260;border-radius:8px'
 sceneTools.innerHTML='<b style="color:#ffe08a">Biến cố trong trận</b><p id="twistText"></p><div class="flex"><button id="twistJump">▶ Xem biến cố</button><button id="longCut">Dùng thời lượng V2.8</button></div>'
@@ -2033,7 +2097,7 @@ $('longCut').onclick=()=>{
 }
 const perf=document.createElement('div')
 perf.className='flex';perf.style.margin='8px 0'
-perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V3.0</small>'
+perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V3.0.1</small>'
 $('play').parentElement.after(perf)
 $('renderSize').onchange=()=>{film.width=+$('renderSize').value;film.height=film.width*9/16;refresh()}
 $('celebrate').onclick=()=>{jump(total-stages.at(-1).sec*5.6/30);$('play').click()}
@@ -2211,6 +2275,8 @@ function draw(time,preview){
  c.setTransform(film.width/1280,0,0,film.height/720,0,0)
  c.lineJoin=c.lineCap='round'
  let shake=0
+ const strike=attempt?.hits.findLast(h=>h.at<=t)
+ if(strike&&!ruin)shake+=7*(1-ease((t-strike.at)/.18))
  for(let h of [...L.story.map(e=>e.start),...(L.boss?[25]:[])])if(t>h)shake+=11*Math.exp(-6*(t-h))
  const link=handoff()
  if(link&&link.k>3&&link.age>=link.hit)shake+=10*Math.exp(-6*(link.age-link.hit))
@@ -2503,7 +2569,7 @@ function refresh(){
   if(L.rush)$('outcome').textContent+=' • '+tiers[tier(L.rank)]+' → '+upgrade(L.rank+1)
   $('watchLoss').hidden=$('watchRescue').hidden=!L.sim?.failed
   $('chapter').value=L.chapter||''
-  $('scriptInfo').textContent=L.arc?(L.linked?'V3.0 • LV '+L.i+' → '+(L.i+1)+' · ':'V3.0 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
+  $('scriptInfo').textContent=L.arc?(L.linked?'V3.0.1 • LV '+L.i+' → '+(L.i+1)+' · ':'V3.0.1 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
   $('buildJump').textContent=L.linked?'▶ Xem từ lúc bị tấn công':'▶ Xem xây dựng'
   $('buildJump').hidden=!L.arc
   $('incident').value=L.incident||'auto'
@@ -2605,12 +2671,12 @@ $('sample').onclick=()=>{if(confirm('Thay kịch bản hiện tại bằng bản
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;try{install(JSON.parse(await f.text()))}catch(e){error(e)}finally{$('file').value=''}}
 const shortcut=document.createElement('button')
-shortcut.textContent='V3.0 · Xuất video ↓'
+shortcut.textContent='V3.0.1 · Xuất video ↓'
 shortcut.onclick=()=>{stop();$('scope').closest('.card').scrollIntoView({block:'center'});$('scope').focus({preventScroll:true})}
 perf.append(shortcut)
 const desk=document.createElement('div')
 desk.style.cssText='margin:0 0 14px;padding:14px;background:#10151d;border:1px solid #34444f;border-radius:10px'
-desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V3.0 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
+desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V3.0.1 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
 <div id="span30" hidden><div class="flex" style="margin-top:10px"><label>Từ cấp<select id="from30"></select></label><label>Đến cấp<select id="to30"></select></label></div></div>
 <p id="length30" style="color:#91e1ce;font-weight:650;margin:12px 0 5px"></p>
 <small id="report30" style="line-height:1.7;overflow-wrap:anywhere"></small> <button id="retry30" hidden>Thử tải lại cờ</button>
