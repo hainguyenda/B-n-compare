@@ -888,7 +888,7 @@ function battle(){
   }
   else{kills++;fall(bossX(25),399,size,0,t-25,true)}
   end()
-  if(t>bossStart+.4&&t<25){plate(708,18,304,59,navy,13);txt(L.boss==='reef'?'CORAL TITAN':'DROWNED CAPTAIN',860,49,21);box(720,58,280*(1-damage/13),8,hot,4)}
+  if(!inHook&&t>bossStart+.4&&t<25){plate(708,18,304,59,navy,13);txt(L.boss==='reef'?'CORAL TITAN':'DROWNED CAPTAIN',860,49,21);box(720,58,280*(1-damage/13),8,hot,4)}
  }
  for(const p of stations)if(onSite(p.i)&&(p.inner||!['gate','roof','sea'].includes(p.job)))helper(p)
  for(const p of guns)defender(p,p.job==='sea'?mint:p.job==='roof'?gold:aqua,p.events.sort((a,b)=>a.h-b.h))
@@ -898,7 +898,7 @@ function battle(){
    for(const a of [-1,1])line(a*14,-4,a*22,-11,3,mint)
    end()
   }
-  if(p.call||p.reply){
+  if(!inHook&&(p.call||p.reply)){
    const label=p.call?'HELP!':'ON IT!'
    const y=p.y-p.r-42
    plate(p.x-36,y-13,72,25,p.call?gold:mint,8,2)
@@ -977,8 +977,8 @@ const chapters=[
  ['Last Sunrise','THE DEEP KING','TIDAL ENGINE','sea','power','Vua biển trồi lên cùng đội hộ tống. MY nối các tầng máy thành một lõi triều.']
 ]
 const campaign={version:1,levels:chapters.map(([name],i)=>({
- name,sec:40,add:[countries[i]],chapter:i+1,rooms:i<3?0:Math.min(9,i-2),
- count:i>=10?48+3*(i-10):7+3*i,type:['sailor','runner','wing','sailor','armor','runner','wing','armor','runner','wing','sailor','armor','wing','armor','runner'][i],
+ name,sec:i>=10?46+2*(i-10):40,add:[countries[i]],chapter:i+1,rooms:i<3?0:Math.min(9,i-2),
+ count:i>=10?52+4*(i-10):7+3*i,type:['sailor','runner','wing','sailor','armor','runner','wing','armor','runner','wing','sailor','armor','wing','armor','runner'][i],
  front:i<2?'land':'auto',boss:({4:'reef',7:'captain',11:'reef',14:'captain'})[i]||'',
  incident:['off','off','off','flood','breach','storm','off','flood','breach','storm','off','off','storm','breach','chain'][i]
 }))}
@@ -1509,7 +1509,7 @@ function simulate(l,unavailable){
  const armor={runner:1.18,sailor:1,armor:1.38,wing:1.14}[l.type]
  const cut1=Math.max(1,Math.floor(l.count*(.16+.16*R(l.i+4))))
  const finale=l.i>=10&&l.rush
- const cut2=Math.max(cut1+1,Math.floor(l.count*(finale?.48+.05*R(l.i):.55+.22*R(l.i+9))))
+ const cut2=Math.max(cut1+1,Math.floor(l.count*(finale?.44+.04*R(l.i):.55+.22*R(l.i+9))))
  const wave=Array.from({length:l.count},(_,i)=>{
   const fs=lanes(l),pack=i<cut1?0:i<cut2?1:2
   const lo=[0,cut1,cut2][pack],hi=[cut1,cut2,l.count][pack]
@@ -1518,7 +1518,7 @@ function simulate(l,unavailable){
   const lane=fs[(l.i+pack+(surge?Math.floor(slot/3):slot%4===3?1:0))%fs.length]
   const side=(l.i+pack+(surge?Math.floor(slot/5):slot%6===5?1:0))%2?1:-1
   const guard=g[{sea:'sea',air:'roof',land:'gate'}[lane]].length
-  const arrival=[0,3.4+.65*R(l.i*3),surge?7.25:8.8][pack]+[1.55,2.35,surge?2.7:3.1][pack]*slot/max(1,hi-lo-1)
+  const arrival=[0,3.4+.65*R(l.i*3),surge?6.45:8.8][pack]+[1.55,2.35,surge?5.5:3.1][pack]*slot/max(1,hi-lo-1)
   const work=(surge?1.32:1)*(l.rush?1.55+.035*l.i:1)*armor*(guard?1:1.13)*(l.boss?1.08:1)
   return {i,lane,side,pack,arrival,work}
  })
@@ -1755,7 +1755,7 @@ function install(data,which=0){
  let start=0,crew=[],down=0
  const next=data.levels.map((l,i)=>{
   const valid=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b
-  if(!l||typeof l.name!=='string'||!l.name.trim()||l.name.length>24||!valid(l.sec,4,90)||!valid(l.count,3,60)||!valid(l.rooms,0,9)||!['runner','sailor','wing','armor'].includes(l.type)||!['','reef','captain'].includes(l.boss))throw Error('Kiểm tra tên, thời lượng, phòng, zombie và boss ở cấp '+(i+1))
+  if(!l||typeof l.name!=='string'||!l.name.trim()||l.name.length>24||!valid(l.sec,4,90)||!valid(l.count,3,80)||!valid(l.rooms,0,9)||!['runner','sailor','wing','armor'].includes(l.type)||!['','reef','captain'].includes(l.boss))throw Error('Kiểm tra tên, thời lượng, phòng, zombie và boss ở cấp '+(i+1))
   if(!Array.isArray(l.add)||l.add.some(x=>typeof x!=='string'||!/^[A-Z]{2}$/.test(x)))throw Error('Mã nước ở cấp '+(i+1)+' phải có hai chữ in hoa.')
   crew=crew.concat(l.add)
   if(!crew.length||crew.length>50||new Set(crew).size!==crew.length)throw Error('Cần 1–50 nước, không trùng mã. Kiểm tra cấp '+(i+1))
@@ -1792,7 +1792,7 @@ function install(data,which=0){
  $('seek').max=total;$('code').value=JSON.stringify(data,null,2)
  $('notice').style.color=mint;$('notice').textContent=next.length+' cấp • '+crew.length+' nước • '+clock(total)
  try{localStorage.setItem(key,$('code').value)}catch{$('notice').textContent+=' • Hãy tải JSON để lưu.'}
- jump(next[which].start)
+ jump(which===0&&arguments.length===1&&$('withHook').checked?-10:next[which].start)
 }
 function ball(i,x,y,r,side=1){
  if(i>=L.crew.length)return
@@ -1815,7 +1815,89 @@ const timing=(l,j)=>{
  if(l.count<8)return 3+21*u
  return 3+17*u+2*ease((u-.28)*24)+2*ease((u-.62)*24)
 }
-function draw(time){
+let inHook=false
+const introTools=document.createElement('div')
+introTools.className='flex'
+introTools.style.margin='8px 0'
+introTools.innerHTML='<button id="replayHook">▶ Xem hook 10s</button><label><input type="checkbox" id="withHook" checked> Mở đầu khi xuất toàn phim</label>'
+$('play').parentElement.after(introTools)
+$('scope').add(new Option('Hook 10 giây','hook'))
+$('count').max=80
+$('seek').min=-10
+$('replayHook').onclick=()=>{$('seek').min=-10;jump(-10);$('play').click()}
+$('withHook').onchange=()=>{
+ $('seek').min=$('withHook').checked?-10:0
+ if(pos<0)jump($('withHook').checked?-10:0)
+}
+function teaserFrame(s){
+ const last=stages.at(-1),first=stages[0],failure=stages.findLast(l=>l.sim?.failed)
+ const collapse=failure&&s>=2.6&&s<4.75
+ const rewind=s>=6.5&&s<8.45
+ const index=Math.round((1-ease((s-6.5)/1.95))*(stages.length-1))
+ const stage=collapse?failure:rewind?stages[index]:s>=8.45?first:last
+ let tick=20.7+s*1.25
+ if(collapse)tick=stage.sim.split-.29+(s-2.6)*.84
+ else if(rewind)tick=25.86
+ else if(s>=8.45)tick=(stage.arc?.finish??1)+.95+(s-8.45)*.45
+ else if(s>=4.75)tick=22+(s-4.75)*1.2
+ else if(s>=2.6)tick=21+(s-2.6)*1.4
+ const hero=stage.boss==='reef'?2:stage.boss?1278:640
+ const zoom=s<2.6?1+.43*(1-ease(s/2.2)):collapse?1+.14*ease((s-2.6)/2):s>=8.45?1+.36*sin(PI*(s-8.45)/1.55):1
+ const focus=s<2.6?hero:640
+ inHook=true
+ try{draw(stage.start+stage.sec*tick/30,{zoom,focus})}finally{inHook=false}
+ at(0,0)
+ const n=last.crew.length
+ if(rewind){
+  for(let j=0;j<28;j++){
+   const x=(j*173+12000-s*1250)%1600-120,y=R(j)*720
+   line(x,y,x+74+R(j*3)*105,y,2,'#c3fff96b')
+  }
+ }
+ const label=s<2.6?n+(n===1?' COUNTRY':' COUNTRIES')+'   /   ONE HARBOR':s<4.75?(failure?'BASE LOST':'UNDER SIEGE'):s<6.5?'CAN THEY SURVIVE?':rewind?'REWIND  /  LV '+(index+1):first.crew.length===1?'IT STARTED WITH ONE':'THE FIRST WATCH'
+ const q=collapse?hot:rewind?mint:gold
+ box(0,515,1280,206,grad(515,715,'#07172900','#071729e8','#061323'))
+ const age=s<2.6?s:s<4.75?s-2.6:s<6.5?s-4.75:rewind?s-6.5:s-8.45
+ at(640,633,1+.12*(1-ease(age/.27)))
+ c.font='900 68px Arial, sans-serif';c.textAlign='center';c.lineWidth=11;c.strokeStyle=ink
+ c.strokeText(label,0,8,1140);c.fillStyle=q;c.fillText(label,0,8,1140);end()
+ box(390,678,500,5,'#53677b',2);box(390,678,500*s/10,5,q,2)
+ if(age<.13&&s>.2){c.globalAlpha=.35*(1-age/.13);box(0,0,1280,720,white)}
+ end()
+ L=first;t=0;attempt=first.sim?.tries[0];ruin=false;crisis=null
+}
+function hookAudio(){
+ if(cache.has(-2))return cache.get(-2)
+ const b=new AudioBuffer({length:rate*10,sampleRate:rate,numberOfChannels:1}),a=b.getChannelData(0)
+ function fx(at,len,hz,end,amp,noise=0){
+  let seed=1+Math.floor(at*rate)
+  for(let j=0;j<len*rate&&j+Math.round(at*rate)<a.length;j++){
+   const v=j/rate,p=v/len
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0
+   a[Math.round(at*rate)+j]+=amp*Math.min(1,v*145)*(1-p)**2*(sin(tau*v*(hz+(end-hz)*p*.5))*(1-noise)+noise*(seed/2147483648-1))
+  }
+ }
+ if($('music').checked){
+  for(let j=0;j<12;j++)fx(j*.215,.38,82,47,.28)
+  for(const f of [110,165,220])fx(4.75,1.65,f,f*.95,.14)
+  for(const f of [196,294,392])fx(8.45,1.55,f,f,.11)
+ }
+ if($('fx').checked){
+  const shots=[]
+  for(let j=0;j<30;j++)shots.push({at:.08+j*.082,id:j,style:5})
+  mixVolley(a,shots,null)
+  fx(2.6,1.8,108,22,.75,.25)
+  for(let j=0;j<12;j++)fx(2.85+j*.096,.29,230+R(j)*300,58,.23,.62)
+  fx(4.75,.95,140,42,.52)
+  for(let j=0;j<16;j++)fx(6.5+j*.116,.19,175+j*55,510+j*55,.15,.12)
+  fx(8.45,.85,170,32,.62)
+ }
+ for(let j=0;j<a.length;j++)a[j]=.93*Math.tanh(a[j])
+ cache.set(-2,b);return b
+}
+
+function draw(time,preview){
+ if(time<0)return teaserFrame(10+time)
  L=stages.find(l=>time<l.start+l.sec)||stages.at(-1)
  t=(time-L.start)*30/L.sec;M=L.rooms>6||L.i>=9;kills=L.down
  if(L.linked&&t<L.arc.finish){
@@ -1844,7 +1926,10 @@ function draw(time){
  const raid=expansion()
  if(raid)for(const hit of raid.impact)if(raid.time>=hit)shake+=12*Math.exp(-6*(raid.time-hit))
  env=$('atmosphere').checked?atmosphere(time):null
- at(0,0);frameScene(shake)
+ at(0,0)
+ if(preview){
+  c.translate(preview.focus,350);c.scale(preview.zoom,preview.zoom);c.translate(-preview.focus,-350)
+ }else frameScene(shake)
  sky();weather()
  if(ruin){
   harbor('water')
@@ -1853,8 +1938,9 @@ function draw(time){
   harbor();gateStory();installed();damageScene();scars();battle();consequence(link);encounter();newBuild()
  }
  if(env)finishLight()
- guestUnit()
+ if(!preview)guestUnit()
  end()
+ if(preview)return
  if(!ruin&&(!L.arc||t>L.arc.finish+2.2&&t<25)&&(!attempt?.boost||t>L.sim.restart+1.85))readout()
  if(L.arc)chapterHUD()
  if(ruin||attempt?.boost)kills+=L.sim.rejected
@@ -1875,6 +1961,10 @@ function draw(time){
   plate(-w/2,-27,w,56,navy,12);txt(title,0,11,Math.min(32,780/title.length),intro?gold:mint);end()
  }
  hullOverlay();flashCard()
+ if(t>27&&L.i===stages.length-1){
+  plate(383,653,514,52,navy,10)
+  text(L.crew.length+' FLAGS   •   '+kills+' DOWN   •   '+stages.filter(a=>a.sim?.failed).length+' COMEBACKS',640,687,23,mint,485)
+ }
  if(t>26&&L.i===stages.length-1)for(let j=0;j<58;j++){at(R(j)*1280,(t-26)*194-R(j+4)*510,1,t*5+j);box(0,0,8,14,[mint,gold,hot][j%3]);end()}
  L=stages[L.i] // The editor always reads the configured room count.
 }
@@ -1932,7 +2022,7 @@ function mixVolley(out,list,music){
 const soundPanel=document.createElement('div')
 soundPanel.className='flex'
 soundPanel.style.margin='12px 0'
-soundPanel.innerHTML='<label>Tiếng súng <b id="punchVal">100%</b><input id="punch" type="range" min="0" max="150" value="100"></label><button id="hearRush">▶ Nghe cao trào</button><button id="horde">Tăng đàn LV11–15</button>'
+soundPanel.innerHTML='<label>Tiếng súng <b id="punchVal">100%</b><input id="punch" type="range" min="0" max="150" value="100"></label><button id="hearRush">▶ Nghe cao trào</button><button id="horde">Kéo dài + tăng đàn LV11–15</button>'
 $('fx').parentElement.parentElement.after(soundPanel)
 $('punch').oninput=()=>{$('punchVal').textContent=$('punch').value+'%'}
 $('punch').onchange=()=>{cache.clear();silence();refresh()}
@@ -1944,8 +2034,11 @@ $('hearRush').onclick=()=>{
 }
 $('horde').onclick=()=>{
  const data=structuredClone(project)
- for(let i=10;i<min(15,data.levels.length);i++)data.levels[i].count=max(data.levels[i].count,48+3*(i-10))
- install(data,current)
+ for(let i=10;i<min(15,data.levels.length);i++){
+  const l=data.levels[i]
+  l.count=max(l.count,52+4*(i-10));l.sec=max(l.sec,46+2*(i-10))
+ }
+ try{install(data,current)}catch(e){error(e)}
 }
 
 function score(l){
@@ -2078,7 +2171,7 @@ function refresh(){
   if(L.rush)$('outcome').textContent+=' • '+tiers[tier(L.rank)]+' → '+upgrade(L.rank+1)
   $('watchLoss').hidden=$('watchRescue').hidden=!L.sim?.failed
   $('chapter').value=L.chapter||''
-  $('scriptInfo').textContent=L.arc?(L.linked?'V2.6 • LV '+L.i+' → '+(L.i+1)+' · ':'V2.6 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
+  $('scriptInfo').textContent=L.arc?(L.linked?'V2.7 • LV '+L.i+' → '+(L.i+1)+' · ':'V2.7 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
   $('buildJump').textContent=L.linked?'▶ Xem từ lúc bị tấn công':'▶ Xem xây dựng'
   $('buildJump').hidden=!L.arc
   $('incident').value=L.incident||'auto'
@@ -2095,22 +2188,24 @@ function refresh(){
  }
  const shift=L.crew.slice(0,numbers(L)).join(' · ')+(L.sim?.failed&&t>=L.sim.split+1.1?' + '+L.sim.guest+' (cứu viện)':'')
  if($('shift').textContent!==shift)$('shift').textContent=shift
- $('seek').value=pos;$('out').textContent=clock(pos)+' / '+clock(total)
- if(playing&&playingLevel!==current&&audio){silence();playingLevel=current;source=audio.createBufferSource();source.buffer=score(L);source.playbackRate.value=speedFactor;source.connect(gain);source.start(0,max(0,pos-L.start))}
+ $('seek').value=pos;$('out').textContent=pos<0?'HOOK '+clock(10+pos)+' / 0:10':clock(pos)+' / '+clock(total)
+ const keyNow=pos<0?-2:current
+ if(playing&&playingLevel!==keyNow&&audio){silence();playingLevel=keyNow;source=audio.createBufferSource();source.buffer=pos<0?hookAudio():score(L);source.playbackRate.value=pos<0?1:speedFactor;source.connect(gain);source.start(0,pos<0?pos+10:max(0,pos-L.start))}
 }
 function jump(v){stop();pos=v;refresh()}
 function tick(now){
  if(!playing)return
- pos=min(total,max(0,(now-origin)*speedFactor/1000))
+ const elapsed=(now-origin)/1000
+ pos=min(total,elapsed<0?elapsed:elapsed*speedFactor)
  if(pos>=total)stop()
  refresh();if(playing)animation=requestAnimationFrame(tick)
 }
 $('play').onclick=()=>{
  if(playing)return stop()
- if(pos>=total)pos=0
+ if(pos>=total)pos=$('withHook').checked?-10:0
  if(!audio){audio=new AudioContext();gain=audio.createGain();gain.connect(audio.destination)}
  gain.gain.value=$('vol').value/100;audio.resume()
- playing=true;origin=performance.now()-pos*1000/speedFactor;$('play').textContent='Ⅱ Dừng';refresh();animation=requestAnimationFrame(tick)
+ playing=true;origin=performance.now()-pos*1000/(pos<0?1:speedFactor);$('play').textContent='Ⅱ Dừng';refresh();animation=requestAnimationFrame(tick)
 }
 $('slow').onclick=()=>{
  const start=L.start+L.sec*((L.sim?.tries[0].units[0].shots?.[0]??L.sim?.tries[0].units[0].h??timing(L,0))-.72)/30
@@ -2179,22 +2274,24 @@ $('export').onclick=async()=>{
  const buttons=document.querySelectorAll('input,textarea,select,button:not(#cancel)')
  buttons.forEach(b=>b.disabled=true);$('cancel').hidden=$('progress').hidden=false;$('progress').value=0
  const all=$('scope').value==='all',first=all?0:L.start,duration=all?total:L.sec,FPS=+$('fps').value
- const pace=+$('exportRate').value,frames=Math.round(duration*FPS/pace)
+ const only=$('scope').value==='hook',prefix=only||all&&$('withHook').checked?10:0
+ const pace=+$('exportRate').value,frames=prefix*FPS+(only?0:Math.round(duration*FPS/pace))
  const chk=()=>{if(cancelled)throw Error('Đã hủy xuất video.')}
  try{
   msg.textContent='Chuẩn bị quốc kỳ…'
   const waitUntil=performance.now()+6000
   while(Object.values(flags).some(f=>!f.ok&&!f.failed)&&performance.now()<waitUntil){chk();await new Promise(r=>setTimeout(r,70))}
-  const missing=Array.from(new Set((all?stages:[L]).flatMap(l=>l.crew.concat(l.sim?.guest||[])))).filter(id=>!flags[id]?.ok)
+  const missing=Array.from(new Set((all||only?stages:[L]).flatMap(l=>l.crew.concat(l.sim?.guest||[])))).filter(id=>!flags[id]?.ok)
   if(missing.length&&!confirm('Chưa tải được cờ '+missing.join(', ')+'. Xuất với mã nước thay thế?'))throw Error('Đã hủy xuất video.')
   msg.textContent='Chuẩn bị âm thanh…'
   let track=null
   if($('music').checked||$('fx').checked){
    // Supply channel views lazily, avoiding a full stereo PCM allocation for long films.
-   const selected=all?stages:[L]
+   const selected=only?[]:all?stages:[L]
    const mono=new Float32Array(Math.round(frames*rate/FPS))
+   if(prefix)mono.set(hookAudio().getChannelData(0))
    for(let l of selected){chk();const samples=score(l).getChannelData(0)
-    const offset=(l.start-first)*rate
+    const offset=((l.start-first)+prefix*pace)*rate
     for(let i=Math.ceil(offset/pace);i<min(mono.length,(offset+samples.length)/pace);i++){
      const p=i*pace-offset,j=Math.floor(p)
      mono[i]=samples[j]+(p-j)*((samples[j+1]??samples[j])-samples[j])
@@ -2203,8 +2300,8 @@ $('export').onclick=async()=>{
    track={length:mono.length,sampleRate:rate,getChannelData:()=>mono}
   }
   film.width=+$('size').value;film.height=film.width*9/16
-  const result=await renderSurvival({cv:film,draw:s=>draw(first+s*pace),track,FPS,N:frames,vol:+$('vol').value,chk,prog:(v,label)=>{$('progress').value=v;msg.textContent=label+' • '+Math.floor(v*100)+'%'}})
-  download(result.blob,'Survival-'+(all?'Full':'LV'+(current+1))+'-'+FPS+'fps.mp4');msg.textContent='Đã xuất '+clock(Math.round(frames/FPS))+' • '+pace+'× • '+FPS+' FPS'+result.warn
+  const result=await renderSurvival({cv:film,draw:s=>draw(s<prefix?s-prefix:first+(s-prefix)*pace),track,FPS,N:frames,vol:+$('vol').value,chk,prog:(v,label)=>{$('progress').value=v;msg.textContent=label+' • '+Math.floor(v*100)+'%'}})
+  download(result.blob,'Survival-'+(only?'Hook':all?'Full':'LV'+(current+1))+'-'+FPS+'fps.mp4');msg.textContent='Đã xuất '+clock(Math.round(frames/FPS))+' • '+(only?1:pace)+'× • '+FPS+' FPS'+result.warn
  }catch(e){msg.textContent=e.message}finally{
   film.width=1280;film.height=720;busy=false;buttons.forEach(b=>b.disabled=false);$('cancel').hidden=$('progress').hidden=true;refresh()
  }
