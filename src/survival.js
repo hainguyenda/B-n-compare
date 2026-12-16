@@ -5,8 +5,8 @@ function loadFlag(code) {
   if (!code || flags[code] || !/^[A-Z]{2}$/.test(code)) return;
   const lc = code.toLowerCase(), srcs = ["https://flagcdn.com/w320/" + lc + ".png", "https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/" + lc + ".svg"];
   const im = new Image(); im.crossOrigin = "anonymous"; flags[code] = { im, ok: false }; let k = 0;
-  im.onload = () => { flags[code].ok = true; if(!playing&&!busy)refresh(); };
-  im.onerror = () => { if (++k < srcs.length) im.src = srcs[k]; else flags[code].failed=true; };
+  im.onload = () => { flags[code].ok = true; inspect30(); if(!playing&&!busy)refresh(); };
+  im.onerror = () => { if (++k < srcs.length) im.src = srcs[k]; else {flags[code].failed=true;inspect30();} };
   im.src = srcs[0];
 }
 
@@ -1992,7 +1992,7 @@ function install(data,which=0){
  $('seek').max=total;$('code').value=JSON.stringify(data,null,2)
  $('notice').style.color=mint;$('notice').textContent=next.length+' cấp • '+crew.length+' nước • '+clock(total)
  try{localStorage.setItem(key,$('code').value)}catch{$('notice').textContent+=' • Hãy tải JSON để lưu.'}
- jump(which===0&&arguments.length===1&&$('withHook').checked?-10:next[which].start)
+ resetRange();jump(which===0&&arguments.length===1&&$('withHook').checked?-10:next[which].start)
 }
 function ball(i,x,y,r,side=1){
  if(i>=L.crew.length)return
@@ -2017,10 +2017,10 @@ const timing=(l,j)=>{
 }
 let inHook=false
 const guide=$('code').closest('.card')?.querySelector('details:last-child small')
-if(guide)guide.textContent=guide.textContent.replace('15 phút','20 phút').replace('V2.1.1','V2.8')
+if(guide)guide.textContent=guide.textContent.replace('15 phút','20 phút').replace('V2.1.1','V3.0')
 const sceneTools=document.createElement('div')
 sceneTools.style.cssText='margin:12px 0;padding:12px;border:1px solid #395260;border-radius:8px'
-sceneTools.innerHTML='<b style="color:#ffe08a">V2.8 · Biến cố trong trận</b><p id="twistText"></p><div class="flex"><button id="twistJump">▶ Xem biến cố</button><button id="longCut">Dùng thời lượng V2.8</button></div>'
+sceneTools.innerHTML='<b style="color:#ffe08a">Biến cố trong trận</b><p id="twistText"></p><div class="flex"><button id="twistJump">▶ Xem biến cố</button><button id="longCut">Dùng thời lượng V2.8</button></div>'
 $('levels').after(sceneTools)
 $('twistJump').onclick=()=>{
  if(!L.episode)return
@@ -2033,7 +2033,7 @@ $('longCut').onclick=()=>{
 }
 const perf=document.createElement('div')
 perf.className='flex';perf.style.margin='8px 0'
-perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V2.9</small>'
+perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V3.0</small>'
 $('play').parentElement.after(perf)
 $('renderSize').onchange=()=>{film.width=+$('renderSize').value;film.height=film.width*9/16;refresh()}
 $('celebrate').onclick=()=>{jump(total-stages.at(-1).sec*5.6/30);$('play').click()}
@@ -2487,7 +2487,7 @@ function stop(){cancelAnimationFrame(animation);playing=false;silence();$('play'
 function refresh(){
  draw(pos)
  if(current!==L.i){
-  current=L.i
+  current=L.i;inspect30()
   for(let id of ['name','sec','rooms','count','type','boss','add'])$(id).value=id==='add'?L.add.join(' '):L[id]
   Array.from($('levels').children).forEach((b,i)=>b.classList.toggle('pick',i===current))
   $('idx').textContent=(current+1)+' / '+stages.length
@@ -2503,7 +2503,7 @@ function refresh(){
   if(L.rush)$('outcome').textContent+=' • '+tiers[tier(L.rank)]+' → '+upgrade(L.rank+1)
   $('watchLoss').hidden=$('watchRescue').hidden=!L.sim?.failed
   $('chapter').value=L.chapter||''
-  $('scriptInfo').textContent=L.arc?(L.linked?'V2.9 • LV '+L.i+' → '+(L.i+1)+' · ':'V2.9 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
+  $('scriptInfo').textContent=L.arc?(L.linked?'V3.0 • LV '+L.i+' → '+(L.i+1)+' · ':'V3.0 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
   $('buildJump').textContent=L.linked?'▶ Xem từ lúc bị tấn công':'▶ Xem xây dựng'
   $('buildJump').hidden=!L.arc
   $('incident').value=L.incident||'auto'
@@ -2604,6 +2604,71 @@ $('restore').onclick=()=>{try{const b=JSON.parse(localStorage.getItem(key+'.back
 $('sample').onclick=()=>{if(confirm('Thay kịch bản hiện tại bằng bản mẫu?'))install(SAMPLE)}
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;try{install(JSON.parse(await f.text()))}catch(e){error(e)}finally{$('file').value=''}}
+const shortcut=document.createElement('button')
+shortcut.textContent='V3.0 · Xuất video ↓'
+shortcut.onclick=()=>{stop();$('scope').closest('.card').scrollIntoView({block:'center'});$('scope').focus({preventScroll:true})}
+perf.append(shortcut)
+const desk=document.createElement('div')
+desk.style.cssText='margin:0 0 14px;padding:14px;background:#10151d;border:1px solid #34444f;border-radius:10px'
+desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V3.0 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
+<div id="span30" hidden><div class="flex" style="margin-top:10px"><label>Từ cấp<select id="from30"></select></label><label>Đến cấp<select id="to30"></select></label></div></div>
+<p id="length30" style="color:#91e1ce;font-weight:650;margin:12px 0 5px"></p>
+<small id="report30" style="line-height:1.7;overflow-wrap:anywhere"></small> <button id="retry30" hidden>Thử tải lại cờ</button>
+<details><summary>Mốc thời gian theo file MP4</summary><pre id="marks30" style="white-space:pre-wrap;max-height:180px;overflow:auto"></pre><button id="txt30">Tải mốc thời gian .txt</button></details>`
+$('scope').parentElement.before(desk)
+$('scope').add(new Option('Chọn dải cấp','range'))
+function resetRange(){
+ for(const id of ['from30','to30']){
+  const s=$(id),old=s.value
+  s.replaceChildren(...stages.map(l=>new Option('LV '+(l.i+1),l.i)))
+  s.value=old!==''&&stages[+old]?old:id==='to30'?stages.length-1:0
+ }
+ if(+$('from30').value>+$('to30').value)$('from30').value=$('to30').value
+}
+function exportPlan(){
+ const mode=$('scope').value,only=mode==='hook',all=mode==='all',range=mode==='range'
+ const selected=only?[]:all?stages:range?stages.slice(+$('from30').value,+$('to30').value+1):[stages[current]]
+ const first=selected[0]?.start||0,last=selected.at(-1),duration=last?last.start+last.sec-first:0
+ const prefix=only||all&&$('withHook').checked?10:0,FPS=+$('fps').value,pace=only?1:+$('exportRate').value
+ const frames=prefix*FPS+Math.round(duration*FPS/pace)
+ const tag=only?'Hook':all?'Full':'LV'+(selected[0].i+1)+(selected.length>1?'-'+(last.i+1):'')
+ const name='Survival-'+tag+'-'+(+$('size').value*9/16)+'p-'+FPS+'fps-'+pace+'x'
+ const ids=only||last===stages.at(-1)?roster:[...new Set(selected.flatMap(l=>l.crew.concat(l.sim?.guest||[])))]
+ const marks=prefix?['00:00  Hook']:[]
+ function mark(time,label){marks.push(clock(prefix+Math.ceil((time-first)*FPS/pace)/FPS).padStart(5,'0')+'  '+label)}
+ for(const l of selected)mark(l.start,'LV '+(l.i+1)+' · '+l.name.replace(/[\r\n]/g,' ')+(l.sim?.guest?'  + '+l.sim.guest:''))
+ if(last===stages.at(-1))mark(total-last.sec*4/30,'Victory · '+roster.length+' countries')
+ return {only,selected,first,prefix,FPS,pace,frames,name,ids,marks,range,tag}
+}
+function inspect30(){
+ if(!stages?.length||current<0||busy)return
+ const p=exportPlan(),missing=p.ids.filter(id=>flags[id]?.failed),pending=p.ids.filter(id=>!flags[id]?.failed&&!flags[id]?.ok)
+ const sound=+$('vol').value&&($('fx').checked||$('music').checked)
+ const mb=(+$('size').value===1920?14:7)*p.frames/p.FPS/8
+ $('span30').hidden=!p.range
+ $('length30').textContent=[p.tag,clock(Math.round(p.frames/p.FPS)),p.frames.toLocaleString('vi-VN')+' khung','≈ '+(mb<1000?Math.ceil(mb)+' MB':(mb/1000).toFixed(2)+' GB')].join('  ·  ')
+ const notes=['Cờ '+(p.ids.length-missing.length-pending.length)+'/'+p.ids.length,sound?'Âm lượng '+$('vol').value+'%':'Video không có tiếng']
+ if(pending.length)notes.push('Đang tải '+pending.length+' cờ')
+ if(missing.length)notes.push('Thiếu cờ '+missing.join(', '))
+ if(mb>1000)notes.push('File lớn, có thể chia theo dải cấp nếu thiếu RAM')
+ if(!window.VideoEncoder||!window.AudioEncoder)notes.push('Cần trình duyệt hỗ trợ WebCodecs')
+ $('report30').textContent=notes.join('  •  ')
+ $('report30').style.color=missing.length||!sound||mb>1000?'#ffd48d':''
+ $('retry30').hidden=!missing.length
+ $('marks30').textContent=p.marks.join('\n')
+}
+$('retry30').onclick=()=>{for(const id of exportPlan().ids)if(flags[id]?.failed){delete flags[id];loadFlag(id)}inspect30()}
+$('txt30').onclick=()=>{const p=exportPlan();download(new Blob([p.marks.join('\n')],{type:'text/plain;charset=utf-8'}),p.name+'.txt')}
+for(const id of ['scope','fps','size','exportRate','withHook','music','fx','from30','to30'])$(id).addEventListener('change',()=>{
+ if(+$('from30').value>+$('to30').value){
+  if(id==='to30')$('from30').value=$('to30').value
+  else $('to30').value=$('from30').value
+ }
+ inspect30()
+})
+$('vol').addEventListener('input',inspect30)
+for(const id of ['draft30','hd30'])$(id).onclick=()=>{$('size').value=id==='hd30'?1920:1280;$('fps').value=30;inspect30()}
+
 $('cancel').onclick=()=>{cancelled=true}
 window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}})
 $('export').onclick=async()=>{
@@ -2612,21 +2677,19 @@ $('export').onclick=async()=>{
  stop();busy=true;cancelled=false
  const buttons=document.querySelectorAll('input,textarea,select,button:not(#cancel)')
  buttons.forEach(b=>b.disabled=true);$('cancel').hidden=$('progress').hidden=false;$('progress').value=0
- const all=$('scope').value==='all',first=all?0:L.start,duration=all?total:L.sec,FPS=+$('fps').value
- const only=$('scope').value==='hook',prefix=only||all&&$('withHook').checked?10:0
- const pace=+$('exportRate').value,frames=prefix*FPS+(only?0:Math.round(duration*FPS/pace))
+ const {selected,first,FPS,prefix,pace,frames,ids,name}=exportPlan()
  const chk=()=>{if(cancelled)throw Error('Đã hủy xuất video.')}
  try{
   msg.textContent='Chuẩn bị quốc kỳ…'
   const waitUntil=performance.now()+6000
-  while(Object.values(flags).some(f=>!f.ok&&!f.failed)&&performance.now()<waitUntil){chk();await new Promise(r=>setTimeout(r,70))}
-  const missing=Array.from(new Set((all||only||current===stages.length-1?stages:[L]).flatMap(l=>l.crew.concat(l.sim?.guest||[])))).filter(id=>!flags[id]?.ok)
+  while(ids.some(id=>!flags[id]?.ok&&!flags[id]?.failed)&&performance.now()<waitUntil){chk();await new Promise(r=>setTimeout(r,70))}
+  const missing=ids.filter(id=>!flags[id]?.ok)
   if(missing.length&&!confirm('Chưa tải được cờ '+missing.join(', ')+'. Xuất với mã nước thay thế?'))throw Error('Đã hủy xuất video.')
   msg.textContent='Chuẩn bị âm thanh…'
   let track=null
   if($('music').checked||$('fx').checked){
    // Supply channel views lazily, avoiding a full stereo PCM allocation for long films.
-   const selected=only?[]:all?stages:[L]
+
    // Read only the PCM block requested by the encoder.
    let cursor=0
    track={length:Math.round(frames*rate/FPS),sampleRate:rate,read(off,len,buf,vol){
@@ -2643,7 +2706,7 @@ $('export').onclick=async()=>{
      const samples=score(l).getChannelData(0)
      const until=Math.min(off+len,limit)
      for(;i<until;i++){
-      const p=(i-boundary)*pace-offset,j=Math.floor(p)
+      const p=max(0,(i-boundary)*pace-offset),j=Math.floor(p)
       buf[i-off]=(samples[j]+(p-j)*((samples[j+1]??samples[j])-samples[j]))*vol
      }
     }
@@ -2652,10 +2715,20 @@ $('export').onclick=async()=>{
   }
   film.width=+$('size').value;film.height=film.width*9/16
   let began=0
-  const result=await renderSurvival({cv:film,draw:s=>draw(s<prefix?s-prefix:first+(s-prefix)*pace),track,FPS,N:frames,vol:+$('vol').value,chk,prog:(v,label)=>{if(!began&&v>=.05)began=performance.now();$('progress').value=v;msg.textContent=label+' • '+Math.floor(v*100)+'%'+(v>.06&&v<.98?' • '+((v-.05)*frames/.92/((performance.now()-began)/1000)).toFixed(1)+' khung/giây':'')}})
-  download(result.blob,'Survival-'+(only?'Hook':all?'Full':'LV'+(current+1))+'-'+FPS+'fps.mp4');msg.textContent='Đã xuất '+clock(Math.round(frames/FPS))+' • '+(only?1:pace)+'× • '+FPS+' FPS'+result.warn
+  const result=await renderSurvival({cv:film,draw:s=>draw(s<prefix?s-prefix:first+(s-prefix)*pace),track,FPS,N:frames,vol:+$('vol').value,chk,prog:(v,label)=>{
+   const now=performance.now()
+   if(!began&&v>=.05)began=now
+   $('progress').value=v
+   let status=label+' • '+Math.floor(v*100)+'%'
+   if(v>.05&&v<.98&&now-began>1000){
+    const ratio=(v-.05)/.92,speed=ratio*frames*1000/(now-began)
+    status+=' • '+speed.toFixed(1)+' khung/giây • Còn khoảng '+clock(Math.ceil((1-ratio)*frames/speed))
+   }
+   msg.textContent=status
+  }})
+  download(result.blob,name+'.mp4');msg.textContent='Đã xuất '+clock(Math.round(frames/FPS))+' • '+pace+'× • '+FPS+' FPS • '+(result.blob.size/1e6).toFixed(1)+' MB'+result.warn
  }catch(e){msg.textContent=e.message}finally{
-  film.width=+$('renderSize').value;film.height=film.width*9/16;busy=false;buttons.forEach(b=>b.disabled=false);$('cancel').hidden=$('progress').hidden=true;refresh()
+  film.width=+$('renderSize').value;film.height=film.width*9/16;busy=false;buttons.forEach(b=>b.disabled=false);$('cancel').hidden=$('progress').hidden=true;refresh();inspect30()
  }
 }
 try{$('restore').hidden=!localStorage.getItem(key+'.backup');install(JSON.parse(localStorage.getItem(key)||'null')||campaign)}catch(e){install(campaign);error(e)}
