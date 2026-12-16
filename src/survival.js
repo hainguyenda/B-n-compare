@@ -823,6 +823,84 @@ function deployCrew(home){
  }
  return stations
 }
+// The same local time is used on either side of the edit.
+const rushFalls=[-1.58,1.06]
+function gateWave(l){
+ return l?.linked&&l.arc?.k===1&&l.crew.length>l.add.length
+}
+function rushX(age,j,w){
+ const wall=640+w
+ if(j<0){
+  const dt=age-rushFalls[-1-j]
+  return wall+143+max(0,-dt)*186
+ }
+ return wall+102+j*53+465*(1-ease((age+4-j*.055)/3.06))
+  -ease((age+.86)/1.8)*(49+j*4)+5*sin(age*6+j)
+}
+function faceRush(stations){
+ const h=handoff()
+ if(h?.k!==1||ruin)return null
+ const p=stations.find(p=>p.i===0&&p.row===0&&onSite(p.i))||stations.find(p=>p.row===0&&onSite(p.i))
+ if(!p)return null
+ const u=h.age,run=ease((u+3.84)/1.57),back=ease((u-h.finish+.68)/1.48)
+ const w=L.layout.half
+ const edge=640+w-p.r-13-47*ease((u+.72)/1.7)
+ p.x+=(edge-p.x)*run*(1-back)
+ p.y-=abs(sin(u*13))*11*(sin(PI*run)+sin(PI*back))
+ if(u>=-3.86&&back<.75)p.side=1
+ p.job='gate';p.inner=false
+ return {id:p.i,age:u,finish:h.finish,w}
+}
+function gateShots(finish){
+ const a=[-2.56,-2.05,-1.58,-1.14,-.71,-.23,.21,.65,1.06]
+ for(let i=0;i<14;i++)a.push(1.56+i*.38)
+ return a.filter(v=>v<finish-.65)
+}
+function holdGate(p,guns){
+ if(!p)return
+ const gun=guns.find(g=>g.i===p.id)
+ if(!gun)return
+ for(const v of gateShots(p.finish)){
+  const dt=p.age-v
+  if(dt< -flight-.13||dt>.31)continue
+  const j=v<=rushFalls[0]?-1:v>=.21&&v<=rushFalls[1]?-2:0
+  const X=rushX(v,j,p.w),Y=333
+  gun.events.push({h:t-dt,X,Y,k:0})
+  if(dt>=0)burst(X,Y,dt,gold,5,.33)
+ }
+}
+function gateExtras(age){
+ for(let j=0;j<2;j++){
+  const d=age-rushFalls[j]
+  const x=rushX(min(age,rushFalls[j]),-1-j,L.layout.half)
+  if(x>1380||d>1.31)continue
+  if(d<0)zombie(x,397,1,9+j)
+  else fall(x,397,1,9+j,d)
+ }
+}
+function joinedFlags(){
+ const ids=new Set(L.crew.slice(0,numbers(L)))
+ for(let i=0;i<=L.i;i++){
+  const s=stages[i].sim
+  if(s?.guest&&(i<L.i||t>=s.split+(s.flow?(s.intercept?-.7:1.55):1.1)))ids.add(s.guest)
+ }
+ return [...ids]
+}
+function colorsAtPier(ids){
+ const n=Math.ceil(ids.length/2)
+ const gap=min(42,387/n)
+ const height=min(24,gap*.68)
+ for(let i=0;i<ids.length;i++){
+  const d=i%2?1:-1,j=i>>1
+  const x=d<0?17+j*gap:1263-(j+1)*gap
+  const y=697+1.7*sin(t*2+i*.54)
+  const flag=flags[ids[i]]
+  plate(x,y-height,gap-2,height+3,navy,2,1.5)
+  if(flag?.ok)c.drawImage(flag.im,x+1,y-height+1,gap-4,height)
+  else text(ids[i],x+gap/2,y-1,min(12,gap*.56),gold,gap-2)
+ }
+}
+
 function battle(){
  // Carry the same actors through the collapse. The ally wave drives them out before reset.
  const sample=ruin?L.sim.split:t
@@ -850,7 +928,9 @@ function battle(){
  }
  for(const p of stations)if(p.row===1&&!p.inner&&p.job==='scout'&&baseGrade()>=7)p.job='roof'
  for(const p of stations)if(p.row===0&&p.job==='repair'&&!p.inner&&baseGrade()>=2)p.job='gate'
+ const defense=faceRush(stations)
  const guns=stations.filter(p=>onSite(p.i)&&!p.inner&&['gate','roof','sea'].includes(p.job)).map(p=>({...p,events:[]}))
+ holdGate(defense,guns)
  const base=half+640
  const building=expansion()
  for(const lane of fronts)for(const side of [-1,1]){
@@ -1029,6 +1109,14 @@ function battle(){
  for(const p of stations)if(onSite(p.i)&&(p.inner||!['gate','roof','sea'].includes(p.job)))helper(p)
  for(const p of [...guns,...pods])defender(p,p.job==='sea'?mint:p.job==='roof'?gold:aqua,p.events.sort((a,b)=>a.h-b.h))
  for(const p of stations){
+  if(onSite(p.i)&&!(p.row===3&&!p.inner)){
+   const id=L.crew[p.i],im=flags[id]
+   const width=min(p.r*1.33,35),height=width*.61
+   const x=p.x-width*.5,y=p.y+p.r-height*.29
+   plate(x-2,y-2,width+4,height+4,ink,3,1)
+   if(im?.ok)c.drawImage(im.im,x,y,width,height)
+   else text(id,p.x,y+height*.83,min(height,12),white,width)
+  }
   if(p.cover){
    at(p.x,p.y+p.r+1);box(-17,-4,34,4,mint,2)
    for(const a of [-1,1])line(a*14,-4,a*22,-11,3,mint)
@@ -1464,6 +1552,8 @@ function encounter(){
  const y=sea?580:air?211:362
  const launch=time-finish,travel=ease((time+4)/3.5)
  const link=handoff()
+ const siege=k===1&&gateWave(preview?stages[L.i+1]:L)
+ if(siege)gateExtras(time)
  const n=specialCounts[k]
  const edge=640+side*(L.layout.half+30)
  const srcY=sea?580:air?266:326
@@ -1472,6 +1562,7 @@ function encounter(){
   const delay=(k===1||k===8?j*.15:j*.08)
   const age=launch-delay
   let x=640+d*(L.layout.half+(k===13?152:113)+j*(k===13?0:52)+(1-travel)*440+sin(3*time+j)*5)
+  if(siege)x=rushX(time,j,L.layout.half)
   let v=y+(j%2)*13,scale=1
   if(sea)v+=32*sin(time*2+j*3)
   if(air)v+=41*sin(time*(k===2?3:1.5)+j*1.7)
@@ -1514,7 +1605,7 @@ function encounter(){
    }
    end()
   }
-  if(j===0&&time>-2.3&&time<1.8){
+  if(!siege&&j===0&&time>-2.3&&time<1.8){
    const f=((time+3.0)*2)%1
    if(f>=0){pulseMiss(640+d*L.layout.half,365,x,v,f)}
   }
@@ -1540,7 +1631,7 @@ function encounter(){
   if(k===5||k===12)for(let j=0;j<4;j++)line(x,y-24+j*11,x+side*74,y+sin(t*24+j)*15,3,'#cc94ff')
   if(k===10||k===11)for(let j=0;j<14;j++)dot(x+side*(57+sin(j*12+t)*45),y+cos(j+t)*37,25,k===10?'#b6e75850':'#0d0a31aa')
   if(k===7)for(let j=0;j<7;j++)line(x,y,x-side*42,y+23*sin(t*8+j),4,aqua)
-  if(k===1||k===13){
+  if(k===13){
    for(let j=0;j<4;j++){
     at(x+side*(j*11-6),393-abs(sin(6*t+j))*12,1,side*(.3+j*.23));plate(-6,-22,12,30,wood);end()
    }
@@ -2640,6 +2731,7 @@ function install(data,which=0){
   }
   l.linked=!!(prev?.arc&&l.arc&&l.arc.k===prev.arc.k+1&&l.add.length)
   l.down+=carried
+  if(gateWave(l))carried+=rushFalls.length
   if(l.ally!==undefined&&(typeof l.ally!=='string'||!(/^[A-Z]{2}$/).test(l.ally)||l.crew.includes(l.ally)))throw Error('Cấp '+(l.i+1)+' cần mã cứu viện gồm hai chữ và chưa có trong đội.')
   if(l.simulation!==undefined&&!['rush','flow','auto','off'].includes(l.simulation))throw Error('Chế độ mô phỏng không hợp lệ.')
   l.flow=l.simulation==='flow'
@@ -2670,6 +2762,12 @@ function install(data,which=0){
 function ball(i,x,y,r,side=1){
  if(i>=L.crew.length)return
  const id=L.crew[i],f=flags[id]
+ if(r>=16&&i<L.crew.length){
+  const post=L.layout.stations.find(p=>p.i===i)
+  if(post&&onSite(i)&&!post.inner&&post.row===3){
+   pennant(id,x-side*(r+4),y+r*.77,-side,.91)
+  }
+ }
  if(crisis&&crisis.id===i&&crisis.age>=0){
   glow(x,y,r*1.75,'#60fddeaa')
   dot(x,y,r+4,'#6affee33');rim(mint,2)
@@ -2690,7 +2788,7 @@ const timing=(l,j)=>{
 }
 let inHook=false
 const guide=$('code').closest('.card')?.querySelector('details:last-child small')
-if(guide)guide.textContent=guide.textContent.replace('15 phút','20 phút').replace('V2.1.1','V4.1')
+if(guide)guide.textContent=guide.textContent.replace('15 phút','20 phút').replace('V2.1.1','V4.2')
 const sceneTools=document.createElement('div')
 sceneTools.style.cssText='margin:12px 0;padding:12px;border:1px solid #395260;border-radius:8px'
 sceneTools.innerHTML='<b style="color:#ffe08a">Biến cố trong trận</b><p id="twistText"></p><div class="flex"><button id="twistJump">▶ Xem biến cố</button><button id="longCut">Dùng thời lượng V2.8</button></div>'
@@ -2706,7 +2804,7 @@ $('longCut').onclick=()=>{
 }
 const perf=document.createElement('div')
 perf.className='flex';perf.style.margin='8px 0'
-perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V4.1</small>'
+perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V4.2</small>'
 $('play').parentElement.after(perf)
 $('renderSize').onchange=()=>{film.width=+$('renderSize').value;film.height=film.width*9/16;refresh()}
 $('celebrate').onclick=()=>{jump(total-stages.at(-1).sec*5.6/30);$('play').click()}
@@ -2877,6 +2975,8 @@ function draw(time,preview){
   L={...L,layout,rooms:Math.round(lerp(prev.rooms,L.rooms))}
   if(blend<.5)M=prev.rooms>6||prev.i>=9
  }
+ if(gateWave(L))kills+=rushFalls.filter(d=>t>=d).length
+ if(t>=26&&gateWave(stages[L.i+1]))kills+=rushFalls.filter(d=>t-30>=d).length
  const state=stateAt(L,t);attempt=state.run;ruin=state.ruin
  crisis=ruin?null:incidentState(L,t)
  if(L.arc){
@@ -2926,7 +3026,7 @@ function draw(time,preview){
  if(L.arc)chapterHUD()
  if(ruin||attempt?.boost)kills+=L.sim.rejected
  plate(21,19,366,71,navy,13);plate(27,25,74,59,gold);txt('LV '+(L.i+1),64,63,26,ink)
- txt(L.name.toUpperCase(),243,51,min(27,475/L.name.length),white);const seen=L.flow?new Set([...L.crew.slice(0,numbers(L)),...stages.slice(0,L.i).map(l=>l.sim?.guest).filter(Boolean),...(t>=L.sim.split+(L.sim.intercept?-.7:1.55)?[L.sim.guest]:[])]).size:numbers(L)
+ txt(L.name.toUpperCase(),243,51,min(27,475/L.name.length),white);const colors=joinedFlags(),seen=colors.length
  txt(seen+(seen===1?' COUNTRY':' COUNTRIES'),242,76,18,mint)
  plate(1025,19,230,65,navy,13);txt('ZOMBIES DOWN',1102,60,20);txt(String(kills),1203,62,31,gold)
  if((!L.flow||t<L.sim.split+.68||t>L.sim.split+3.53)&&!ruin&&(!attempt?.boost||t>=L.sim.restart+1.85)&&t>=(L.arc?L.arc.finish+2.2:2.6)&&t<25&&!crisis){
@@ -2942,7 +3042,7 @@ function draw(time,preview){
   at(640,51);c.globalAlpha=intro?1-ease((t-2.1)*2):ease((t-27)*3)
   plate(-w/2,-27,w,56,navy,12);txt(title,0,11,Math.min(32,780/title.length),intro?gold:mint);end()
  }
- hullOverlay();flashCard();turnCard()
+ hullOverlay();flashCard();turnCard();colorsAtPier(colors)
  if(t>26&&L.i===stages.length-1)victory()
  if(t>26&&L.i===stages.length-1)for(let j=0;j<58;j++){at((j%2?1160:0)+R(j)*120,(t-26)*194-R(j+4)*510,1,t*5+j);box(0,0,8,14,[mint,gold,hot][j%3]);end()}
  L=stages[L.i] // The editor always reads the configured room count.
@@ -3151,6 +3251,15 @@ function score(l){
   for(let s of [...l.story.map(e=>e.start),...(l.boss?[25]:[])]){note(s*scale,.8,96,.42,-89);note(s*scale,.58,0,.17,0,true)}
   if(l.arc){
    const a=l.arc
+   const siege=gateWave(l)?l:stages[l.i+1]
+   if(gateWave(siege)){
+    for(const v of gateShots(siege.arc.finish)){
+     if((v-flight<0)!==(l!==siege))continue
+     const at=(v-flight+(l===siege?0:30))*scale
+     volley.push({at,style:0,id:0})
+     note(at+flight*scale,.15,159,.16,-520)
+    }
+   }
    for(const x of [l,stages[l.i+1]]){
     if(!x?.extension)continue
     for(let hit of x.extension==='air'?[-1.85,-.68,.62]:[-1.55,-.37,.85]){
@@ -3211,7 +3320,7 @@ function refresh(){
   $('watchLoss').hidden=$('watchRescue').hidden=!L.sim?.failed&&!L.flow
   $('watchLoss').textContent=L.flow?(L.sim.intercept?'▶ Xem chặn đàn':'▶ Xem chỗ bị phá'):'▶ Xem lượt thua'
   $('chapter').value=L.chapter||''
-  $('scriptInfo').textContent=L.arc?(L.linked?'V4.1 • LV '+L.i+' → '+(L.i+1)+' · ':'V4.1 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
+  $('scriptInfo').textContent=L.arc?(L.linked?'V4.2 • LV '+L.i+' → '+(L.i+1)+' · ':'V4.2 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
   $('buildJump').textContent=L.linked?'▶ Xem từ lúc bị tấn công':'▶ Xem xây dựng'
   $('buildJump').hidden=!L.arc
   $('incident').value=L.incident||'auto'
@@ -3313,12 +3422,12 @@ $('sample').onclick=()=>{if(confirm('Thay kịch bản hiện tại bằng bản
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;try{install(JSON.parse(await f.text()))}catch(e){error(e)}finally{$('file').value=''}}
 const shortcut=document.createElement('button')
-shortcut.textContent='V4.1 · Xuất video ↓'
+shortcut.textContent='V4.2 · Xuất video ↓'
 shortcut.onclick=()=>{stop();$('scope').closest('.card').scrollIntoView({block:'center'});$('scope').focus({preventScroll:true})}
 perf.append(shortcut)
 const desk=document.createElement('div')
 desk.style.cssText='margin:0 0 14px;padding:14px;background:#10151d;border:1px solid #34444f;border-radius:10px'
-desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V4.1 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
+desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V4.2 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
 <div id="span30" hidden><div class="flex" style="margin-top:10px"><label>Từ cấp<select id="from30"></select></label><label>Đến cấp<select id="to30"></select></label></div></div>
 <p id="length30" style="color:#91e1ce;font-weight:650;margin:12px 0 5px"></p>
 <small id="report30" style="line-height:1.7;overflow-wrap:anywhere"></small> <button id="retry30" hidden>Thử tải lại cờ</button>
@@ -3452,11 +3561,11 @@ arsenalTools.style.margin='10px 0'
 $('play').parentElement.after(arsenalTools)
 function arsenalButtons(){
  arsenalTools.replaceChildren()
- for(const [k,title,at] of [[3,'Tháp phòng không',13],[5,'Phá khiên',16.3],[8,'Tia điện',18],[14,'Vòm chắn',20],[15,'Tổng lực',20]]){
+ for(const [k,title,at] of [[2,'Giữ cổng',0],[3,'Tháp phòng không',13],[5,'Phá khiên',16.3],[8,'Tia điện',18],[14,'Vòm chắn',20],[15,'Tổng lực',20]]){
   const l=stages.find(l=>l.chapter===k)
   if(!l)continue
   const b=document.createElement('button');b.textContent='▶ '+title
-  b.onclick=()=>{jump(l.start+at*l.sec/30);$('play').click()}
+  b.onclick=()=>{jump(k===2&&l.i?l.start-stages[l.i-1].sec*4/30:l.start+at*l.sec/30);$('play').click()}
   arsenalTools.append(b)
  }
 }
