@@ -560,6 +560,23 @@ function abyss(x,y,s,i,dead=false){
  end()
 }
 
+// Sample the same path for actors, hit reactions and guest effects.
+function routeAt(u,j,lane,unit){
+ const f=u*(2.7+.22*(j%4))+j*3.7
+ const contact=unit?ease((u-unit.at+.78)/.78):0
+ if(lane==='sea')return 548+48*sin(f*.73)+17*sin(f*1.6)+contact*17
+ if(lane==='air')return 216+28*sin(f*.8)+91*max(0,sin(f))**3+contact*18
+ if(L.arc?.k===8)return 399-87*max(0,sin(f*1.16))**2*(1-contact)
+ if(L.type==='runner')return 399-10*abs(sin(12*u+j*9))*(1-contact)
+ return 399
+}
+function advance(u,unit,front){
+ const z=min(1,max(0,(u-unit.spawn)/(unit.at-unit.spawn)))
+ const motion=unit.lane==='sea'?.72:unit.lane==='air'?.56:L.type==='runner'?.84:.36
+ const step=z-motion*sin(z*tau*2)/(tau*2)
+ const press=u>=unit.at?19*(1-cos((u-unit.at)*tau/.84)):0
+ return front+(1355-front)*(1-step)+press
+}
 function battle(){
  const {half,stations}=L.layout,fronts=lanes(L),effects=[]
  const guns=stations.filter(p=>onSite(p.i)&&!p.inner&&['gate','roof','sea'].includes(p.job)).map(p=>({...p,events:[]}))
@@ -600,17 +617,34 @@ function battle(){
   if(d>=0)kills++
   if(d>1.32)continue
   const front=base+50+14*(j%3)
-  const approach=u=>front+(1355-front)*(1-Math.min(1,Math.max(0,(u-unit.spawn)/(unit.at-unit.spawn))))
-  const X=unit?approach(h):base+max(93,(1280-base)*(.24+.41*R(j+3)))
+  const approach=u=>advance(u,unit,front)
+  const X=unit?approach(Number.isFinite(h)?h:t):base+max(93,(1280-base)*(.24+.41*R(j+3)))
   const run=L.type==='runner'
   const k=L.arc?.k
-  const hop=unit&&(!Number.isFinite(h)||t>=unit.at)?0:k===8?abs(sin((t-h)*3.6))*82:run?abs(sin((t-h)*5))*18:0
-  const x=unit?approach(t)+(t>=unit.at?6*sin((t-unit.at)*24):0):X+max(0,-d)*speed+(run?16*sin(d*5):0)+(k===4||k===13?13*sin(6*d):0)
-  const height=u=>sea?556+52*sin(u*1.8+j):fly?241+44*sin(u*2+j)+35*max(0,sin(u*4+j)):399-hop
-  const y=height(t),Y=sea||fly?height(h):399
+  const height=u=>routeAt(u,j,lane,unit)
+  const last=unit?.shots?.findLast(a=>a<=t)
+  const lag=t-(last??-10)
+  const flinch=lag<.16?sin(PI*lag/.16):0
+  const x=(unit?approach(t):X+max(0,-d)*speed)+flinch*(L.type==='armor'?4:10)
+  const y=height(t),Y=height(Number.isFinite(h)?h:t)
+  const lean=unit&&t>=unit.at?cos((t-unit.at)*tau/.84):0
   if(x<1410){
    at(640,0);c.scale(side,1);c.translate(-640,0)
    if(d<0){
+    if(sea||fly){
+     for(let m=1;m<=4;m++){
+      const v=t-.042*m
+      const a=unit?advance(v,unit,front):x+m*10
+      if(sea){dot(a+55+m*5,height(v)-m*4,3+m,'#85faff42');rim('#99faff99',1)}
+      else line(a+42,height(v)-55+m*5,a+65,height(v)-55+m*5,2,'#fff1cd91')
+     }
+    }else if(run||L.type==='armor'){
+     for(let m=0;m<4;m++){
+      const u=(t*3+j+m*.25)%1
+      oval(x+12+u*47,396-u*13,3+u*7,3+u*3,'#ebd9b656')
+     }
+    }
+    at(x,y,1,flinch*.135-lean*.14);c.translate(-x,-y)
     if(sea){
      if(k===11)for(let n=0;n<4;n++)dot(x+30*n,y+sin(n+t)*19,35,'#1e125caa')
      abyss(x,y,s,j)
@@ -622,9 +656,17 @@ function battle(){
      if(k===9&&fly)glow(x,y-57,68,'#5deaffb8')
      zombie(x,y,s,L.i+j,false,false,fly)
     }
+    end()
+    if(flinch>.1){
+     const mid=y-(sea?0:s*66)
+     glow(x,mid,26,'#ffcd5677')
+     for(let n=0;n<3;n++)line(x+n*3,mid-7,x+10+flinch*14,mid-17+13*n,2,gold)
+    }
     if(L.groups.scout.length&&d>-.95)star(x,y-(sea?51:135*s),8,gold)
    }else if(sea){
-    c.save();c.globalAlpha=1-ease((d-.52)/.77);abyss(X+d*49,Y+77*ease(d),s,j,true);end()
+    at(X+52*ease(d*1.6),Y+105*ease(d*.83)-17*sin(d*PI),1,-PI*(1-ease(d*1.9)))
+    c.globalAlpha=1-ease((d-.52)/.77);abyss(0,0,s,j,true);end()
+    for(let m=0;m<7;m++)dot(X+55*R(m+j),Y-d*(41+m*9),max(0,(1.32-d)*(2+m%3)),'#acffff70')
    }else fall(X,Y,s,j+L.i,d,false,fly)
    end()
   }
@@ -632,7 +674,7 @@ function battle(){
    const shots=unit.shots
    for(const at of shots){
     if(at<t-.16||at>t+flight+.2)continue
-    const aim=sea||fly?height(at):399
+    const aim=height(at)
     fire(side,lane,approach(at),sea?aim:aim-70*s,at,j,at!==h)
    }
    if(d<0&&shots.length&&x<1290){
@@ -656,7 +698,14 @@ function battle(){
    fire(side,'land',bossX(h)-16,399-size*(70+12*sin(j)),h,j)
   }
   at(640,0);c.scale(side,1);c.translate(-640,0)
-  if(t<25)zombie(bossX(t),399,size,0,true)
+  if(t<25){
+   const age=t-(bossStart+span*(.44+.56*(damage-1)/12))
+   const recoil=damage&&age<.21?sin(PI*age/.21):0
+   at(bossX(t)+recoil*11,399,1,recoil*.08)
+   zombie(0,0,size,0,true)
+   if(damage>=6)for(let j=0;j<4;j++)line(12+j*6,-120+j*12,18+j*6,-108+j*12,5,hot)
+   end()
+  }
   else{kills++;fall(bossX(25),399,size,0,t-25,true)}
   end()
   if(t>bossStart+.4&&t<25){plate(708,18,304,59,navy,13);txt(L.boss==='reef'?'CORAL TITAN':'DROWNED CAPTAIN',860,49,21);box(720,58,280*(1-damage/13),8,hot,4)}
@@ -669,14 +718,25 @@ function battle(){
 function zombie(x,y,s,i,B=false,fallen=false,fly=false){
 let p=t*(B?3:fly?9:L.type==="runner"?12:L.type==="armor"?5:7)+i*9,f=fallen?.18:sin(p),skin=B?'#6bcab0':['#99d389','#5fc7ac','#b4a7dc'][i%3],coat=B?(L.boss==='reef'?'#ba4042':'#693957'):[steel,'#ac493b','#655184','#397975'][i%4],sm=B?sin(PI*ease((t-11.2)/1.6))+sin(PI*ease((t-16.2)/1.6)):0
 at(x,y,s,B?.1*sm:fallen?0:fly?.19*f:L.type==="runner"?-.23+.1*f:.065*f)
-for(let a of [-1,1]){let u=a*15*f,h=4+max(0,a*cos(p))*10;let knee=u*.64-8-6*max(0,a*cos(p));rod(a*6,-40,knee,-21-h*.56,11,navy);rod(knee,-21-h*.56,u*1.4,-h,10,steel);plate(u*1.4-13,-8-h,21,10,ink)}
+for(const a of [-1,1]){
+ const sprint=L.type==='runner'&&!B, stride=fly?7:sprint?26:L.type==='armor'?13:19
+ const swing=fallen?0:max(0,a*cos(p))
+ const foot=fly?13+a*5*f:a*stride*f
+ const lift=fly?9+4*a*f:2+swing*(sprint?22:13)
+ const knee=foot*.5-9-swing*(sprint?16:8)
+ rod(a*6,-40,knee,-21-lift*.7,11,navy)
+ rod(knee,-21-lift*.7,foot,-lift-4,10,steel)
+ at(foot,-lift,1,fly?-.7:-swing*.53);plate(-15,-7,22,9,ink);end()
+}
 c.translate(0,-abs(f)*4)
 function arm(a){let j=-30+a*9-22*sm+(B?0:a*12*f),v=-62+a*6+6*f-29*sm+(B?0:11*a*cos(p));rod(a*12,-61,j,-54+a*8,12,coat);rod(j,-54+a*8,j-19,v,10,skin);at(j-19,v,1,.2*f)
 if(B){oval(-4,0,14,12,'#e95443');rim();for(let b of [-1,1]){poly([[-7,0],[-23,b*15],[-33,b*5],[-20,b*6]],'#ff8045');rim()}}
 else for(let k=-1;k<=1;k++)rod(0,k*2,-9,k*5,3,skin)
 end()}
 if(B&&L.boss==='reef') for(let a of [-1,1]){rod(12,-98,44,-119+a*24,7,'#ff8350');dot(44,-119+a*24,6,gold)}
-if(!B&&fly){for(let a of [-1,1]){at(8,-60,1,a*.63*sin(t*8));poly([[0,0],[60,-42],[47,-5],[65,5],[15,18]],'#a077ca');rim();end()}}
+if(!B&&fly){for(let a of [-1,1]){at(8,-60,1,a*.37+(fallen?.8:.68*sin(p+a*.55)))
+ poly([[0,0],[31,-32],[73,-38],[54,-13],[59,1],[23,-4],[16,12]],a>0?'#af7cde':'#7454b1');rim()
+ line(0,0,31,-30,3,ink);line(31,-30,54,-13,2,ink);line(31,-30,23,-4,2,ink);end()}}
 arm(-1)
 plate(-21,-73,40,39,coat,9);for(let k=0;k<3;k++)line(-17,-60+k*9,14,-60+k*9,4,B?gold:'#f3c599')
 if(B){for(let j=0;j<4;j++){poly([[12,-80+j*12],[38,-93+j*15],[22,-65+j*12]],'#e84d41');rim()}}
@@ -1221,7 +1281,13 @@ function fall(x,y,s,i,d,boss=false,fly=false){
  if(d>=duration)return
  const u=d/duration,k=ease((u-.06)/.5),bounce=sin(PI*min(1,max(0,(u-.56)/.18)))
  const xx=x+(boss?38:56)*ease(u*1.75),yy=y+(ground-y)*k-24*sin(k*PI)-bounce*7-17*s*k
- at(xx,yy,1,k*1.54-bounce*.11)
+ const tumble=fly?1.54*k+tau*ease(u*1.75):k*1.54-bounce*.11
+ if(fly)oval(xx,398,22+15*k,6,'#19172955')
+ if(fly){
+  const pivot=53*s
+  at(xx+pivot*k,yy-pivot*(1-k),1,tumble)
+  c.translate(0,pivot)
+ }else at(xx,yy,1,tumble)
  c.globalAlpha*=1-ease((u-.73)/.27)
  zombie(0,0,s,i,boss,true,fly)
  end()
@@ -1370,8 +1436,8 @@ function guestUnit(){
   for(const e of attempt.units){
    if(e.i%3!==0||t<e.h-.39||t>e.h)continue
    const phase=1-(e.h-t)/.39,side=e.i%2?1:-1
-   const pos=640+side*(w+50+14*(e.i%3)+(1355-640-w-50-14*(e.i%3))*(1-min(1,(e.h-e.spawn)/(e.at-e.spawn))))
-   const yy=e.lane==='sea'?556+52*sin(e.h*1.8+e.i):e.lane==='air'?181+44*sin(e.h*2+e.i)+35*max(0,sin(e.h*4+e.i)):337
+   const pos=640+side*(advance(e.h,e,640+w+50+14*(e.i%3))-640)
+   const yy=routeAt(e.h,e.i,e.lane,e)-(e.lane==='sea'?0:70*(.78+.19*R(e.i)))
    const px=x+(pos-x)*phase,py=y+34+(yy-y-34)*phase-52*sin(phase*PI)
    glow(px,py,31,'#74fff6cc');star(px,py,13,mint);dot(px,py,5,white)
   }
@@ -1703,7 +1769,7 @@ function refresh(){
   if(L.rush)$('outcome').textContent+=' • '+tiers[tier(L.rank)]+' → '+upgrade(L.rank+1)
   $('watchLoss').hidden=$('watchRescue').hidden=!L.sim?.failed
   $('chapter').value=L.chapter||''
-  $('scriptInfo').textContent=L.arc?(L.linked?'V2.2 • LV '+L.i+' → '+(L.i+1)+' · ':'V2.2 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
+  $('scriptInfo').textContent=L.arc?(L.linked?'V2.3 • LV '+L.i+' → '+(L.i+1)+' · ':'V2.3 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
   $('buildJump').textContent=L.linked?'▶ Xem từ lúc bị tấn công':'▶ Xem xây dựng'
   $('buildJump').hidden=!L.arc
   $('incident').value=L.incident||'auto'
