@@ -49,7 +49,7 @@ function muxMp4(V, A) {
 }
 
 // ===================== export (WebCodecs) =====================
-const yieldNow = () => new Promise(r => { const mc = new MessageChannel(); mc.port1.onmessage = () => r(); mc.port2.postMessage(0); });
+const yieldNow = () => new Promise(r => { const mc = new MessageChannel(); mc.port1.onmessage = () => {mc.port1.close();mc.port2.close();r()}; mc.port2.postMessage(0); });
 try {
     let A = null, warn = "";
     if (track) {
@@ -68,14 +68,14 @@ try {
           }
         }, error: e => { aerr = e; } });
         aenc.configure(pick.c);
-        const vol = volume / 100, Lc = track.getChannelData(0), Rc = track.getChannelData(1), BL = 4096, nS = track.length;
+        const vol = volume / 100, Lc = track.read?null:track.getChannelData(0), Rc = track.read?null:track.getChannelData(1), BL = 8192, nS = track.length;
         for (let off = 0; off < nS; off += BL) {
           chk(); if (aerr) throw aerr;
           const len = Math.min(BL, nS - off), data = new Float32Array(len * 2);
-          for (let i = 0; i < len; i++) { data[i] = Lc[off + i] * vol; data[len + i] = Rc[off + i] * vol; }
+          if(track.read)track.read(off,len,data,vol);else for (let i = 0; i < len; i++) { data[i] = Lc[off + i] * vol; data[len + i] = Rc[off + i] * vol; }
           const ad = new AudioData({ format: "f32-planar", sampleRate: track.sampleRate, numberOfFrames: len, numberOfChannels: 2, timestamp: Math.round(off / track.sampleRate * 1e6), data });
           aenc.encode(ad); ad.close();
-          if (aenc.encodeQueueSize > 20) await yieldNow();
+          if (aenc.encodeQueueSize > 12) await yieldNow();
           if ((off / BL) % 40 === 0) { prog(.05 * off / nS, "Đang xử lý âm thanh"); await yieldNow(); }
         }
         await aenc.flush(); aenc.close(); aenc = null; if (aerr) throw aerr;
@@ -98,10 +98,18 @@ try {
       draw(i / FPS);
       const vf = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
       venc.encode(vf, { keyFrame: i % (FPS * 2) === 0 }); vf.close();
-      while (venc.encodeQueueSize > 8) { await new Promise(r=>setTimeout(r,5)); chk(); if (verr) throw verr; }
-      if (i % 8 === 0) { prog(.05 + .92 * i / N, "Đang dựng video", i / N); await yieldNow(); }
+      while (venc.encodeQueueSize > 10) {
+        await new Promise(resolve=>{
+          const resume=()=>{clearTimeout(timer);venc.removeEventListener('dequeue',resume);resolve()}
+          const timer=setTimeout(resume,40)
+          venc.addEventListener('dequeue',resume,{once:true})
+        })
+        chk(); if (verr) throw verr
+      }
+      if (!i||performance.now()-ph0>100) { ph0=performance.now();prog(.05 + .92 * i / N, "Đang dựng video", i / N); await yieldNow(); }
     }
     await venc.flush(); venc.close(); venc = null; if (verr) throw verr;
+    if(vch.length!==N)throw new Error("Bộ mã hóa bỏ khung hình. Hãy thử 30 FPS.");
     if (!vdesc) throw new Error("Không lấy được thông tin mã hoá video.");
     prog(.98, "Đang đóng gói file"); await yieldNow();
     const blob = muxMp4({ w: W, h: H, fps: FPS, desc: vdesc, chunks: vch }, A);

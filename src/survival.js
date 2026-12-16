@@ -10,14 +10,14 @@ function loadFlag(code) {
   im.src = srcs[0];
 }
 
-function box(x,y,w,h,col,r=0){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function box(x,y,w,h,col,r=0){c.fillStyle=col;c.beginPath();if(r)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);c.fill()}
 function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
 function line(x,y,u,v,w,col){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
 function poly(a,col){c.beginPath();for(let [x,y] of a)c.lineTo(x,y);c.closePath();c.fillStyle=col;c.fill()}
 function text(s,x,y,z,col=white,w=1200){c.font='900 '+z+'px "DejaVu Sans",Arial';c.fillStyle=col;c.textAlign='center';c.fillText(s,x,y,w)}
 function grad(y,h,...a){let g=c.createLinearGradient(0,y,0,h);a.forEach((v,i)=>g.addColorStop(i/(a.length-1),v));return g}
 function ease(x){x=min(1,max(0,x));return x*x*(3-2*x)}
-const c=film.getContext('2d'),PI=Math.PI,{sin,cos,min,max}=Math,ink='#092337',gold='#ffd65e',mint='#71ffe4',white='#fff9ed',red='#ff5e3e'
+let c=film.getContext('2d',{alpha:false});const PI=Math.PI,{sin,cos,min,max}=Math,ink='#092337',gold='#ffd65e',mint='#71ffe4',white='#fff9ed',red='#ff5e3e'
 let t,M,hit,kills
 const tau=6.283,abs=Math.abs,R=i=>.5+.5*sin(i*578.323+2),aqua='#45efef',hot='#ff5945',navy='#132039',steel='#446283',wood='#a95332'
 function at(x,y,s=1,a=0){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s)}
@@ -26,7 +26,22 @@ function oval(x,y,w,h,q){c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fillStyle=q;c.
 function rim(q=ink,w=3){c.lineWidth=w;c.strokeStyle=q;c.stroke()}
 function plate(x,y,w,h,q,r=5,b=3){box(x,y,w,h,q,r);rim(ink,b)}
 function rod(x,y,X,Y,w,q){line(x,y,X,Y,w+5,ink);line(x,y,X,Y,w,q)}
-function glow(x,y,r,q){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,q);g.addColorStop(1,q.slice(0,7)+'00');dot(x,y,r,g)}
+const glows=new Map()
+function glow(x,y,r,q){
+ if(r<=0)return
+ if(r<=128){
+  let img=glows.get(q)
+  if(!img){
+   img=document.createElement('canvas');img.width=img.height=128
+   const ctx=img.getContext('2d'),fill=ctx.createRadialGradient(64,64,0,64,64,64)
+   fill.addColorStop(0,q);fill.addColorStop(1,q.slice(0,7)+'00')
+   ctx.fillStyle=fill;ctx.fillRect(0,0,128,128)
+   if(glows.size>96)glows.clear()
+   glows.set(q,img)
+  }
+  c.drawImage(img,x-r,y-r,r*2,r*2);return
+ }
+let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,q);g.addColorStop(1,q.slice(0,7)+'00');dot(x,y,r,g)}
 function star(x,y,r,q,n=5){poly(Array.from({length:n*2},(_,i)=>[x+sin(i*PI/n)*r*(i%2?.44:1),y-cos(i*PI/n)*r*(i%2?.44:1)]),q)}
 function txt(s,x,y,z,q=white){c.font='bold '+z+'px Arial, sans-serif';c.textAlign='center';c.fillStyle=q;c.fillText(s,x,y,max(40,z*s.length*.49))}
 const cinema=document.createElement('div')
@@ -787,10 +802,13 @@ function battle(){
    guns.push({auto:true,job,side,x:640+side*half,y:lane==='sea'?516:lane==='air'?214:374,events:[]})
   }
  }
+ const squads=new Map()
  function fire(side,lane,X,Y,h,j,minor=false){
   if(t<h-flight-1.3||t>h+.45)return
   const job={land:'gate',air:'roof',sea:'sea'}[lane]
-  const team=guns.filter(g=>g.side===side&&g.job===job)
+  const key=job+side
+  let team=squads.get(key)
+  if(!team){team=guns.filter(g=>g.side===side&&g.job===job);squads.set(key,team)}
   let gun=team[(j+Math.floor(h*9))%team.length]
   if(!gun&&lane!=='sea')gun=guns.find(g=>g.side===side&&g.job==='gate')
   if(!gun){
@@ -885,7 +903,7 @@ function battle(){
     fire(side,lane,approach(at),sea?aim:aim-70*s,at,j,at!==h)
    }
    if(d<0&&shots.length&&x<1290){
-    const done=shots.filter(a=>a<=t).length
+    let done=0;while(done<shots.length&&shots[done]<=t)done++
     const hp=1-done/(shots.length+Number(!Number.isFinite(h)))
     const cx=640+side*(x-640),cy=y-(sea?48:112*s)
     box(cx-21,cy,42,7,ink,3);box(cx-19,cy+2,38*hp,3,hp>.4?mint:hot,2)
@@ -1539,6 +1557,22 @@ function assign(reset){
 }
 $('assign').onclick=()=>assign(false)
 $('auto').onclick=()=>assign(true)
+const trails=new Map()
+function tracer(q,length){
+ const key=q+Math.round(length/4)
+ let sprite=trails.get(key)
+ if(!sprite){
+  sprite=document.createElement('canvas')
+  sprite.width=200;sprite.height=112
+  const old=c;c=sprite.getContext('2d')
+  c.scale(2,2);c.translate(72,28);c.lineCap='round'
+  const n=Math.round(length/4)*4
+  glow(0,0,27,q+'b0');line(-n,0,0,0,11,'#16233877');line(-n,0,0,0,7,q);line(-n*.6,0,0,0,3,white)
+  oval(0,0,10,5,q);rim(ink,1.5);oval(2,-1,5,2,white)
+  c=old;trails.set(key,sprite)
+ }
+ c.drawImage(sprite,-72,-28,100,56)
+}
 function defender(p,q,events){
  const {side,y}=p,x=640+side*(p.x-640)
  const scale=p.auto?.58:p.r/39
@@ -1585,8 +1619,7 @@ function defender(p,q,events){
   const sx=x+9*scale+dist*cos(a),sy=y+13*scale+dist*sin(a)
   at(sx+(e.X-sx)*u,sy+(e.Y-sy)*u,1,a)
   let length=min(L.rush?34:66,Math.hypot(e.X-sx,e.Y-sy)*u)
-  glow(0,0,27,q+'b0');line(-length,0,0,0,11,'#16233877');line(-length,0,0,0,7,q);line(-length*.6,0,0,0,3,white)
-  oval(0,0,10,5,q);rim(ink,1.5);oval(2,-1,5,2,white);end()
+  tracer(q,length);end()
  }
  end()
 }
@@ -1824,6 +1857,7 @@ function wreckage(){
  // Render the current building as separate falling sections, keeping its actual geometry.
  const floor=401
  if(rise<1){
+  const debris=surface('debris',L.i,()=>harbor('structure'))
   const w=(half+22)*.4
   for(let j=-2;j<=2;j++){
    const x=640+j*w
@@ -1831,7 +1865,7 @@ function wreckage(){
    c.scale(1,1-drop*.64);c.translate(-x,-floor)
    c.globalAlpha=1-rise
    c.beginPath();c.rect(x-w/2-1,80,w+2,606);c.clip()
-   harbor('structure');end()
+   c.drawImage(debris,0,0,1280,720);end()
   }
  }
  for(let side of [-1,1])for(let j=0;j<3;j++){
@@ -1948,6 +1982,10 @@ function install(data,which=0){
    carried+=l.sim.rejected
   }
  }
+ surfaces.clear()
+ roster=[...new Set([...crew,...next.map(l=>l.sim?.guest).filter(Boolean)])]
+ allies=roster.slice(crew.length)
+ wins=next.filter(l=>l.sim?.failed).length
  stop();project=data;stages=next;total=start;current=-1;cache.clear()
  crew.forEach(loadFlag)
  $('levels').replaceChildren(...next.map(l=>{let b=document.createElement('button');b.textContent=l.i+1;b.className=l.boss?'boss':'';if(l.sim?.failed)b.classList.add('retryLevel');b.title=l.name+' • '+clock(l.start)+(l.sim?.failed?' • Cứu viện '+l.sim.guest:'');b.onclick=()=>jump(l.start);return b}))
@@ -1993,6 +2031,12 @@ $('longCut').onclick=()=>{
  for(const l of data.levels)if(l.chapter)l.sec=max(l.sec,twists[l.chapter-1][2])
  try{install(data,current)}catch(e){error(e)}
 }
+const perf=document.createElement('div')
+perf.className='flex';perf.style.margin='8px 0'
+perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V2.9</small>'
+$('play').parentElement.after(perf)
+$('renderSize').onchange=()=>{film.width=+$('renderSize').value;film.height=film.width*9/16;refresh()}
+$('celebrate').onclick=()=>{jump(total-stages.at(-1).sec*5.6/30);$('play').click()}
 const introTools=document.createElement('div')
 introTools.className='flex'
 introTools.style.margin='8px 0'
@@ -2024,7 +2068,7 @@ function teaserFrame(s){
  inHook=true
  try{draw(stage.start+stage.sec*tick/30,{zoom,focus})}finally{inHook=false}
  at(0,0)
- const n=last.crew.length
+ const n=roster.length
  if(rewind){
   for(let j=0;j<28;j++){
    const x=(j*173+12000-s*1250)%1600-120,y=R(j)*720
@@ -2073,6 +2117,76 @@ function hookAudio(){
  cache.set(-2,b);return b
 }
 
+let roster=[],allies=[],wins=0
+function victory(){
+ const age=t-26
+ if(age<=0)return
+ const f=ease(age/.65),n=roster.length
+ at(0,0);c.globalAlpha=f
+ box(0,0,1280,720,grad(0,720,'#06162cce','#091d38f5','#051429f9'))
+ for(let i=0;i<6;i++){
+  const dt=(age+i*.67)%1.7,x=i%2?1100+95*sin(i*5):165+92*cos(i*7),y=92+85*R(i)
+  at(x,y);c.globalAlpha*=1-dt/1.7
+  for(let j=0;j<22;j++){
+   const a=tau*j/22,r=114*(1-Math.exp(-2*dt))
+   line(r*cos(a),r*sin(a)+dt*dt*19,(r+11)*cos(a),(r+11)*sin(a)+dt*dt*19,3,[gold,mint,'#ff8876'][i%3])
+  }
+  end()
+ }
+ at(640,65,1+.09*sin(age*6)*Math.exp(-age))
+ glow(0,0,115,'#ffbd4060')
+ for(const d of [-1,1]){
+  oval(d*33,-10,18,19,'#0000');rim(gold,7)
+  star(d*83,0,13,gold)
+ }
+ poly([[-32,-32],[32,-32],[24,3],[6,17],[6,28],[24,33],[24,40],[-24,40],[-24,33],[-6,28],[-6,17],[-24,3]],gold)
+ star(0,-9,15,'#b96a1d');end()
+ text('VICTORY!',640,181,79,gold)
+ text(n+' '+(n===1?'COUNTRY':'COUNTRIES')+'  •  ONE HARBOR',640,225,30,white)
+ const cols=n<=16?8:n<=30?10:n<=60?15:20
+ const rows=Math.ceil(n/cols),cell=Math.min(108,1090/cols),h=Math.min(108,335/rows)
+ const radius=min(35,h*.31,cell*.35)
+ for(let i=0;i<n;i++){
+  const id=roster[i],row=Math.floor(i/cols),size=Math.min(cols,n-row*cols)
+  const x=640+(i%cols-(size-1)*.5)*cell,y=405+(row-(rows-1)*.5)*h
+  const accent=i<L.crew.length?mint:gold
+  const show=ease((age-.18-.68*i/n)/.37)
+  if(show<.01)continue
+  at(x,y+15*(1-show)+1.6*sin(i+age*4),show)
+  dot(0,0,radius+4,navy);rim(accent,3)
+  const img=flags[id]
+  if(img?.ok){
+   c.save();dot(0,0,radius,white);c.clip()
+   const w=2*radius*img.im.naturalWidth/img.im.naturalHeight
+   c.drawImage(img.im,-w/2,-radius,w,radius*2);c.restore()
+  }else text(id,0,5,radius*.76,white)
+  text(id,0,radius+min(24,h*.25),min(19,h*.21),accent)
+  end()
+ }
+ text(L.crew.length+' MAIN TEAM',460,608,22,mint)
+ text(allies.length+' RESCUE ALLIES',810,608,22,gold)
+ plate(220,634,840,59,'#173453',18)
+ text(stages.length+' LEVELS CLEARED     •     '+kills+' ZOMBIES DOWN     •     '+wins+' COMEBACKS',640,671,23,white,790)
+ end()
+}
+
+const surfaces=new Map()
+function surface(id,key,paint){
+ let layer=surfaces.get(id)
+ if(!layer||layer.canvas.width!==film.width){
+  const canvas=document.createElement('canvas');canvas.width=film.width;canvas.height=film.height
+  layer={canvas,ctx:canvas.getContext('2d'),key:null};surfaces.set(id,layer)
+ }
+ if(layer.key!==key){
+  const old=c;c=layer.ctx;c.save()
+  try{
+   c.clearRect(0,0,film.width,film.height)
+   c.scale(film.width/1280,film.height/720);c.lineJoin=c.lineCap='round'
+   paint();layer.key=key
+  }finally{c.restore();c=old}
+ }
+ return layer.canvas
+}
 function draw(time,preview){
  if(time<0)return teaserFrame(10+time)
  L=stages.find(l=>time<l.start+l.sec)||stages.at(-1)
@@ -2107,12 +2221,24 @@ function draw(time,preview){
  if(preview){
   c.translate(preview.focus,350);c.scale(preview.zoom,preview.zoom);c.translate(-preview.focus,-350)
  }else frameScene(shake)
- sky();weather()
+ if(preview||shake>.1)sky()
+ else{
+  const step=busy?14:9
+  const key=[L.i,Math.floor(t*step),M,!!env].join('/')
+  c.drawImage(surface('sky',key,sky),0,0,1280,720)
+ }
+ weather()
  if(ruin){
   harbor('water')
   wreckage()
  }else{
-  harbor();gateStory();installed();damageScene();scars();twistStage(L.episode);battle();consequence(link);encounter();newBuild()
+  if(t<(L.arc?.finish||0)+1||preview)harbor()
+  else{
+   const rate=busy?22:15
+   const key=[L.i,Math.floor(t*rate),!!attempt?.boost,crisis?.kind].join('/')
+   c.drawImage(surface('harbor',key,harbor),0,0,1280,720)
+  }
+  gateStory();installed();damageScene();scars();twistStage(L.episode);battle();consequence(link);encounter();newBuild()
  }
  if(env)finishLight()
  if(!preview)guestUnit()
@@ -2130,7 +2256,7 @@ function draw(time,preview){
   txt(['WAVE 1','WAVE 2','FINAL RUSH'][n],585,692,20,white)
   for(let j=0;j<3;j++)box(650+j*35,681,28,10,j<=n?gold:steel,3)
  }
- if(!L.arc&&(t<2.6||t>=27)||L.arc&&t>=27&&L.i===stages.length-1){
+ if(!L.arc&&(t<2.6||t>=27&&L.i!==stages.length-1)){
   const intro=t<2.6
   const title=intro?(L.add.slice(0,6).join(' + ')||'NEXT WAVE'):L.i===stages.length-1?'HARBOR SAVED':'WAVE CLEAR'
   const w=Math.min(480,Math.max(195,title.length*19+36))
@@ -2138,11 +2264,8 @@ function draw(time,preview){
   plate(-w/2,-27,w,56,navy,12);txt(title,0,11,Math.min(32,780/title.length),intro?gold:mint);end()
  }
  hullOverlay();flashCard();turnCard()
- if(t>27&&L.i===stages.length-1){
-  plate(383,653,514,52,navy,10)
-  text(L.crew.length+' FLAGS   •   '+kills+' DOWN   •   '+stages.filter(a=>a.sim?.failed).length+' COMEBACKS',640,687,23,mint,485)
- }
- if(t>26&&L.i===stages.length-1)for(let j=0;j<58;j++){at(R(j)*1280,(t-26)*194-R(j+4)*510,1,t*5+j);box(0,0,8,14,[mint,gold,hot][j%3]);end()}
+ if(t>26&&L.i===stages.length-1)victory()
+ if(t>26&&L.i===stages.length-1)for(let j=0;j<58;j++){at((j%2?1160:0)+R(j)*120,(t-26)*194-R(j+4)*510,1,t*5+j);box(0,0,8,14,[mint,gold,hot][j%3]);end()}
  L=stages[L.i] // The editor always reads the configured room count.
 }
 // The same per-level PCM buffers drive preview and offline MP4 encoding.
@@ -2218,13 +2341,27 @@ $('horde').onclick=()=>{
  try{install(data,current)}catch(e){error(e)}
 }
 
+const clips29=new Map()
 function score(l){
  if(cache.has(l.i))return cache.get(l.i)
  let b=new AudioBuffer({length:rate*l.sec,sampleRate:rate,numberOfChannels:1}),a=b.getChannelData(0)
  function note(start,d,f,v,slide=0,noise=false){
   let k=Math.round(start*rate),len=min(a.length-k,Math.round(d*rate)),seed=k+1
-  for(let j=0;j<len;j++){let u=j/rate;seed=seed*16807%2147483647
-   a[k+j]+=v*min(1,u*140)*Math.exp(-5*u/d)*(noise?seed/1073741824-1:sin(tau*u*(f+slide*u*.5)))}
+  const key=[d,f,slide,noise?Math.abs(k%4):'tone'].join('/')
+  let pcm=clips29.get(key)
+  if(!pcm){
+   pcm=new Float32Array(Math.round(d*rate))
+   const decay=Math.exp(-5/(rate*d)),pitch=tau*f/rate,delta=tau*slide/(2*rate*rate)
+   let amp=1
+   for(let j=0;j<pcm.length;j++){
+    if(noise)seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    pcm[j]=amp*Math.min(1,j*(140/rate))*(noise?seed/2147483648-1:Math.sin(j*(pitch+delta*j)))
+    amp*=decay
+   }
+   if(clips29.size>=320)clips29.delete(clips29.keys().next().value)
+   clips29.set(key,pcm)
+  }
+  for(let j=Math.max(0,-k);j<len;j++)a[k+j]+=v*pcm[j]
  }
  const volley=[]
  const musical=$('music').checked
@@ -2329,6 +2466,14 @@ function score(l){
   }
   for(let i=0;i<4;i++){note(.08*i,.52,330+i*110,.14);if(!l.arc||l.i===stages.length-1)note(26*scale+.1*i,.8,[392,494,587,784][i],.19)}
  }
+ if(musical&&l.i===stages.length-1){
+  const rise=l.sec*26/30
+  for(let k=0;k<8;k++){
+   const f=[196,247,294,392,494,587,784,988][k]
+   note(rise+k*.16,1.25,f,.145);note(rise+k*.16,1.55,f*.5,.11)
+  }
+  for(const f of [196,294,392,494])note(rise+1.38,2.9,f,.125)
+ }
  mixVolley(a,volley,bed)
  for(let i=0;i<a.length;i++){
   const v=a[i]*1.32
@@ -2358,7 +2503,7 @@ function refresh(){
   if(L.rush)$('outcome').textContent+=' • '+tiers[tier(L.rank)]+' → '+upgrade(L.rank+1)
   $('watchLoss').hidden=$('watchRescue').hidden=!L.sim?.failed
   $('chapter').value=L.chapter||''
-  $('scriptInfo').textContent=L.arc?(L.linked?'V2.8 • LV '+L.i+' → '+(L.i+1)+' · ':'V2.8 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
+  $('scriptInfo').textContent=L.arc?(L.linked?'V2.9 • LV '+L.i+' → '+(L.i+1)+' · ':'V2.9 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
   $('buildJump').textContent=L.linked?'▶ Xem từ lúc bị tấn công':'▶ Xem xây dựng'
   $('buildJump').hidden=!L.arc
   $('incident').value=L.incident||'auto'
@@ -2375,13 +2520,20 @@ function refresh(){
  }
  const shift=L.crew.slice(0,numbers(L)).join(' · ')+(L.sim?.failed&&t>=L.sim.split+1.1?' + '+L.sim.guest+' (cứu viện)':'')
  if($('shift').textContent!==shift)$('shift').textContent=shift
- $('seek').value=pos;$('out').textContent=pos<0?'HOOK '+clock(10+pos)+' / 0:10':clock(pos)+' / '+clock(total)
+ $('seek').value=pos;const label=pos<0?'HOOK '+clock(10+pos)+' / 0:10':clock(pos)+' / '+clock(total);if($('out').textContent!==label)$('out').textContent=label
  const keyNow=pos<0?-2:current
  if(playing&&playingLevel!==keyNow&&audio){silence();playingLevel=keyNow;source=audio.createBufferSource();const before=performance.now();source.buffer=pos<0?hookAudio():score(L);origin+=performance.now()-before;source.playbackRate.value=pos<0?1:speedFactor;source.connect(gain);source.start(0,pos<0?pos+10:max(0,pos-L.start))}
 }
 function jump(v){stop();pos=v;refresh()}
+let frameEpoch=0,sampleFrames=0
 function tick(now){
  if(!playing)return
+ if(!frameEpoch||now-frameEpoch>2500){frameEpoch=now;sampleFrames=0}
+ if(now-frameEpoch>=800){
+  $('fpsLive').textContent=Math.round(sampleFrames*1000/(now-frameEpoch))+' FPS'
+  sampleFrames=0;frameEpoch=now
+ }
+ sampleFrames++
  const elapsed=(now-origin)/1000
  pos=min(total,elapsed<0?elapsed:elapsed*speedFactor)
  if(pos>=total)stop()
@@ -2392,7 +2544,7 @@ $('play').onclick=()=>{
  if(pos>=total)pos=$('withHook').checked?-10:0
  if(!audio){audio=new AudioContext();gain=audio.createGain();gain.connect(audio.destination)}
  gain.gain.value=$('vol').value/100;audio.resume()
- playing=true;origin=performance.now()-pos*1000/(pos<0?1:speedFactor);$('play').textContent='Ⅱ Dừng';refresh();animation=requestAnimationFrame(tick)
+ frameEpoch=0;playing=true;origin=performance.now()-pos*1000/(pos<0?1:speedFactor);$('play').textContent='Ⅱ Dừng';refresh();animation=requestAnimationFrame(tick)
 }
 $('slow').onclick=()=>{
  const start=L.start+L.sec*((L.sim?.tries[0].units[0].shots?.[0]??L.sim?.tries[0].units[0].h??timing(L,0))-.72)/30
@@ -2468,29 +2620,42 @@ $('export').onclick=async()=>{
   msg.textContent='Chuẩn bị quốc kỳ…'
   const waitUntil=performance.now()+6000
   while(Object.values(flags).some(f=>!f.ok&&!f.failed)&&performance.now()<waitUntil){chk();await new Promise(r=>setTimeout(r,70))}
-  const missing=Array.from(new Set((all||only?stages:[L]).flatMap(l=>l.crew.concat(l.sim?.guest||[])))).filter(id=>!flags[id]?.ok)
+  const missing=Array.from(new Set((all||only||current===stages.length-1?stages:[L]).flatMap(l=>l.crew.concat(l.sim?.guest||[])))).filter(id=>!flags[id]?.ok)
   if(missing.length&&!confirm('Chưa tải được cờ '+missing.join(', ')+'. Xuất với mã nước thay thế?'))throw Error('Đã hủy xuất video.')
   msg.textContent='Chuẩn bị âm thanh…'
   let track=null
   if($('music').checked||$('fx').checked){
    // Supply channel views lazily, avoiding a full stereo PCM allocation for long films.
    const selected=only?[]:all?stages:[L]
-   const mono=new Float32Array(Math.round(frames*rate/FPS))
-   if(prefix)mono.set(hookAudio().getChannelData(0))
-   for(let l of selected){chk();const samples=score(l).getChannelData(0)
-    const offset=((l.start-first)+prefix*pace)*rate
-    for(let i=Math.ceil(offset/pace);i<min(mono.length,(offset+samples.length)/pace);i++){
-     const p=i*pace-offset,j=Math.floor(p)
-     mono[i]=samples[j]+(p-j)*((samples[j+1]??samples[j])-samples[j])
+   // Read only the PCM block requested by the encoder.
+   let cursor=0
+   track={length:Math.round(frames*rate/FPS),sampleRate:rate,read(off,len,buf,vol){
+    const boundary=prefix*rate
+    let i=off
+    if(i<boundary){
+     const hook=hookAudio().getChannelData(0)
+     for(;i<Math.min(off+len,boundary);i++)buf[i-off]=hook[i]*vol
     }
-    await new Promise(r=>setTimeout(r,0))}
-   track={length:mono.length,sampleRate:rate,getChannelData:()=>mono}
+    while(i<off+len&&cursor<selected.length){
+     const l=selected[cursor],offset=(l.start-first)*rate
+     const limit=boundary+Math.ceil((offset+l.sec*rate)/pace)
+     if(i>=limit){cursor++;continue}
+     const samples=score(l).getChannelData(0)
+     const until=Math.min(off+len,limit)
+     for(;i<until;i++){
+      const p=(i-boundary)*pace-offset,j=Math.floor(p)
+      buf[i-off]=(samples[j]+(p-j)*((samples[j+1]??samples[j])-samples[j]))*vol
+     }
+    }
+    buf.copyWithin(len,0,len)
+   }}
   }
   film.width=+$('size').value;film.height=film.width*9/16
-  const result=await renderSurvival({cv:film,draw:s=>draw(s<prefix?s-prefix:first+(s-prefix)*pace),track,FPS,N:frames,vol:+$('vol').value,chk,prog:(v,label)=>{$('progress').value=v;msg.textContent=label+' • '+Math.floor(v*100)+'%'}})
+  let began=0
+  const result=await renderSurvival({cv:film,draw:s=>draw(s<prefix?s-prefix:first+(s-prefix)*pace),track,FPS,N:frames,vol:+$('vol').value,chk,prog:(v,label)=>{if(!began&&v>=.05)began=performance.now();$('progress').value=v;msg.textContent=label+' • '+Math.floor(v*100)+'%'+(v>.06&&v<.98?' • '+((v-.05)*frames/.92/((performance.now()-began)/1000)).toFixed(1)+' khung/giây':'')}})
   download(result.blob,'Survival-'+(only?'Hook':all?'Full':'LV'+(current+1))+'-'+FPS+'fps.mp4');msg.textContent='Đã xuất '+clock(Math.round(frames/FPS))+' • '+(only?1:pace)+'× • '+FPS+' FPS'+result.warn
  }catch(e){msg.textContent=e.message}finally{
-  film.width=1280;film.height=720;busy=false;buttons.forEach(b=>b.disabled=false);$('cancel').hidden=$('progress').hidden=true;refresh()
+  film.width=+$('renderSize').value;film.height=film.width*9/16;busy=false;buttons.forEach(b=>b.disabled=false);$('cancel').hidden=$('progress').hidden=true;refresh()
  }
 }
 try{$('restore').hidden=!localStorage.getItem(key+'.backup');install(JSON.parse(localStorage.getItem(key)||'null')||campaign)}catch(e){install(campaign);error(e)}
