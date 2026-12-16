@@ -51,15 +51,16 @@ h2{margin:0;font-size:16px}small,label,summary,#msg{font-size:13px;color:#bbc0cb
 summary{cursor:pointer;padding:12px 0}textarea{background:#101216;color:#f3debb;width:100%;height:290px;font:13px monospace;padding:10px}
 progress{width:100%}#vol{width:92px}#crew{font:13px/1.7 monospace;color:#9ae6d4;overflow-wrap:anywhere}#levelInfo{color:var(--accent)}
 @media(max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}.grid>*{min-width:0}main{padding:14px 9px}.card{padding:11px}.tab{padding:8px}}
+#crew{display:grid;gap:10px;margin:0 0 14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}#crew label{align-content:start;color:#efbf75;font:600 13px system-ui}#crew select{display:block;width:100%;margin:4px 0}#roleMsg{flex:1;min-width:160px}
 </style>
 <div class="grid"><section>
 <div class="card">
 <div class="flex spread"><h2>Country Survival</h2><small id="levelInfo"></small></div>
 <canvas id="film" width="1280" height="720" aria-label="Xem thử trận đấu tại hải đăng"></canvas>
-<div class="flex"><button id="play" class="primary">▶ Phát</button><button id="back" title="Về đầu cấp" aria-label="Về đầu cấp">↺</button><input aria-label="Vị trí video" type="range" id="seek" step=".01" min="0" value="0"><span id="out"></span><button id="full">Toàn màn hình</button></div>
+<div class="flex"><button id="play" class="primary">▶ Phát</button><button id="back" title="Về đầu cấp" aria-label="Về đầu cấp">↺</button><input aria-label="Vị trí video" type="range" id="seek" step=".01" min="0" value="0"><span id="out"></span><select id="speed" title="Tốc độ xem thử, không ảnh hưởng file MP4" aria-label="Tốc độ xem thử"><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select><button id="full">Toàn màn hình</button></div>
 </div>
 <div class="card"><div class="flex spread"><h2>Dòng thời gian</h2><small>Gạch đỏ • Cấp có boss</small></div><div id="levels"></div>
-<div class="flex spread"><small id="join"></small><button id="climax">Đến cao trào →</button></div><div id="crew"></div></div>
+<div class="flex spread"><small id="join"></small><button id="slow">Xem chậm phát đầu</button><button id="climax">Đến cao trào →</button></div><p><small>Đang trực • <b id="shift" style="color:#9ae6d4"></b></small></p><details open><summary>Phân công theo quốc gia</summary><div id="crew"></div><div class="flex"><button id="assign" class="primary">Lưu phân công</button><button id="auto">Tự động</button><small id="roleMsg" role="status"></small></div></details></div>
 <div class="card"><div class="flex spread"><h2>Xuất video MP4</h2><small>Chrome / Edge • H.264</small></div><br>
 <div class="flex"><select id="scope" aria-label="Phạm vi"><option value="level">Cấp hiện tại</option><option value="all">Toàn bộ phim</option></select>
 <select id="size" aria-label="Độ phân giải"><option value="1280">720p</option><option value="1920">1080p</option></select><select id="fps" aria-label="FPS"><option value="30">30 FPS</option><option value="60">60 FPS</option></select>
