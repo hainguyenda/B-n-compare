@@ -577,8 +577,58 @@ function advance(u,unit,front){
  const press=u>=unit.at?19*(1-cos((u-unit.at)*tau/.84)):0
  return front+(1355-front)*(1-step)+press
 }
+// Plan from the actual scheduled enemies. Pure sampling keeps scrubbing and export identical.
+function reliefPlan(units,begin,stop){
+ const moves=[]
+ for(const [row,lane] of ['land','air','sea'].entries()){
+  const group=units.filter(u=>u.lane===lane&&u.spawn<stop)
+  let open=null
+  for(let a=begin;a<stop;a+=.1){
+   const visible=group.filter(u=>u.spawn<=a+.28&&u.h>a)
+   const balance=visible.reduce((v,u)=>v+u.side,0)
+   const side=Math.sign(balance)
+   if(open&&open.side!==side&&a>open.until+.18)open=null
+   if(Math.abs(balance)<2||open&&open.side!==side)continue
+   if(!open||a>open.until+.52){
+    open={row,side,start:Math.max(begin,a-.24),until:a}
+    moves.push(open)
+   }
+   open.until=Math.min(stop,a+.3)
+   if(visible.some(u=>u.side!==side))open.reserve=true
+  }
+ }
+ return moves
+}
+function deployCrew(home){
+ if(!attempt?.moves?.length)return home
+ const stations=home.map(p=>({...p}))
+ for(let row=0;row<3;row++){
+  const move=attempt.moves.findLast(m=>m.row===row&&t>=m.start&&t<m.until+.52)
+  if(!move)continue
+  const {side,start,until}=move
+  const f=ease((t-start)/.56)*(1-ease((t-until)/.52))
+  const group=stations.filter(p=>p.row===row&&onSite(p.i)).sort((a,b)=>side*(b.x-a.x))
+  if(move.reserve&&group.length>1)group.pop()
+  const edge=640+side*(L.layout.half-(group[0]?.r||0)-10)
+  group.forEach((p,i)=>{
+   const target=edge-side*i*(2*p.r+5)
+   const dx=(target-p.x)*f
+   p.x+=dx
+   p.y-=Math.abs(sin(t*13+p.i))*6*4*f*(1-f)
+   if(f>.32){
+    p.side=side
+    p.job=['gate','roof','sea'][row]
+    p.inner=i>1
+    p.cover=i===1||!i&&Math.abs(dx)>30
+    p.call=i===0&&group.length>1&&t-start<.69
+    p.reply=i===1&&t-start>.69&&t-start<1.68
+   }
+  })
+ }
+ return stations
+}
 function battle(){
- const {half,stations}=L.layout,fronts=lanes(L),effects=[]
+ const {half}=L.layout,stations=deployCrew(L.layout.stations),fronts=lanes(L),effects=[]
  const guns=stations.filter(p=>onSite(p.i)&&!p.inner&&['gate','roof','sea'].includes(p.job)).map(p=>({...p,events:[]}))
  const base=half+640
  const building=expansion()
@@ -592,7 +642,8 @@ function battle(){
  function fire(side,lane,X,Y,h,j,minor=false){
   if(t<h-flight-1.3||t>h+.45)return
   const job={land:'gate',air:'roof',sea:'sea'}[lane]
-  let gun=guns.find(g=>g.side===side&&g.job===job)
+  const team=guns.filter(g=>g.side===side&&g.job===job)
+  let gun=team[(j+Math.floor(h*9))%team.length]
   if(!gun&&lane!=='sea')gun=guns.find(g=>g.side===side&&g.job==='gate')
   if(!gun){
    gun=guns.find(g=>g.auto&&g.side===side&&g.job===job)
@@ -611,12 +662,12 @@ function battle(){
  for(let j=L.count-1;j>=0;j--){
   const unit=attempt?.units[j]
   if(unit&&t<unit.spawn)continue
-  const h=unit?unit.h:timing(L,j),d=t-h,side=j%2?1:-1
-  const lane=fronts[(Math.floor(j/2)+j%2)%fronts.length]
+  const h=unit?unit.h:timing(L,j),d=t-h,side=unit?.side??(j%2?1:-1)
+  const lane=unit?.lane??fronts[(Math.floor(j/2)+j%2)%fronts.length]
   const fly=lane==='air',sea=lane==='sea',s=.78+.19*R(j),speed=L.type==='runner'?171:118
   if(d>=0)kills++
   if(d>1.32)continue
-  const front=base+50+14*(j%3)
+  const front=base+50+28*(j%4)
   const approach=u=>advance(u,unit,front)
   const X=unit?approach(Number.isFinite(h)?h:t):base+max(93,(1280-base)*(.24+.41*R(j+3)))
   const run=L.type==='runner'
@@ -712,6 +763,19 @@ function battle(){
  }
  for(const p of stations)if(onSite(p.i)&&(p.inner||!['gate','roof','sea'].includes(p.job)))helper(p)
  for(const p of guns)defender(p,p.job==='sea'?mint:p.job==='roof'?gold:aqua,p.events.sort((a,b)=>a.h-b.h))
+ for(const p of stations){
+  if(p.cover){
+   at(p.x,p.y+p.r+1);box(-17,-4,34,4,mint,2)
+   for(const a of [-1,1])line(a*14,-4,a*22,-11,3,mint)
+   end()
+  }
+  if(p.call||p.reply){
+   const label=p.call?'HELP!':'ON IT!'
+   const y=p.y-p.r-42
+   plate(p.x-36,y-13,72,25,p.call?gold:mint,8,2)
+   txt(label,p.x,y+5,16,ink)
+  }
+ }
  for(const [side,x,y,d,q] of effects)impact(640+side*(x-640),y,d,q)
 }
 
@@ -1314,20 +1378,29 @@ function simulate(l,unavailable){
  const strength=1+.17*l.rooms+.19*l.crew.length+.085*(g.gate.length+g.sea.length+g.roof.length)
  const hull=74+5*l.rooms+3*l.crew.length+11*g.repair.length+4*g.medic.length
  const armor={runner:1.18,sailor:1,armor:1.38,wing:1.14}[l.type]
+ const cut1=Math.max(1,Math.floor(l.count*(.16+.16*R(l.i+4))))
+ const cut2=Math.max(cut1+1,Math.floor(l.count*(.55+.22*R(l.i+9))))
  const wave=Array.from({length:l.count},(_,i)=>{
-  const u=i/Math.max(1,l.count-1)
-  const fs=lanes(l),lane=fs[(Math.floor(i/2)+i%2)%fs.length]
+  const fs=lanes(l),pack=i<cut1?0:i<cut2?1:2
+  const lo=[0,cut1,cut2][pack],hi=[cut1,cut2,l.count][pack]
+  const slot=i-lo
+  const lane=fs[(l.i+pack+(slot%4===3?1:0))%fs.length]
+  const side=(l.i+pack+(slot%6===5?1:0))%2?1:-1
   const guard=g[{sea:'sea',air:'roof',land:'gate'}[lane]].length
-  const arrival=u*9.8+ease((u-.27)*22)*1.08+ease((u-.63)*22)*1.02
+  const arrival=[0,3.4+.65*R(l.i*3),8.8][pack]+[1.55,2.35,3.1][pack]*slot/max(1,hi-lo-1)
   const work=(l.rush?1.55+.035*l.i:1)*armor*(guard?1:1.13)*(l.boss?1.08:1)
-  return {i,lane,arrival,work}
+  return {i,lane,side,pack,arrival,work}
  })
  function fight(boost,pressure=1){
   let free=0,health=hull+boost*42,capacity=health
   const hits=[],units=[]
   for(const enemy of wave){
    const {arrival,i,work}=enemy
-   const duration=work*1.32*pressure/(strength+boost*(l.rush?7:3.9))
+   const row={land:0,air:1,sea:2}[enemy.lane]
+   const nearby=units.filter(u=>u.lane===enemy.lane&&u.end>arrival-.4)
+   const extra=nearby.some(u=>u.side!==enemy.side)?1:0
+   const helped=l.layout.rows[row].length>=2+extra&&nearby.filter(u=>u.side===enemy.side).length>=1+extra
+   const duration=(helped?.78:1)*work*1.32*pressure/(strength+boost*(l.rush?7:3.9))
    const end=Math.max(free,arrival)+duration
    free=end
    const contact=arrival+(l.type==='runner'?1.32:1.65)+.08*g.scout.length
@@ -1391,7 +1464,7 @@ function simulate(l,unavailable){
    }
   }
   const hits=attempt.history.map(h=>({...h,at:time(h.x)}))
-  return {...attempt,begin,stop,units,hits}
+  return {...attempt,begin,stop,units,hits,moves:reliefPlan(units,begin,stop)}
  }
  const tries=[schedule(first,start,failed?split:25)]
  if(failed)tries.push(schedule(rescue,restart,25))
@@ -1435,8 +1508,8 @@ function guestUnit(){
   }
   for(const e of attempt.units){
    if(e.i%3!==0||t<e.h-.39||t>e.h)continue
-   const phase=1-(e.h-t)/.39,side=e.i%2?1:-1
-   const pos=640+side*(advance(e.h,e,640+w+50+14*(e.i%3))-640)
+   const phase=1-(e.h-t)/.39,side=e.side
+   const pos=640+side*(advance(e.h,e,640+w+50+28*(e.i%4))-640)
    const yy=routeAt(e.h,e.i,e.lane,e)-(e.lane==='sea'?0:70*(.78+.19*R(e.i)))
    const px=x+(pos-x)*phase,py=y+34+(yy-y-34)*phase-52*sin(phase*PI)
    glow(px,py,31,'#74fff6cc');star(px,py,13,mint);dot(px,py,5,white)
@@ -1524,7 +1597,7 @@ function hullOverlay(){
  const frac=hp/attempt.capacity,q=frac>.5?mint:frac>.23?gold:hot
  if(event&&t-event.at<.25&&!ruin){
   const d=t-event.at
-  const a=event.i<0?(L.boss==='reef'?-1:1):event.i%2?1:-1
+  const a=event.i<0?(L.boss==='reef'?-1:1):attempt.units[event.i].side
   const lane=attempt.units[event.i]?.lane
   burst(640+a*L.layout.half,lane==='sea'?524:lane==='air'?203:368,d,hot,7,.52)
  }
@@ -1597,7 +1670,7 @@ function ball(i,x,y,r,side=1){
   glow(x,y,r*1.75,'#60fddeaa')
   dot(x,y,r+4,'#6affee33');rim(mint,2)
  }
- CountryballEngine.drawCountryball(c,{x,groundY:y+r,radius:r,time:t,lookDir:side,flagImg:f?.ok?f.im:null,emotion:handoff()?.loss>.5?'shocked':t>26?'happy':crisis?.damage>.5?'shocked':'angry',fallbackColor:['#ef5036','#358fdc','#009668'][i%3]})
+ CountryballEngine.drawCountryball(c,{x,groundY:y+r,radius:r,time:t,lookDir:side,flagImg:f?.ok?f.im:null,emotion:attempt?.moves?.some(m=>m.row===L.layout.stations.find(p=>p.i===i)?.row&&t>=m.start&&t<m.start+.44)||handoff()?.loss>.5?'shocked':t>26?'happy':crisis?.damage>.5?'shocked':'angry',fallbackColor:['#ef5036','#358fdc','#009668'][i%3]})
  if(r>=16){plate(x-17,y-r-17,34,18,navy,6,1);txt(id,x,y-r-3,15)}
 }
 // Introduce pauses between waves and concentrate arrivals in the last rush.
@@ -1656,7 +1729,7 @@ function draw(time){
  txt(L.name.toUpperCase(),243,51,min(27,475/L.name.length),white);txt(numbers(L)+(numbers(L)===1?' COUNTRY':' COUNTRIES'),242,76,18,mint)
  plate(1025,19,230,65,navy,13);txt('ZOMBIES DOWN',1102,60,20);txt(String(kills),1203,62,31,gold)
  if(!ruin&&(!attempt?.boost||t>=L.sim.restart+1.85)&&t>=(L.arc?L.arc.finish+2.2:2.6)&&t<25&&!crisis){
-  const n=attempt?min(2,Math.floor(3*max(0,t-attempt.begin)/(attempt.stop-attempt.begin))):L.arc?.k?(t<16?0:t<20?1:2):t<9?0:t<16?1:2
+  const n=attempt?(attempt.units.findLast(u=>u.spawn<=t)?.pack??0):L.arc?.k?(t<16?0:t<20?1:2):t<9?0:t<16?1:2
   plate(510,665,260,42,navy,10)
   txt(['WAVE 1','WAVE 2','FINAL RUSH'][n],585,692,20,white)
   for(let j=0;j<3;j++)box(650+j*35,681,28,10,j<=n?gold:steel,3)
@@ -1710,7 +1783,7 @@ function score(l){
    if(!Number.isFinite(h))continue
    if(!l.rush)ping(h)
    const fs=lanes(l)
-   if(fs[(Math.floor(i/2)+i%2)%fs.length]==='sea')for(let k=0;k<3;k++)note(h*scale+k*.051,.125,270+110*k,.096,1080)
+   if((run?.units[i].lane??fs[(Math.floor(i/2)+i%2)%fs.length])==='sea')for(let k=0;k<3;k++)note(h*scale+k*.051,.125,270+110*k,.096,1080)
   }
   if(l.boss)for(let j=0;j<(run?.lost!=null?8:13);j++)ping(run?run.begin+(run.stop-run.begin)*(.44+.56*j/12):17.8+j*.6)
   if(run)for(const event of run.hits)note(event.at*scale,.2,95,.12,-220)
@@ -1769,7 +1842,7 @@ function refresh(){
   if(L.rush)$('outcome').textContent+=' • '+tiers[tier(L.rank)]+' → '+upgrade(L.rank+1)
   $('watchLoss').hidden=$('watchRescue').hidden=!L.sim?.failed
   $('chapter').value=L.chapter||''
-  $('scriptInfo').textContent=L.arc?(L.linked?'V2.3 • LV '+L.i+' → '+(L.i+1)+' · ':'V2.3 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
+  $('scriptInfo').textContent=L.arc?(L.linked?'V2.4 • LV '+L.i+' → '+(L.i+1)+' · ':'V2.4 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
   $('buildJump').textContent=L.linked?'▶ Xem từ lúc bị tấn công':'▶ Xem xây dựng'
   $('buildJump').hidden=!L.arc
   $('incident').value=L.incident||'auto'
