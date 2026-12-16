@@ -165,7 +165,7 @@ function frameScene(shake){
   }
  }
  if(L.flow&&L.arc?.k===14&&t>13){zoom=dx=dy=0}
- if(L.i===stages.length-1)shot(t-25,5,0,22,.077,1.8)
+ if(L.i===stages.length-1&&!L.rally)shot(t-25,5,0,22,.077,1.8)
  // Keep both ends of the tower visible and leave room for the score.
  if(L.layout.deep){
   const fit=Math.min(1,.102/Math.max(.001,zoom))
@@ -2102,6 +2102,14 @@ function continuous(l,wave,start,unavailable){
   const cost=Math.round((47+3*(k%5))/n)
   hits.push({i:u.i,at:hit,cost,health:health-=cost})
  }
+ if(united(l)){
+  const crowd=units.filter(u=>!u.strikes&&u.h>beat-1.8).sort((a,b)=>a.h-b.h)
+  crowd.forEach((u,i)=>{
+   const old=u.h
+   const dt=i< crowd.length-2 ? beat-1.8+2.31*i/max(1,crowd.length-2) : beat+1.02+.43*(i-crowd.length+2)
+   u.h=dt;u.spawn+=dt-old;u.at+=dt-old
+  })
+ }
  for(const u of units){
   const variant=kit(l,u.lane,u.i,u.side)
   const gap=variant===2||variant===5?.56:variant===1?.42:variant===3?.29:l.rank===0?.37:max(.092,.19-l.rank*.008)
@@ -2209,15 +2217,111 @@ function flowStatus(){
   text(guest+'   /   '+(age<1.6?'INBOUND':age<2.8?missions[k][1]:'ONLINE'),0,8,23,age<1.6?gold:mint,310);end()
  }
 }
+// The final heart uses a common animation, damage and sound timeline.
+const rallyStart=21.32
+function united(l){return l?.flow&&l.arc?.k===14&&!!l.boss}
+function assemble(l){
+ const ids=[...new Set([...l.crew,...stages.slice(0,l.i+1).map(s=>s.sim?.guest).filter(Boolean)])]
+ const rows=ids.length<=30?5:Math.ceil(Math.sqrt(ids.length*.77))
+ const cols=Math.ceil(ids.length/rows)
+ const gap=min(121,731/cols),dy=min(103,531/rows),r=min(30,dy*.32,gap*.255)
+ const actors=ids.map((id,i)=>{
+  const row=i%rows,col=Math.floor(i/rows)
+  const home=l.layout.stations.find(p=>l.crew[p.i]===id)
+  const x=766-col*gap-abs(row-(rows-1)/2)*14
+  const y=365+(row-(rows-1)/2)*dy
+  const shots=Array.from({length:5},(_,n)=>n===4?25.32:22.97+n*.47+.31*((i*7)%ids.length)/ids.length)
+  return {id,i,row,x,y,r,home,k:[1,6,2,3,4,5][(row+col)%6],shots}
+ })
+ const hits=actors.flatMap(p=>p.shots.map((h,n)=>({h,n,i:p.i}))).sort((a,b)=>a.h-b.h)
+ return {actors,hits,finish:hits[hits.length-1].h}
+}
+function finishAt(l){return l.rally?.finish??25}
+function fallTime(l){return t-finishAt(l)}
+function formation(){
+ const {actors,hits,finish}=L.rally
+ const age=t-rallyStart,after=t-finish
+ const open=ease(age/.92)
+ const A=actors.map(p=>{
+  const a=ease((age-.018*(p.i%11))/.86)
+  const origin=p.home?.x??(p.id===L.sim.guest?984:-60)
+  const height=p.home?.y??(p.id===L.sim.guest?596:p.y)
+  const x=origin+(p.x-origin)*a
+  const y=height+(p.y-height)*a-36*sin(a*PI)+sin(t*4+p.i)*3*a
+  return {...p,x,y,a}
+ })
+ // Draw all trails behind the lineup, then faces and handheld props.
+ for(const p of A){
+  for(let n=0;n<p.shots.length;n++){
+   const h=p.shots[n],u=1+(t-h)/flight
+   if(u<0||u>1)continue
+   const X=kingX(h)+46+11*sin(p.i*6.65),Y=kingY(h)+77+11*cos(p.i*3.02)
+   const x=p.x+p.r*1.25,y=p.y+10
+   const v=n===4?u:u*u*.36+u*.64
+   const a=x+(X-x)*v,b=y+(Y-y)*v-sin(v*PI)*(p.k===5?69:12)
+   const q=n===4?gold:kitColors[p.k]
+   at(a,b,1,Math.atan2(Y-y,X-x))
+   line(n===4?-86:-35,0,0,0,n===4?7:5,q)
+   line(n===4?-72:-24,0,0,0,2,white)
+   dot(0,0,n===4?6:4,white)
+   end()
+  }
+ }
+ for(const p of A){
+  const {id,x,y,r,k,a}=p
+  const dt=t-(p.shots.findLast(h=>h<=t+flight)??-5)+flight
+  const flash=dt>=0&&dt<.14
+  const kick=flash?sin(dt/.14*PI):0
+  const q=kitColors[k]
+  at(x,y,r/30)
+  plate(-37,26,74,9,steel,4,2)
+  for(const d of [-1,1]){
+   plate(d*24-8,32,16,6,navy,2,1)
+   poly([[d*24-5,38],[d*24+5,38],[d*24,47+6*sin(25*t+p.i)]],aqua)
+  }
+  CountryballEngine.drawCountryball(c,{x:-3*kick,groundY:30,radius:30,time:t,lookDir:1,emotion:after>.53?'happy':'angry',flagImg:flags[id]?.im,fallbackColor:steel})
+  plate(-16,-45,32,17,navy,5,1);txt(id,0,-32,14,white)
+  at(7-6*kick,13,.58,Math.atan2(kingY(min(t,finish))+77-y,kingX(t)+46-x)*a+.46*ease(after-.1))
+  rig(k,kick)
+  for(const d of [7,43]){dot(d,12,10,white);rim(ink,2)}
+  if(flash){const n=[0,120,105,76,79,72,92][k];star(n,0,22,q,7);star(n,0,12,white,6)}
+  end();end()
+ }
+ const landed=hits.filter(hit=>hit.h<=t).length
+ const x=kingX(min(t,finish))+46,y=kingY(min(t,finish))+77
+ if(after<0&&landed){
+  glow(x,y,44+sin(t*44)*12,'#ffbf3499')
+  for(let j=0;j<6;j++){const a=t*21+j*1.047;line(x+21*cos(a),y+21*sin(a),x+34*cos(a),y+34*sin(a),2,gold)}
+ }
+ if(after>=0){
+  for(let j=0;j<3;j++)burst(x-43*j,y-j*68,after-.11*j,j===1?hot:gold,28,1.43)
+  at(0,0);c.globalAlpha=.21*(1-ease(after/.15));box(0,0,1280,720,white);end()
+  for(let j=0;j<22;j++){
+   at(x+sin(j*6.7)*after*219,y-after*(160+137*R(j))+390*after*after,1,j+after*7)
+   poly([[-9,-5],[11,-4],[0,10]],j%2?gold:hot);rim(ink,2);end()
+  }
+ }
+}
+function rallyHUD(){
+ const {actors,hits,finish}=L.rally
+ const hp=hits.filter(h=>h.h>t).length/hits.length
+ const n=actors.length
+ const label=t<22.49?'ALL HANDS ON DECK':t<24.81?n+' COUNTRIES  /  ONE TARGET':t<finish?'FINAL VOLLEY':'HEART SHATTERED'
+ plate(411,20,568,58,navy,10)
+ text(label,695,51,24,t<finish?gold:mint,524)
+ box(434,59,522,9,steel,4)
+ if(hp)box(434,59,522*hp,9,hot,4)
+}
+
 function kingBeat(l){return l.sim.split}
 function kingX(u){return 1116+420*(1-ease((u-10.2)/2.8))-52*ease((u-18.6)/2.5)+12*sin(2*u)}
 function kingY(u){
  const h=u-kingBeat(L)
- return 338+9*sin(u*2.8)+121*ease((h+1.62)/.89)-176*ease((h-.1)/.92)+480*ease((u-25)/1.6)
+ return 338+9*sin(u*2.8)+121*ease((h+1.62)/.89)-176*ease((h-.1)/.92)+510*ease((u-finishAt(L))/1.34)
 }
 function leviathan(fire){
  if(t<10.2)return
- const age=t-kingBeat(L),reborn=ease((age-.07)/.64),dead=ease((t-25)/.54)
+ const age=t-kingBeat(L),reborn=ease((age-.07)/.64),dead=ease(fallTime(L)/.54)
  const x=kingX(t),y=kingY(t),q=reborn>.45?'#ff5942':'#64fff6'
  const shell=grad(-110,138,'#175980','#1e355b','#0b233e')
  const sleep=ease((age+1.64)/.88)*(1-reborn)
@@ -2227,8 +2331,8 @@ function leviathan(fire){
   fire(1,j%2?'land':'air',kingX(h)+(h>kingBeat(L)?44:-44),kingY(h)+63,h,j,true)
   if(t>=h&&t-h<.25)burst(x+(h>kingBeat(L)?44:-44),y+63,t-h,gold,6,.32)
  }
- if(t>=25)kills++
- if(t>26.7)return
+ if(t>=finishAt(L))kills++
+ if(t>finishAt(L)+1.46)return
  // Fins, segmented arms, eyes and two independent heart chambers.
  for(let i=0;i<6;i++){
   const d=i%2?1:-1
@@ -2269,7 +2373,7 @@ function leviathan(fire){
   let a=j*13-7,b=5-bite*(1-j*j*.05)
   poly([[a-6,b],[a+5,b],[a-2,b+9+(abs(j)===3?9:0)]],white)
  }
- at(0,-96-5*sin(t*4)+41*sleep,1,.09-.45*sleep)
+ at(100*dead,-96-5*sin(t*4)+41*sleep-203*dead,1,.09-.45*sleep+dead*2.6)
  poly([[-65,9],[-83,-56],[-37,-30],[-4,-80],[32,-30],[75,-58],[62,8]],'#eba434');rim(ink,6)
  plate(-68,-9,134,24,gold,6,5)
  for(let j of [-44,0,44]){dot(j,3,j?6:14,ink);dot(j,3,j?4:10,q)}
@@ -2292,17 +2396,18 @@ function leviathan(fire){
   if(age<1.8&&age>0||t>24.9)dot(xx,435-sin(PI*u)*105*R(j),6*(1-u),white)
  }
  if(age>0&&age<.85)burst(x,y,age,hot,33,1.32)
- if(t>=25)for(let j=-1;j<=1;j++)burst(x+j*45,255+54*j,t-25-.12*(j+1),gold,24,1.5)
- if(inHook||t>=25||t<11.6)return
+ if(t>=finishAt(L))for(let j=-1;j<=1;j++)burst(x+j*45,255+54*j,fallTime(L)-.12*(j+1),gold,24,1.5)
+ if(inHook||t>=25||t<11.6||L.rally&&t>=rallyStart)return
  const revive=age>=.08
  const phase=hits.filter(h=>(h>kingBeat(L))===revive)
- const hp=1-phase.filter(h=>t>=h).length/phase.length
+ const hp=L.rally&&revive?1:1-phase.filter(h=>t>=h).length/phase.length
  plate(835,19,170,53,navy,10)
  text(sleep>.76?'NO PULSE':revive?'SEA KING  /  II':'SEA KING  /  I',920,42,17,sleep>.76?steel:white)
  box(847,52,146,8,steel,3);if(hp)box(847,52,146*hp,8,q,3)
 }
 function heartShots(l){
  const b=kingBeat(l)
+ if(l.rally)return Array.from({length:10},(_,i)=>12.9+(b-1.62-12.9)*i/9)
  return Array.from({length:22},(_,i)=>i<10?12.9+(b-1.62-12.9)*i/9:b+1.15+(25-b-1.15)*(i-10)/11)
 }
 function currents(){
@@ -2719,6 +2824,9 @@ function install(data,which=0){
   if(l.front!==undefined&&!['auto','mixed','land','air','sea'].includes(l.front))throw Error('Mặt trận không hợp lệ ở cấp '+(i+1))
   if(l.chapter!==undefined&&!valid(l.chapter,1,15))throw Error('Chương cần nằm trong 1–15.')
   let row={...l,crew,i,start,down,groups:positions(l,crew,i)}
+  if(!data.keepRetry&&l.chapter===15&&l.boss==='captain'&&l.name.trim().toLowerCase()==='the second heart'&&l.simulation==='rush'){
+   row.simulation='flow';row.incident='off'
+  }
   row.arc=chapterPlan(row);row.story=story(row);row.layout=plan(row);start+=l.sec;down+=l.count+Number(!!l.boss)+(row.arc?specialCounts[row.arc.k]:0);return row
  })
  if(start>1200)throw Error('Tổng thời lượng vượt 20 phút.')
@@ -2750,10 +2858,12 @@ function install(data,which=0){
  roster=[...new Set([...crew,...next.map(l=>l.sim?.guest).filter(Boolean)])]
  allies=roster.slice(crew.length)
  wins=next.filter(l=>l.sim?.failed||l.flow).length
- stop();project=data;stages=next;total=start;current=-1;cache.clear()
+ stop();project={...data,levels:data.levels.map((v,i)=>v.simulation!==next[i].simulation?{...v,simulation:next[i].simulation,incident:next[i].incident}:v)};stages=next;total=start;
+ for(const l of stages)if(united(l)&&l===stages.at(-1))l.rally=assemble(l)
+ current=-1;cache.clear()
  crew.forEach(loadFlag)
  $('levels').replaceChildren(...next.map(l=>{let b=document.createElement('button');b.textContent=l.i+1;b.className=l.boss?'boss':'';if(l.sim?.failed)b.classList.add('retryLevel');b.title=l.name+' • '+clock(l.start)+(l.sim?.guest?' • Cứu viện '+l.sim.guest:'');b.onclick=()=>jump(l.start);return b}))
- $('seek').max=total;$('code').value=JSON.stringify(data,null,2)
+ $('seek').max=total;$('code').value=JSON.stringify(project,null,2)
  $('notice').style.color=mint;$('notice').textContent=next.length+' cấp • '+roster.length+' nước • '+clock(total)
  try{localStorage.setItem(key,$('code').value)}catch{$('notice').textContent+=' • Hãy tải JSON để lưu.'}
  $('jumpHeart').hidden=!stages.some(l=>l.flow&&l.arc?.k===14&&l.boss)
@@ -2788,7 +2898,7 @@ const timing=(l,j)=>{
 }
 let inHook=false
 const guide=$('code').closest('.card')?.querySelector('details:last-child small')
-if(guide)guide.textContent=guide.textContent.replace('15 phút','20 phút').replace('V2.1.1','V4.2')
+if(guide)guide.textContent=guide.textContent.replace('15 phút','20 phút').replace('V2.1.1','V4.3')
 const sceneTools=document.createElement('div')
 sceneTools.style.cssText='margin:12px 0;padding:12px;border:1px solid #395260;border-radius:8px'
 sceneTools.innerHTML='<b style="color:#ffe08a">Biến cố trong trận</b><p id="twistText"></p><div class="flex"><button id="twistJump">▶ Xem biến cố</button><button id="longCut">Dùng thời lượng V2.8</button></div>'
@@ -2804,7 +2914,7 @@ $('longCut').onclick=()=>{
 }
 const perf=document.createElement('div')
 perf.className='flex';perf.style.margin='8px 0'
-perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V4.2</small>'
+perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V4.3</small>'
 $('play').parentElement.after(perf)
 $('renderSize').onchange=()=>{film.width=+$('renderSize').value;film.height=film.width*9/16;refresh()}
 $('celebrate').onclick=()=>{jump(total-stages.at(-1).sec*5.6/30);$('play').click()}
@@ -2892,7 +3002,7 @@ function hookAudio(){
 
 let roster=[],allies=[],wins=0
 function victory(){
- const age=t-26
+ const age=t-(L.rally?26.83:26)
  if(age<=0)return
  const f=ease(age/.65),n=roster.length
  at(0,0);c.globalAlpha=f
@@ -2988,7 +3098,7 @@ function draw(time,preview){
  let shake=0
  const strike=attempt?.hits.findLast(h=>h.at<=t)
  if(strike&&!ruin)shake+=7*(1-ease((t-strike.at)/.18))
- for(let h of [...L.story.map(e=>e.start),...(L.boss?[25]:[])])if(t>h)shake+=11*Math.exp(-6*(t-h))
+ for(let h of [...L.story.map(e=>e.start),...(L.boss?[finishAt(L)]:[])])if(t>h)shake+=11*Math.exp(-6*(t-h))
  const link=handoff()
  if(link&&link.k>3&&link.age>=link.hit)shake+=10*Math.exp(-6*(link.age-link.hit))
  const raid=expansion()
@@ -3016,10 +3126,16 @@ function draw(time,preview){
    const key=[L.i,Math.floor(t*rate),!!attempt?.boost,crisis?.kind].join('/')
    c.drawImage(surface('harbor',key,harbor),0,0,1280,720)
   }
+  if(L.rally&&t>=rallyStart){
+   kills+=L.count
+   at(0,0);c.globalAlpha=.68*ease((t-rallyStart)/.81);box(-70,-45,1450,875,'#061831');end()
+   leviathan(()=>{});formation()
+  }else{
   gateStory();installed();battery();machineBanks();damageScene();scars();twistStage(L.episode);if(L.flow)rupture();battle();consequence(link);encounter();newBuild()
+  }
  }
  if(env)finishLight()
- if(!preview)guestUnit()
+ if(!preview&&!(L.rally&&t>=rallyStart))guestUnit()
  end()
  if(preview)return
  if(!ruin&&(!L.arc||t>L.arc.finish+2.2&&t<25)&&(!attempt?.boost||t>L.sim.restart+1.85))readout()
@@ -3029,7 +3145,7 @@ function draw(time,preview){
  txt(L.name.toUpperCase(),243,51,min(27,475/L.name.length),white);const colors=joinedFlags(),seen=colors.length
  txt(seen+(seen===1?' COUNTRY':' COUNTRIES'),242,76,18,mint)
  plate(1025,19,230,65,navy,13);txt('ZOMBIES DOWN',1102,60,20);txt(String(kills),1203,62,31,gold)
- if((!L.flow||t<L.sim.split+.68||t>L.sim.split+3.53)&&!ruin&&(!attempt?.boost||t>=L.sim.restart+1.85)&&t>=(L.arc?L.arc.finish+2.2:2.6)&&t<25&&!crisis){
+ if(!(L.rally&&t>=rallyStart)&&(!L.flow||t<L.sim.split+.68||t>L.sim.split+3.53)&&!ruin&&(!attempt?.boost||t>=L.sim.restart+1.85)&&t>=(L.arc?L.arc.finish+2.2:2.6)&&t<25&&!crisis){
   const n=attempt?(attempt.units.findLast(u=>u.spawn<=t)?.pack??0):L.arc?.k?(t<16?0:t<20?1:2):t<9?0:t<16?1:2
   plate(510,665,260,42,navy,10)
   txt(['WAVE 1','WAVE 2','FINAL RUSH'][n],585,692,20,white)
@@ -3042,9 +3158,9 @@ function draw(time,preview){
   at(640,51);c.globalAlpha=intro?1-ease((t-2.1)*2):ease((t-27)*3)
   plate(-w/2,-27,w,56,navy,12);txt(title,0,11,Math.min(32,780/title.length),intro?gold:mint);end()
  }
- hullOverlay();flashCard();turnCard();colorsAtPier(colors)
- if(t>26&&L.i===stages.length-1)victory()
- if(t>26&&L.i===stages.length-1)for(let j=0;j<58;j++){at((j%2?1160:0)+R(j)*120,(t-26)*194-R(j+4)*510,1,t*5+j);box(0,0,8,14,[mint,gold,hot][j%3]);end()}
+ if(L.rally&&t>=rallyStart)rallyHUD();else{hullOverlay();flashCard();turnCard()}colorsAtPier(colors)
+ if(t>(L.rally?26.83:26)&&L.i===stages.length-1)victory()
+ if(t>(L.rally?26.83:26)&&L.i===stages.length-1)for(let j=0;j<58;j++){at((j%2?1160:0)+R(j)*120,(t-26)*194-R(j+4)*510,1,t*5+j);box(0,0,8,14,[mint,gold,hot][j%3]);end()}
  L=stages[L.i] // The editor always reads the configured room count.
 }
 // The same per-level PCM buffers drive preview and offline MP4 encoding.
@@ -3187,7 +3303,18 @@ function score(l){
    const fs=lanes(l)
    if((run?.units[i].lane??fs[(Math.floor(i/2)+i%2)%fs.length])==='sea')for(let k=0;k<3;k++)note(h*scale+k*.051,.125,270+110*k,.096,1080)
   }
-  if(l.boss&&l.flow&&l.arc?.k===14){for(const h of heartShots(l))ping(h)}
+  if(l.boss&&l.flow&&l.arc?.k===14){
+   for(const h of heartShots(l))ping(h)
+   if(l.rally){
+    for(const e of l.rally.hits)volley.push({at:(e.h-flight)*scale,id:e.i,style:(e.i%5)+1})
+    for(let j=0;j<5;j++)note((21.37+.19*j)*scale,.48,196*2**(j/5),.14,82)
+    for(let j=0;j<4;j++)note((22.97+j*.47)*scale,.4,98,.28,-121)
+    const q=l.rally.finish*scale
+    note(q-.41*scale,.68,63,.51,-49)
+    note(q,1.74,72,.71,-43);note(q+.13,.77,0,.43,0,true)
+    for(let j=0;j<12;j++)note(q+j*.046,.34,863+j*95,.095,-657)
+   }
+  }
   else if(l.boss)for(let j=0;j<(run?.lost!=null?8:13);j++)ping(run?run.begin+(run.stop-run.begin)*(.44+.56*j/12):17.8+j*.6)
   if(run){
    for(let pack=0;pack<3;pack++){
@@ -3248,7 +3375,7 @@ function score(l){
    if(e.kind==='storm')note(e.start*scale,1.8,0,.19,0,true)
    if(e.kind==='flood')for(let j=0;j<13;j++)note((e.start+j*.27)*scale,.2,190+120*R(j),.11,930)
   }
-  for(let s of [...l.story.map(e=>e.start),...(l.boss?[25]:[])]){note(s*scale,.8,96,.42,-89);note(s*scale,.58,0,.17,0,true)}
+  for(let s of [...l.story.map(e=>e.start),...(l.boss?[finishAt(l)]:[])]){note(s*scale,.8,96,.42,-89);note(s*scale,.58,0,.17,0,true)}
   if(l.arc){
    const a=l.arc
    const siege=gateWave(l)?l:stages[l.i+1]
@@ -3281,7 +3408,7 @@ function score(l){
   for(let i=0;i<4;i++){note(.08*i,.52,330+i*110,.14);if(!l.arc||l.i===stages.length-1)note(26*scale+.1*i,.8,[392,494,587,784][i],.19)}
  }
  if(musical&&l.i===stages.length-1){
-  const rise=l.sec*26/30
+  const rise=l.sec*(l.rally?26.83:26)/30
   for(let k=0;k<8;k++){
    const f=[196,247,294,392,494,587,784,988][k]
    note(rise+k*.16,1.25,f,.145);note(rise+k*.16,1.55,f*.5,.11)
@@ -3320,7 +3447,7 @@ function refresh(){
   $('watchLoss').hidden=$('watchRescue').hidden=!L.sim?.failed&&!L.flow
   $('watchLoss').textContent=L.flow?(L.sim.intercept?'▶ Xem chặn đàn':'▶ Xem chỗ bị phá'):'▶ Xem lượt thua'
   $('chapter').value=L.chapter||''
-  $('scriptInfo').textContent=L.arc?(L.linked?'V4.2 • LV '+L.i+' → '+(L.i+1)+' · ':'V4.2 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
+  $('scriptInfo').textContent=L.arc?(L.linked?'V4.3 • LV '+L.i+' → '+(L.i+1)+' · ':'V4.3 • ')+L.arc.desc[5].replace(countries[L.arc.k]+' ',L.crew[L.arc.id]+' '):'Chọn chương để thêm cảnh xây dựng.'
   $('buildJump').textContent=L.linked?'▶ Xem từ lúc bị tấn công':'▶ Xem xây dựng'
   $('buildJump').hidden=!L.arc
   $('incident').value=L.incident||'auto'
@@ -3380,7 +3507,7 @@ function watchFailure(rescue){
 }
 $('allRush').onclick=()=>{
  const data=structuredClone(project)
- data.levels.forEach(l=>l.simulation='rush')
+ data.keepRetry=true;data.levels.forEach(l=>l.simulation='rush')
  install(data,current)
 }
 $('watchLoss').onclick=()=>watchFailure(false)
@@ -3394,6 +3521,7 @@ $('apply').onclick=()=>{
  for(let id of ['sec','rooms','count'])l[id]=Number($(id).value)
  for(let id of ['name','type','boss','front','incident'])l[id]=$(id).value.trim()
  l.simulation=$('simulation').value
+ if(l.chapter===15)data.keepRetry=true
  if($('ally').value.trim())l.ally=$('ally').value.trim().toUpperCase()
  else delete l.ally
  if($('chapter').value)l.chapter=Number($('chapter').value);else delete l.chapter
@@ -3422,12 +3550,12 @@ $('sample').onclick=()=>{if(confirm('Thay kịch bản hiện tại bằng bản
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;try{install(JSON.parse(await f.text()))}catch(e){error(e)}finally{$('file').value=''}}
 const shortcut=document.createElement('button')
-shortcut.textContent='V4.2 · Xuất video ↓'
+shortcut.textContent='V4.3 · Xuất video ↓'
 shortcut.onclick=()=>{stop();$('scope').closest('.card').scrollIntoView({block:'center'});$('scope').focus({preventScroll:true})}
 perf.append(shortcut)
 const desk=document.createElement('div')
 desk.style.cssText='margin:0 0 14px;padding:14px;background:#10151d;border:1px solid #34444f;border-radius:10px'
-desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V4.2 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
+desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V4.3 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
 <div id="span30" hidden><div class="flex" style="margin-top:10px"><label>Từ cấp<select id="from30"></select></label><label>Đến cấp<select id="to30"></select></label></div></div>
 <p id="length30" style="color:#91e1ce;font-weight:650;margin:12px 0 5px"></p>
 <small id="report30" style="line-height:1.7;overflow-wrap:anywhere"></small> <button id="retry30" hidden>Thử tải lại cờ</button>
@@ -3454,7 +3582,7 @@ function exportPlan(){
  const marks=prefix?['00:00  Hook']:[]
  function mark(time,label){marks.push(clock(prefix+Math.ceil((time-first)*FPS/pace)/FPS).padStart(5,'0')+'  '+label)}
  for(const l of selected)mark(l.start,'LV '+(l.i+1)+' · '+l.name.replace(/[\r\n]/g,' ')+(l.sim?.guest?'  + '+l.sim.guest:''))
- if(last===stages.at(-1))mark(total-last.sec*4/30,'Victory · '+roster.length+' countries')
+ if(last===stages.at(-1))mark(total-last.sec*(last.rally?3.17:4)/30,'Victory · '+roster.length+' countries')
  return {only,selected,first,prefix,FPS,pace,frames,name,ids,marks,range,tag}
 }
 function inspect30(){
