@@ -26,7 +26,7 @@
   table { width:100%; border-collapse:collapse; font-size:13px; }
   td { border-top:1px solid var(--line); padding:7px 8px; vertical-align:top; }
   td:first-child { color:var(--accent); font-family:ui-monospace, Consolas, monospace; white-space:nowrap; }
-  .tabs { display:flex; gap:8px; margin:0 0 16px; } .tab { background:transparent; color:var(--text); border:1px solid var(--line); } .tab.on { background:var(--accent); color:#111; border-color:var(--accent); }
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; } .tab { background:transparent; color:var(--text); border:1px solid var(--line); } .tab.on { background:var(--accent); color:#111; border-color:var(--accent); }
   pre { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:12px; font-size:13px; white-space:pre-wrap; margin:10px 0 0; }
 </style>
 </head>
@@ -35,7 +35,7 @@
   <h1>Bản Đồ Studio</h1>
   <p class="sub">Dán code → xem thử → xuất video bản đồ thế giới. Bản đồ giữ nguyên, nước nào được nhắc thì sáng lên. Chạy ngay trên trình duyệt, không tốn credit.</p>
 
-  <div class="tabs"><button id="tab1" class="tab on">Compare</button><button id="tab2" class="tab">Countryball Showdown</button><button id="tab3" class="tab">Bàn cân</button><button id="tab4" class="tab">Gộp bóng</button><button id="tab5" class="tab">Kéo co</button></div>
+  <div class="tabs"><button id="tab1" class="tab on">Compare</button><button id="tab2" class="tab">Countryball Showdown</button><button id="tab3" class="tab">Bàn cân</button><button id="tab4" class="tab">Gộp bóng</button><button id="tab5" class="tab">Kéo co</button><button class="tab" id="tab6">Country Survival</button></div>
   <div class="card t1">
     <h2>1. Dán code</h2>
     <textarea id="code" spellcheck="false"></textarea>
@@ -1820,6 +1820,7 @@ function setTab(n) {
 $("tab1").onclick = () => setTab(1); $("tab2").onclick = () => setTab(2);
 $("tab3").onclick = () => { if (!exporting) location.href = "ban-can.html"; };
 $("tab4").onclick = () => { if (!exporting) location.href = "gop-bong.html"; };
+$("tab6").onclick = () => { if (!exporting) location.href = "survival.html"; };
 $("tab5").onclick = () => { if (!exporting) location.href = "keo-co.html"; };
 addEventListener("load", () => { if (location.hash === "#showdown") setTab(2); });
 $("srun").onclick = () => { ac().resume(); runShowdown(); };

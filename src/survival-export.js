@@ -1,0 +1,110 @@
+window.renderSurvival=async function({cv,draw,track,FPS,N,prog,chk,vol:volume}){
+const W=cv.width,H=cv.height;
+let ph0,venc,aenc;
+// ===================== MP4 writer (same as main page) =====================
+const cat = parts => { let n = 0; parts.forEach(p => n += p.length); const o = new Uint8Array(n); let k = 0; parts.forEach(p => { o.set(p, k); k += p.length; }); return o; };
+const be = (bytes, ...v) => { const o = new Uint8Array(v.length * bytes), d = new DataView(o.buffer); v.forEach((x, i) => bytes === 4 ? d.setUint32(i * 4, x >>> 0) : d.setUint16(i * 2, x)); return o; };
+const u32 = (...v) => be(4, ...v), u16 = (...v) => be(2, ...v), zeros = n => new Uint8Array(n);
+const str = s => Uint8Array.from([...s].map(c => c.charCodeAt(0)));
+const box = (type, ...p) => { const body = cat(p); return cat([u32(body.length + 8), str(type), body]); };
+const fbox = (type, ver, flags, ...p) => box(type, u32((ver << 24) | flags), ...p);
+const list32 = arr => { const o = new Uint8Array(arr.length * 4), d = new DataView(o.buffer); for (let i = 0; i < arr.length; i++) d.setUint32(i * 4, arr[i]); return o; };
+const dsc = (tag, ...p) => { const b = cat(p); return cat([Uint8Array.of(tag, b.length), b]); };
+const toU8 = b => b instanceof ArrayBuffer ? new Uint8Array(b.slice(0)) : new Uint8Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+const MATRIX = u32(0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000);
+function runs(deltas) { const o = []; deltas.forEach(d => { if (o.length && o[o.length - 1][1] === d) o[o.length - 1][0]++; else o.push([1, d]); }); return o; }
+function trak(id, kind, w, h, timescale, durTicks, durMs, entry, deltas, sizes, offsets, keys) {
+  const v = kind === "vide", rn = runs(deltas), stts = fbox("stts", 0, 0, u32(rn.length), ...rn.map(r => u32(r[0], r[1])));
+  const stbl = box("stbl", fbox("stsd", 0, 0, u32(1), entry), stts, fbox("stsc", 0, 0, u32(1, 1, 1, 1)), fbox("stsz", 0, 0, u32(0, sizes.length), list32(sizes)), fbox("stco", 0, 0, u32(offsets.length), list32(offsets)),
+    ...(keys ? [fbox("stss", 0, 0, u32(keys.length), list32(keys))] : []));
+  return box("trak",
+    fbox("tkhd", 0, 3, u32(0, 0, id, 0, durMs), zeros(8), u16(0, 0, v ? 0 : 0x100, 0), MATRIX, u32(v ? w * 65536 : 0, v ? h * 65536 : 0)),
+    box("mdia", fbox("mdhd", 0, 0, u32(0, 0, timescale, durTicks), u16(0x55c4, 0)),
+      fbox("hdlr", 0, 0, u32(0), str(kind), zeros(12), str(v ? "Video\0" : "Sound\0")),
+      box("minf", v ? fbox("vmhd", 0, 1, u16(0, 0, 0, 0)) : fbox("smhd", 0, 0, u16(0, 0)), box("dinf", fbox("dref", 0, 0, u32(1), fbox("url ", 0, 1))), stbl)));
+}
+function muxMp4(V, A) {
+  const FT = 1000, n = V.chunks.length, vDur = n * FT, vMs = Math.round(n / V.fps * 1000);
+  const items = V.chunks.map((c, i) => ({ t: i / V.fps, d: c.d, v: 1 }));
+  let aTicks = 0; if (A) A.chunks.forEach(c => { items.push({ t: aTicks / A.timescale, d: c.d, v: 0 }); aTicks += c.n; });
+  items.sort((x, y) => x.t - y.t || y.v - x.v);
+  const ftyp = box("ftyp", str("isom"), u32(512), str("isom"), str("iso2"), str("avc1"), str("mp41"));
+  const aMs = A ? Math.round(aTicks / A.timescale * 1000) : 0;
+  const mk = base => {
+    let pos = base; const vo = [], ao = [];
+    items.forEach(it => { (it.v ? vo : ao).push(pos); pos += it.d.length; });
+    const vEntry = box("avc1", zeros(6), u16(1), zeros(16), u16(V.w, V.h), u32(0x00480000, 0x00480000, 0), u16(1), zeros(32), u16(0x18, 0xffff), box("avcC", V.desc));
+    const keys = []; V.chunks.forEach((c, i) => { if (c.key) keys.push(i + 1); });
+    const traks = [trak(1, "vide", V.w, V.h, V.fps * FT, vDur, vMs, vEntry, V.chunks.map(() => FT), V.chunks.map(c => c.d.length), vo, keys)];
+    if (A) {
+      const ext = A.kind === "aac" ? fbox("esds", 0, 0, dsc(3, u16(1), Uint8Array.of(0), dsc(4, Uint8Array.of(0x40, 0x15), zeros(3), u32(192000, 192000), dsc(5, A.desc)), dsc(6, Uint8Array.of(2)))) : box("dOps", Uint8Array.of(0, A.ch), u16(A.preSkip), u32(A.sr), u16(0), Uint8Array.of(0));
+      const aEntry = box(A.kind === "aac" ? "mp4a" : "Opus", zeros(6), u16(1), zeros(8), u16(A.ch, 16, 0, 0), u32(A.timescale * 65536), ext);
+      traks.push(trak(2, "soun", 0, 0, A.timescale, aTicks, aMs, aEntry, A.chunks.map(c => c.n), A.chunks.map(c => c.d.length), ao, null));
+    }
+    return box("moov", fbox("mvhd", 0, 0, u32(0, 0, 1000, Math.max(vMs, aMs), 0x10000), u16(0x100, 0), zeros(8), MATRIX, zeros(24), u32(A ? 3 : 2)), ...traks);
+  };
+  const moovSize = mk(0).length, total = items.reduce((s2, it) => s2 + it.d.length, 0);
+  const moov = mk(ftyp.length + moovSize + 8);
+  return new Blob([ftyp, moov, u32(total + 8), str("mdat"), ...items.map(it => it.d)], { type: "video/mp4" });
+}
+
+// ===================== export (WebCodecs) =====================
+const yieldNow = () => new Promise(r => { const mc = new MessageChannel(); mc.port1.onmessage = () => r(); mc.port2.postMessage(0); });
+try {
+    let A = null, warn = "";
+    if (track) {
+      let pick = null;
+      for (const [kind, codec] of [["aac", "mp4a.40.2"], ["opus", "opus"]]) { try { const c = { codec, sampleRate: track.sampleRate, numberOfChannels: 2, bitrate: 192000 }; if ((await AudioEncoder.isConfigSupported(c)).supported) { pick = { kind, c }; break; } } catch (e) {} }
+      if (!pick) warn = " (trình duyệt không mã hoá được âm thanh nên video này không có tiếng)";
+      else {
+        const ach = [], out = { kind: pick.kind, ch: 2, sr: track.sampleRate, timescale: pick.kind === "aac" ? track.sampleRate : 48000, preSkip: 312, desc: null, chunks: ach };
+        let aerr = null;
+        aenc = new AudioEncoder({ output: (ch, meta) => {
+          const d = new Uint8Array(ch.byteLength); ch.copyTo(d);
+          const nn = ch.duration ? Math.round(ch.duration * out.timescale / 1e6) : 1024; ach.push({ d, n: nn });
+          if (meta && meta.decoderConfig && meta.decoderConfig.description && !out.desc) {
+            out.desc = toU8(meta.decoderConfig.description);
+            if (pick.kind === "opus" && out.desc.length >= 12 && String.fromCharCode(...out.desc.slice(0, 8)) === "OpusHead") out.preSkip = out.desc[10] | (out.desc[11] << 8);
+          }
+        }, error: e => { aerr = e; } });
+        aenc.configure(pick.c);
+        const vol = volume / 100, Lc = track.getChannelData(0), Rc = track.getChannelData(1), BL = 4096, nS = track.length;
+        for (let off = 0; off < nS; off += BL) {
+          chk(); if (aerr) throw aerr;
+          const len = Math.min(BL, nS - off), data = new Float32Array(len * 2);
+          for (let i = 0; i < len; i++) { data[i] = Lc[off + i] * vol; data[len + i] = Rc[off + i] * vol; }
+          const ad = new AudioData({ format: "f32-planar", sampleRate: track.sampleRate, numberOfFrames: len, numberOfChannels: 2, timestamp: Math.round(off / track.sampleRate * 1e6), data });
+          aenc.encode(ad); ad.close();
+          if (aenc.encodeQueueSize > 20) await yieldNow();
+          if ((off / BL) % 40 === 0) { prog(.05 * off / nS, "Đang xử lý âm thanh"); await yieldNow(); }
+        }
+        await aenc.flush(); aenc.close(); aenc = null; if (aerr) throw aerr;
+        if (!out.desc && pick.kind === "aac") out.desc = Uint8Array.of(0x12, 0x10);
+        A = out;
+      }
+    }
+    let vp = null;
+    for (const codec of ["avc1.64002a", "avc1.4d002a"]) { const c = { codec, width: W, height: H, bitrate: W>1280?14e6:7e6, latencyMode:"realtime", framerate: FPS, avc: { format: "avc" } }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { vp = c; break; } } catch (e) {} }
+    if (!vp) throw new Error("Trình duyệt không mã hoá được video H.264. Hãy dùng Chrome hoặc Edge bản mới.");
+    const vch = []; let vdesc = null, verr = null;
+    venc = new VideoEncoder({ output: (ch, meta) => {
+      const d = new Uint8Array(ch.byteLength); ch.copyTo(d); vch.push({ d, key: ch.type === "key" });
+      if (meta && meta.decoderConfig && meta.decoderConfig.description && !vdesc) vdesc = toU8(meta.decoderConfig.description);
+    }, error: e => { verr = e; } });
+    venc.configure(vp);
+    ph0 = performance.now();
+    for (let i = 0; i < N; i++) {
+      chk(); if (verr) throw verr;
+      draw(i / FPS);
+      const vf = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+      venc.encode(vf, { keyFrame: i % (FPS * 2) === 0 }); vf.close();
+      while (venc.encodeQueueSize > 8) { await new Promise(r=>setTimeout(r,5)); chk(); if (verr) throw verr; }
+      if (i % 8 === 0) { prog(.05 + .92 * i / N, "Đang dựng video", i / N); await yieldNow(); }
+    }
+    await venc.flush(); venc.close(); venc = null; if (verr) throw verr;
+    if (!vdesc) throw new Error("Không lấy được thông tin mã hoá video.");
+    prog(.98, "Đang đóng gói file"); await yieldNow();
+    const blob = muxMp4({ w: W, h: H, fps: FPS, desc: vdesc, chunks: vch }, A);
+chk();return {blob,warn}
+} finally {for(const e of [aenc,venc])if(e&&e.state!=='closed')e.close()}
+};
