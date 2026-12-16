@@ -44,6 +44,132 @@ const terrain={land:['land'],air:['air'],sea:['sea'],mixed:['land','air','sea']}
 function lanes(l){
  return terrain[l.front] || (l.i===0?['land']:l.i===1?['land','air']:terrain.mixed)
 }
+// Incidents are deterministic so seeking, slow motion and export agree.
+const incidents={
+ breach:['Vỡ cầu','BRIDGE BREAK','BRIDGE FIXED','repair','scout'],
+ flood:['Ngập khoang','HULL LEAK','HULL SEALED','sea','repair'],
+ storm:['Mất điện','BLACKOUT','POWER ONLINE','power','roof']
+}
+function story(l){
+ const routes=lanes(l)
+ const auto=l.i===14&&routes.length===3?'chain':routes.length===1?({land:'breach',sea:'flood',air:'storm'})[routes[0]]:l.i===1?'storm':['flood','breach','storm'][(l.i+1)%3]
+ const mode=!l.incident||l.incident==='auto'?auto:l.incident
+ if(!['off','chain',...Object.keys(incidents)].includes(mode))throw Error('Sự cố không hợp lệ ở cấp '+(l.i+1))
+ const sequence=mode==='off'?[]:mode==='chain'?['breach','flood','storm']:[mode]
+ return sequence.map((kind,n)=>{
+  const [,alert,done,job,fallback]=incidents[kind]
+  const ids=l.groups[job].length?l.groups[job]:l.groups[fallback]
+  const id=ids.length?ids[l.i%ids.length]:null
+  const side=(l.i+n)%2?1:-1
+  const start=mode==='chain'?5.8+n*7:10.5+(l.i*3)%7
+  const duration=mode==='chain'?(l.groups[job].length?3.55:4.05):6.1+(id===null?1:0)+(l.groups[job].length?0:.55)
+  return {kind,alert,done,side,start,finish:start+duration,id}
+ })
+}
+function incidentState(l,time){
+ const e=l.story.find(e=>time>=e.start-2.4&&time<e.finish+(l.story.length>1?.54:1.35))
+ if(!e)return null
+ const age=time-e.start,remain=e.finish-time
+ const progress=ease((age-.7)/(e.finish-e.start-.7))
+ return {...e,age,remain,progress,damage:ease(age*4)*(1-ease(1-remain*1.6))}
+}
+let crisis
+function weather(){
+ if(!crisis||crisis.kind!=='storm')return
+ const {damage,age,remain}=crisis
+ at(0,0);c.globalAlpha=ease((age+2.4)*.8)*ease(remain+1)
+ box(0,0,1280,407,'#0e144799')
+ for(let j=0;j<110;j++){
+  let x=(j*327-t*220+12000)%1350,y=(j*147+t*640)%422
+  line(x,y,x-7,y+17,1.6,'#defaff91')
+ }
+ if(age>-.17&&age<.26){
+  box(0,0,1280,430,'#c4edff99')
+  let y=L.layout.air||L.layout.rows[4].length?122:218
+  const pts=[[711,-7],[666,y*.43],[691,y*.41],[640,y]]
+  for(let k=1;k<4;k++){line(...pts[k-1],...pts[k],14,'#6effff88');line(...pts[k-1],...pts[k],5,white)}
+ }
+ end()
+}
+function damageScene(){
+ if(!crisis)return
+ const {side,kind,age,damage,remain,progress}=crisis
+ const half=L.layout.half,edge=640+side*(half+12)
+ const top=L.layout.air||L.layout.rows[4].length?210:306
+ if(kind==='storm'){
+  box(0,0,1280,720,'rgba(5,10,39,'+damage*.58+')')
+  for(let d of [-1,1]){
+   let x=640+d*half
+   glow(x,300,110,'#ff563377')
+   dot(x,304,6,sin(15*t)>0?hot:gold)
+  }
+ }else if(kind==='flood'){
+  const bottom=L.layout.deep?649:549
+  const height=(bottom-466)*ease(age/2.6)*(1-ease((progress-.38)/.62))
+  if(height>1){
+   let y=bottom-height
+   const path=[[640-half+8,bottom]]
+   for(let i=0;i<=60;i++)path.push([640-half+8+i*(2*half-16)/60,y+3*sin(i*.7+t*6)])
+   path.push([640+half-8,bottom]);poly(path,'#26c9ebb0');rim(mint,2)
+   for(let j=0;j<33;j++)dot(640+(.5-R(j))*1.85*half,bottom-(t*37+j*23)%height,2+j%3,'#e1ffff99')
+  }
+  if(damage>0){
+   at(edge,487);c.scale(side,1);c.globalAlpha=damage
+   for(let i=0;i<8;i++){
+    const k=(t*2+i/8)%1
+    line(-11,0,-13-k*86,k*k*44-15*k,2,aqua)
+    dot(-13-k*86,k*k*44-15*k,3,white)
+   }
+   end()
+  }
+ }else if(damage>0){
+  at(edge,402);c.scale(side,1)
+  box(0,-2,99,27,'#114363')
+  for(let j=0;j<3;j++){
+   at(4+j*32,damage*(j===1?31:14),1,damage*(j===1?-.59:.38))
+   plate(0,0,33,19,wood,2);box(1,1,30,4,gold);end()
+  }
+  for(let i=0;i<13;i++){
+   let v=(t*1.3+i*.37)%1
+   dot(35+22*sin(i*14)+v*18,-v*62,damage*(1-v)*7,i%2?hot:gold)
+  }
+  end()
+ }
+ if(kind!=='storm'&&age<.86){
+  // An incoming coral pod strikes the outer hull before the repair sequence.
+  const u=ease((age+2.4)/2.4),x=edge+side*(1-u)*550,y=(kind==='flood'?487:395)+(kind==='flood'?85:-130)*sin(PI*u)
+  if(age<0){
+   at(x,y,1,t*4);star(0,0,38,'#db523d',9);rim();dot(0,0,22,navy);dot(0,0,13,hot);dot(-3,-2,6,gold);end()
+  }
+ }
+ const X=kind==='storm'?640:edge,Y=kind==='storm'?top-54:kind==='flood'?487:399
+ burst(X,Y,age,kind==='flood'?aqua:gold,24,.85)
+ if(age>.13&&remain>0){
+  const deploy=ease((age-.13)/1.1)
+  const dx=X+side*(kind==='storm'?113:80),dy=Y-(kind==='storm'?5:48)+sin(t*7)*4
+  at(dx,dy,deploy)
+  plate(-19,-10,38,21,gold,8);dot(0,0,7,navy);dot(0,0,3,mint)
+  for(let k of [-1,1])oval(15*k,-12,10+6*abs(sin(t*55)),3,ink)
+  if(deploy>=1){
+   line(0,8,X-dx,Y-dy,3,mint);star(X-dx,Y-dy,9+6*sin(53*t),gold)
+  }
+  end()
+ }
+}
+function readout(){
+ if(!crisis)return
+ const {kind,alert,done,age,progress,remain,id,side}=crisis
+ const name=id===null?'AUTO':L.crew[id]
+ const msg=age<0?(kind==='storm'?'STORM INCOMING':side===1?'DANGER RIGHT':'DANGER LEFT'):remain<=0?done:alert
+ const color=age<0?gold:remain<=0?mint:'#ff9279'
+ at(640,687)
+ plate(-202,-27,404,54,navy,11,3)
+ txt(msg,-102,0,21,color)
+ txt(name+'  '+(remain<=0?'OK':age<0?'READY':'REPAIR '+Math.floor(100*progress)+'%'),91,0,19,white)
+ box(-182,9,364,6,steel,3);box(-182,9,364*(age<0?1+age/2.4:progress),6,age<0?gold:mint,3)
+ end()
+}
+
 function plan(l){
  const rows=[[],[],[],[],[]],preferred={gate:0,roof:1,sea:2,repair:0,medic:4,power:3,scout:1}
  for(const job of ['gate','roof','sea','repair','medic','power','scout']){
@@ -53,7 +179,7 @@ function plan(l){
    rows[row].push({job,i,row})
   })
  }
- const water=lanes(l).includes('sea')||rows[2].length||rows[3].length||l.rooms
+ const water=l.story.some(e=>e.kind==='flood')||lanes(l).includes('sea')||rows[2].length||rows[3].length||l.rooms
  const wide=max(...rows.map(a=>a.length))
  const half=max(116+min(9,l.rooms)*13,wide*27+15,min(255,95+l.crew.length*8))
  const stations=rows.flatMap((group,row)=>group.map((p,j)=>{
@@ -125,19 +251,12 @@ function harbor(){
  for(let j=0;j<3;j++)box(611+20*j,top-54,17,48,'#ffa740',3)
  poly([[594,top-60],[640,top-88],[686,top-60]],hot);rim()
  glow(640,top-30,56,'#ffcc6699');dot(640,top-30,13,white)
- let u=cos(t*1.6)*530
+ let u=cos(t*1.6)*530*(crisis?.kind==="storm"?1-crisis.damage:1)
  poly([[640,top-33],[640+u,top-72],[640+u,top+15],[640,top-27]],'#fff8a731')
  for(const side of [-1,1]){
   const a=640+side*(half+12)
-  let broken=L.boss?17:20,fix=L.groups.repair.length?24:27
-  let damage=ease((t-broken)*3)-ease((t-fix)*2)
+  const damage=crisis&&(crisis.side===side||crisis.kind==='storm')?crisis.damage:0
   plate(a-12,387+damage*8,24,17,steel);dot(a,395,4,damage>.5?hot:mint)
-  if(L.groups.repair.length&&t>broken&&t<fix+.6){
-   const y=307+sin(9*t)*4
-   at(a+side*21,y);plate(-18,-9,36,19,gold,8);dot(0,0,6,ink);dot(0,0,3,mint)
-   for(let k of [-1,1])oval(14*k,-10,10+5*sin(t*44),3,ink)
-   line(0,10,-side*21,390-y,2,mint);star(-side*21,390-y,8+5*sin(53*t),gold);end()
-  }
   if(L.rooms>=6&&damage<.6){
    line(a,234,a,380,4,'#7dffff8f');for(let k=0;k<4;k++)dot(a,240+(k*40+t*52)%142,3,mint)
   }
@@ -182,6 +301,43 @@ function eel(x,y,s,i,dead=false){
  for(let k=0;k<4;k++)dot(75+k*12,-(t*50+14*k)%52,2+k,'#83ffff95')
  end()
 }
+function abyss(x,y,s,i,dead=false){
+ if(L.i<3||(i+L.i)%3===0)return eel(x,y,s,i,dead)
+ at(x,y,s,dead?PI:.15*cos(t*4+i))
+ const phase=i+t*5, coral=(i+L.i)%3===1
+ glow(0,0,64,coral?'#ff8f694f':'#a181ff80')
+ if(coral){
+  for(const d of [-1,1]){
+   for(let k=0;k<3;k++){
+    const u=k*15-15,h=29+6*sin(phase+k)
+    rod(u,10*d,u+13,d*h,6,'#ed554c');rod(u+13,d*h,u+7,d*(h+8),4,'#faa061')
+   }
+   at(-22,14*d,1,d*(.4+.3*sin(phase)))
+   oval(-15,0,15,10,'#e35842');rim()
+   for(const b of [-1,1]){poly([[-17,b*10],[-40,b*7],[-26,0],[-17,0]],'#ff9d63');rim()}
+   end()
+  }
+  plate(-25,-20,55,42,'#db5154',17,4)
+  for(let k=0;k<3;k++)dot(4+10*k,-7+4*sin(k+phase),3,gold)
+ }else{
+  for(let k=-2;k<=2;k++){
+   let a=8,b=k*8
+   for(let j=1;j<=6;j++){
+    const u=9+j*11,v=k*(8+j)+sin(phase-j*.9+k)*j*2
+    rod(a,b,u,v,8-j,j%2?'#7568d4':'#ce90ff');a=u;b=v
+   }
+   dot(a,b,4,mint)
+  }
+  oval(-7,0,33,32,grad(-29,30,'#c8adff','#6952ba','#42378d'));rim(ink,4)
+  for(let k=-1;k<=1;k++)dot(8+sin(phase+k)*5,k*17,4,mint)
+ }
+ for(const d of [-1,1]){
+  dot(-19,d*9,9,ink);dot(-20,d*9,5,dead?white:gold)
+  dot(-22,d*9,2,ink)
+ }
+ end()
+}
+
 function battle(){
  const {half,stations}=L.layout,fronts=lanes(L),effects=[]
  const guns=stations.filter(p=>!p.inner&&['gate','roof','sea'].includes(p.job)).map(p=>({...p,events:[]}))
@@ -220,14 +376,14 @@ function battle(){
   if(x<1410){
    at(640,0);c.scale(side,1);c.translate(-640,0)
    if(d<0){
-    if(sea)eel(x,y,s,j)
+    if(sea)abyss(x,y,s,j)
     else{
      if(!fly)oval(x,399,24,5,'#1a223866')
      zombie(x,y,s,L.i+j,false,false,fly)
     }
     if(L.groups.scout.length&&d>-.95)star(x,y-(sea?51:135*s),8,gold)
    }else if(sea){
-    c.save();c.globalAlpha=1-ease((d-.52)/.77);eel(X+d*49,Y+77*ease(d),s,j,true);end()
+    c.save();c.globalAlpha=1-ease((d-.52)/.77);abyss(X+d*49,Y+77*ease(d),s,j,true);end()
    }else fall(X,Y,s,j+L.i,d,false,fly)
    end()
   }
@@ -412,7 +568,7 @@ function install(data,which=0){
   if(!crew.length||crew.length>50||new Set(crew).size!==crew.length)throw Error('Cần 1–50 nước, không trùng mã. Kiểm tra cấp '+(i+1))
   if(l.front!==undefined&&!['auto','mixed','land','air','sea'].includes(l.front))throw Error('Mặt trận không hợp lệ ở cấp '+(i+1))
   let row={...l,crew,i,start,down,groups:positions(l,crew,i)}
-  row.layout=plan(row);start+=l.sec;down+=l.count+Number(!!l.boss);return row
+  row.story=story(row);row.layout=plan(row);start+=l.sec;down+=l.count+Number(!!l.boss);return row
  })
  if(start>900)throw Error('Tổng thời lượng vượt 15 phút.')
  stop();project=data;stages=next;total=start;current=-1;cache.clear()
@@ -426,27 +582,40 @@ function install(data,which=0){
 function ball(i,x,y,r,side=1){
  if(i>=L.crew.length)return
  const id=L.crew[i],f=flags[id]
- CountryballEngine.drawCountryball(c,{x,groundY:y+r,radius:r,time:t,lookDir:side,flagImg:f?.ok?f.im:null,emotion:t>26?'happy':t>17?'shocked':'angry',fallbackColor:['#ef5036','#358fdc','#009668'][i%3]})
+ if(crisis&&crisis.id===i&&crisis.age>=0){
+  glow(x,y,r*1.75,'#60fddeaa')
+  dot(x,y,r+4,'#6affee33');rim(mint,2)
+ }
+ CountryballEngine.drawCountryball(c,{x,groundY:y+r,radius:r,time:t,lookDir:side,flagImg:f?.ok?f.im:null,emotion:t>26?'happy':crisis?.damage>.5?'shocked':'angry',fallbackColor:['#ef5036','#358fdc','#009668'][i%3]})
  if(r>=16){plate(x-17,y-r-17,34,18,navy,6,1);txt(id,x,y-r-3,15)}
 }
-const timing=(l,j)=>3+21*j/max(1,l.count-1)
+// Introduce pauses between waves and concentrate arrivals in the last rush.
+const timing=(l,j)=>{
+ const u=j/max(1,l.count-1)
+ if(l.count<8)return 3+21*u
+ return 3+17*u+2*ease((u-.28)*24)+2*ease((u-.62)*24)
+}
 function draw(time){
  L=stages.find(l=>time<l.start+l.sec)||stages.at(-1)
  t=(time-L.start)*30/L.sec;M=L.rooms>6||L.i>=9;kills=L.down
- const breakAt=L.boss?17:20
+ crisis=incidentState(L,t)
  c.setTransform(film.width/1280,0,0,film.height/720,0,0)
  c.lineJoin=c.lineCap='round'
  let shake=0
- for(let h of [12,breakAt,25])if(t>h)shake+=11*Math.exp(-6*(t-h))
+ for(let h of [...L.story.map(e=>e.start),...(L.boss?[25]:[])])if(t>h)shake+=11*Math.exp(-6*(t-h))
  at(0,0);c.translate(shake*sin(t*60),shake*cos(t*75))
- sky();harbor();battle()
- for(const side of [-1,1]){
-  for(const h of [12,breakAt])burst(640+side*(L.layout.half+18),392,t-h,gold,9,.43)
- }
+ sky();weather();harbor();damageScene();battle()
  end()
+ readout()
  plate(21,19,366,71,navy,13);plate(27,25,74,59,gold);txt('LV '+(L.i+1),64,63,26,ink)
  txt(L.name.toUpperCase(),243,51,min(27,475/L.name.length),white);txt(L.crew.length+' COUNTRIES',242,76,18,mint)
  plate(1025,19,230,65,navy,13);txt('ZOMBIES DOWN',1102,60,20);txt(String(kills),1203,62,31,gold)
+ if(t>=2.6&&t<26&&!crisis){
+  const n=t<9?0:t<16?1:2
+  plate(510,665,260,42,navy,10)
+  txt(['WAVE 1','WAVE 2','FINAL RUSH'][n],585,692,20,white)
+  for(let j=0;j<3;j++)box(650+j*35,681,28,10,j<=n?gold:steel,3)
+ }
  if(t<2.6||t>=27){
   const intro=t<2.6
   const title=intro?(L.add.slice(0,6).join(' + ')||'NEXT WAVE'):L.i===stages.length-1?'HARBOR SAVED':'WAVE CLEAR'
@@ -454,7 +623,7 @@ function draw(time){
   at(640,51);c.globalAlpha=intro?1-ease((t-2.1)*2):ease((t-27)*3)
   plate(-w/2,-27,w,56,navy,12);txt(title,0,11,Math.min(32,780/title.length),intro?gold:mint);end()
  }
- if(t>26)for(let j=0;j<58;j++){at(R(j)*1280,(t-26)*194-R(j+4)*510,1,t*5+j);box(0,0,8,14,[mint,gold,hot][j%3]);end()}
+ if(t>26&&L.i===stages.length-1)for(let j=0;j<58;j++){at(R(j)*1280,(t-26)*194-R(j+4)*510,1,t*5+j);box(0,0,8,14,[mint,gold,hot][j%3]);end()}
 }
 // The same per-level PCM buffers drive preview and offline MP4 encoding.
 const cache=new Map(),rate=48000
@@ -488,7 +657,13 @@ function score(l){
    if(fs[(Math.floor(i/2)+i%2)%fs.length]==='sea')for(let k=0;k<3;k++)note(h*scale+k*.051,.125,270+110*k,.096,1080)
   }
   if(l.boss)for(let j=0;j<13;j++)ping(17.8+j*.6)
-  for(let s of [12,l.boss?17:20,25]){note(s*scale,.8,96,.42,-89);note(s*scale,.58,0,.17,0,true)}
+  for(const e of l.story){
+   for(let k=0;k<3;k++)note((e.start-1.85+.47*k)*scale,.19,480+k*110,.105)
+   for(let k=0;k<4;k++)note(e.finish*scale+k*.09,.37,[392,494,587,784][k],.12)
+   if(e.kind==='storm')note(e.start*scale,1.8,0,.19,0,true)
+   if(e.kind==='flood')for(let j=0;j<13;j++)note((e.start+j*.27)*scale,.2,190+120*R(j),.11,930)
+  }
+  for(let s of [...l.story.map(e=>e.start),...(l.boss?[25]:[])]){note(s*scale,.8,96,.42,-89);note(s*scale,.58,0,.17,0,true)}
   for(let i=0;i<4;i++){note(.08*i,.52,330+i*110,.14);note(26*scale+.1*i,.8,[392,494,587,784][i],.19)}
  }
  if(cache.size>2)cache.delete(cache.keys().next().value)
@@ -505,6 +680,14 @@ function refresh(){
   $('idx').textContent=(current+1)+' / '+stages.length
   $('levelInfo').textContent=L.name+' • '+L.sec+'s'
   $('join').textContent=L.add.length?'Tham gia cấp này • '+L.add.join(', '):'Giữ đội hình'
+  $('incident').value=L.incident||'auto'
+  $('events').replaceChildren(...L.story.map(e=>{
+   const button=document.createElement('button')
+   const moment=L.start+(e.start-2.28)*L.sec/30
+   button.textContent='▶ '+clock(moment)+'  '+incidents[e.kind][0]+(e.id===null?' · Tự động':' · '+L.crew[e.id])
+   button.onclick=()=>{jump(moment);$('play').click()}
+   return button
+  }))
   $('front').value=L.front||'auto'
   $('frontInfo').textContent=lanes(L).map(f=>({land:'Trên cầu',air:'Trên không',sea:'Dưới biển'})[f]).join(' • ')
   renderJobs()
@@ -545,7 +728,7 @@ $('full').onclick=()=>film.requestFullscreen()
 $('apply').onclick=()=>{
  try{let data=structuredClone(project),l=data.levels[current]
  for(let id of ['sec','rooms','count'])l[id]=Number($(id).value)
- for(let id of ['name','type','boss','front'])l[id]=$(id).value.trim()
+ for(let id of ['name','type','boss','front','incident'])l[id]=$(id).value.trim()
  l.add=$('add').value.toUpperCase().split(/[\s,]+/).filter(Boolean)
  for(const [idx,next] of data.levels.entries()){
   if(idx>=current&&next.roles){
