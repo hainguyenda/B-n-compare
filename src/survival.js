@@ -38,50 +38,232 @@ for(let i=0;i<6;i++){let u=780+85*i-t*16,v=120+40*sin(i*7+t*.7);for(let a of [-1
 box(-100,414,1500,380,grad(414,710,M?'#48719b':'#61c2bc','#104465','#081932'))
 for(let i=0;i<180;i++)box((R(i)*1600+30*sin(t+i))-160,418+R(i+9)*290,5+R(i+5)*48,2,'#92faec55')
 }
-function deck(){
-for(let i=-1;i<12;i++){let x=i*121;rod(x,470,x+110,592,13,'#554054');rod(x,470,x,600,24,'#754446');plate(x-18,508,36,14,steel)}
-for(let i=-2;i<28;i++){let x=i*50;plate(x,456,50,32,i%2?'#8b4b39':'#ae6440',2);box(x+2,458,46,5,'#ffb764');dot(x+10,474,3,ink)}
-for(let i=0;i<3;i++){let y=575+i*54;let p=[[-100,800]];for(let x=-100;x<1410;x+=10)p.push([x,y+7*sin(x/40+t*(2+i))+4*cos(x/12-t*2)]);p.push([1410,800]);poly(p,['#19889faa','#0a4566cc','#092844'][i]);rim('#66f5ef99',3)}
+// Every crew member owns one seat for the entire level. Overflow uses
+// another deck instead of taking an existing country's place.
+const terrain={land:['land'],air:['air'],sea:['sea'],mixed:['land','air','sea']}
+function lanes(l){
+ return terrain[l.front] || (l.i===0?['land']:l.i===1?['land','air']:terrain.mixed)
 }
-function room(x,y,w,h,i){
-plate(x,y,w,h,steel,7,6);plate(x+9,y+9,w-18,h-19,grad(y,y+h,'#172541',i%2?'#137d92':'#a05541'))
-for(let k=0;k<w-30;k+=34){line(x+16+k,y+12,x+16+k,y+h-15,2,'#08173977');dot(x+14+k,y+5,2,white)}
-for(let k=0;k<3;k++){plate(x+18+k*18,y+29,16,h-49,navy);box(x+22+k*18,y+35,8,(h-65)*(.75+.22*sin(t*3+k)),i%2?aqua:gold,3)}
-box(x+w/2-24,y+12,48,5,white);glow(x+w/2,y+22,64,'#ffde7277')
-plate(x+w-47,y+h-46,32,32,navy);dot(x+w-31,y+h-30,12,steel);at(x+w-31,y+h-30,1,t*5);star(0,0,11,aqua,4);end()
-if(i%3==1){plate(x+79,y+28,49,45,navy);for(let b=0;b<4;b++)line(x+84+10*b,y+58,x+94+10*b,y+48+sin(b+t*5)*10,3,aqua)}else {plate(x+77,y+36,51,37,wood);line(x+82,y+42,x+122,y+68,4,gold);line(x+122,y+42,x+82,y+68,4,gold)}
+function plan(l){
+ const rows=[[],[],[],[],[]],preferred={gate:0,roof:1,sea:2,repair:0,medic:4,power:3,scout:1}
+ for(const job of ['gate','roof','sea','repair','medic','power','scout']){
+  l.groups[job].forEach((i,k)=>{
+   let row=preferred[job]
+   if(rows[row].length===10)row=[0,1,2,3,4].find(r=>rows[r].length<10)
+   rows[row].push({job,i,row})
+  })
+ }
+ const water=lanes(l).includes('sea')||rows[2].length||rows[3].length||l.rooms
+ const wide=max(...rows.map(a=>a.length))
+ const half=max(116+min(9,l.rooms)*13,wide*27+15,min(255,95+l.crew.length*8))
+ const stations=rows.flatMap((group,row)=>group.map((p,j)=>{
+  const r=min(33,Math.floor((half-9)/group.length)-4)
+  let side=j%2?1:-1
+  const x=640+side*(half-r-10-Math.floor(j/2)*((half-r-10)*2/max(1,group.length-1)))
+  return {...p,inner:j>1,r,x,y:[399,209,548,648,303][row]-r,side}
+ }))
+ return {rows,stations,half,water,deep:rows[3].length||l.rooms>3,air:rows[1].length||lanes(l).includes('air')}
 }
-function tower(){
-let y=L.rooms>6?132:255
-for(let i=0;i<Math.min(6,L.rooms);i++) room(24+i%3*188,489+Math.floor(i/3)*101,186,101,6+i)
-if(L.rooms>6) {
-if(L.rooms>=9)room(26,230,165,114,2);room(26,345,165,111,3);if(L.rooms>=8)room(401,342,168,114,1)
-for(let i=0;i<2;i++){let x=65+i*74;rod(x,225,x,146,6,steel);at(x,146,1,t*2+i);for(let j=0;j<3;j++){c.rotate(tau/3);poly([[-6,0],[-3,-49],[6,-28],[5,0]],white);rim(ink,2)}dot(0,0,8,gold);end()}
-plate(219,175,160,143,steel);for(let k=0;k<3;k++){plate(235,195+k*38,128,26,navy);box(245,201+k*38,108,12,aqua,4)}
+function harbor(){
+ const {half,water,deep,air,rows}=L.layout,w=half*2,x=640-half
+ box(0,424,1280,300,grad(424,718,'#147da1','#095175','#062641','#051a2f'))
+ for(let i=0;i<12;i++){
+  let v=i*126+18*sin(t*.55+i)
+  poly([[v,424],[v+48,424],[v-42,709],[v-175,709]],'#68f6ff0b')
+ }
+ for(let i=0;i<70;i++){
+  const u=R(i*4)*1280,y=694-(i*63+t*(18+R(i)*14))%259
+  dot(u+sin(i+t)*9,y,1+R(i)*3,'#83ebfa32');rim('#a6fbff5c',1)
+ }
+ for(let i=0;i<38;i++){
+  const u=i*35
+  for(let k=-1;k<=1;k++)line(u,713,u+k*10+4*sin(t+i),701-24*R(i+k),5,'#11616b')
+  oval(u,716,24,7+R(i)*12,'#0a3545')
+ }
+ for(let i=0;i<11;i++){
+  const u=i*130
+  rod(u,412,u,489,13,'#11394f');rod(u,413,u+36,451,7,'#144054')
+ }
+ for(let i=0;i<26;i++){plate(i*50,401,50,23,i%2?'#915039':'#ab623e',2);box(i*50+2,402,46,4,'#f5ba70');dot(i*50+9,415,2,ink)}
+ for(let i=0;i<37;i++)line(i*36,431+3*sin(i+t*3),i*36+36,431+3*sin(i+1+t*3),3,'#92f6ff')
+ function hall(y,h,sub,n){
+  const shell=sub?'#427495':M?'#41536d':'#ab633b'
+  plate(x,y,w,h,shell,12,5)
+  plate(x+8,y+7,w-16,h-14,grad(y,y+h,navy,sub?'#056582':'#894440'),8)
+  let count=min(9,max(1,n))
+  for(let k=0;k<count;k++){
+   const a=x+10+k*(w-20)/count,b=(w-20)/count
+   line(a,y+8,a,y+h-8,3,ink)
+   box(a+b*.2,y+10,b*.6,4,sub?mint:gold,3)
+   for(let j=0;j<3;j++)box(a+6+j*7,y+h-27,4,12,j===Math.floor(t*3+k)%3?gold:'#557789')
+   dot(a+2,y+4,2,white)
+  }
+  for(let j=0;j<5;j++)line(626,y+22+j*13,654,y+22+j*13,4,'#829caf')
+  for(const d of [-1,1])line(640+d*13,y+15,640+d*13,y+h-8,3,ink)
+ }
+ if(water){
+  // Sealed observation ports and animated ballast tanks.
+  for(let side of [-1,1]){
+   const u=640+side*(half-24)
+   rod(u,424,u,459,15,'#286183')
+   for(let j=0;j<3;j++)box(u-7,432+7*j,14,3,mint)
+  }
+  plate(609,420,62,70,steel);for(let i=0;i<3;i++)box(626,431+12*i,28,6,mint)
+  hall(452,104,true,Math.ceil(L.rooms/2))
+  if(deep)hall(555,102,true,Math.ceil(L.rooms/2))
+  for(const d of [-1,1]){
+   const a=640+d*half
+   plate(a-9,466,18,78,steel,7);dot(a,478,4,mint)
+   glow(a,478,23,'#7fffff77')
+  }
+ }
+ hall(303,102,false,3)
+ if(rows[4].length||air)hall(208,100,false,3)
+ const top=air?210:rows[4].length?210:306
+ plate(x-8,top,w+16,12,steel)
+ plate(606,top-60,68,60,navy)
+ for(let j=0;j<3;j++)box(611+20*j,top-54,17,48,'#ffa740',3)
+ poly([[594,top-60],[640,top-88],[686,top-60]],hot);rim()
+ glow(640,top-30,56,'#ffcc6699');dot(640,top-30,13,white)
+ let u=cos(t*1.6)*530
+ poly([[640,top-33],[640+u,top-72],[640+u,top+15],[640,top-27]],'#fff8a731')
+ for(const side of [-1,1]){
+  const a=640+side*(half+12)
+  let broken=L.boss?17:20,fix=L.groups.repair.length?24:27
+  let damage=ease((t-broken)*3)-ease((t-fix)*2)
+  plate(a-12,387+damage*8,24,17,steel);dot(a,395,4,damage>.5?hot:mint)
+  if(L.groups.repair.length&&t>broken&&t<fix+.6){
+   const y=307+sin(9*t)*4
+   at(a+side*21,y);plate(-18,-9,36,19,gold,8);dot(0,0,6,ink);dot(0,0,3,mint)
+   for(let k of [-1,1])oval(14*k,-10,10+5*sin(t*44),3,ink)
+   line(0,10,-side*21,390-y,2,mint);star(-side*21,390-y,8+5*sin(53*t),gold);end()
+  }
+  if(L.rooms>=6&&damage<.6){
+   line(a,234,a,380,4,'#7dffff8f');for(let k=0;k<4;k++)dot(a,240+(k*40+t*52)%142,3,mint)
+  }
+ }
 }
-for(let a of [-1,1])rod(300+a*48,y,300+a*90,447,14,wood)
-plate(198,315,201,140,wood,4,5)
-for(let i=0;i<7;i++){plate(202,320+18*i,193,18,i%2?'#ac5731':'#c2703b',2,2);dot(213,329+i*18,2,ink)}
-plate(223,357,59,96,navy);plate(229,363,47,89,'#754136');dot(266,409,4,gold)
-plate(302,357,74,61,navy);box(309,364,60,47,grad(364,411,gold,'#ff8449'));line(339,362,339,416,5,ink);line(305,387,374,387,4,ink);glow(338,384,59,'#ff974655')
-plate(186,301,226,20,steel);plate(245,y-30,110,74,navy)
-for(let i=0;i<3;i++)plate(251+i*33,y-24,31,61,'#ffab3b')
-poly([[226,y-30],[300,y-72],[374,y-30]],red);rim(ink,5);line(300,y-70,300,y-95,5,ink);dot(300,y-95,6,hot)
-plate(229,y+39,142,12,steel);glow(300,y,100,'#ffdf70bb');dot(300,y,19,'#fffbd2')
-let b=sin(t*1.6)*.16;at(300,y,1,b);poly([[0,-12],[1150,-135],[1150,135],[0,12]],'#fff99c39');end()
+function helper(p){
+ const {x,y,job,r,side}=p
+ ball(p.i,x,y,r,side)
+ at(x+side*r*.62,y+r*.56,r/34);c.scale(side,1)
+ if(['gate','roof','sea'].includes(job)){
+  // The interior crew operate the station console; keep their faces clear.
+  at(-.62*34,0)
+  plate(-22,-6,44,18,navy,4,2)
+  for(let k=0;k<5;k++)box(-17+k*7,3,5,-3-5*abs(sin(t*5+k)),job==='roof'?gold:mint)
+  end();end();return
+ }
+ if(job==='repair'){
+  at(0,0,1,.35+.4*sin(6*t));rod(0,2,0,-22,6,gold);plate(-11,-28,24,11,steel);end()
+ }else if(job==='medic'){
+  plate(-10,-13,29,23,white);box(1,-11,7,19,hot);box(-5,-5,19,7,hot)
+ }else if(job==='power'){
+  plate(-6,-22,23,28,navy);for(let i=0;i<4;i++)box(-2,-2-5*i,15,3,i<t%4?mint:steel)
+ }else{
+  at(0,-4,1,-.4+.3*sin(t*2));plate(-5,-8,30,12,steel);dot(23,-2,6,aqua);rim();end()
+ }
+ dot(-5,1,7,white);rim();end()
+}
+function eel(x,y,s,i,dead=false){
+ at(x,y,s,dead?PI:sin(t*3+i)*.13)
+ for(let k=4;k>=1;k--){
+  const v=k*15,h=sin(t*7+k+i)*k*2.4
+  if(k===4){poly([[v-8,h],[v+24,h-20],[v+18,h],[v+24,h+19]],'#ed6c63');rim()}
+  oval(v,h,18,20-k*2,'#228589');rim()
+  line(v,h-8,v+4,h+7,3,mint)
+ }
+ poly([[-14,-12],[5,-43],[18,-14]],'#ec684e');rim()
+ oval(-5,0,33,28,'#4ab89e');rim(ink,4)
+ dot(-18,-6,11,navy);dot(-18,-6,6,dead?white:gold);dot(-19,-6,3,ink)
+ line(-30,-20,-10,-14,5,ink)
+ plate(-38,6,45,10+4*sin(t*9),navy)
+ for(let j=0;j<4;j++)poly([[-35+j*10,7],[-28+j*10,7],[-32+j*10,15]],white)
+ for(let k=0;k<4;k++)dot(75+k*12,-(t*50+14*k)%52,2+k,'#83ffff95')
+ end()
+}
+function battle(){
+ const {half,stations}=L.layout,fronts=lanes(L),effects=[]
+ const guns=stations.filter(p=>!p.inner&&['gate','roof','sea'].includes(p.job)).map(p=>({...p,events:[]}))
+ const base=half+640
+ for(const lane of fronts)for(const side of [-1,1]){
+  const job={land:'gate',air:'roof',sea:'sea'}[lane]
+  if(!guns.some(g=>g.side===side&&g.job===job)){
+   guns.push({auto:true,job,side,x:640+side*half,y:lane==='sea'?516:lane==='air'?214:374,events:[]})
+  }
+ }
+ function fire(side,lane,X,Y,h,j){
+  if(t<h-flight-1.3||t>h+.45)return
+  const job={land:'gate',air:'roof',sea:'sea'}[lane]
+  let gun=guns.find(g=>g.side===side&&g.job===job)
+  if(!gun&&lane!=='sea')gun=guns.find(g=>g.side===side&&g.job==='gate')
+  if(!gun){
+   gun=guns.find(g=>g.auto&&g.side===side&&g.job===job)
+   if(!gun){
+    gun={auto:true,job,side,x:640+side*half,y:lane==='sea'?516:lane==='air'?214:374,events:[]}
+    guns.push(gun)
+   }
+  }
+  gun.events.push({X,Y,h})
+  if(t>=h)effects.push([side,X,Y,t-h,lane==='sea'?mint:gold])
+ }
+ for(let j=L.count-1;j>=0;j--){
+  const h=timing(L,j),d=t-h,side=j%2?1:-1
+  const lane=fronts[(Math.floor(j/2)+j%2)%fronts.length]
+  const fly=lane==='air',sea=lane==='sea',s=.78+.19*R(j),speed=L.type==='runner'?171:118
+  if(d>=0)kills++
+  if(d>1.32)continue
+  const X=base+max(93,(1280-base)*(.24+.41*R(j+3)))
+  const x=X+max(0,-d)*speed
+  const height=u=>sea?556+52*sin(u*1.8+j):fly?249+33*sin(u*2+j):399
+  const y=height(t),Y=height(h)
+  if(x<1410){
+   at(640,0);c.scale(side,1);c.translate(-640,0)
+   if(d<0){
+    if(sea)eel(x,y,s,j)
+    else{
+     if(!fly)oval(x,399,24,5,'#1a223866')
+     zombie(x,y,s,L.i+j,false,false,fly)
+    }
+    if(L.groups.scout.length&&d>-.95)star(x,y-(sea?51:135*s),8,gold)
+   }else if(sea){
+    c.save();c.globalAlpha=1-ease((d-.52)/.77);eel(X+d*49,Y+77*ease(d),s,j,true);end()
+   }else fall(X,Y,s,j+L.i,d,false,fly)
+   end()
+  }
+  fire(side,lane,X,sea?Y:Y-70*s,h,j)
+ }
+ if(L.boss){
+  const side=L.boss==='reef'?-1:1,size=L.boss==='reef'?1.92:2.07
+  const bossX=u=>1450-(1450-base-214)*ease((u-3)/7)-12*ease((u-17)/6)
+  let damage=0
+  for(let j=0;j<13;j++){
+   const h=(178+j*6)/10
+   if(t>=h)damage++
+   fire(side,'land',bossX(h)-16,399-size*(70+12*sin(j)),h,j)
+  }
+  at(640,0);c.scale(side,1);c.translate(-640,0)
+  if(t<25)zombie(bossX(t),399,size,0,true)
+  else{kills++;fall(bossX(25),399,size,0,t-25,true)}
+  end()
+  if(t>5&&t<25){plate(457,23,366,59,navy,13);txt(L.boss==='reef'?'CORAL TITAN':'DROWNED CAPTAIN',640,52,22);box(469,63,342*(1-damage/13),8,hot,4)}
+ }
+ for(const p of stations)if(p.inner||!['gate','roof','sea'].includes(p.job))helper(p)
+ for(const p of guns)defender(p,p.job==='sea'?mint:p.job==='roof'?gold:aqua,p.events.sort((a,b)=>a.h-b.h))
+ for(const [side,x,y,d,q] of effects)impact(640+side*(x-640),y,d,q)
+}
 
-}
-function zombie(x,y,s,i,B=false,fallen=false){
+function zombie(x,y,s,i,B=false,fallen=false,fly=false){
 let p=t*(B?3:7)+i*9,f=fallen?.18:sin(p),skin=B?'#6bcab0':['#99d389','#5fc7ac','#b4a7dc'][i%3],coat=B?(L.boss==='reef'?'#ba4042':'#693957'):[steel,'#ac493b','#655184','#397975'][i%4],sm=B?sin(PI*ease((t-11.2)/1.6))+sin(PI*ease((t-16.2)/1.6)):0
 at(x,y,s,B?.1*sm:.065*f)
 for(let a of [-1,1]){let u=a*15*f,h=4+max(0,a*cos(p))*10;rod(a*6,-40,u,-22-h,11,navy);rod(u,-22-h,u*1.4,-h,10,steel);plate(u*1.4-13,-8-h,21,10,ink)}
 c.translate(0,-abs(f)*4)
-function arm(a){let j=-30+a*9-45*sm,v=-62+a*6+6*f-29*sm;rod(a*12,-61,j,-54+a*8,12,coat);rod(j,-54+a*8,j-19,v,10,skin);at(j-19,v,1,.2*f)
+function arm(a){let j=-30+a*9-22*sm,v=-62+a*6+6*f-29*sm;rod(a*12,-61,j,-54+a*8,12,coat);rod(j,-54+a*8,j-19,v,10,skin);at(j-19,v,1,.2*f)
 if(B){oval(-4,0,14,12,'#e95443');rim();for(let b of [-1,1]){poly([[-7,0],[-23,b*15],[-33,b*5],[-20,b*6]],'#ff8045');rim()}}
 else for(let k=-1;k<=1;k++)rod(0,k*2,-9,k*5,3,skin)
 end()}
 if(B&&L.boss==='reef') for(let a of [-1,1]){rod(12,-98,44,-119+a*24,7,'#ff8350');dot(44,-119+a*24,6,gold)}
-if(!B&&L.type==='wing'){for(let a of [-1,1]){at(8,-60,1,a*.63*sin(t*8));poly([[0,0],[60,-42],[47,-5],[65,5],[15,18]],'#a077ca');rim();end()}}
+if(!B&&fly){for(let a of [-1,1]){at(8,-60,1,a*.63*sin(t*8));poly([[0,0],[60,-42],[47,-5],[65,5],[15,18]],'#a077ca');rim();end()}}
 arm(-1)
 plate(-21,-73,40,39,coat,9);for(let k=0;k<3;k++)line(-17,-60+k*9,14,-60+k*9,4,B?gold:'#f3c599')
 if(B){for(let j=0;j<4;j++){poly([[12,-80+j*12],[38,-93+j*15],[22,-65+j*12]],'#e84d41');rim()}}
@@ -113,19 +295,19 @@ let animation=0, speedFactor=1;
 let project,stages,total,pos=0,current=-1,L,playing=false,busy=false,cancelled=false,origin=0
 const key='kai.survival.v1', clock=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0')
 const error=e=>{$('notice').style.color='#ff9485';$('notice').textContent=e.message}
-// Each occupied station has its own rotation. New arrivals take the first shift.
-const jobs={gate:'Giữ cổng',roof:'Canh mái',repair:'Sửa cổng',power:'Năng lượng',medic:'Cứu thương',scout:'Trinh sát'}
+// Role groups are allocated once when loading the timeline.
+const jobs={gate:'Giữ cổng',roof:'Canh mái',repair:'Sửa cổng',power:'Năng lượng',medic:'Cứu thương',scout:'Trinh sát',sea:'Phòng thủ biển'}
 const keys=Object.keys(jobs)
 function positions(l,crew,level){
  const chosen=l.roles??{}
  if(typeof chosen!=='object'||Array.isArray(chosen)||Object.entries(chosen).some(([id,job])=>!crew.includes(id)||!keys.includes(job)))throw Error('Phân công không hợp lệ ở cấp '+(level+1))
  const groups=Object.fromEntries(keys.map(k=>[k,[]]))
- const defaults=['gate','repair','roof','power','scout','medic']
+ const defaults=['gate','repair','roof','sea','scout','medic','gate','sea','roof','power']
  crew.forEach((id,i)=>{
-  let role=chosen[id]??(crew.length===2&&i===1?'roof':defaults[i%6])
-  groups[role].unshift(i)
+  let role=chosen[id]??(crew.length===2&&i===1?'roof':defaults[i%defaults.length])
+  groups[role].push(i)
  })
- if(!groups.gate.length&&!groups.roof.length)throw Error('Cấp '+(level+1)+' cần ít nhất một nước giữ cổng hoặc canh mái.')
+ if(!groups.gate.length&&!groups.roof.length&&!groups.sea.length)throw Error('Cấp '+(level+1)+' cần ít nhất một nước giữ cổng, canh mái hoặc phòng thủ biển.')
  return groups
 }
 function renderJobs(){
@@ -145,7 +327,7 @@ function renderJobs(){
   })
   row.append(cells);$('crew').append(row)
  }
- $('roleMsg').textContent='Đội đông sẽ luân phiên tại từng vị trí.'
+ $('roleMsg').textContent='Mỗi nước có vị trí riêng suốt cấp.'
 }
 function assign(reset){
  try{
@@ -158,62 +340,18 @@ function assign(reset){
 }
 $('assign').onclick=()=>assign(false)
 $('auto').onclick=()=>assign(true)
-function shiftIndex(group){
- return group[Math.min(group.length-1,Math.floor(t/30*max(5,group.length))%group.length)]
-}
-function worker(job,x,y,r){
- const group=L.groups[job]
- if(!group.length)return
- ball(shiftIndex(group),x,y,r)
-}
-function support(gate,broken){
- const g=L.groups,late=L.rooms>6
- if(g.scout.length){
-  const y=late?290:257
-  if(!late){rod(74,450,74,298,9,wood);rod(167,450,167,298,9,wood);plate(44,291,145,14,steel)}
-  worker('scout',108,y,30)
-  at(132,y+4,1,-.15+.2*sin(t*2));plate(0,-8,41,16,steel);plate(32,-11,13,22,navy);dot(41,0,5,aqua);end()
- }
- if(g.power.length){
-  worker('power',278,416,31)
-  plate(302,412,31,37,navy);for(let i=0;i<4;i++)box(307,439-i*7,21,5,i<=t%4?mint:steel)
-  if(t>21&&t<25)for(let i=0;i<6;i++){let k=(t*1.3+i/6)%1;dot(316-15*k+8*sin(k*18),407-(late?273:150)*k,4,aqua)}
- }
- if(g.medic.length){
-  worker('medic',54,417,30);plate(67,423,38,28,white)
-  box(81,426,9,22,hot);box(75,433,21,8,hot)
-  if(t>broken&&t<broken+3)for(let i=0;i<4;i++){
-   let k=(t-broken+i*.29)%1,x=gate-115+i*14,y=410-60*k
-   box(x-8,y-3,16,6,mint);box(x-3,y-8,6,16,mint)
-  }
- }
- if(g.repair.length){
-  worker('repair',151,416,35)
-  at(181,437,1,.28+.36*sin(t*6))
-  rod(0,2,0,-32,7,'#ffad38');plate(-14,-41,32,14,steel);dot(0,0,9,white);rim();end()
-  let travel=ease((t-broken)/1.3)-ease((t-26.8)/1.4)
-  let x=155+(gate-155)*travel,y=317-163*sin(travel*PI)+4*sin(t*7)
-  at(x,y)
-  for(let a of [-1,1]){line(a*15,0,a*21,-12,4,ink);oval(a*21,-13,5+10*abs(sin(33*t)),3,navy)}
-  plate(-22,-8,44,21,'#ffaf32',9);plate(-12,-5,24,13,navy);dot(5,1,4,mint)
-  if(t>broken+1.3&&t<26.8){
-   const Y=114-(t-broken-1.3)/(25.5-broken)*79
-   line(0,12,0,Y,3,mint);star(0,Y,11+5*sin(t*47),gold,7)
-   plate(-42,-42,84,14,navy);box(-38,-38,76*ease((t-broken-1.3)/(25.5-broken)),6,mint)
-  }
-  end()
- }
-}
-// Animated arcade props. Coordinates are in the 1280 x 720 scene.
-function defender(job,x,y,q,events){
- if(!L.groups[job].length)return
+function defender(p,q,events){
+ const {side,y}=p,x=640+side*(p.x-640)
+ const scale=p.auto?.58:p.r/39
  const next=events.find(e=>e.h>=t)||events.at(-1)
- const tilt=next?Math.atan2(next.Y-y-12,next.X-x-12):0
+ const tilt=next?Math.atan2(next.Y-y-13*scale,next.X-x-9*scale):0
  const age=next?t-next.h+flight:2
  const kick=age>=0&&age<.19?Math.sin(PI*age/.19):0
  const bob=1.5*sin(t*5)
- worker(job,x-5*kick,y+bob,39)
- at(x+9-6*kick,y+13+bob,1,tilt-kick*.06)
+ if(!p.auto)ball(p.i,p.x-side*2*kick,y+bob,p.r,side)
+ else{plate(p.x-16,y-12,32,30,steel);dot(p.x,y,10,navy);dot(p.x,y,6,q)}
+ at(640,0);c.scale(side,1);c.translate(-640,0)
+ at(x+(9-6*kick)*scale,y+13*scale+bob,scale,tilt-kick*.06)
  poly([[-25,-9],[-4,-6],[15,-11],[23,9],[-7,7],[-24,15]],'#925536');rim(ink,4)
  plate(11,3,14,23,navy,4)
  plate(28,3,17,19,steel,4)
@@ -223,33 +361,34 @@ function defender(job,x,y,q,events){
  box(4,-9,47,4,'#afcee0',2);box(8,-2,32,5,q,2)
  for(let i=0;i<3;i++)line(41+i*4,-3,41+i*4,6,2,ink)
  plate(7,-24,29,10,navy,4);dot(32,-19,4,q)
- for(let u of [8,46]){oval(u,12,11,9,white);rim(ink,3);line(u+2,10,u+4,15,2,'#92a5bc')}
+ if(!p.auto)for(let u of [8,46]){oval(u,12,11,9,white);rim(ink,3);line(u+2,10,u+4,15,2,'#92a5bc')}
  if(age>=0&&age<.12){glow(90,0,50,q+'a0');star(91,0,26-90*age,gold,8);star(91,0,14,white)}
  end()
  for(const e of events){
   let d=t-e.h+flight
   if(d<0||d>flight)continue
-  const a=Math.atan2(e.Y-y-13,e.X-x-9),u=d/flight
-  const dist=min(86,Math.hypot(e.X-x-9,e.Y-y-13)*.68)
-  const sx=x+9+dist*cos(a),sy=y+13+dist*sin(a)
+  const a=Math.atan2(e.Y-y-13*scale,e.X-x-9*scale),u=d/flight
+  const dist=min(86*scale,Math.hypot(e.X-x-9*scale,e.Y-y-13*scale)*.82)
+  const sx=x+9*scale+dist*cos(a),sy=y+13*scale+dist*sin(a)
   at(sx+(e.X-sx)*u,sy+(e.Y-sy)*u,1,a)
   let length=min(66,Math.hypot(e.X-sx,e.Y-sy)*u)
   glow(0,0,27,q+'b0');line(-length,0,0,0,11,'#16233877');line(-length,0,0,0,7,q);line(-length*.6,0,0,0,3,white)
   oval(0,0,10,5,q);rim(ink,1.5);oval(2,-1,5,2,white);end()
  }
+ end()
 }
 const flight=.44
-function fall(x,y,s,i,d,boss=false){
- let duration=boss?1.92:1.32,ground=boss?455:453
+function fall(x,y,s,i,d,boss=false,fly=false){
+ let duration=boss?1.92:1.32,ground=399
  if(d>=duration)return
  const u=d/duration,k=ease((u-.06)/.5),bounce=sin(PI*min(1,max(0,(u-.56)/.18)))
  const xx=x+(boss?38:56)*ease(u*1.75),yy=y+(ground-y)*k-24*sin(k*PI)-bounce*7-17*s*k
  at(xx,yy,1,k*1.54-bounce*.11)
  c.globalAlpha*=1-ease((u-.73)/.27)
- zombie(0,0,s,i,boss,true)
+ zombie(0,0,s,i,boss,true,fly)
  end()
  if(u>.53&&u<.92){
-  at(xx,448);c.globalAlpha*=1-(u-.53)/.39
+  at(xx,395);c.globalAlpha*=1-(u-.53)/.39
   for(let n=0;n<6;n++)oval((n-2)*s*19,5-(u-.53)*R(n)*59,12*s,6*s,'#ffe5aaaf')
   end()
  }
@@ -271,7 +410,9 @@ function install(data,which=0){
   if(!Array.isArray(l.add)||l.add.some(x=>typeof x!=='string'||!/^[A-Z]{2}$/.test(x)))throw Error('Mã nước ở cấp '+(i+1)+' phải có hai chữ in hoa.')
   crew=crew.concat(l.add)
   if(!crew.length||crew.length>50||new Set(crew).size!==crew.length)throw Error('Cần 1–50 nước, không trùng mã. Kiểm tra cấp '+(i+1))
-  let row={...l,crew,i,start,down,groups:positions(l,crew,i)};start+=l.sec;down+=l.count+Number(!!l.boss);return row
+  if(l.front!==undefined&&!['auto','mixed','land','air','sea'].includes(l.front))throw Error('Mặt trận không hợp lệ ở cấp '+(i+1))
+  let row={...l,crew,i,start,down,groups:positions(l,crew,i)}
+  row.layout=plan(row);start+=l.sec;down+=l.count+Number(!!l.boss);return row
  })
  if(start>900)throw Error('Tổng thời lượng vượt 15 phút.')
  stop();project=data;stages=next;total=start;current=-1;cache.clear()
@@ -282,99 +423,37 @@ function install(data,which=0){
  try{localStorage.setItem(key,$('code').value)}catch{$('notice').textContent+=' • Hãy tải JSON để lưu.'}
  jump(next[which].start)
 }
-function ball(i,x,y,r){
+function ball(i,x,y,r,side=1){
  if(i>=L.crew.length)return
  const id=L.crew[i],f=flags[id]
- CountryballEngine.drawCountryball(c,{x,groundY:y+r,radius:r,time:t,lookDir:1,flagImg:f?.ok?f.im:null,emotion:t>26?'happy':t>17?'shocked':'angry',fallbackColor:['#ef5036','#358fdc','#009668'][i%3]})
- if(r>=23||!f?.ok){plate(x-17,y-r-17,34,18,navy,6,1);txt(id,x,y-r-3,15)}
+ CountryballEngine.drawCountryball(c,{x,groundY:y+r,radius:r,time:t,lookDir:side,flagImg:f?.ok?f.im:null,emotion:t>26?'happy':t>17?'shocked':'angry',fallbackColor:['#ef5036','#358fdc','#009668'][i%3]})
+ if(r>=16){plate(x-17,y-r-17,34,18,navy,6,1);txt(id,x,y-r-3,15)}
 }
 const timing=(l,j)=>3+21*j/max(1,l.count-1)
 function draw(time){
  L=stages.find(l=>time<l.start+l.sec)||stages.at(-1)
  t=(time-L.start)*30/L.sec;M=L.rooms>6||L.i>=9;kills=L.down
- const gate=L.rooms>=8?647:543, boss=L.boss,shield=L.rooms>=6,breakAt=boss?17:20
+ const breakAt=L.boss?17:20
  c.setTransform(film.width/1280,0,0,film.height/720,0,0)
  c.lineJoin=c.lineCap='round'
  let shake=0
  for(let h of [12,breakAt,25])if(t>h)shake+=11*Math.exp(-6*(t-h))
  at(0,0);c.translate(shake*sin(t*60),shake*cos(t*75))
- sky();deck();tower()
- if(M)for(let i=0;i<80;i++){let x=(i*337-260*t+10000)%1410,y=(i*173+640*t)%730;line(x,y,x-7,y+16,1,'#bedfff77')}
- if(t<breakAt||t>(L.groups.repair.length?26.8:27.8)){
-  plate(gate-23,437,42,20,M?steel:wood)
-  for(let k=0;k<2;k++)plate(gate-29,433+k*12,54,10,M?aqua:'#e19248')
-  // Opening in the upper barricade keeps the shot visible.
-  for(let k=0;k<2;k++)plate(gate-28,344+k*16,53,14,M?aqua:'#e19248')
-  for(let a of [-1,1]){rod(gate+a*19,373,gate+a*19,429,4,steel);dot(gate+a*19,353,3,ink)}
-  if(t>=12){line(gate-7,347,gate+1,360,4,ink);line(gate+1,360,gate-7,373,4,ink)}
-  if(shield){oval(318,373,gate-280,300,'#4dfbff1c');rim(aqua,4)}
- }else for(let i=0;i<5;i++){let d=ease(t-breakAt);at(gate-74*d*R(i),357+i*19+(89-i*19)*d,1,d*(i+1));plate(-21,-6,42,12,wood);end()}
- const fighters=['roof','gate'].filter(k=>L.groups[k].length)
- const rounds={gate:[],roof:[]},impacts=[],bodies=[]
- function shot(X,Y,h,j,heavy=false){
-  if(h-t>flight+1.6||t-h>.45)return
-  const job=fighters.length===2&&X<gate+70?'roof':fighters[j%fighters.length],q=job==='roof'?gold:aqua
-  rounds[job].push({X,Y,h})
-  if(t>=h)impacts.push([X,Y,t-h,q])
+ sky();harbor();battle()
+ for(const side of [-1,1]){
+  for(const h of [12,breakAt])burst(640+side*(L.layout.half+18),392,t-h,gold,9,.43)
  }
- const surge=Math.min(6,Math.floor(L.count/3))
- for(let j=L.count-1;j>=0;j--){
-  const h=timing(L,j),d=t-h,s=.85+.27*R(j),speed=L.type==='runner'?201:108
-  const path=u=>{
-   const front=gate+61-min(57,max(0,u-breakAt)*18)
-   const x=j>=L.count-surge?front+(j-L.count+surge)*58+max(0,breakAt-u)*speed:gate+72+R(j*5)*365+(h-u)*speed
-   return [max(front,x),453-j%3*5-(L.type==='wing'?125+58*sin(u*2+j):0)]
-  }
-  if(d>=0)kills++
-  if(d>1.35)continue
-  const [x,y]=path(t),[X,Y]=path(h)
-  if(d<0&&x<1390){
-   oval(x,454,27*s,5,'#16263570')
-   at(x,y,1,L.type==='runner'?-.19:0);zombie(0,0,s,j+L.i);end()
-   if(L.groups.scout.length&&d>-.96){
-    at(x,y-149*s);poly([[-9,0],[9,0],[0,10]],gold);rim(ink,2);end()
-   }
-  }
-  if(d>=0)bodies.push([X,Y,s,j+L.i,d])
-  shot(X-(L.type==='runner'?15:0),Y-71*s,h,j)
- }
- if(boss){
-  const bossX=u=>1530-553*ease((u-4)/6)-81*ease((u-17)/5)
-  const size=boss==='reef'?2.35:2.7
-  let damage=0,last=10
-  for(let j=0;j<13;j++){
-   const h=(178+j*6)/10
-   if(t>=h){damage++;last=t-h}
-   shot(bossX(h)-12*size,455-size*(69+sin(j)*13),h,j+1,true)
-  }
-  if(t<25)zombie(bossX(t)+18*max(0,1-last*5),455,size,0,true)
-  else{kills++;fall(896,455,size,0,t-25,true)}
-  if(t>6&&t<25){plate(729,102,426,55,navy);txt(boss==='reef'?'CORAL TITAN':'DROWNED CAPTAIN',942,129,24);box(743,138,398*(1-damage/13),9,hot,4)}
- }
- for(const body of bodies)fall(...body)
- support(gate,breakAt)
- defender('roof',370,261,gold,rounds.roof.sort((a,b)=>a.h-b.h))
- defender('gate',gate-128,410,aqua,rounds.gate.sort((a,b)=>a.h-b.h))
- for(const event of impacts)impact(...event)
- for(let h of [12,breakAt])burst(gate,371,t-h,shield?aqua:gold,24,1.4)
- if(t>22&&t<25){glow(300,L.rooms>6?132:255,60+(t-22)*50,'#ffffbba9')}
- if(t>=25&&t<26)glow(300,L.rooms>6?132:255,170*(26-t),'#fffbaca0')
- if(L.groups.roof.length&&t>breakAt&&t<breakAt+1.8)bubble(376,154,'FALL BACK!')
- if(L.groups.roof.length&&t>8&&t<10)bubble(376,154,L.type==='wing'?'LOOK UP!':'HOLD!')
  end()
  plate(21,19,366,71,navy,13);plate(27,25,74,59,gold);txt('LV '+(L.i+1),64,63,26,ink)
  txt(L.name.toUpperCase(),243,51,min(27,475/L.name.length),white);txt(L.crew.length+' COUNTRIES',242,76,18,mint)
  plate(1025,19,230,65,navy,13);txt('ZOMBIES DOWN',1102,60,20);txt(String(kills),1203,62,31,gold)
- // The entire crew remains visible even when their stations are below deck.
- let cols=min(25,L.crew.length),w=min(30,590/cols)
- for(let i=0;i<L.crew.length;i++){
-  let x=670+i%cols*w,y=689-30*Math.floor(i/cols),id=L.crew[i],f=flags[id]
-  plate(x-2,y-1,w-1,24,navy,4,1)
-  if(f?.ok)c.drawImage(f.im,x,y+2,w-5,17)
-  else txt(id,x+w/2-2,y+15,13,white)
+ if(t<2.6||t>=27){
+  const intro=t<2.6
+  const title=intro?(L.add.slice(0,6).join(' + ')||'NEXT WAVE'):L.i===stages.length-1?'HARBOR SAVED':'WAVE CLEAR'
+  const w=Math.min(480,Math.max(195,title.length*19+36))
+  at(640,51);c.globalAlpha=intro?1-ease((t-2.1)*2):ease((t-27)*3)
+  plate(-w/2,-27,w,56,navy,12);txt(title,0,11,Math.min(32,780/title.length),intro?gold:mint);end()
  }
- if(t<2.6)tag(L.add.length?L.add.slice(0,6).join(' + '):'NEXT WAVE','LEVEL '+(L.i+1),t,gold)
- if(t>=27)tag(L.i===stages.length-1?'HARBOR SAVED':'WAVE CLEAR',L.i===stages.length-1?'ALL CREWS SAFE':'REGROUP',t-27,mint)
  if(t>26)for(let j=0;j<58;j++){at(R(j)*1280,(t-26)*194-R(j+4)*510,1,t*5+j);box(0,0,8,14,[mint,gold,hot][j%3]);end()}
 }
 // The same per-level PCM buffers drive preview and offline MP4 encoding.
@@ -403,7 +482,11 @@ function score(l){
    note(h*scale,.22,178,.23,-660);note(h*scale,.16,0,.11,0,true)
    if(h<=24){note((h+.74)*scale,.24,100,.19,-320);note((h+.74)*scale,.15,0,.06,0,true)}
   }
-  for(let i=0;i<l.count;i++)ping(timing(l,i))
+  for(let i=0;i<l.count;i++){
+   let h=timing(l,i);ping(h)
+   const fs=lanes(l)
+   if(fs[(Math.floor(i/2)+i%2)%fs.length]==='sea')for(let k=0;k<3;k++)note(h*scale+k*.051,.125,270+110*k,.096,1080)
+  }
   if(l.boss)for(let j=0;j<13;j++)ping(17.8+j*.6)
   for(let s of [12,l.boss?17:20,25]){note(s*scale,.8,96,.42,-89);note(s*scale,.58,0,.17,0,true)}
   for(let i=0;i<4;i++){note(.08*i,.52,330+i*110,.14);note(26*scale+.1*i,.8,[392,494,587,784][i],.19)}
@@ -422,9 +505,11 @@ function refresh(){
   $('idx').textContent=(current+1)+' / '+stages.length
   $('levelInfo').textContent=L.name+' • '+L.sec+'s'
   $('join').textContent=L.add.length?'Tham gia cấp này • '+L.add.join(', '):'Giữ đội hình'
+  $('front').value=L.front||'auto'
+  $('frontInfo').textContent=lanes(L).map(f=>({land:'Trên cầu',air:'Trên không',sea:'Dưới biển'})[f]).join(' • ')
   renderJobs()
  }
- const shift=keys.map(k=>L.groups[k].length?L.crew[shiftIndex(L.groups[k])]:null).filter(Boolean).join(' · ')
+ const shift=L.crew.join(' · ')
  if($('shift').textContent!==shift)$('shift').textContent=shift
  $('seek').value=pos;$('out').textContent=clock(pos)+' / '+clock(total)
  if(playing&&playingLevel!==current&&audio){silence();playingLevel=current;source=audio.createBufferSource();source.buffer=score(L);source.playbackRate.value=speedFactor;source.connect(gain);source.start(0,max(0,pos-L.start))}
@@ -460,7 +545,7 @@ $('full').onclick=()=>film.requestFullscreen()
 $('apply').onclick=()=>{
  try{let data=structuredClone(project),l=data.levels[current]
  for(let id of ['sec','rooms','count'])l[id]=Number($(id).value)
- for(let id of ['name','type','boss'])l[id]=$(id).value.trim()
+ for(let id of ['name','type','boss','front'])l[id]=$(id).value.trim()
  l.add=$('add').value.toUpperCase().split(/[\s,]+/).filter(Boolean)
  for(const [idx,next] of data.levels.entries()){
   if(idx>=current&&next.roles){
