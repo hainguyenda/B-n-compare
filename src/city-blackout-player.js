@@ -17,8 +17,8 @@ async function audioBank(){
  if(decoded)return decoded;
  const decoder=new OfflineAudioContext(1,1,voiceRate);
  decoded=Promise.all(stage.show.chapters.map(async(_,i)=>{
-  const r=await fetch('city-blackout-audio/chapter-'+String(i+1).padStart(2,'0')+'.mp3?v=66');
-  if(!r.ok)throw Error('English audio for chapter '+(i+1)+' did not load.');
+  const r=await fetch('city-blackout-audio/chapter-'+String(i+1).padStart(2,'0')+'.mp3?v=67-instrumental');
+  if(!r.ok)throw Error('Music and effects for chapter '+(i+1)+' did not load.');
   return decoder.decodeAudioData(await r.arrayBuffer());
  }));
  decoded.catch(()=>{decoded=null});
@@ -48,7 +48,7 @@ async function play(){
  if(t>=stage.D)t=0;
  if($('fullSound').checked){
   prepare=true;const token=++nodeToken;
-  try{ac??=new AudioContext();await ac.resume();status('Loading English dialogue…');await audioBank();if(token!==nodeToken||!prepare)return}
+  try{ac??=new AudioContext();await ac.resume();status('Loading music and effects…');await audioBank();if(token!==nodeToken||!prepare)return}
   catch(e){if(token!==nodeToken)return;status(e.message);prepare=false;return}
   prepare=false;
  }
@@ -90,7 +90,7 @@ async function runExport(chapter=null){
    status('Chọn nơi lưu video…');
    const h=await window.showSaveFilePicker({suggestedName:name,types:[{description:'MP4 video',accept:{'video/mp4':['.mp4']}}]});chk();sink=await h.createWritable();
   }
-  status('Đang tải âm thanh tiếng Anh…');
+  status('Đang tải nhạc nền và hiệu ứng…');
   const track=$('fullSound').checked?trackFor(await audioBank(),from,dur):null;chk();
   cv.width=Number($('fullResolution').value);cv.height=cv.width*9/16;stage.canvas.width=cv.width;stage.canvas.height=cv.height;
   const {blob,size,warn}=await window.renderSurvival({cv,draw:local=>draw(from+local),track,FPS,N:Math.round(dur*FPS),vol:90,sink,chk,prog:(f,m)=>{progress.value=f;status(m+' · '+Math.round(f*100)+'%')}});
