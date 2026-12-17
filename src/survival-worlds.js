@@ -1,0 +1,35 @@
+(()=>{
+'use strict';
+const worlds=Object.freeze([
+ {id:'sea',tag:'01 · BIỂN',name:'Vua Biển',link:'survival.html?episode=71',short:'Biển · Vua Biển',detail:'Giữ căn cứ qua các đợt zombie trên bờ, trên không và dưới biển.',badge:'TẬP 71',art:'sea'},
+ {id:'city',tag:'02 · THÀNH PHỐ',name:'Thành phố mất điện',link:'survival-city.html',short:'Thành phố mất điện',detail:'Sửa ga trên cao, mở tuyến và đưa cả đội lên chuyến tàu cuối.',badge:'MẪU 44 GIÂY',art:'city'},
+ {id:'desert',tag:'03 · SA MẠC',name:'Chuyến nước cuối',link:'survival-desert.html',short:'Sa mạc · Chuyến nước cuối',detail:'Đưa đủ ba bồn nước qua bão cát và cầu gãy tới trạm Oasis.',badge:'MỚI · 34 GIÂY',art:'desert'}
+]);
+const nav=document.querySelector('[data-world-nav]');
+if(nav){
+ const selected=nav.dataset.worldNav,first=document.createElement('a');
+ first.textContent='Tất cả thế giới';first.href='survival-worlds.html';
+ if(selected==='all')first.setAttribute('aria-current','page');
+ const hint=document.createElement('span');hint.className='survival-worlds__label';hint.textContent='Thế giới';
+ nav.replaceChildren(hint,first,...worlds.map(w=>{
+  const a=document.createElement('a');a.textContent=w.short;a.href=w.link;
+  if(w.id===selected)a.setAttribute('aria-current','page');
+  return a;
+ }));
+}
+const grid=document.querySelector('#survivalWorldGrid');
+if(!grid)return;
+const art={
+ sea:'<svg viewBox="0 0 420 240" aria-hidden="true"><path fill="#263f6c" d="M0 132h420v108H0z"/><circle cx="311" cy="70" r="43" fill="#fec679"/><path fill="#35486b" d="M0 79h62v53H0zm68 24h40v29H68zm228-2h55v31h-55zm58-36h42v67h-42z"/><path fill="#213659" stroke="#10233f" stroke-width="7" d="M136 135V82h159v53z"/><path fill="#314869" stroke="#122742" stroke-width="6" d="M164 84V56h98v28m-59-29V29h29v26"/><path stroke="#8bf3d9" stroke-width="7" d="M154 103h22m16 0h22m17 0h22m8 0h18"/><path d="M0 139Q45 124 92 139t91 0t91 0t91 0t91 0" fill="none" stroke="#75eeef" stroke-width="4"/><path fill="#195e69" stroke="#0d263b" stroke-width="5" d="M246 198q34-57 91-10l22-12v39l-22-12q-55 45-91-5z"/><circle cx="274" cy="191" r="8" fill="#f4c275"/><circle cx="272" cy="190" r="4" fill="#11233b"/><path d="M0 231h420" stroke="#18364f" stroke-width="15"/></svg>',
+ city:'<svg viewBox="0 0 420 240" aria-hidden="true"><circle cx="322" cy="58" r="49" fill="#e0a1aa"/><path fill="#473d68" d="M0 121h42v-30h41v24h45V78h39v56h49V103h44v21h49V92h37v28h45V82h29v158H0z"/><path stroke="#101a34" stroke-width="24" d="M0 182h420"/><path stroke="#b49d8f" stroke-width="4" stroke-dasharray="17 9" d="M0 181h420"/><path stroke="#536988" stroke-width="8" d="M51 154V85h90m-46 71V94m40 64V93"/><path stroke="#6cffe0" stroke-width="5" d="M55 86h80"/><rect x="166" y="105" width="195" height="61" rx="13" fill="#397983" stroke="#0f253d" stroke-width="9"/><path stroke="#dc996d" stroke-width="8" d="M171 148h187"/><path stroke="#7ee4c7" stroke-width="19" stroke-dasharray="30 14" d="M183 126h163"/><circle cx="194" cy="164" r="12" fill="#182640"/><circle cx="327" cy="164" r="12" fill="#182640"/><path stroke="#99b5c3" stroke-width="5" d="M66 190l55 49m-6-49-49 49m243-50 55 49m-6-49-49 49"/></svg>',
+ desert:'<svg viewBox="0 0 420 240" aria-hidden="true"><circle cx="324" cy="62" r="49" fill="#ffe39a"/><path fill="#b65f54" d="M0 160V75l77 7 44 87 34 17 43-74 54 6 58 66 68-79 42 20v115H0z"/><path fill="#e6a96b" d="M0 149q96-30 190 27t230-15v79H0z"/><path fill="#92554b" d="M0 187q104-23 239 12t181-14v55H0z"/><path d="M109 193h65l24-57h88l31 37h20v35H112z" stroke="#492e37" stroke-width="7" fill="#4c887e"/><path stroke="#c1dfc9" stroke-width="5" d="M200 163l12-21h56l15 21"/><circle cx="152" cy="209" r="19" fill="#382834"/><circle cx="291" cy="209" r="19" fill="#382834"/><path stroke="#b2e1d9" stroke-width="4" d="M145 209h14m125 0h14"/><path stroke="#83ecde" stroke-width="11" stroke-linecap="round" stroke-dasharray="18 9" d="M107 145h66"/></svg>'
+};
+worlds.forEach(w=>{
+ const a=document.createElement('a');a.className='world-card world-'+w.art;a.href=w.link;
+ const cover=document.createElement('div');cover.className='cover';cover.innerHTML=art[w.art];a.append(cover);
+ const body=document.createElement('div');body.className='world-body';
+ function child(tag,cls,value){const n=document.createElement(tag);n.className=cls;n.textContent=value;body.append(n)}
+ child('p','world-code',w.tag);child('h2','world-name',w.name);child('p','world-detail',w.detail);child('span','world-badge',w.badge);
+ a.append(body);grid.append(a);
+});
+})();
