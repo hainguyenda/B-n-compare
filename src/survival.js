@@ -54,7 +54,7 @@ if(!offThread){
 const cinema=document.createElement('div')
 cinema.className='flex'
 cinema.style.margin='10px 0'
-cinema.innerHTML='<label><input type="checkbox" id="tracking" checked> Camera điện ảnh</label><label><input type="checkbox" id="atmosphere" checked> Ánh sáng và thời tiết</label><small>Áp dụng cả khi xuất MP4</small>'
+cinema.innerHTML='<label><input type="checkbox" id="tracking" checked> Camera điện ảnh</label><label><input type="checkbox" id="directedCamera" checked> Góc máy V4.7</label><label><input type="checkbox" id="livingBase" checked> Nội thất V4.8</label><label><input type="checkbox" id="actorReaction" checked> Phản ứng V4.9</label><label><input type="checkbox" id="atmosphere" checked> Ánh sáng và thời tiết</label><small>Áp dụng cả khi xuất MP4</small>'
 $('play').parentElement.after(cinema)
 cinema.onchange=()=>{if(!playing&&!busy)refresh()}
 }
@@ -163,6 +163,22 @@ function finishLight(){
  }
  if(dawn>0){at(0,0);c.globalAlpha=dawn;glow(955,194,357,'#ffce7945');end()}
 }
+// Camera poses depend only on script time: seeking, preview, and export agree.
+function directedShot(){
+ if(ruin||L.linked&&t<L.arc.finish)return null
+ const hold=(a,b,c,d)=>ease((t-a)/(b-a))*ease((d-t)/(d-c))
+ if(L.rally&&t>=rallyStart&&t<26.7){
+  const w=hold(rallyStart,rallyStart+.78,24.05,26.7)
+  return {w,z:.145*w,x:Math.min(1080,kingX(t)),y:355}
+ }
+ if(L.arc?.k===8&&L.episode){
+  const {start,units}=L.episode
+  const side=units[0]?.side??L.arc.side
+  const w=hold(start-1.25,start+.35,start+1.8,Math.min(25.5,start+4.0))
+  if(w>0)return {w,z:.24*w,x:640+side*Math.min(320,L.layout.half+80),y:385}
+ }
+ return null
+}
 function frameScene(shake){
  if(!$('tracking').checked)return
  let zoom=0,dx=0,dy=0
@@ -198,6 +214,13 @@ function frameScene(shake){
   if(zoom<.02)dy*=ease(zoom/.02)
  }
  if(L.layout.air&&L.i>=2){dx*=.38;dy*=.34;zoom*=.32}
+ const directed=$('directedCamera')?.checked&&directedShot()
+ if(directed?.w>0){
+  zoom=zoom*(1-directed.w)+directed.z
+  dx=dx*(1-directed.w)+directed.z*(directed.x-640)
+  dy=dy*(1-directed.w)+directed.z*(directed.y-360)
+  shake*=1-.73*directed.w
+ }
  const z=1+zoom
  c.translate(640+shake*sin(t*60),360+shake*cos(t*75))
  c.scale(z,z);c.translate(-640-dx/z,-360-dy/z)
@@ -569,6 +592,21 @@ function still(slot,key,x,y,w,h,paint){
  }
  c.drawImage(tile.canvas,x,y,tile.canvas.width/scale,tile.canvas.height/scale)
 }
+const livingBaseOn=()=>$('livingBase')?.checked
+function workshopCrew(x,y,r,code,d=1){
+ const img=flags[code]
+ CountryballEngine.drawCountryball(c,{x,groundY:y+r,radius:r,time:t,lookDir:d,
+  flagImg:img?.ok?img.im:null,emotion:'happy',fallbackColor:'#5a93ad'})
+ at(x,y-r*.66)
+ poly([[-r*.52,0],[-r*.35,-r*.42],[r*.35,-r*.42],[r*.52,0]],gold);rim(ink,1)
+ line(-r*.64,0,r*.64,0,1.6,ink);end()
+}
+function repairCycle(){
+ if(crisis&&crisis.age>.4&&crisis.remain>-.5)return ease((crisis.age-.4)/1.5)
+ if(L.flow&&!L.sim.intercept&&[5,11].includes(L.sim.k)&&t>=L.sim.split+.3&&t<L.sim.split+3.15)
+  return ease((t-L.sim.split-.3)/2.2)
+ return null
+}
 function harbor(layer="full"){
  const {half,water,deep,air,rows}=L.layout,w=half*2,x=640-half
  if(layer!=="structure"){
@@ -666,13 +704,20 @@ function harbor(layer="full"){
  }
  if(baseGrade()>=4){
   const bottom=deep?545+103*(L.linked&&!stages[L.i-1].layout.deep?ease((t-3.1)/(L.arc.finish-3.1)):1):water?545:395
-  const z=top+34+(bottom-top-60)*(.5-.5*cos(t*1.15))
+  const live=livingBaseOn(), ride=(t*.14)%1
+  const trip=ride<.12?0:ride<.48?ease((ride-.12)/.36):ride<.60?1:1-ease((ride-.60)/.4)
+  const z=top+34+(bottom-top-60)*(live?trip:.5-.5*cos(t*1.15))
   plate(621,top,38,bottom-top,navy,3,2)
   for(let a of [625,655])line(a,top,a,bottom,3,steel)
   for(let v=top+15;v<bottom;v+=16)box(638,v,4,8,'#497694')
   plate(620,z-22,40,44,'#ba763c')
   plate(624,z-17,32,29,'#1b586a')
-  box(628,z-13,24,4,mint);line(640,z-9,640,z+12,3,ink)
+  box(628,z-13,24,4,mint)
+  if(live){
+   for(let j=0;j<3;j++)dot(628+j*12,z-17,1.5,j===Math.floor(ride*3)?gold:mint)
+   workshopCrew(640,z+3,9,L.ally)
+   line(624,z+13,656,z+13,2,'#7babc1')
+  }else line(640,z-9,640,z+12,3,ink)
  }
  skyline(top,w)
  plate(x-8,top,w+16,12,steel)
@@ -956,6 +1001,41 @@ function colorsAtPier(ids){
  }
 }
 
+const reactionsOn=()=>$('actorReaction')?.checked
+const zone={land:0,air:1,sea:2},zoneY=[352,217,510]
+function contactState(run){
+ // Read the existing event queue; never add a hit or change its time.
+ const zones=[null,null,null,null,null,null]
+ if(!run||ruin)return zones
+ for(const hit of run.hits){
+  const age=t-hit.at
+  if(age<-.22||age>.66)continue
+  const u=run.units[hit.i]
+  if(!u)continue
+  const n=zone[u.lane]*2+Number(u.side>0)
+  if(!zones[n]||Math.abs(age-.125)<Math.abs(zones[n].age-.125))
+   zones[n]={age,side:u.side,row:zone[u.lane],seed:u.i}
+ }
+ return zones
+}
+function contactFX(e,half){
+ if(!e||e.age<0||e.age>=.5)return
+ const {age,side,row,seed}=e, x=640+side*half,
+       y=row===1?(L.layout.air?zoneY[1]:307):zoneY[row], f=age/.5
+ at(x,y);c.scale(side,1);c.globalAlpha=(1-f)*.9
+ if(row===2){
+  for(let j=0;j<3;j++){oval(3+f*24,-17-f*(16+j*8),9+f*(20+j*6),8+f*18,'#5feeff19');rim(aqua,2)}
+ }else{
+  star(2,0,24*(1-ease(f)),gold,7)
+  for(let j=0;j<8;j++){
+   const ang=(j-3.5)*.42,dist=12+f*(35+R(seed+j)*39)
+   const u=dist*cos(ang),v=dist*sin(ang)+40*f*f
+   if(row===1)line(u,v,u+10*cos(ang),v+10*sin(ang),2,j%2?gold:white)
+   else box(u,v,4+4*R(j+seed),4,j%2?steel:gold)
+  }
+ }
+ end()
+}
 function battle(){
  // Carry the same actors through the collapse. The ally wave drives them out before reset.
  const sample=ruin?L.sim.split:t
@@ -985,6 +1065,21 @@ function battle(){
  }
  for(const p of stations)if(p.row===1&&!p.inner&&p.job==='scout'&&baseGrade()>=7)p.job='roof'
  for(const p of stations)if(p.row===0&&p.job==='repair'&&!p.inner&&baseGrade()>=2)p.job='gate'
+ const reactive=reactionsOn()
+ const contacts=reactive?contactState(attempt):null
+ if(contacts){
+  for(const p of stations){
+   if(p.row>2)continue
+   const e=contacts[p.row*2+Number(p.side>0)]
+   if(!e||!onSite(p.i))continue
+   const a=e.age-(p.inner?.06:0)
+   // Anticipation is a body pose only. The gate moves after actual contact.
+   const brace=.36*ease((a+.22)/.22)*(1-ease(a/.13))
+   const recoil=motion.impulse(a,.42)
+   p.brace=brace+recoil*.86
+   p.roll=(p.roll||0)-p.side*(.14*brace+.18*recoil)
+  }
+ }
  const defense=faceRush(stations)
  const guns=stations.filter(p=>onSite(p.i)&&!p.inner&&['gate','roof','sea'].includes(p.job)).map(p=>({...p,events:[]}))
  holdGate(defense,guns)
@@ -1077,7 +1172,14 @@ function battle(){
     if(mutation===6&&life>.47){oval(x,y-55,42,60,'#62ffcc27');rim(mint,3)}
     if(mutation===9&&life<.51){poly([[x-49,y-47],[x,y-128],[x+44,y-57],[x,y+9]],'#9efaff90');rim(aqua,3)}
     if(mutation===12)line(x,y-65,x,157,3,'#eabaff')
-    at(x,y,1,flinch*.135-lean*.14);c.translate(-x,-y)
+    const contactAge=reactive&&unit?.strikes?.length
+     ?t-(unit.strikes.findLast(a=>a<=t+.26)??-99):99
+    const coil=contactAge<0?ease((contactAge+.26)/.21):0
+    const bounce=motion.impulse(contactAge,.43)
+    const dodge=reactive?flinch*(L.type==='armor'?.18:fly?.29:.36):0
+    at(x+bounce*(sea?9:16),y-bounce*(fly?12:6),1,flinch*.135-lean*.14+coil*.18-bounce*.36+dodge)
+    if(reactive&&bounce>0)c.scale(1+.17*bounce,1-.14*bounce)
+    c.translate(-x,-y)
     if(mutation===0||mutation===10){c.beginPath();c.rect(-500,0,2600,399);c.clip()}
     if(mutation===11)c.globalAlpha*=.22+.78*ease(life*1.9)
     if(mutation===13)c.globalAlpha*=ease((life-.32)*5)
@@ -1122,6 +1224,7 @@ function battle(){
    }
   }else if(Number.isFinite(h))fire(side,lane,X,sea?Y:Y-70*s,h,j)
  }
+ if(contacts)for(const e of contacts)contactFX(e,half)
  if(L.flow&&L.arc?.k===14&&L.boss)leviathan(fire)
  else if(L.boss){
   const side=L.boss==='reef'?-1:1,size=L.boss==='reef'?1.92:2.07
@@ -1191,6 +1294,12 @@ function battle(){
 
 function zombie(x,y,s,i,B=false,fallen=false,fly=false){
 let p=t*(B?3:fly?9:L.type==="runner"?12:L.type==="armor"?5:7)*(B?1:.82+.36*R(i+41))+i*9,f=fallen?.18:sin(p),skin=B?'#6bcab0':['#99d389','#5fc7ac','#b4a7dc'][i%3],coat=B?(L.boss==='reef'?'#ba4042':'#693957'):[steel,'#ac493b','#655184','#397975'][i%4],sm=B?sin(PI*ease((t-11.2)/1.6))+sin(PI*ease((t-16.2)/1.6)):0
+const react=!B&&!fallen&&reactionsOn()
+const rhythm=react&&!fly?(L.type==='runner'?1.26:L.type==='armor'?.77:.91+.17*R(i+9)):1
+if(react&&!fly){
+ p=p*rhythm+i*.35
+ f=sin(p)
+}
 at(x,y,s,B?.1*sm:fallen?0:fly?.19*f:L.type==="runner"?-.23+.1*f:.065*f)
 for(const a of [-1,1]){
  const sprint=L.type==='runner'&&!B, stride=fly?7:sprint?26:L.type==='armor'?13:19
@@ -1439,7 +1548,44 @@ function interior(x,y,w,h,sub){
    const k=j+(d>0?bays:0)
    at(u,y+61,min(1,space/70))
    plate(-31,21,62,7,steel,2,2)
-   if(n>=8&&k===bays&&floor===1){
+   if(livingBaseOn()&&n>=4&&floor===0&&k===0){
+    // Power module: twin pistons slow down during a real outage.
+    plate(-33,-27,66,47,'#263949',5,2)
+    const f=dark?0:4*sin(t*10),repair=repairCycle()
+    for(let a of [-17,8]){
+     plate(a,-15,12,29,steel,3,2)
+     box(a+3,-21+f*(a<0?1:-1),6,23,tone,1)
+    }
+    box(-29,12,57,5,ink);box(-28,13,dark?10:53,3,tone,1)
+    if(repair!==null&&d<0){
+     workshopCrew(22,7,10,L.crew[L.groups.repair[0]??0],-1)
+     for(let i=0;i<4;i++){
+      const u=(t*3+i*.24)%1
+      line(11-13*u,-5-13*u,10-20*u,-6-19*u,1.5,i%2?gold:white)
+     }
+     box(-29,-23,57,5,ink);box(-28,-22,55*repair,3,mint,1)
+    }else txt(dark?'OFFLINE':'POWER',0,-18,8,tone)
+   }else if(livingBaseOn()&&n>=4&&floor===0&&k===bays*2-1){
+    // Logistics prop follows the current wave without changing ammo or damage.
+    plate(-32,-27,64,47,'#342d31',5,2)
+    line(-30,11,29,11,3,steel)
+    const u=dark?0:(clock*.83)%1
+    for(let j=0;j<3;j++){
+     const q=(u+j/3)%1,px=-27+54*q
+     plate(px-6,-7,12,14,'#b97c45',2,1)
+     line(px-4,-5,px+4,4,1.2,gold)
+    }
+    txt('SUPPLY',0,-15,9,tone)
+   }else if(livingBaseOn()&&n>=6&&floor===1&&k===bays){
+    plate(-32,-28,64,48,'#102a3a',5,2)
+    box(-27,-24,54,30,'#0b3544',3)
+    for(let j=0;j<5;j++)line(-24,-20+j*5,24,-20+j*5,1,'#44868658')
+    for(let i=1;i<15;i++){
+     const px=i*3.1-24,v=-10+(sin(clock*5+i*.68)+.5*sin(i*1.4))*5
+     line(px,v,px+2,v,1.5,tone)
+    }
+    for(let j=0;j<4;j++)dot(-20+j*13,13,2,dark?hot:j===Math.floor(t*3)%4?white:mint)
+   }else if(n>=8&&k===bays&&floor===1){
     plate(-30,-24,60,46,navy);for(let i=0;i<4;i++){box(-24,-18+i*10,47,6,steel,2);dot(17,-15+i*10,2,(Math.floor(t*6)+i)%3?mint:gold)}
    }else if(n>=8&&k===bays-1&&floor===2){
     dot(0,-1,23,'#32a6c9');rim(ink,4);oval(sin(t*2)*7,0,11,5,gold);poly([[-10,0],[-17,-6],[-17,6]],gold);dot(7,-12,3,white)
@@ -1499,7 +1645,15 @@ function skyline(top,w){
   if(d<0){
    at(0,-42,1,-.5+.35*sin(t*2))
    poly([[-26,-10],[26,-10],[15,3],[0,9],[-15,3]],'#bedbee');rim()
-   rod(0,0,0,-25,3,navy);dot(0,-25,5,hot);end()
+   rod(0,0,0,-25,3,navy);dot(0,-25,5,hot)
+   if(livingBaseOn()&&(!crisis||crisis.damage<.8)){
+    for(let j=0;j<3;j++){
+     const v=(t*1.45+j/3)%1,r=13+39*v
+     c.strokeStyle='rgba(113,255,228,'+(.53*(1-v)).toFixed(2)+')'
+     c.lineWidth=2;c.beginPath();c.arc(0,-25,r,-2.45,-.69);c.stroke()
+    }
+   }
+   end()
   }else{
    at(0,-39,1,t*2)
    for(let i=0;i<3;i++){c.rotate(tau/3);poly([[0,-2],[-5,-17],[0,-34],[5,-9]],white);rim(ink,2)}
@@ -2027,17 +2181,18 @@ function defender(p,q,events){
  const rest=!p.auto&&!k&&age>.24&&age<.77&&!events.some(e=>e.h>next.h&&e.h<next.h+flight+.81)
  const {recoil:kick,bob,lean,reload}=motion.pose(t,p.i??0,age,rest,heavy)
  const turn=p.turn||0,duck=p.duck||0
- const drop=duck*scale*13
+ const brace=p.brace||0
+ const drop=(duck*13+brace*26)*scale
  if(!p.auto){
-  at(p.x-side*(heavy?6:3)*kick*scale,y+bob+drop,1,(p.roll||0)+side*lean)
-  const squash=(p.squash||0)+.16*duck
+  at(p.x-side*((heavy?6:3)*kick+19*brace)*scale,y+bob+drop,1,(p.roll||0)+side*lean)
+  const squash=(p.squash||0)+.16*duck+.18*brace
   c.scale(1+squash*.45-.1*turn,1-squash)
   ball(p.i,0,0,p.r,side,side*(1-turn))
   end()
  }
  else{plate(p.x-16,y-12,32,30,steel);dot(p.x,y,10,navy);dot(p.x,y,6,q)}
  at(640,0);c.scale(side,1);c.translate(-640,0)
- at(x+(9-6*kick)*scale,y+13*scale+bob+drop,scale,tilt-kick*.06-.39*reload)
+ at(x+(9-6*kick-19*brace)*scale,y+13*scale+bob+drop,scale,tilt-kick*.06-.39*reload-.19*brace)
  if(turn)c.scale(1-.88*turn,1)
  if(k){
   rig(k,kick)
@@ -3056,7 +3211,7 @@ $('longCut').onclick=()=>{
 }
 perf=document.createElement('div')
 perf.className='flex';perf.style.margin='8px 0'
-perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V4.6</small>'
+perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V4.9</small>'
 $('play').parentElement.after(perf)
 $('renderSize').onchange=()=>{film.width=+$('renderSize').value;film.height=film.width*9/16;refresh()}
 $('celebrate').onclick=()=>{jump(total-stages.at(-1).sec*5.6/30);$('play').click()}
@@ -3089,10 +3244,17 @@ function teaserFrame(s){
  else if(s>=2.6)tick=21+(s-2.6)*1.4
  if(finale&&s<6.5)tick=kingBeat(last)-2.48+s*.72
  const hero=finale?1070:stage.boss==='reef'?2:stage.boss?1278:640
- const zoom=s<2.6?1+.43*(1-ease(s/2.2)):collapse?1+.14*ease((s-2.6)/2):s>=8.45?1+.36*sin(PI*(s-8.45)/1.55):1
- const focus=s<2.6?hero:640
+ let zoom=s<2.6?1+.43*(1-ease(s/2.2)):collapse?1+.14*ease((s-2.6)/2):s>=8.45?1+.36*sin(PI*(s-8.45)/1.55):1
+ let focus=s<2.6?hero:640, focusY=350
+ if($('tracking').checked&&$('directedCamera')?.checked&&finale&&s<6.5){
+  // Wide reveal → approach the second heart → restore the full harbor.
+  const approach=ease(s/1.4),retreat=ease((s-3.65)/2.25)
+  zoom=1+(.10+.40*approach)*(1-retreat)
+  focus=640+(Math.min(1155,kingX(tick))-640)*(.58+.42*approach)*(1-retreat)
+  focusY=350+62*approach*(1-retreat)
+ }
  inHook=true
- try{draw(stage.start+stage.sec*tick/30,{zoom,focus})}finally{inHook=false}
+ try{draw(stage.start+stage.sec*tick/30,{zoom,focus,focusY})}finally{inHook=false}
  at(0,0)
  const n=roster.length
  if(rewind){
@@ -3249,7 +3411,8 @@ function draw(time,preview){
  env=$('atmosphere').checked?atmosphere(time):null
  at(0,0)
  if(preview){
-  c.translate(preview.focus,350);c.scale(preview.zoom,preview.zoom);c.translate(-preview.focus,-350)
+  const y=preview.focusY??350
+  c.translate(preview.focus,y);c.scale(preview.zoom,preview.zoom);c.translate(-preview.focus,-y)
  }else frameScene(shake)
  sky()
  weather()
@@ -3724,12 +3887,12 @@ $('sample').onclick=()=>{if(confirm('Thay kịch bản hiện tại bằng bản
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;try{install(JSON.parse(await f.text()))}catch(e){error(e)}finally{$('file').value=''}}
 const shortcut=document.createElement('button')
-shortcut.textContent='V4.6 · Xuất video ↓'
+shortcut.textContent='V4.9 · Xuất video ↓'
 shortcut.onclick=()=>{stop();$('scope').closest('.card').scrollIntoView({block:'center'});$('scope').focus({preventScroll:true})}
 perf.append(shortcut)
 const desk=document.createElement('div')
 desk.style.cssText='margin:0 0 14px;padding:14px;background:#10151d;border:1px solid #34444f;border-radius:10px'
-desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V4.6 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
+desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V4.9 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
 <div id="span30" hidden><div class="flex" style="margin-top:10px"><label>Từ cấp<select id="from30"></select></label><label>Đến cấp<select id="to30"></select></label></div></div>
 <p id="length30" style="color:#91e1ce;font-weight:650;margin:12px 0 5px"></p>
 <small id="report30" style="line-height:1.7;overflow-wrap:anywhere"></small> <button id="retry30" hidden>Thử tải lại cờ</button>
@@ -3838,7 +4001,7 @@ $('export').onclick=async()=>{
   const enabled=$('parallel45').checked&&count>=2&&window.Worker&&window.OffscreenCanvas&&window.createImageBitmap
   const parallel=enabled?{
    count,images:Object.entries(flags).filter(([,f])=>f.ok).map(([id,f])=>[id,f.im]),
-   init:{project,prefix,first,pace,settings:{tracking:{checked:$('tracking').checked},atmosphere:{checked:$('atmosphere').checked}}}
+   init:{project,prefix,first,pace,settings:{tracking:{checked:$('tracking').checked},directedCamera:{checked:$('directedCamera').checked},livingBase:{checked:$('livingBase').checked},actorReaction:{checked:$('actorReaction').checked},atmosphere:{checked:$('atmosphere').checked}}}
   }:null
   surfaces.clear()
   let began=0
@@ -3872,6 +4035,50 @@ arsenalTools.style.margin='10px 0'
 $('play').parentElement.after(arsenalTools)
 function arsenalButtons(){
  arsenalTools.replaceChildren()
+ if(opening71){
+  const broken=stages.find(l=>l.arc?.k===8&&l.episode)
+  const finale=stages.find(l=>l.rally)
+  for(const [id,label,k] of [
+   ['reactionGate','Va chạm ở cổng',0],
+   ['reactionWater','Va chạm dưới biển',3]
+  ]){
+   const l=stages.find(l=>l.arc?.k===k&&l.flow&&l.sim.tries[0]?.hits?.length)
+   if(!l)continue
+   const b=document.createElement('button')
+   const clockAt=l.sim.tries[0].hits[0].at
+   b.id=id;b.textContent='▶ V4.9 · '+label
+   b.onclick=()=>{jump(l.start+(clockAt-.7)*l.sec/30);$('play').click()}
+   arsenalTools.append(b)
+  }
+  const power=stages.find(l=>l.arc?.k===5&&l.flow)
+  const rooms=stages.find(l=>l.arc?.k===12&&l.flow)
+  const shots=[
+   ['baseSystems','Radar và thang máy',rooms?rooms.start+rooms.sec*.35:null],
+   ['basePower','Mất điện và sửa máy',power?power.start+power.sec*(power.sim.split-.55)/30:null]
+  ]
+  for(const [id,label,time] of shots){
+   if(time===null)continue
+   const b=document.createElement('button')
+   b.id=id;b.textContent='▶ V4.8 · '+label
+   b.onclick=()=>{jump(time);$('play').click()}
+   arsenalTools.append(b)
+  }
+  const cues=[
+   ['cameraHook','Hook',-10],
+   ['cameraMiddle','Sàn bật',broken?broken.start+broken.sec*(broken.episode.start-1.25)/30:null],
+   ['cameraFinale','Vua Biển',finale?finale.start+finale.sec*rallyStart/30:null]
+  ]
+  for(const [id,label,time] of cues){
+   if(time===null)continue
+   const b=document.createElement('button')
+   b.id=id;b.textContent='▶ V4.7 · '+label
+   b.onclick=()=>{
+    if(time<0)$('seek').min=-10
+    jump(time);$('play').click()
+   }
+   arsenalTools.append(b)
+  }
+ }
  const run=stages.find(l=>l.chapter===1)
  const mixed=stages.find(l=>l.chapter===9)
  for(const [l,label,when] of [[run,'Đổi hướng',7.55],[mixed,'Phản lực & va chạm',14]]){
