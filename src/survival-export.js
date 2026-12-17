@@ -176,9 +176,7 @@ async function parallelFrames(opts,FPS,N,width,height,chk){
   for(const w of workers){
    if(!w.free||next>=N||next>=cursor+limit)continue
    const from=next
-   next=Math.min(N,next+size)
-   // Split at cache boundaries to keep the same background animation.
-   while(next<N&&next<from+size+6&&!opts.boundary(next))next++
+   next=Math.min(N,next+size,cursor+limit)
    w.free=false;w.last=next-1
    w.postMessage({from,to:next})
   }
@@ -201,7 +199,7 @@ async function parallelFrames(opts,FPS,N,width,height,chk){
  try{
   for(const [id,image] of opts.images)images[id]=await createImageBitmap(image)
   for(let j=0;j<opts.count;j++){
-   const w=new Worker('survival.js?v=4.5')
+   const w=new Worker('survival.js?v=4.6')
    workers.push(w)
    w.onerror=e=>{e.preventDefault();fail(e.message)}
    w.onmessageerror=()=>fail('message')
