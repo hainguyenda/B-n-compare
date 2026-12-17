@@ -578,7 +578,7 @@ function forkDraw(t,choice){
  const h=st.t<DECISION?'CHUYẾN TÀU CUỐI':!active?'CHỌN LỐI THOÁT':active==='rescue'?'GIỮ TÀU · CỨU JP':'RỜI GA NGAY';
  const sub=!active?'CÒN MỘT BẠN KẸT SAU CỬA':active==='rescue'?(st.moving?'CỨU ĐƯỢC CẢ ĐỘI':'VN RỜI TÀU ĐỂ QUAY LẠI'):(st.moving?'JP CHỜ CỨU VIỆN TẠI GA':'ĐÓNG CỬA TRƯỚC KHI ĐÀN TỚI');
  edged(24,20,554,76,'#14233e',13,4);rect(26,27,7,62,active==='rescue'?aqua:gold,3);
- label(h,49,52,27,white);label(sub,49,76,15,active==='rescue'?aqua:gold);
+ label(h,49,52,27,paper);label(sub,49,76,15,active==='rescue'?aqua:gold);
  edged(956,20,297,76,'#13233b',13,4);label('ĐÃ LÊN TÀU · '+st.onboard+'/6',975,54,22,st.onboard===6?aqua:yellow);
  label(st.moving?'TÀU ĐÃ RỜI GA':'TÀU VẪN ĐANG CHỜ',976,78,14,'#b6cadc');
  const story=active==='rescue'?[
