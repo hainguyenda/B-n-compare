@@ -2,19 +2,20 @@
 'use strict';
 const $=id=>document.getElementById(id),cv=$('episodeFilm'),c=cv.getContext('2d',{alpha:false});
 const FPS=30,SR=48000,LIMIT=900,PART=90,KEY='country-survival:studio:episode:v1';
-const worlds={city:'survival-city.html',desert:'survival-desert.html',snow:'survival-snow.html'};
+const worlds={city:'survival-city.html',desert:'survival-desert.html',snow:'survival-snow.html',rescue:'survival-city.html',depart:'survival-city.html'};
 const scenes=[
  ['city-road','city','Ngã tư mất điện',0,10],['city-platform','city','Sửa sàn ga',10,11.8],['city-lift','city','Dựng thang tời',21.8,7.1],['city-boss','city','Boss và chuyến tàu cuối',28.9,15.1],
  ['desert-storm','desert','Qua bão cát',0,10],['desert-bridge','desert','Nối cầu qua khe',10,13],['desert-oasis','desert','Giao nước ở Oasis',23,11],
+ ['city-rescue','rescue','Chuyến tàu cuối: giữ tàu cứu JP',6.5,17.5],['city-depart','depart','Chuyến tàu cuối: rời ga ngay',6.5,17.5],
  ['snow-pass','snow','Tuyết vùi lối về',0,11],['snow-rescue','snow','Kéo đội cứu hộ lên',11,14],['snow-cabin','snow','Về trạm sưởi',25,11]
 ];
 const byId=Object.fromEntries(scenes.map(s=>[s[0],s]));
-const names={city:'Thành phố',desert:'Sa mạc',snow:'Núi tuyết'};
+const names={city:'Thành phố',desert:'Sa mạc',snow:'Núi tuyết',rescue:'Thành phố · Kết A',depart:'Thành phố · Kết B'};
 const sample={city:'Thành phố mất điện',desert:'Chuyến nước cuối',snow:'Đường về trạm tuyết'};
 const elements={title:$('epTitle'),select:$('epPreset'),seek:$('epSeek'),status:$('epStatus')};
 let project,segments=[],total=0,pos=0,current=-1,playing=false,clockStart=0,handle=0,op=0,busy=false,cancel=false,ac,source,muting=false;
 const mounted=new Map(), exported=new Map();
-const safeWorld=k=>Object.hasOwn(worlds,k)?k:'city';
+const safeWorld=k=>Object.hasOwn(sample,k)?k:'city';
 const defaultWorld=safeWorld(new URLSearchParams(location.search).get('world'));
 const compare=new URLSearchParams(location.search).get('compare')||'';
 const textTime=t=>{const n=Math.floor(t+1e-6);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
@@ -61,7 +62,7 @@ function frameFor(world){
    else{f.remove();mounted.delete(world);reject(Error('Chưa tải được map '+names[world]+'.'))}
   };
   f.onerror=()=>{clearTimeout(timeout);f.remove();mounted.delete(world);reject(Error('Không mở được map '+names[world]+'.'))};
-  f.src=worlds[world]+'?stage=1';$('mounts').append(f);
+  f.src=worlds[world]+'?stage='+(['rescue','depart'].includes(world)?world:'1');$('mounts').append(f);
  });
  const state={task,stage:null};mounted.set(world,state);task.then(stage=>state.stage=stage,()=>{});
  return state;
@@ -176,28 +177,43 @@ function partAudio(banks,part){
   }
  }};
 }
-async function runExport(p){
+async function runExport(p,whole=false){
  if(busy)return;
- pause();busy=true;cancel=false;message('Đang chuẩn bị phần '+(p.i+1)+'…');
+ pause();busy=true;cancel=false;message(whole?'Chọn nơi lưu MP4…':'Đang chuẩn bị phần '+(p.i+1)+'…');
  const controls=[...document.querySelectorAll('main button,main input,main select')].filter(n=>n.id!=='epCancel');
  const old=controls.map(n=>n.disabled);controls.forEach(n=>n.disabled=true);
  const progress=$('epProgress');progress.hidden=false;progress.value=0;$('epCancel').hidden=false;
  const chk=()=>{if(cancel)throw Error('Đã hủy xuất.')};
+ const base=project.title.replace(/[^\p{L}\p{N}\-_. ]/gu,'').trim()||'Country-Survival';
+ const file=whole?base+'.mp4':base+'-P'+String(p.i+1).padStart(2,'0')+'-of-'+String(p.count).padStart(2,'0')+'.mp4';
+ let sink,complete=false;
  try{
+  if(whole&&typeof window.showSaveFilePicker==='function'){
+   const handle=await window.showSaveFilePicker({suggestedName:file,types:[{description:'Video MP4',accept:{'video/mp4':['.mp4']}}]});
+   chk();sink=await handle.createWritable();
+  }else if(whole&&p.end-p.start>PART*FPS){
+   $('epSplit').open=true;
+   throw Error('Trình duyệt không hỗ trợ lưu trực tiếp tập dài. Dùng Chrome/Edge trên máy tính hoặc chọn Xuất từng phần.');
+  }
   const required=segments.filter(s=>s.end>p.start&&s.start<p.end);
   const stages=[...new Set(required.map(s=>s.world))];await Promise.all(stages.map(w=>frameFor(w).task));chk();
   const banks={};
   if($('epSound').checked)for(const w of stages){const buf=mounted.get(w).stage.audio();banks[w]={buf,data:[buf.getChannelData(0),buf.getChannelData(Math.min(1,buf.numberOfChannels-1))]}}
   cv.width=Number($('epSize').value);cv.height=cv.width*9/16;
-  const {blob,warn}=await window.renderSurvival({cv,draw:t=>paint(p.start/FPS+t),track:$('epSound').checked?partAudio(banks,p):null,FPS,N:p.end-p.start,vol:70,chk,prog:(f,m)=>{progress.value=f;message(m+' · '+Math.round(f*100)+'%')}});
-  const file=(project.title.replace(/[^\p{L}\p{N}\-_. ]/gu,'').trim()||'Country-Survival')+'-P'+String(p.i+1).padStart(2,'0')+'-of-'+String(p.count).padStart(2,'0')+'.mp4';
-  download(blob,file);exported.set(p.i,file);message('Đã xuất '+file+' · '+(blob.size/1048576).toFixed(1)+' MB'+warn);
- }catch(e){message(e?.message||'Không xuất được MP4.')}
- finally{
+  const {blob,size,warn}=await window.renderSurvival({cv,draw:t=>paint(p.start/FPS+t),track:$('epSound').checked?partAudio(banks,p):null,FPS,N:p.end-p.start,vol:70,chk,sink,prog:(f,m)=>{progress.value=f;message(m+' · '+Math.round(f*100)+'%')}});
+  chk();if(sink){await sink.close();complete=true}else download(blob,file);
+  if(!whole)exported.set(p.i,file);
+  message('Đã xuất '+file+' · '+((size??blob.size)/1048576).toFixed(1)+' MB'+warn);
+ }catch(e){
+  message(e?.name==='AbortError'?'Đã hủy xuất.':e?.message||'Không xuất được MP4.');
+ }finally{
+  if(sink&&!complete)try{await sink.abort()}catch{}
+
   cv.width=1280;cv.height=720;busy=false;controls.forEach((n,i)=>n.disabled=old[i]);$('epCancel').hidden=true;progress.hidden=true;renderParts();paint(pos);
  }
 }
 $('epCancel').onclick=()=>{cancel=true};
+$('epFull').onclick=()=>runExport({i:0,start:0,end:Math.round(total*FPS),count:1},true);
 $('epPlay').onclick=()=>playing?pause():play();
 $('epSound').onchange=startSound;
 elements.seek.oninput=e=>jump(e.target.value,false);
@@ -212,6 +228,7 @@ $('epFile').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  try{if(f.size>300000)throw Error('Tệp JSON quá lớn.');const n=validate(JSON.parse(await f.text()));if(busy)return;change(n,0)}catch(err){message(err.message||'Không mở được tệp JSON.')}finally{e.target.value=''}
 };
+window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
 $('epReset').onclick=()=>{if(confirm('Thay danh sách cảnh hiện tại bằng tập mẫu? Tải JSON trước nếu muốn giữ bản cũ.'))change(preset(defaultWorld),0)};
 try{project=validate(JSON.parse(localStorage.getItem(KEY)))}catch{project=preset(defaultWorld)}
 if(compare==='62'){

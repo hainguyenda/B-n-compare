@@ -526,4 +526,98 @@ $('cityExport').onclick=async()=>{
 };
 selectVersion(Number(new URLSearchParams(location.search).get('v'))||54);
 if(new URLSearchParams(location.search).get('stage')==='1')window.SurvivalStage=Object.freeze({canvas:canvas,draw:(t)=>draw(t,54),audio:()=>soundData(54)});
+const FORK=24, DECISION=6.5, forkAudioCache=new Map();
+function forkState(t,choice){
+ t=max(0,min(FORK,Number(t)||0));
+ const selected=choice==='rescue'||choice==='depart'?choice:null;
+ const active=selected&&t>=DECISION?selected:null;
+ const departure=active==='rescue'?18.4:11.7;
+ return {t,active,departure,onboard:active==='rescue'&&t>=17.55?6:active==='rescue'&&t>=7.3&&t<17.15?4:t>=5?5:3+floor(t*.42),
+  gate:active==='rescue'?between(t,11.4,13.8):0,
+  moving:!!active&&t>=departure,ended:!!active&&t>=21.3};
+}
+function forkFence(st){
+ const x=1068,y=552,g=st.gate;
+ rect(x-40,y-30,204,33,'#394c63',4);
+ for(let i=0;i<5;i++)edgeLine(x-21+i*39,y-11,x-5+i*39,y+13,5,'#788fa0');
+ c.save();c.translate(x,y);c.translate(0,-g*118);
+ for(const d of [-1,1])edgeLine(d*63,-168,d*63,0,10,'#6492a5');
+ for(let i=0;i<6;i++)edgeLine(-63,-9-i*29,63,-9-i*29,5,i%2?'#708b9e':'#65748f');
+ c.restore();
+ for(const d of [-1,1])edgeLine(x+d*68,y,x+d*68,y-179,10,'#8197a5');
+ edgeLine(x-71,y-180,x+71,y-180,12,'#67899b');
+ tile(x-58,y-217,116,25,'LỐI KỸ THUẬT',st.gate>.97?aqua:gold);
+ const q=st.gate>.97?aqua:pink;edged(x+75,y-84,22,32,'#3e5874',5,2);circ(x+86,y-70,5,q);glow(x+86,y-70,49,q+'64');
+ if(st.active==='rescue'&&st.t>11.4&&st.t<13.8)sparks(x+82,y-69,st.t,aqua,12);
+}
+function forkDraw(t,choice){
+ const st=forkState(t,choice),active=st.active;
+ if(st.t<2.05){draw(34.6+st.t*.75,54);return st}
+ c.drawImage(skyline(2,st.t<5.4),0,0);rails(500,st.t,st.moving);
+ for(const x of [80,477,1190]){
+  edgeLine(x,534,x,218,10,'#5d7b94');edgeLine(x,218,x+95,179,8,'#5c7f94');edged(x+76,183,52,14,st.moving?gold:aqua,3,3);
+  glow(x+102,193,83,st.moving?'#ffcb994d':'#75f8cf35');
+ }
+ const motion=st.moving?between(st.t,st.departure,st.departure+4.9):0;
+ train(307+motion*1190,401,41+motion,true,!st.moving,st.onboard);
+ floorDeck(552);forkFence(st);
+ const jp=active==='rescue'?between(st.t,13.7,17.55):0;
+ const vn=active==='rescue'?between(st.t,7,11.8)*(1-between(st.t,13.92,17.6)):0;
+ if(jp<.999)ball(1,1138-jp*625,548-20*sin(jp*Math.PI),.93,st.t,-1,jp?'run':'idle');
+ if(active==='rescue'&&st.t<17.55)ball(0,664+vn*324,547-12*sin(vn*Math.PI),.93,st.t,vn>.2?-1:1,st.t>11.55&&st.t<13.8?'repair':'run');
+ if(!active&&st.t<5)ball(0,lerp(647,445,between(st.t,2.1,4.8)),549,.9,st.t,-1,'run');
+ if(active?'depart'===active&&st.t>=13.1:st.t>5.5){
+  glow(1136,470,70,'#ffcb8275');tile(1076,458,148,26,active?'JP  ·  CHỜ CỨU VIỆN':'JP  ·  CỬA KẸT',gold);
+ }
+ const hordeGate=active==='rescue'?16.9:13.3;
+ for(let j=0;j<6;j++){
+  const z=between(st.t,3.5+j*.2,hordeGate+j*.81),x=lerp(1265+j*35,864+j*22,z);
+  if(x<1284)zombie(x,582+j%3*16,.66+j%3*.08,st.t,j+52);
+ }
+ rain(st.t,st.t<6.45);
+ const h=st.t<DECISION?'CHUYẾN TÀU CUỐI':!active?'CHỌN LỐI THOÁT':active==='rescue'?'GIỮ TÀU · CỨU JP':'RỜI GA NGAY';
+ const sub=!active?'CÒN MỘT BẠN KẸT SAU CỬA':active==='rescue'?(st.moving?'CỨU ĐƯỢC CẢ ĐỘI':'VN RỜI TÀU ĐỂ QUAY LẠI'):(st.moving?'JP CHỜ CỨU VIỆN TẠI GA':'ĐÓNG CỬA TRƯỚC KHI ĐÀN TỚI');
+ edged(24,20,554,76,'#14233e',13,4);rect(26,27,7,62,active==='rescue'?aqua:gold,3);
+ label(h,49,52,27,white);label(sub,49,76,15,active==='rescue'?aqua:gold);
+ edged(956,20,297,76,'#13233b',13,4);label('ĐÃ LÊN TÀU · '+st.onboard+'/6',975,54,22,st.onboard===6?aqua:yellow);
+ label(st.moving?'TÀU ĐÃ RỜI GA':'TÀU VẪN ĐANG CHỜ',976,78,14,'#b6cadc');
+ const story=active==='rescue'?[
+  [7,10.1,'VN:  Giữ cửa tàu! Em quay lại đón JP.'],[11.4,13.8,'VN mở cửa kỹ thuật trong lúc đàn áp sát.'],[15,18.35,'JP:  Thấy tàu rồi!'],[19.05,24.2,'KẾT A  ·  CẢ SÁU RỜI GA CÙNG NHAU.']
+ ]:active==='depart'?[
+  [7,10.6,'VN:  JP, khóa cửa chờ đội cứu viện!'],[11.7,16.9,'Tàu rời ga. JP giữ tín hiệu đỏ cho đội sau.'],[18.2,24.2,'KẾT B  ·  NĂM NGƯỜI THOÁT. JP CHỜ CỨU VIỆN.']
+ ]:[[2.05,5,'BR:  Tàu tới rồi! Lên mau!'],[5,7.3,'VN:  Khoan! JP còn ở sau cửa kỹ thuật.']];
+ const beat=story.find(([a,b])=>st.t>=a&&st.t<b);
+ if(beat){edged(268,638,744,56,'#12233c',12,4);label(beat[2],640,675,22,active==='rescue'?aqua:paper,'center')}
+ return st;
+}
+function forkAudio(choice){
+ const key=choice==='rescue'?'rescue':choice==='depart'?'depart':'intro';
+ if(forkAudioCache.has(key))return forkAudioCache.get(key);
+ const original=soundData(54),sr=original.sampleRate,buf=new AudioBuffer({length:FORK*sr,sampleRate:sr,numberOfChannels:2});
+ const L=buf.getChannelData(0),R=buf.getChannelData(1);
+ for(let n=0;n<2;n++){
+  const a=n?R:L,src=original.getChannelData(n);
+  for(let i=0;i<a.length;i++){const t=i/sr,source=floor((t<DECISION?29+t:16+(t-DECISION))*sr);a[i]=(src[source]??0)*.68}
+ }
+ function note(t,d,f,up,gain){
+  const start=floor(t*sr),end=min(L.length,start+floor(d*sr));
+  for(let i=start;i<end;i++){
+   const u=(i-start)/sr,s=sin(TAU*(f*u+up*u*u*.5))*Math.exp(-4*u/d)*min(1,u*122)*gain;
+   L[i]+=s;R[i]+=s;
+  }
+ }
+ [5.65,5.95,6.25].forEach(t=>note(t,.18,436,-26,.115));
+ if(choice==='rescue'){
+  for(let j=0;j<5;j++)note(11.45+j*.41,.35,125+j*30,138,.15);
+  for(let j=0;j<4;j++)note(18.7+j*.23,1,[220,277.2,329.6,440][j],0,.156);
+ }else if(choice==='depart'){
+  for(let j=0;j<4;j++)note(11.6+j*.4,.44,158-j*15,-64,.15);
+  for(let j=0;j<4;j++)note(18.69+j*.42,.34,521,-16,.13);
+ }
+ forkAudioCache.set(key,buf);return buf;
+}
+
+const branchMode=new URLSearchParams(location.search).get('stage');
+if(branchMode==='story')window.SurvivalStoryStage=Object.freeze({canvas,draw:forkDraw,state:forkState,audio:forkAudio,duration:FORK,decision:DECISION});
+if(branchMode==='rescue'||branchMode==='depart')window.SurvivalStage=Object.freeze({canvas,draw:t=>forkDraw(t,branchMode),audio:()=>forkAudio(branchMode)});
 })();

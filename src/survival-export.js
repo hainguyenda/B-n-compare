@@ -1,6 +1,7 @@
-window.renderSurvival=async function({parallel,cv,draw,track,FPS,N,prog,chk,vol:volume}){
+window.renderSurvival=async function({parallel,cv,draw,track,FPS,N,prog,chk,vol:volume,sink}){
 const W=cv.width,H=cv.height;
 let ph0,venc,aenc,pool;
+let streamChain=Promise.resolve(),streamError=null;
 // ===================== MP4 writer (same as main page) =====================
 const cat = parts => { let n = 0; parts.forEach(p => n += p.length); const o = new Uint8Array(n); let k = 0; parts.forEach(p => { o.set(p, k); k += p.length; }); return o; };
 const be = (bytes, ...v) => { const o = new Uint8Array(v.length * bytes), d = new DataView(o.buffer); v.forEach((x, i) => bytes === 4 ? d.setUint32(i * 4, x >>> 0) : d.setUint16(i * 2, x)); return o; };
@@ -25,11 +26,16 @@ function trak(id, kind, w, h, timescale, durTicks, durMs, entry, deltas, sizes, 
 }
 // Audio is ready before video. Keep the original interleaving order, but
 // seal small runs as immutable Blob parts so JS needn't hold an entire film.
+const fileType=()=>box("ftyp",str("isom"),u32(512),str("isom"),str("iso2"),str("avc1"),str("mp41"));
+function streamWrite(data){
+ streamChain=streamChain.then(async()=>{if(!streamError){try{await sink.write(data)}catch(e){streamError=e}}});
+}
+async function drain(){if(!sink)return;await streamChain;if(streamError)throw streamError}
 function mediaWriter(A,FPS){
  const parts=[],vo=[],ao=[],video=[]
  let pending=[],bytes=0,offset=0,aTicks=0,index=0
  function seal(){
-  if(bytes)parts.push(new Blob(pending))
+  if(bytes){const b=new Blob(pending);if(sink)streamWrite(b);else parts.push(b)}
   pending=[];bytes=0
  }
  function add(data,offsets){
@@ -55,10 +61,11 @@ function mediaWriter(A,FPS){
   }
  }
 }
-function muxMp4(V,A,media) {
+async function muxMp4(V,A,media) {
   const FT = 1000, n = V.chunks.length, vDur = n * FT, vMs = Math.round(n / V.fps * 1000);
   const {parts,aTicks,total}=media
-  const ftyp = box("ftyp", str("isom"), u32(512), str("isom"), str("iso2"), str("avc1"), str("mp41"));
+  const ftyp = fileType();
+  if(total+ftyp.length+8>=0xffffffff)throw new Error("File vượt giới hạn MP4. Hãy giảm độ phân giải hoặc chia phần.");
   const aMs = A ? Math.round(aTicks / A.timescale * 1000) : 0;
   const mk = base => {
     const vo=media.vo.map(i=>i+base),ao=media.ao.map(i=>i+base)
@@ -72,6 +79,13 @@ function muxMp4(V,A,media) {
     }
     return box("moov", fbox("mvhd", 0, 0, u32(0, 0, 1000, Math.max(vMs, aMs), 0x10000), u16(0x100, 0), zeros(8), MATRIX, zeros(24), u32(A ? 3 : 2)), ...traks);
   };
+  if(sink){
+    await drain();chk();
+    const end=ftyp.length+8+total;
+    await sink.write({type:"write",position:ftyp.length,data:u32(total+8)});
+    const moov=mk(ftyp.length+8);await sink.write({type:"write",position:end,data:moov});
+    return {size:end+moov.byteLength};
+  }
   const moovSize = mk(0).length;
   const moov = mk(ftyp.length + moovSize + 8);
   return new Blob([ftyp, moov, u32(total + 8), str("mdat"), ...parts], { type: "video/mp4" });
@@ -118,6 +132,9 @@ try {
     if(vp)break
     }
     if (!vp) throw new Error("Trình duyệt không mã hoá được video H.264. Hãy dùng Chrome hoặc Edge bản mới.");
+    if(sink){
+      const ftyp=fileType();await sink.write(ftyp);await sink.write(cat([u32(0),str("mdat")]));
+    }
     const media=mediaWriter(A,FPS),vch=media.video; let vdesc = null, verr = null;
     venc = new VideoEncoder({ output: (ch, meta) => {
       const d = new Uint8Array(ch.byteLength); ch.copyTo(d); media.append(d,ch.type==="key");
@@ -145,16 +162,16 @@ try {
         })
         chk(); if (verr) throw verr
       }
-      if (!i||performance.now()-ph0>100) { ph0=performance.now();prog(.05 + .92 * i / N, pool?.active?"Dựng song song · "+parallel.count+" luồng":"Dựng tuần tự", i / N); await yieldNow(); }
+      if (!i||performance.now()-ph0>100) { ph0=performance.now();await drain();prog(.05 + .92 * i / N, pool?.active?"Dựng song song · "+parallel.count+" luồng":"Dựng tuần tự", i / N); await yieldNow(); }
     }
     pool?.close();
     await venc.flush(); venc.close(); venc = null; if (verr) throw verr;
     if(vch.length!==N)throw new Error("Bộ mã hóa bỏ khung hình. Hãy thử 30 FPS.");
     if (!vdesc) throw new Error("Không lấy được thông tin mã hoá video.");
     prog(.98, "Đang đóng gói file"); await yieldNow();
-    const blob = muxMp4({ w: W, h: H, fps: FPS, desc: vdesc, chunks: vch }, A, media.finish());
-chk();return {blob,warn}
-} finally {pool?.close();for(const e of [aenc,venc])if(e&&e.state!=='closed')e.close()}
+    const out = await muxMp4({ w: W, h: H, fps: FPS, desc: vdesc, chunks: vch }, A, media.finish());
+chk();return sink?{size:out.size,warn}:{blob:out,warn}
+} finally {pool?.close();for(const e of [aenc,venc])if(e&&e.state!=='closed')e.close();if(sink)await streamChain}
 };
 // Only a small window of frames may run ahead of the single ordered encoder.
 async function parallelFrames(opts,FPS,N,width,height,chk){

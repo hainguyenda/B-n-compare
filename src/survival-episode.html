@@ -4,7 +4,7 @@
 @media(max-width:900px){.layout{grid-template-columns:1fr}.rows{max-height:320px}}
 </style></head><body><main>
 <nav class="survival-worlds" aria-label="Bản đồ Country Survival" data-world-nav="episode"><a href="survival-worlds.html">Tất cả thế giới</a></nav>
-<header class="head"><div><div class="eyebrow">COUNTRY SURVIVAL · STUDIO V6.3</div><h1>Chỉnh tập</h1><p>Xếp cảnh, chỉnh nhịp và chia phần khi xuất tập dài.</p></div><a href="survival-worlds.html">Về bộ chọn thế giới</a></header>
+<header class="head"><div><div class="eyebrow">COUNTRY SURVIVAL · STUDIO V6.5</div><h1>Chỉnh tập</h1><p>Xếp cảnh, chỉnh nhịp và xuất cả tập thành một MP4.</p></div><a href="survival-worlds.html">Về bộ chọn thế giới</a></header>
 <div class="layout">
 <section class="box"><canvas id="episodeFilm" width="1280" height="720" aria-label="Khung xem trước của tập"></canvas><div class="row">
 <button id="epPlay" class="primary">▶ Phát</button><input id="epSeek" class="range" type="range" min="0" max="44" step=".033333" value="0" aria-label="Vị trí video"><output id="epTime" class="current"></output><label><input type="checkbox" id="epSound" checked> Tiếng</label></div><div class="tracks" id="epTracks" aria-label="Dòng thời gian"></div>
@@ -12,8 +12,8 @@
 <section class="box"><h2>Danh sách cảnh</h2><div class="row"><label for="epTitle">Tên tập</label><input id="epTitle" class="fit" maxlength="80" value=""></div><div class="row"><select id="epPreset" class="fit" aria-label="Cảnh mẫu"></select><button id="epAdd">＋ Thêm cảnh</button></div>
 <div id="epRows" class="rows"></div><div class="row"><button id="epSave">Tải JSON</button><button id="epLoad">Mở JSON</button><input id="epFile" hidden type="file" accept=".json,application/json"><button id="epReset">Nạp tập mẫu</button><output id="epSaved" role="status"></output></div><p class="hint">Thời lượng mới thay đổi nhịp cảnh gốc, không tự tạo thêm cảnh. Bộ dựng hỗ trợ các cảnh mẫu Thành phố, Sa mạc và Núi tuyết.</p>
 </section></div>
-<section class="box" id="epExportBox"><h2>Xuất tập</h2><small>Chrome hoặc Edge · 30 FPS. Mỗi phần tối đa 90 giây để tránh dồn cả tập vào bộ nhớ. Chọn phần cần xuất; số thứ tự nằm trong tên file.</small>
-<div class="row"><label for="epSize">Độ phân giải</label><select id="epSize"><option value="1280">720p</option><option value="960">540p · nhẹ hơn</option></select><button id="epCancel" hidden>Hủy xuất</button><progress id="epProgress" max="1" value="0" hidden></progress></div>
-<div id="epParts" class="parts"></div><p id="epStatus" class="status" role="status"></p></section>
+<section class="box" id="epExportBox"><h2>Xuất tập</h2><small>Chrome hoặc Edge · 30 FPS. Mỗi phần tối đa 90 giây để tránh dồn cả tập vào bộ nhớ. Xuất một file dùng bộ mã hóa liên tục. Nếu không lưu trực tiếp được, vẫn có thể xuất từng phần.</small>
+<div class="row"><label for="epSize">Độ phân giải</label><select id="epSize"><option value="1280">720p</option><option value="960">540p · nhẹ hơn</option></select><button id="epFull" class="primary">Xuất cả tập · 1 MP4</button><button id="epCancel" hidden>Hủy xuất</button><progress id="epProgress" max="1" value="0" hidden></progress></div>
+<details id="epSplit"><summary>Xuất từng phần</summary><div id="epParts" class="parts"></div></details><p id="epStatus" class="status" role="status"></p></section>
 <div id="mounts" aria-hidden="true"></div>
-</main><script src="survival-worlds.js?v=63"></script><script src="survival-export.js?v=5.0"></script><script src="survival-episode.js?v=63"></script></body></html>
+</main><script src="survival-worlds.js?v=65"></script><script src="survival-export.js?v=6.5"></script><script src="survival-episode.js?v=65"></script></body></html>
