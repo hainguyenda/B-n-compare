@@ -2,7 +2,7 @@
  "id":"city-blackout","title":"City Blackout","secondsPerShot":6,
  "chapters":[
  {"title":"Last Signal","location":"Central Avenue","objective":"Reach Skyrail Central","shots":[
- ["RADIO","Last train leaves in eight minutes. Then the city goes dark.",1],
+ ["RADIO","The grid is failing. Last train leaves in eight minutes.",1],
  ["VN","Wait. That wasn't the streetlights.",0],
  ["BR","Look up! The whole station just went black.",2],
  ["JP","My radio still works. Give me a second.",3],
@@ -85,7 +85,7 @@
  ["JP","There! The gap's wide enough!",3],
  ["RADIO","Last call for the north train.",4],
  ["KR","I see them! BR, keep that door open!",5],
- ["BR","VN's in. One more seat, JP. Jump!",6],
+ ["BR","VN, through the door! JP, grab the rail!",6],
  ["JP","I'm on. You can close the doors now.",7],
  ["DE","Six aboard. North train, you're clear to leave.",8],
  ["RADIO","Six confirmed. Next stop: sunrise.",9]]}
