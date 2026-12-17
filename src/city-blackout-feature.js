@@ -23,7 +23,7 @@ function story(t){
 }
 function cue(index){
  const [speaker,text]=show.chapters[floor(index/10)].shots[index%10];
- return {speaker,text,start:index===77?464.73:index*S+.26,end:index*S+5.52};
+ return {speaker,text,start:index===77?465.70:index*S+.26,end:index*S+5.52};
 }
 function lineProp(x,y,n,copy,hue=aqua){
  edged(x,y,n,44,'#22344d',8,3);
