@@ -104,7 +104,7 @@ window.V68_RESCUE=(()=>{
  for(const x of [65,251,564,744]){circ(x,177,19,ink);circ(x,177,11,'#4b637f');circ(x,177,5,'#95a9ae')}
  edged(55,46,180,14,'#263957',2,2);label('NORTHBOUND    •    C01',145,57,10,'#dbf4eb','center');
  for(let s=0;s<6;s++){
-  const cx=59+s*100, b=w.people.find(p=>p.seat===s&&p.zone==='train'&&(p.action!=='aisle'||p.y<435));
+  const cx=59+s*100, b=w.people.find(p=>p.seat===s&&p.zone==='train'&&p.action!=='aisle');
   edged(cx-37,66,74,63,'#102538',8,3);
   rect(cx-33,71,66,52,grad(0,70,0,123,[[0,end>.25?'#ffcc917b':'#57738d'],[1,'#25405a']]),5);
   if(b){
@@ -144,9 +144,22 @@ window.V68_RESCUE=(()=>{
  c.restore();
  if(w.travel<460){
   for(const p of w.people){
-   if((p.zone==='train'&&(p.action!=='aisle'||p.x<door-57))||(p.code==='JP'&&p.x>1102&&t<441.15))continue;
+   if(p.zone==='train'){
+    if(p.action!=='aisle')continue;
+    // Side cutaway follows the moving character from the well into the lit aisle.
+    // Keep their flag visible between windows without drawing a second passenger.
+    const ax=p.x+worldOffset, head=p.y-21;
+    c.save();
+    c.beginPath();c.rect(trainX+20,bodyY+66,791,112);c.clip();
+    glow(ax,head,47,'#7ffed266');
+    edged(ax-27,p.y-48,54,52,'#244762',7,2);
+    rect(ax-23,p.y-45,46,42,'#305778',5);
+    ball(p.index,ax,p.y,.83,t,p.dir,'walk');
+    c.restore();continue;
+   }
+   if(p.code==='JP'&&p.x>1102&&t<441.15)continue;
    const moved={...p,x:p.x+worldOffset};
-   if((p.zone==='threshold'&&p.x<door-3)||p.action==='aisle'){
+   if(p.zone==='threshold'&&p.x<door-3){
     c.save();c.beginPath();c.rect(trainX+675,bodyY+68,98,floorY+40-(bodyY+68));c.clip();actor(moved);c.restore();
    }else actor(moved);
   }
