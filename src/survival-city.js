@@ -10,9 +10,9 @@ const lerp=(a,b,u)=>a+(b-a)*u;
 const between=(t,a,b)=>smooth((t-a)/(b-a));
 const rng=(i)=>{const a=sin(i*98.1383+19.885)*43758.5453;return a-floor(a)};
 const cue=[
- ['NGÃ TƯ MẤT ĐIỆN','BĂNG QUA ĐƯỜNG · TỚI GA'],
- ['SÂN GA TRÊN CAO','KHÔI PHỤC ĐIỆN · MỞ CỬA GA'],
- ['ĐƯỜNG TÀU THOÁT HIỂM','ĐƯA CẢ ĐỘI LÊN TÀU']
+ ['BLACKOUT AT THE CROSSROADS','CROSS THE STREET · REACH THE STATION'],
+ ['ELEVATED STATION','RESTORE POWER · OPEN THE GATE'],
+ ['THE ESCAPE ROUTE','GET EVERYONE ON THE TRAIN']
 ];
 const roster=[
  ['VN','#e64a55'],['JP','#f7f6f1'],['BR','#36a26d'],['US','#d45967'],['DE','#ffcb58'],['KR','#f4f3ee']
@@ -150,7 +150,7 @@ function stationRoof(power,t,platform){
  }
  edged(487,180,316,37,'#142236',4);label('SKYRAIL    •    CENTRAL',645,207,23,power?aqua:'#b8b1c4','center');
  for(const x of [242,929]){
-  edged(x,258,125,51,'#142641',6,3);label(power?'ĐANG CÓ ĐIỆN':'MẤT ĐIỆN',x+62,281,13,power?aqua:pink,'center');
+  edged(x,258,125,51,'#142641',6,3);label(power?'POWER ON':'BLACKOUT',x+62,281,13,power?aqua:pink,'center');
   rect(x+11,287,104,8,'#213955',4);const n=power?104:15+10*abs(sin(t*7));rect(x+11,287,n,8,power?aqua:pink,4);
  }
 }
@@ -165,7 +165,7 @@ function shed(t,power,aboard){
   const shift=between(t,39,43.8);train(450+shift*1060,403,t,true,false,aboard);
  }else train(676,402,t,power,power&&t>=37.6,aboard);
  for(const x of [78,552,1120]){edgeLine(x,542,x,243,13,'#527087');edgeLine(x,244,x+109,197,10,'#55738c');edgeLine(x+109,197,x+109,232,4,'#6c8a9d');edged(x+83,228,49,12,power?aqua:gold,3,3);glow(x+107,234,90,power?'#75f8cf3a':'#ffb66542')}
- floorDeck(553);tile(69,265,184,31,'TUYẾN THOÁT HIỂM',yellow);
+ floorDeck(553);tile(69,265,184,31,'ESCAPE ROUTE',yellow);
 }
 function drawFlag(id,r){
  if(id==='VN'){star(0,0,r*.51,'#ffe66a')}
@@ -213,13 +213,13 @@ function bolt(x,y,X,Y,t,col=aqua){
 }
 const scenes=[0,10,21.8], powerAt=20.25, depart=39;
 const timed=[
- [4.85,'MẤT ĐIỆN','Tới nhà ga trên cao',pink],
- [12.9,'SÀN GA NỨT','Đội phải mở lối trước khi tàu tới',pink,52],
- [17.15,'CÓ PHỤ TÙNG','DE và JP khép khe, BR nối lại điện',yellow,52],
- [20.27,'ĐIỆN ĐÃ VỀ','Bảng tín hiệu sáng trở lại',aqua],
- [23,'NÂNG CẤP TẠI CHỖ','Lắp khung, kéo cáp, rồi thử tải',yellow,53],
- [28.95,'QUÁI ĐIỆN XUẤT HIỆN','Ba pha trước khi tàu khởi hành',pink,54],
- [39.12,'TÀU ĐÃ RỜI GA','Cả đội đã lên tàu',aqua]
+ [4.85,'BLACKOUT','Get to the elevated station.',pink],
+ [12.9,'PLATFORM COLLAPSE','Clear the way before the train arrives.',pink,52],
+ [17.15,'SPARE PARTS FOUND','DE and JP patch the gap. BR restores power.',yellow,52],
+ [20.27,'POWER RESTORED','The signals are back online.',aqua],
+ [23,'FIELD UPGRADE','Build the frame, fit the cables, then test the lift.',yellow,53],
+ [28.95,'THE STORM GIANT ARRIVES','Three phases stand between the crew and the train.',pink,54],
+ [39.12,'TRAIN DEPARTED','Everyone made it aboard.',aqua]
 ];
 function timeline(t,v){
  t=max(0,min(D,Number(t)||0));
@@ -256,7 +256,7 @@ function gap(st){
   bolts(x-63+(1-q)*110,y+2,126,17);
   if(repair<.98){sparks(x-7,y-4,t,yellow,9);glow(x-7,y-4,44,'#ffc77954')}
  }
- gauge(542,560,308,repair,repair>.999?aqua:pink,repair>.999?'SÀN GA ĐÃ SỬA':'SÀN GA ĐANG SỬA '+floor(repair*100)+'%');
+ gauge(542,560,308,repair,repair>.999?aqua:pink,repair>.999?'PLATFORM REPAIRED':'REPAIRING PLATFORM '+floor(repair*100)+'%');
 }
 function gantry(st){
  const {t,build,up}=st,x=409,y=553;
@@ -280,7 +280,7 @@ function gantry(st){
  }
  if(packed){edged(x-54,y-42,108,26,'#6e655e',3);caution(x-46,y-39,92);}
  if(!on&&t<26.2)sparks(x+78*(1-arm),y-22-170*legs,t,yellow,7);
- gauge(271,580,276,build,on?aqua:yellow,on?'THANG TỜI HOẠT ĐỘNG':t<24.3?'01  ·  DỰNG KHUNG':t<26?'02  ·  LẮP CÁP':'03  ·  THỬ TẢI');
+ gauge(271,580,276,build,on?aqua:yellow,on?'LIFT ONLINE':t<24.3?'01 · BUILD THE FRAME':t<26?'02 · FIT THE CABLES':'03 · TEST THE LIFT');
 }
 function boss(st){
  const {t,v,phase}=st;if(t<28.75||t>=39.1)return;
@@ -323,8 +323,8 @@ function boss(st){
  glow(0,-29,42,ring+'49');
  c.restore();
  if(v>=54&&phase){
-  const mark=['','01 · KHIÊN ĐIỆN','02 · XUNG ĐIỆN','03 · LỘ LÕI'][phase];
-  const detail=['','Tản đội sang hai bên','Tránh vùng điện trên sàn','Chuyển mạch, mở đường lên tàu'][phase];
+  const mark=['','01 · ELECTRIC SHIELD','02 · SHOCKWAVE','03 · EXPOSED CORE'][phase];
+  const detail=['','Split up and flank it.','Stay off the electrified floor.','Throw the switch. Clear a path to the train.'][phase];
   edged(828,106,403,71,'#14243b',12,3);rect(828,111,6,61,ring,2);
   label(mark,852,136,23,ring);label(detail,852,162,16,'#e3f5fb');
  }
@@ -388,8 +388,8 @@ function titlebar(st){
  edged(24,20,461,76,'#13243e',14,3);rect(24,27,7,62,scene===0?pink:scene===1?yellow:aqua,3);
  label(name,48,51,26);label(goal,49,76,15,'#a9c6d7');
  edged(966,20,288,76,'#13243e',14,3);
- const text=leaving?'AN TOÀN  ·  6/6':scene===2?'LÊN TÀU  ·  '+aboard+'/6':power?'ĐIỆN ONLINE':'ĐIỆN OFFLINE';
- label(text,988,53,21,power?aqua:pink);label('ĐỘI '+(scene===0?'ĐANG DI CHUYỂN':scene===1?'GIỮ SÂN GA':'CHUYẾN TÀU CUỐI'),988,76,12,'#b0c9e1');
+ const text=leaving?'SAFE · 6/6':scene===2?'ABOARD · '+aboard+'/6':power?'POWER ON':'POWER OFF';
+ label(text,988,53,21,power?aqua:pink);label('CREW · '+(scene===0?'ON THE MOVE':scene===1?'HOLD THE PLATFORM':'LAST TRAIN OUT'),988,76,12,'#b0c9e1');
  const beat=timed.findLast(e=>t>=e[0]&&t<e[0]+2.2&&v>=(e[4]??51));
  if(beat){
   const u=smooth((t-beat[0])/.26)*smooth((beat[0]+2.2-t)/.26);
@@ -399,7 +399,7 @@ function titlebar(st){
  }
  if(t<3.3){
   c.save();c.globalAlpha=1-smooth((t-2.4)/.9);
-  rect(24,633,394,62,'#0b1637d9',9);label('COUNTRY SURVIVAL',42,658,17,aqua);label('THÀNH PHỐ MẤT ĐIỆN',42,683,24,paper);c.restore();
+  rect(24,633,394,62,'#0b1637d9',9);label('COUNTRY SURVIVAL',42,658,17,aqua);label('CITY BLACKOUT',42,683,24,paper);c.restore();
  }
 }
 function draw(t,v=version){
@@ -519,7 +519,7 @@ $('cityExport').onclick=async()=>{
  try{
   const FPS=30,N=D*FPS, track=$('citySound').checked?soundData(v):null;
   const {blob,warn}=await window.renderSurvival({cv:canvas,FPS,N,draw:t=>draw(t,v),track,vol:72,chk:()=>{if(stopExport)throw new Error('Đã hủy xuất.')},prog:(fraction,msg)=>{p.value=fraction;note.textContent=msg+' · '+round(fraction*100)+'%'}});
-  const file=URL.createObjectURL(blob),a=document.createElement('a');a.href=file;a.download='Country-Survival-Thanh-pho-mat-dien-v5.'+(v-50)+'.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(file),30000);
+  const file=URL.createObjectURL(blob),a=document.createElement('a');a.href=file;a.download='Country-Survival-City-Blackout-v5.'+(v-50)+'.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(file),30000);
   p.value=1;note.textContent='Đã tạo MP4 '+(blob.size/1048576).toFixed(1)+' MB'+warn;
  }catch(e){note.textContent=e?.message||'Không xuất được MP4.'}
  finally{busy=false;controls.forEach(e=>e.disabled=false);$('cityStopExport').hidden=true;draw(T)}
@@ -546,7 +546,7 @@ function forkFence(st){
  c.restore();
  for(const d of [-1,1])edgeLine(x+d*68,y,x+d*68,y-179,10,'#8197a5');
  edgeLine(x-71,y-180,x+71,y-180,12,'#67899b');
- tile(x-58,y-217,116,25,'LỐI KỸ THUẬT',st.gate>.97?aqua:gold);
+ tile(x-58,y-217,116,25,'SERVICE GATE',st.gate>.97?aqua:gold);
  const q=st.gate>.97?aqua:pink;edged(x+75,y-84,22,32,'#3e5874',5,2);circ(x+86,y-70,5,q);glow(x+86,y-70,49,q+'64');
  if(st.active==='rescue'&&st.t>11.4&&st.t<13.8)sparks(x+82,y-69,st.t,aqua,12);
 }
@@ -567,7 +567,7 @@ function forkDraw(t,choice){
  if(active==='rescue'&&st.t<17.55)ball(0,664+vn*324,547-12*sin(vn*Math.PI),.93,st.t,vn>.2?-1:1,st.t>11.55&&st.t<13.8?'repair':'run');
  if(!active&&st.t<5)ball(0,lerp(647,445,between(st.t,2.1,4.8)),549,.9,st.t,-1,'run');
  if(active?'depart'===active&&st.t>=13.1:st.t>5.5){
-  glow(1136,470,70,'#ffcb8275');tile(1076,458,148,26,active?'JP  ·  CHỜ CỨU VIỆN':'JP  ·  CỬA KẸT',gold);
+  glow(1136,470,70,'#ffcb8275');tile(1076,458,148,26,active?'JP · AWAITING RESCUE':'JP · TRAPPED',gold);
  }
  const hordeGate=active==='rescue'?16.9:13.3;
  for(let j=0;j<6;j++){
@@ -575,17 +575,17 @@ function forkDraw(t,choice){
   if(x<1284)zombie(x,582+j%3*16,.66+j%3*.08,st.t,j+52);
  }
  rain(st.t,st.t<6.45);
- const h=st.t<DECISION?'CHUYẾN TÀU CUỐI':!active?'CHỌN LỐI THOÁT':active==='rescue'?'GIỮ TÀU · CỨU JP':'RỜI GA NGAY';
- const sub=!active?'CÒN MỘT BẠN KẸT SAU CỬA':active==='rescue'?(st.moving?'CỨU ĐƯỢC CẢ ĐỘI':'VN RỜI TÀU ĐỂ QUAY LẠI'):(st.moving?'JP CHỜ CỨU VIỆN TẠI GA':'ĐÓNG CỬA TRƯỚC KHI ĐÀN TỚI');
+ const h=st.t<DECISION?'LAST TRAIN OUT':!active?'CHOOSE AN ESCAPE PLAN':active==='rescue'?'HOLD THE TRAIN · SAVE JP':'DEPART NOW';
+ const sub=!active?'ONE CREW MEMBER IS TRAPPED':active==='rescue'?(st.moving?'THE WHOLE CREW MADE IT':'VN JUMPS OFF TO RESCUE JP'):(st.moving?'JP IS WAITING FOR RESCUE':'CLOSE THE DOORS BEFORE THE HORDE ARRIVES');
  edged(24,20,554,76,'#14233e',13,4);rect(26,27,7,62,active==='rescue'?aqua:gold,3);
  label(h,49,52,27,paper);label(sub,49,76,15,active==='rescue'?aqua:gold);
- edged(956,20,297,76,'#13233b',13,4);label('ĐÃ LÊN TÀU · '+st.onboard+'/6',975,54,22,st.onboard===6?aqua:yellow);
- label(st.moving?'TÀU ĐÃ RỜI GA':'TÀU VẪN ĐANG CHỜ',976,78,14,'#b6cadc');
+ edged(956,20,297,76,'#13233b',13,4);label('ABOARD · '+st.onboard+'/6',975,54,22,st.onboard===6?aqua:yellow);
+ label(st.moving?'TRAIN DEPARTED':'TRAIN HOLDING',976,78,14,'#b6cadc');
  const story=active==='rescue'?[
-  [7,10.1,'VN:  Giữ cửa tàu! Em quay lại đón JP.'],[11.4,13.8,'VN mở cửa kỹ thuật trong lúc đàn áp sát.'],[15,18.35,'JP:  Thấy tàu rồi!'],[19.05,24.2,'KẾT A  ·  CẢ SÁU RỜI GA CÙNG NHAU.']
+  [7,10.1,'VN: Hold the doors! I\'m going back for JP.'],[11.4,13.8,'VN opens the service gate as the horde closes in.'],[15,18.35,'JP: I can see the train!'],[19.05,24.2,'ENDING A · ALL SIX ESCAPE.']
  ]:active==='depart'?[
-  [7,10.6,'VN:  JP, khóa cửa chờ đội cứu viện!'],[11.7,16.9,'Tàu rời ga. JP giữ tín hiệu đỏ cho đội sau.'],[18.2,24.2,'KẾT B  ·  NĂM NGƯỜI THOÁT. JP CHỜ CỨU VIỆN.']
- ]:[[2.05,5,'BR:  Tàu tới rồi! Lên mau!'],[5,7.3,'VN:  Khoan! JP còn ở sau cửa kỹ thuật.']];
+  [7,10.6,'VN: Lock the gate, JP! We\'ll send help.'],[11.7,16.9,'The train leaves. JP keeps the rescue beacon lit.'],[18.2,24.2,'ENDING B · FIVE OUT. JP IS WAITING FOR RESCUE.']
+ ]:[[2.05,5,'BR: The train\'s here! Get aboard!'],[5,7.3,'VN: Wait! JP\'s still behind the service gate.']];
  const beat=story.find(([a,b])=>st.t>=a&&st.t<b);
  if(beat){edged(268,638,744,56,'#12233c',12,4);label(beat[2],640,675,22,active==='rescue'?aqua:paper,'center')}
  return st;

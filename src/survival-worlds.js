@@ -1,10 +1,10 @@
 (()=>{
 'use strict';
 const worlds=Object.freeze([
- {id:'sea',tag:'01 · BIỂN',name:'Vua Biển',link:'survival.html?episode=71',short:'Biển · Vua Biển',detail:'Giữ căn cứ qua các đợt zombie trên bờ, trên không và dưới biển.',badge:'TẬP 71',art:'sea'},
- {id:'city',tag:'02 · THÀNH PHỐ',name:'Thành phố mất điện',link:'survival-city.html',short:'Thành phố mất điện',detail:'Sửa ga trên cao, mở tuyến và đưa cả đội lên chuyến tàu cuối.',badge:'MẪU 44 GIÂY',art:'city'},
- {id:'desert',tag:'03 · SA MẠC',name:'Chuyến nước cuối',link:'survival-desert.html',short:'Sa mạc · Chuyến nước cuối',detail:'Đưa đủ ba bồn nước qua bão cát và cầu gãy tới trạm Oasis.',badge:'MẪU 34 GIÂY',art:'desert'},
- {id:'snow',tag:'04 · NÚI TUYẾT',name:'Đường về trạm tuyết',link:'survival-snow.html',short:'Núi tuyết · Cứu hộ',detail:'Kéo hai bạn bị kẹt lên cáng và đưa cả sáu về trạm sưởi.',badge:'MỚI · 36 GIÂY',art:'snow'}
+ {id:'sea',tag:'01 · BIỂN',name:'Sea King',link:'survival.html?episode=71',short:'Biển · Vua Biển',detail:'Giữ căn cứ qua các đợt zombie trên bờ, trên không và dưới biển.',badge:'TẬP 71',art:'sea'},
+ {id:'city',tag:'02 · THÀNH PHỐ',name:'City Blackout',link:'survival-city.html',short:'Thành phố mất điện',detail:'Sửa ga trên cao, mở tuyến và đưa cả đội lên chuyến tàu cuối.',badge:'MẪU 44 GIÂY',art:'city'},
+ {id:'desert',tag:'03 · SA MẠC',name:'The Last Water Run',link:'survival-desert.html',short:'Sa mạc · Chuyến nước cuối',detail:'Đưa đủ ba bồn nước qua bão cát và cầu gãy tới trạm Oasis.',badge:'MẪU 34 GIÂY',art:'desert'},
+ {id:'snow',tag:'04 · NÚI TUYẾT',name:'The Road to Snow Haven',link:'survival-snow.html',short:'Núi tuyết · Cứu hộ',detail:'Kéo hai bạn bị kẹt lên cáng và đưa cả sáu về trạm sưởi.',badge:'MỚI · 36 GIÂY',art:'snow'}
 ]);
 const nav=document.querySelector('[data-world-nav]');
 if(nav){

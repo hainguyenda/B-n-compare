@@ -141,7 +141,7 @@ function ravine(st){
   c.restore();
  }
  if(span>.75){for(const x of [519,737])rod(x,544,x,569,7,span>.99?aqua:'#a69487')}
- tag(span>=.99?'CẦU ĐÃ NỐI':'CẦU GÃY',581,611,130,span>=.99?aqua:gold);
+ tag(span>=.99?'BRIDGE READY':'BRIDGE OUT',581,611,130,span>=.99?aqua:gold);
  const vx=lerp(91,155,ramp(t,10,12.3))+cross*720;
  rover(vx,540,t*(cross>.002?1:.25));
  const worker=ramp(t,12,13.5),wexit=ramp(t,18.4,22.5);
@@ -157,7 +157,7 @@ function oasis(st){
  for(let i=0;i<10;i++)pale(850+i*33,619+sin(t*1.3+i)*16,891+i*33,619+sin(t*1.3+i)*16,2);
  for(const [x,y,s] of [[776,574,.88],[875,531,.97],[1129,547,1.13],[1240,573,.96]])palm(x,y,s,t);
  edge(869,400,204,158,'#ba8b74',6,5);poly([[846,410],[871,384],[1066,384],[1094,408]],'#a46a69',4);
- edge(922,448,50,108,'#35596a',4,4);tag('TRẠM OASIS',897,413,145,aqua);
+ edge(922,448,50,108,'#35596a',4,4);tag('OASIS STATION',897,413,145,aqua);
  const q=ramp(t,23,27.8);rover(-155+q*555,555,t/(q>.99?4:1),3-delivery);
  for(let j=0;j<3;j++)if(j<delivery)tank(785+j*49,562,1,t);
  for(let i=0;i<4;i++){
@@ -170,13 +170,13 @@ function oasis(st){
 }
 function hud(st){
  const {t,phase,delivery,span}=st;
- const titles=['BIỂN CÁT','CẦU QUA KHE NỨT','TRẠM OASIS'];
- const goals=['BÃO CÁT CHE MẤT ĐƯỜNG','LẮP CẦU · GIỮ ĐỦ BA BỒN NƯỚC','GIAO NƯỚC CHO TRẠM'];
+ const titles=['THE SAND SEA','THE BROKEN BRIDGE','OASIS STATION'];
+ const goals=['SANDSTORM · ROAD LOST','REBUILD THE BRIDGE · KEEP ALL 3 TANKS','DELIVER THE WATER'];
  edge(25,21,474,76,'#382637',13,4);rect(27,28,6,62,phase===2?aqua:gold,3);
  label(titles[phase],49,54,27);label(goals[phase],49,78,15,'#ebc5b4');
- edge(956,21,298,76,'#382637',13,4);label(phase===2?'ĐÃ GIAO '+delivery+' / 3':'HÀNG: 3 / 3 BỒN',976,55,23,delivery===3?aqua:gold);
- label(phase===1?'CẦU '+floor(span*100)+'%':'CHUYẾN NƯỚC CUỐI',976,78,14,'#ebc5b4');
- const beats=[[0,3,'NƯỚC CHỈ CÒN ĐỦ CHO MỘT CHUYẾN.'],[4,8.2,'BÃO CÁT. RỜI ĐƯỜNG CHÍNH!'],[11,14.25,'CẦU GÃY. THÁO VÁN DỰ PHÒNG!'],[17.4,20.4,'CẦU NỐI XONG. CHẠY THẬT CHẬM.'],[29,31.25,'ĐẾN RỒI! CHUYỂN NƯỚC XUỐNG.'],[31.3,35,'ĐỦ 3 BỒN. OASIS AN TOÀN.']];
+ edge(956,21,298,76,'#382637',13,4);label(phase===2?'DELIVERED '+delivery+' / 3':'CARGO: 3 / 3 TANKS',976,55,23,delivery===3?aqua:gold);
+ label(phase===1?'BRIDGE '+floor(span*100)+'%':'THE LAST WATER RUN',976,78,14,'#ebc5b4');
+ const beats=[[0,3,'ENOUGH WATER FOR ONE LAST RUN.'],[4,8.2,'SANDSTORM! GET OFF THE MAIN ROAD!'],[11,14.25,'THE BRIDGE IS OUT. GET THE SPARE PLANKS!'],[17.4,20.4,'BRIDGE READY. TAKE IT SLOW.'],[29,31.25,'WE MADE IT! UNLOAD THE TANKS.'],[31.3,35,'ALL 3 TANKS DELIVERED. OASIS IS SAFE.']];
  const caption=beats.find(e=>t>=e[0]&&t<e[1]);
  if(caption){
   c.save();c.globalAlpha=min(t<.03?1:ramp(t,caption[0],caption[0]+.17),1-ramp(t,caption[1]-.24,caption[1]));
@@ -245,7 +245,7 @@ $('desertExport').onclick=async()=>{
  ui.forEach(n=>n.disabled=true);$('desertCancel').hidden=false;p.hidden=false;p.value=0;note.textContent='Đang chuẩn bị…';
  try{
   const {blob,warn}=await window.renderSurvival({cv,draw,FPS:30,N:D*30,track:$('desertSound').checked?soundtrack():null,vol:70,chk:()=>{if(cancel)throw Error('Đã hủy xuất.')},prog:(u,m)=>{p.value=u;note.textContent=m+' · '+round(u*100)+'%'}});
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Country-Survival-Chuyen-nuoc-cuoi.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Country-Survival-The-Last-Water-Run.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
   p.value=1;note.textContent='Đã tạo MP4 '+(blob.size/1048576).toFixed(1)+' MB'+warn;
  }catch(e){note.textContent=e?.message||'Không xuất được MP4.'}
  finally{busy=false;ui.forEach(n=>n.disabled=false);$('desertCancel').hidden=true;draw(time)}

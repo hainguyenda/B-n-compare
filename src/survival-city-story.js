@@ -63,7 +63,7 @@ $('storyExport').onclick=async()=>{
  const ids=['storyPlay','storySkip','storySeek','storySound','branchRescue','branchDepart','storyExport'];ids.forEach(id=>toggle(id,true));
  try{
   const r=await window.renderSurvival({cv,draw:t=>draw(t,selected),track:$('storySound').checked?stage.audio(selected):null,FPS:30,N:stage.duration*30,vol:70,chk:()=>{if(cancel)throw Error('Đã hủy xuất.')},prog:(f,m)=>{p.value=f;say(m+' · '+Math.round(f*100)+'%')}});
-  const a=document.createElement('a'),u=URL.createObjectURL(r.blob);a.href=u;a.download='Mat-Dien-Chuyen-Tau-Cuoi-'+(selected==='rescue'?'Cuu-JP':'Roi-Ga')+'.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);p.value=1;say('Đã xuất '+a.download+r.warn);
+  const a=document.createElement('a'),u=URL.createObjectURL(r.blob);a.href=u;a.download='Last-Train-Out-'+(selected==='rescue'?'Save-JP':'Depart-Now')+'.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);p.value=1;say('Đã xuất '+a.download+r.warn);
  }catch(e){say(e.message||'Không xuất được MP4.')}
  finally{busy=false;$('storyCancel').hidden=true;ids.forEach(id=>toggle(id,false));draw(t);sync()}
 };

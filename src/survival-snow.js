@@ -88,7 +88,7 @@ function pass(st){
  const edge=lerp(390,671,ramp(t,1,5.1))-ramp(t,7.9,10.7)*291;
  for(let i=0;i<4;i++)walker(i,edge+i*54,565-i*8,.98,t,true);
  for(let i=4;i<6;i++)walker(i,906+(i-4)*53+33*avalanche,560+i*3,.84,t,t<4);
- tag('TRẠM SƯỞI →',1092,448,146,amber);
+ tag('WARMING HUT →',1092,448,146,amber);
 }
 function lift(st){
  const {t,lift}=st;
@@ -103,7 +103,7 @@ function lift(st){
  edge(cableX-57,cableY-18,114,22,'#8d6d70',6);line(cableX-60,cableY+12,cableX+65,cableY+12,4,'#3a5b79');
  for(let i=4;i<6;i++)walker(i,cableX-24+(i-4)*53,cableY-12,.73,t,false);
  for(let i=0;i<4;i++)walker(i,343+i*56,554-i%2*17,.9,t,i===3);
- const q=lift>.99?teal:amber;edge(108,540,232,42,'#314866',8,3);label('KÉO CÁNG '+floor(lift*100)+'%',123,557,14,q);rect(123,566,201*lift,6,q,3);
+ const q=lift>.99?teal:amber;edge(108,540,232,42,'#314866',8,3);label('HAULING STRETCHER '+floor(lift*100)+'%',123,557,14,q);rect(123,566,201*lift,6,q,3);
  if(t>14.5&&t<22.8)for(let i=0;i<7;i++){const u=(t*2+rng(i))%1;dot(559+19*cos(i)*u,447+sin(i)*18*u,2.3,amber)}
 }
 function cabin(st){
@@ -116,7 +116,7 @@ function cabin(st){
  for(let i=0;i<7;i++){const u=(t*.7+i*.16)%1;oval(1011+u*63,235-u*64,6+u*17,4+u*10,'rgba(220,231,242,'+(.32*(1-u))+')')}
  for(const x of [795,966]){edge(x,390,88,72,'#d29883',5);line(x+44,393,x+44,455,3,ink);line(x+4,425,x+84,425,3,ink);glow(x+44,432,80,'#ffd39652')}
  edge(894,437,63,107,safe>0?'#f1bd83':'#394e6c',6);glow(923,479,97,'#ffbc8c55');
- tag('TRẠM SƯỞI',854,360,138,amber);
+ tag('WARMING HUT',854,360,138,amber);
  for(let i=0;i<6;i++)if(i>=safe){
   const u=ramp(t,25.2+i*.23,30+i*.65),x=lerp(298+i*52,918,u),y=lerp(566+i%2*12,543,u);
   walker(i,x,y,.93,t,true);
@@ -129,13 +129,13 @@ function draw(t){
  if(s.phase===0)pass(s);else if(s.phase===1)lift(s);else cabin(s);
  flurry(s.t,s.phase===0?.97:s.phase===1?.75:.38);
  for(const k of [11,25]){const a=1-ramp(abs(k-s.t),0,.22);if(a>0)rect(0,0,W,H,'rgba(26,44,72,'+a*.38+')')}
- const titles=['ĐÈO BỊ TUYẾT VÙI','KÉO ĐỘI CỨU HỘ LÊN','TRẠM SƯỞI'];
- const sub=['LỐI VỀ ĐÃ TẮC','KÉO CÁNG QUA SƯỜN NÚI','ĐƯA ĐỦ SÁU NGƯỜI VÀO TRẠM'];
+ const titles=['THE BURIED PASS','THE ROPE RESCUE','WARMING HUT'];
+ const sub=['THE WAY BACK IS BLOCKED','HAUL THE STRETCHER UP THE SLOPE','GET ALL SIX TO SHELTER'];
  edge(24,21,502,76,'#1c3552',13,4);rect(26,29,6,60,s.phase===2?teal:ice,3);
  label(titles[s.phase],48,55,27);label(sub[s.phase],48,79,14,'#b7d7ef');
- edge(963,22,291,75,'#1c3552',13,4);label(s.phase===2?'AN TOÀN '+s.safe+' / 6':s.phase===1?'CÁNG '+floor(s.lift*100)+'%':'ĐỘI CỨU HỘ: 6',980,55,22,s.safe===6?teal:amber);
- label('ĐƯỜNG VỀ TRẠM TUYẾT',980,78,13,'#bedbf2');
- const beats=[[0,3.5,'ĐỈNH ĐÈO. GIỮ ĐỘI HÌNH.'],[5.1,8.9,'TUYẾT LỞ! HAI BẠN BỊ KẸT.'],[11.6,15,'GIỮ CHẶT DÂY. KÉO CÁNG LÊN.'],[22.75,24.85,'ĐỦ NGƯỜI. ĐI TIẾP VỀ TRẠM!'],[31,33.15,'VẪN CÒN NGƯỜI NGOÀI CỬA.'],[33.25,36.2,'CẢ SÁU ĐÃ VỀ TRẠM AN TOÀN.']];
+ edge(963,22,291,75,'#1c3552',13,4);label(s.phase===2?'SAFE '+s.safe+' / 6':s.phase===1?'STRETCHER '+floor(s.lift*100)+'%':'RESCUE CREW: 6',980,55,22,s.safe===6?teal:amber);
+ label('THE ROAD TO SNOW HAVEN',980,78,13,'#bedbf2');
+ const beats=[[0,3.5,'STAY TOGETHER ON THE RIDGE.'],[5.1,8.9,'AVALANCHE! TWO ARE TRAPPED.'],[11.6,15,'KEEP THE ROPE TIGHT. PULL!'],[22.75,24.85,'EVERYONE\'S HERE. ON TO THE HUT!'],[31,33.15,'THERE\'S STILL SOMEONE OUTSIDE.'],[33.25,36.2,'ALL SIX MADE IT TO SAFETY.']];
  const b=beats.find(x=>s.t>=x[0]&&s.t<x[1]);
  if(b){edge(309,640,662,57,'#203653',11,4);label(b[2],640,677,22,s.safe===6?teal:white,'center')}
  return s;
@@ -185,7 +185,7 @@ $('snowExport').onclick=async()=>{
  ui.forEach(n=>n.disabled=true);$('snowCancel').hidden=false;p.hidden=false;p.value=0;note.textContent='Đang chuẩn bị…';
  try{
   const {blob,warn}=await window.renderSurvival({cv,draw,FPS:30,N:D*30,track:$('snowSound').checked?soundtrack():null,vol:70,chk:()=>{if(cancel)throw Error('Đã hủy xuất.')},prog:(u,m)=>{p.value=u;note.textContent=m+' · '+round(u*100)+'%'}});
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Country-Survival-Duong-ve-tram-tuyet.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Country-Survival-The-Road-to-Snow-Haven.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
   p.value=1;note.textContent='Đã tạo MP4 '+(blob.size/1048576).toFixed(1)+' MB'+warn;
  }catch(e){note.textContent=e?.message||'Không xuất được MP4.'}
  finally{busy=false;ui.forEach(n=>n.disabled=false);$('snowCancel').hidden=true;draw(time)}

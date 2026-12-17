@@ -11,7 +11,7 @@ const scenes=[
 ];
 const byId=Object.fromEntries(scenes.map(s=>[s[0],s]));
 const names={city:'Thành phố',desert:'Sa mạc',snow:'Núi tuyết',rescue:'Thành phố · Kết A',depart:'Thành phố · Kết B'};
-const sample={city:'Thành phố mất điện',desert:'Chuyến nước cuối',snow:'Đường về trạm tuyết'};
+const sample={city :'City Blackout',desert :'The Last Water Run',snow :'The Road to Snow Haven'};
 const elements={title:$('epTitle'),select:$('epPreset'),seek:$('epSeek'),status:$('epStatus')};
 let project,segments=[],total=0,pos=0,current=-1,playing=false,clockStart=0,handle=0,op=0,busy=false,cancel=false,ac,source,muting=false;
 const mounted=new Map(), exported=new Map();
