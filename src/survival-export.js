@@ -199,7 +199,7 @@ async function parallelFrames(opts,FPS,N,width,height,chk){
  try{
   for(const [id,image] of opts.images)images[id]=await createImageBitmap(image)
   for(let j=0;j<opts.count;j++){
-   const w=new Worker('survival.js?v=4.9')
+   const w=new Worker('survival.js?v=5.0')
    workers.push(w)
    w.onerror=e=>{e.preventDefault();fail(e.message)}
    w.onmessageerror=()=>fail('message')

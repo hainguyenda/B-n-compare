@@ -54,9 +54,9 @@ if(!offThread){
 const cinema=document.createElement('div')
 cinema.className='flex'
 cinema.style.margin='10px 0'
-cinema.innerHTML='<label><input type="checkbox" id="tracking" checked> Camera điện ảnh</label><label><input type="checkbox" id="directedCamera" checked> Góc máy V4.7</label><label><input type="checkbox" id="livingBase" checked> Nội thất V4.8</label><label><input type="checkbox" id="actorReaction" checked> Phản ứng V4.9</label><label><input type="checkbox" id="atmosphere" checked> Ánh sáng và thời tiết</label><small>Áp dụng cả khi xuất MP4</small>'
+cinema.innerHTML='<label><input type="checkbox" id="tracking" checked> Camera điện ảnh</label><label><input type="checkbox" id="directedCamera" checked> Góc máy V4.7</label><label><input type="checkbox" id="livingBase" checked> Nội thất V4.8</label><label><input type="checkbox" id="actorReaction" checked> Phản ứng V4.9</label><label><input type="checkbox" id="combatFx" checked> Hiệu ứng V5.0</label><label><input type="checkbox" id="atmosphere" checked> Ánh sáng và thời tiết</label><small>Áp dụng cả khi xuất MP4</small>'
 $('play').parentElement.after(cinema)
-cinema.onchange=()=>{if(!playing&&!busy)refresh()}
+cinema.onchange=e=>{if(e.target.id==="combatFx"){cache.clear();silence();playingLevel=-1}if(!playing&&!busy)refresh()}
 }
 let env
 function atmosphere(time){
@@ -1127,7 +1127,7 @@ function battle(){
   }
   if(!minor&&t>=h){
    const k=kit(L,lane,j,side)
-   effects.push([side,X,Y,t-h,kitColors[k]])
+   effects.push([side,X,Y,t-h,kitColors[k],k])
    if(k===5||k===2)burst(640+side*(X-640),Y,t-h,k===5?hot:gold,12,.7)
   }
  }
@@ -1289,7 +1289,11 @@ function battle(){
    txt(label,p.x,y+5,16,ink)
   }
  }
- for(const [side,x,y,d,q] of effects)impact(640+side*(x-640),y,d,q)
+ for(const [side,x,y,d,q,k] of effects){
+  const px=640+side*(x-640)
+  impact(px,y,d,q)
+  if(combatOn())combatImpact(k,px,y,d,side)
+ }
 }
 
 function zombie(x,y,s,i,B=false,fallen=false,fly=false){
@@ -1969,6 +1973,7 @@ function tracer(q,length){
  c.drawImage(sprite,-72,-28,100,56)
 }
 // Saltlight: equipment and VFX share the same event track during scrub and export.
+const combatOn=()=>$('combatFx')?.checked
 const kitColors=['#ffcf4e','#60eaff','#ffa248','#ce87ff','#66ffc9','#ff627c','#86ccff']
 
 function kit(l,lane,j,side){
@@ -2103,6 +2108,53 @@ function carapace(x,y,s,unit){
  if(age>=0)burst(0,0,age,gold,9,.38)
  end()
 }
+// Pure render accents: driven by the same event age when playing, scrubbing and exporting.
+function combatImpact(k,x,y,d,side){
+ const endAt=[.19,.24,.55,.32,.59,.63,.33][k]
+ if(d<0||d>=endAt)return
+ const u=d/endAt,q=kitColors[k]
+ at(x,y);c.globalAlpha*=1-u
+ if(k===4){
+  oval(0,0,9+u*31,6+u*23,'#52ffe01b');rim(q,2)
+  for(let j=0;j<7;j++){const a=j*2.399;oval(cos(a)*(11+u*35),sin(a)*13-u*(13+j*9),3+j%3,4+j%3,'#b6ffee2d');rim(q,1.5)}
+ }else if(k===3){
+  for(let j=0;j<5;j++){const a=j*tau/5+.24;const X=cos(a),Y=sin(a)
+   line(X*6,Y*6,X*19-Y*7,Y*19+X*7,3,q);line(X*19-Y*7,Y*19+X*7,X*(26+u*30),Y*(26+u*30),2,white)
+  }
+ }else if(k===2||k===5){
+  oval(0,1,8+u*(k===5?83:52),7+u*35,'#ffc06c13');rim(q,3*(1-u)+1)
+  for(let j=0;j<7;j++){const a=j*2.399;oval(cos(a)*(11+u*39),sin(a)*(8+u*21)-u*14,6+u*7,4+u*4,'#6b415359')}
+  if(u<.43)star(0,0,(1-u)*(k===5?34:23),white,7)
+ }else{
+  for(let j=0;j<(k===0?3:6);j++){const a=j*2.399;const X=cos(a),Y=sin(a)
+   line(X*8,Y*8,X*(16+u*25)+side*u*8,Y*(16+u*25),k===6?3:2,q)}
+ }
+ end()
+}
+function combatMuzzle(k,x,age,pistol=false){
+ const span=[pistol?.11:.15,.16,.29,.19,.35,.29,.17][k]
+ if(age<0||age>=span)return
+ const u=age/span,q=kitColors[k]
+ at(x,0);c.globalAlpha*=1-u
+ if(k===4){
+  for(let j=0;j<5;j++){const a=(j-2)*.49;oval(6+u*(15+j*8),sin(a)*(4+u*18),3+j%2,3+j%3,'#66ffc92b');rim(q,1.5)}
+ }else if(k===3){
+  for(let d of [-1,1]){line(-18,12*d,1,5*d,3,q);line(1,5*d,19+u*19,10*d,2,white)}
+  dot(0,0,5+u*5,white)
+ }else if(k===2||k===5){
+  oval(0,0,6+25*u,5+16*u,'#9d636a55');rim(q,3)
+  if(u<.42){star(4,0,(k===5?37:24)*(1-u),q,7);star(5,0,14*(1-u),white,5)}
+  for(let j=0;j<3;j++)oval(-8-u*18-j*8,(j-1)*(5+12*u),5+u*6,4+u*5,'#e2b5aa54')
+ }else{
+  for(const d of (k===6?[-1,1]:[0])){
+   const y=11*d
+   poly([[0,y-5],[17+u*15,y],[0,y+5],[-7,y]],q)
+   star(1,y,(pistol?11:17)*(1-u),white,5)
+  }
+  if(!pistol)for(let j=0;j<3;j++)line(-22-u*20-j*7,-6-u*j*28,-17-u*20-j*7,-9-u*j*26,2,gold)
+ }
+ end()
+}
 function rig(k,kick){
  const q=kitColors[k]
  if(k===1){
@@ -2149,7 +2201,8 @@ function spell(k,x,y,X,Y,u){
  }
  at(a,b,1,Math.atan2(Y-y-4*arc*(1-2*u),X-x))
  if(k===1){
-  line(-49,0,0,0,5,q);line(-44,0,1,0,2,white)
+  if(combatOn()){line(-70,0,2,0,10,'#60eaff55');line(-59,0,-13,0,5,q);line(-41,0,1,0,2,white);dot(0,0,3,white)}
+  else{line(-49,0,0,0,5,q);line(-44,0,1,0,2,white)}
  }else if(k===2){
   for(let j=1;j<=4;j++)dot(-10-8*j,3*sin(j+8*t),3+j,'#e6e7cf77')
   poly([[-12,-4],[-33,0],[-12,5]],gold);plate(-13,-6,21,12,white,3,2)
@@ -2222,7 +2275,8 @@ function defender(p,q,events){
   if(style>=4){glow(33,-1,29,q+'88');star(33,-1,10,white,5)}
  }
  }
- if(age>=0&&age<(pistol?.12:.076)){if(k)c.translate([0,30,9,-13,-14,-19,1][k],0);else if(pistol)c.translate(-45,0);glow(90,0,50,q+'a0');star(91,0,26-90*age,gold,8);star(91,0,14,white)}
+ if(combatOn())combatMuzzle(k,[pistol?42:84,118,107,77,76,72,91][k],age,pistol)
+ else if(age>=0&&age<(pistol?.12:.076)){if(k)c.translate([0,30,9,-13,-14,-19,1][k],0);else if(pistol)c.translate(-45,0);glow(90,0,50,q+'a0');star(91,0,26-90*age,gold,8);star(91,0,14,white)}
  end()
  for(const e of events){
   let d=t-e.h+flight
@@ -2553,6 +2607,9 @@ function formation(){
    const a=x+(X-x)*v,b=y+(Y-y)*v-sin(v*PI)*(p.k===5?69:12)
    const q=final?gold:kitColors[p.k]
    at(a,b,1,Math.atan2(Y-y,X-x))
+   if(combatOn()&&p.k!==5&&!final){
+    end();spell(p.k,x,y,X,Y,v);continue
+   }
    line(final?-86:-45,0,0,0,final?7:5,q)
    line(final?-72:-24,0,0,0,2,white)
    dot(0,0,final?6:4,white)
@@ -2576,7 +2633,8 @@ function formation(){
   at(7-6*kick,13,.58,Math.atan2(kingY(min(t,finish))+77-y,kingX(t)+46-x)*a+.46*ease(after-.1))
   rig(k,kick)
   for(const d of [7,43]){dot(d,12,10,white);rim(ink,2)}
-  if(flash){const n=[0,120,105,76,79,72,92][k];star(n,0,22,q,7);star(n,0,12,white,6)}
+  if(combatOn())combatMuzzle(k,[0,120,105,76,79,72,92][k],dt)
+  else if(flash){const n=[0,120,105,76,79,72,92][k];star(n,0,22,q,7);star(n,0,12,white,6)}
   end();end()
  }
  thunderDeck(age,after,finish,L.rally.shells)
@@ -3211,7 +3269,7 @@ $('longCut').onclick=()=>{
 }
 perf=document.createElement('div')
 perf.className='flex';perf.style.margin='8px 0'
-perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V4.9</small>'
+perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V5.0</small>'
 $('play').parentElement.after(perf)
 $('renderSize').onchange=()=>{film.width=+$('renderSize').value;film.height=film.width*9/16;refresh()}
 $('celebrate').onclick=()=>{jump(total-stages.at(-1).sec*5.6/30);$('play').click()}
@@ -3520,6 +3578,27 @@ function clip26(style,variation){
  soundBank.set(key,out)
  return out
 }
+const combatClips=new Map()
+const cue50=[
+ [165,42,0,.29,.14], [510,31,-240,.20,.12], [90,13,-140,.49,.31],
+ [760,18,870,.16,.22], [295,11,420,.09,.24], [66,8,-76,.47,.42], [410,37,-730,.34,.19]
+]
+function clip50(k,v){
+ const key=k*4+v
+ if(combatClips.has(key))return combatClips.get(key)
+ const [f,fall,slide,grain,len]=cue50[k],out=new Float32Array(Math.round(rate*len))
+ let seed=9981+key*97,body=0
+ for(let i=0;i<out.length;i++){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0
+  const x=seed/2147483648-1,u=i/rate
+  body+=(x-body)*.13
+  const tone=sin(tau*(f*(.96+v*.025)*u+slide*u*u/2))
+  const beat=k===6&&u>.035?Math.exp(-42*(u-.035))*.15:0
+  out[i]=min(1,u*3400)*(tone*(.28*Math.exp(-fall*u)+beat)+(k===4?body:x)*grain*Math.exp(-36*u))
+ }
+ combatClips.set(key,out)
+ return out
+}
 function mixVolley(out,list,music){
  const level=Number($('punch').value)/100
  if(!list.length||!level)return
@@ -3532,7 +3611,8 @@ function mixVolley(out,list,music){
   while(j<list.length&&list[j].at-e.at<.033)j++
   const gap=e.at-last
   if(gap>.17)serial=0
-  const sample=clip26(e.style,(serial+e.id)%4)
+  const v=(serial+e.id)%4
+  const sample=combatOn()&&e.k!=null?clip50(e.k,v):clip26(e.style,v)
   const a=level*(gap>.105?.94:serial%4===0?.76:.56)*min(1.23,1+.05*(j-i-1))
   const start=Math.round(e.at*rate)
   for(let k=Math.max(0,Math.floor(start/480)-2);k<Math.floor(start/480)+19&&k<duck.length;k++)
@@ -3616,7 +3696,7 @@ function score(l){
    if(l.rush)for(const hit of run.units[i].shots){
     const at=(hit-flight)*scale
     const unit=run.units[i],k=kit(l,unit.lane,i,unit.side)
-    volley.push({at,style:k?[0,2,5,3,2,5,4][k]:tier(l.rank+Number(!!run.boost)),id:i})
+    volley.push({at,k,style:k?[0,2,5,3,2,5,4][k]:tier(l.rank+Number(!!run.boost)),id:i})
     if(k===3)note(at+.27*scale,.19,735,.085,-2430)
     if(k===4)note(at,.22,240,.09,1040)
     if(k===2||k===5){note(at,.33,111,.24,-235);note(hit*scale,.51,68,.36,-74);note(hit*scale,.39,0,.21,0,true)}
@@ -3634,7 +3714,7 @@ function score(l){
   if(l.boss&&l.flow&&l.arc?.k===14){
    for(const h of heartShots(l))ping(h)
    if(l.rally){
-    for(const e of l.rally.hits)volley.push({at:(e.h-.253)*scale,id:e.i,style:(e.i%5)+1})
+    for(const e of l.rally.hits)volley.push({at:(e.h-.253)*scale,id:e.i,k:l.rally.actors[e.i]?.k,style:(e.i%5)+1})
     for(let j=0;j<5;j++)note((21.37+.19*j)*scale,.48,196*2**(j/5),.14,82)
     for(const e of l.rally.shells){
      if(e.h===l.rally.finish&&e.j)continue
@@ -3887,12 +3967,12 @@ $('sample').onclick=()=>{if(confirm('Thay kịch bản hiện tại bằng bản
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;try{install(JSON.parse(await f.text()))}catch(e){error(e)}finally{$('file').value=''}}
 const shortcut=document.createElement('button')
-shortcut.textContent='V4.9 · Xuất video ↓'
+shortcut.textContent='V5.0 · Xuất video ↓'
 shortcut.onclick=()=>{stop();$('scope').closest('.card').scrollIntoView({block:'center'});$('scope').focus({preventScroll:true})}
 perf.append(shortcut)
 const desk=document.createElement('div')
 desk.style.cssText='margin:0 0 14px;padding:14px;background:#10151d;border:1px solid #34444f;border-radius:10px'
-desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V4.9 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
+desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V5.0 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
 <div id="span30" hidden><div class="flex" style="margin-top:10px"><label>Từ cấp<select id="from30"></select></label><label>Đến cấp<select id="to30"></select></label></div></div>
 <p id="length30" style="color:#91e1ce;font-weight:650;margin:12px 0 5px"></p>
 <small id="report30" style="line-height:1.7;overflow-wrap:anywhere"></small> <button id="retry30" hidden>Thử tải lại cờ</button>
@@ -4001,7 +4081,7 @@ $('export').onclick=async()=>{
   const enabled=$('parallel45').checked&&count>=2&&window.Worker&&window.OffscreenCanvas&&window.createImageBitmap
   const parallel=enabled?{
    count,images:Object.entries(flags).filter(([,f])=>f.ok).map(([id,f])=>[id,f.im]),
-   init:{project,prefix,first,pace,settings:{tracking:{checked:$('tracking').checked},directedCamera:{checked:$('directedCamera').checked},livingBase:{checked:$('livingBase').checked},actorReaction:{checked:$('actorReaction').checked},atmosphere:{checked:$('atmosphere').checked}}}
+   init:{project,prefix,first,pace,settings:{tracking:{checked:$('tracking').checked},directedCamera:{checked:$('directedCamera').checked},livingBase:{checked:$('livingBase').checked},actorReaction:{checked:$('actorReaction').checked},combatFx:{checked:$('combatFx').checked},atmosphere:{checked:$('atmosphere').checked}}}
   }:null
   surfaces.clear()
   let began=0
@@ -4038,6 +4118,16 @@ function arsenalButtons(){
  if(opening71){
   const broken=stages.find(l=>l.arc?.k===8&&l.episode)
   const finale=stages.find(l=>l.rally)
+  for(const [id,title,chapter,lane] of [['combatLand','Cận cảnh hỏa lực',4,'land'],['combatSea','Hiệu ứng dưới nước',3,'sea']]){
+   const l=stages.find(l=>l.arc?.k===chapter&&l.flow)
+   const u=l?.sim.tries.flatMap(r=>r.units).find(u=>u.lane===lane&&u.shots?.some(h=>h>=10&&h<23))
+   const h=u?.shots.find(h=>h>=10&&h<23)
+   if(h==null)continue
+   const b=document.createElement('button')
+   b.id=id;b.textContent='▶ V5.0 · '+title
+   b.onclick=()=>{jump(l.start+(h-.68)*l.sec/30);$('play').click()}
+   arsenalTools.append(b)
+  }
   for(const [id,label,k] of [
    ['reactionGate','Va chạm ở cổng',0],
    ['reactionWater','Va chạm dưới biển',3]
