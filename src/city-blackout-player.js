@@ -104,6 +104,9 @@ async function runExport(chapter=null){
   for(const id of controls)$(id).disabled=false;for(const b of $('fullChapters').children)b.disabled=false;draw(t);
  }
 }
+const showExport=()=>{$('fullTools').open=true};
+$('fullExportLink').onclick=showExport;
+if(location.hash==='#fullTools')showExport();
 $('fullPlay').onclick=()=>playing||prepare?pause():play();
 $('fullSeek').oninput=e=>{if(stage)go(e.target.value,false)};
 $('fullSeek').onchange=()=>{if(playing)scheduleAudio()};
