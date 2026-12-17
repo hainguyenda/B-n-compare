@@ -54,7 +54,7 @@ if(!offThread){
 const cinema=document.createElement('div')
 cinema.className='flex'
 cinema.style.margin='10px 0'
-cinema.innerHTML='<label><input type="checkbox" id="tracking" checked> Camera điện ảnh</label><label><input type="checkbox" id="atmosphere" checked> Ánh sáng và thời tiết</label><small>Áp dụng cả khi xuất MP4</small>'
+cinema.innerHTML='<label><input type="checkbox" id="tracking" checked> Camera điện ảnh</label><label><input type="checkbox" id="directedCamera" checked> Góc máy V4.7</label><label><input type="checkbox" id="atmosphere" checked> Ánh sáng và thời tiết</label><small>Áp dụng cả khi xuất MP4</small>'
 $('play').parentElement.after(cinema)
 cinema.onchange=()=>{if(!playing&&!busy)refresh()}
 }
@@ -163,6 +163,22 @@ function finishLight(){
  }
  if(dawn>0){at(0,0);c.globalAlpha=dawn;glow(955,194,357,'#ffce7945');end()}
 }
+// Camera poses depend only on script time: seeking, preview, and export agree.
+function directedShot(){
+ if(ruin||L.linked&&t<L.arc.finish)return null
+ const hold=(a,b,c,d)=>ease((t-a)/(b-a))*ease((d-t)/(d-c))
+ if(L.rally&&t>=rallyStart&&t<26.7){
+  const w=hold(rallyStart,rallyStart+.78,24.05,26.7)
+  return {w,z:.145*w,x:Math.min(1080,kingX(t)),y:355}
+ }
+ if(L.arc?.k===8&&L.episode){
+  const {start,units}=L.episode
+  const side=units[0]?.side??L.arc.side
+  const w=hold(start-1.25,start+.35,start+1.8,Math.min(25.5,start+4.0))
+  if(w>0)return {w,z:.24*w,x:640+side*Math.min(320,L.layout.half+80),y:385}
+ }
+ return null
+}
 function frameScene(shake){
  if(!$('tracking').checked)return
  let zoom=0,dx=0,dy=0
@@ -198,6 +214,13 @@ function frameScene(shake){
   if(zoom<.02)dy*=ease(zoom/.02)
  }
  if(L.layout.air&&L.i>=2){dx*=.38;dy*=.34;zoom*=.32}
+ const directed=$('directedCamera')?.checked&&directedShot()
+ if(directed?.w>0){
+  zoom=zoom*(1-directed.w)+directed.z
+  dx=dx*(1-directed.w)+directed.z*(directed.x-640)
+  dy=dy*(1-directed.w)+directed.z*(directed.y-360)
+  shake*=1-.73*directed.w
+ }
  const z=1+zoom
  c.translate(640+shake*sin(t*60),360+shake*cos(t*75))
  c.scale(z,z);c.translate(-640-dx/z,-360-dy/z)
@@ -3056,7 +3079,7 @@ $('longCut').onclick=()=>{
 }
 perf=document.createElement('div')
 perf.className='flex';perf.style.margin='8px 0'
-perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V4.6</small>'
+perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V4.7</small>'
 $('play').parentElement.after(perf)
 $('renderSize').onchange=()=>{film.width=+$('renderSize').value;film.height=film.width*9/16;refresh()}
 $('celebrate').onclick=()=>{jump(total-stages.at(-1).sec*5.6/30);$('play').click()}
@@ -3089,10 +3112,17 @@ function teaserFrame(s){
  else if(s>=2.6)tick=21+(s-2.6)*1.4
  if(finale&&s<6.5)tick=kingBeat(last)-2.48+s*.72
  const hero=finale?1070:stage.boss==='reef'?2:stage.boss?1278:640
- const zoom=s<2.6?1+.43*(1-ease(s/2.2)):collapse?1+.14*ease((s-2.6)/2):s>=8.45?1+.36*sin(PI*(s-8.45)/1.55):1
- const focus=s<2.6?hero:640
+ let zoom=s<2.6?1+.43*(1-ease(s/2.2)):collapse?1+.14*ease((s-2.6)/2):s>=8.45?1+.36*sin(PI*(s-8.45)/1.55):1
+ let focus=s<2.6?hero:640, focusY=350
+ if($('tracking').checked&&$('directedCamera')?.checked&&finale&&s<6.5){
+  // Wide reveal → approach the second heart → restore the full harbor.
+  const approach=ease(s/1.4),retreat=ease((s-3.65)/2.25)
+  zoom=1+(.10+.40*approach)*(1-retreat)
+  focus=640+(Math.min(1155,kingX(tick))-640)*(.58+.42*approach)*(1-retreat)
+  focusY=350+62*approach*(1-retreat)
+ }
  inHook=true
- try{draw(stage.start+stage.sec*tick/30,{zoom,focus})}finally{inHook=false}
+ try{draw(stage.start+stage.sec*tick/30,{zoom,focus,focusY})}finally{inHook=false}
  at(0,0)
  const n=roster.length
  if(rewind){
@@ -3249,7 +3279,8 @@ function draw(time,preview){
  env=$('atmosphere').checked?atmosphere(time):null
  at(0,0)
  if(preview){
-  c.translate(preview.focus,350);c.scale(preview.zoom,preview.zoom);c.translate(-preview.focus,-350)
+  const y=preview.focusY??350
+  c.translate(preview.focus,y);c.scale(preview.zoom,preview.zoom);c.translate(-preview.focus,-y)
  }else frameScene(shake)
  sky()
  weather()
@@ -3724,12 +3755,12 @@ $('sample').onclick=()=>{if(confirm('Thay kịch bản hiện tại bằng bản
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;try{install(JSON.parse(await f.text()))}catch(e){error(e)}finally{$('file').value=''}}
 const shortcut=document.createElement('button')
-shortcut.textContent='V4.6 · Xuất video ↓'
+shortcut.textContent='V4.7 · Xuất video ↓'
 shortcut.onclick=()=>{stop();$('scope').closest('.card').scrollIntoView({block:'center'});$('scope').focus({preventScroll:true})}
 perf.append(shortcut)
 const desk=document.createElement('div')
 desk.style.cssText='margin:0 0 14px;padding:14px;background:#10151d;border:1px solid #34444f;border-radius:10px'
-desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V4.6 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
+desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V4.7 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
 <div id="span30" hidden><div class="flex" style="margin-top:10px"><label>Từ cấp<select id="from30"></select></label><label>Đến cấp<select id="to30"></select></label></div></div>
 <p id="length30" style="color:#91e1ce;font-weight:650;margin:12px 0 5px"></p>
 <small id="report30" style="line-height:1.7;overflow-wrap:anywhere"></small> <button id="retry30" hidden>Thử tải lại cờ</button>
@@ -3838,7 +3869,7 @@ $('export').onclick=async()=>{
   const enabled=$('parallel45').checked&&count>=2&&window.Worker&&window.OffscreenCanvas&&window.createImageBitmap
   const parallel=enabled?{
    count,images:Object.entries(flags).filter(([,f])=>f.ok).map(([id,f])=>[id,f.im]),
-   init:{project,prefix,first,pace,settings:{tracking:{checked:$('tracking').checked},atmosphere:{checked:$('atmosphere').checked}}}
+   init:{project,prefix,first,pace,settings:{tracking:{checked:$('tracking').checked},directedCamera:{checked:$('directedCamera').checked},atmosphere:{checked:$('atmosphere').checked}}}
   }:null
   surfaces.clear()
   let began=0
@@ -3872,6 +3903,25 @@ arsenalTools.style.margin='10px 0'
 $('play').parentElement.after(arsenalTools)
 function arsenalButtons(){
  arsenalTools.replaceChildren()
+ if(opening71){
+  const broken=stages.find(l=>l.arc?.k===8&&l.episode)
+  const finale=stages.find(l=>l.rally)
+  const cues=[
+   ['cameraHook','Hook',-10],
+   ['cameraMiddle','Sàn bật',broken?broken.start+broken.sec*(broken.episode.start-1.25)/30:null],
+   ['cameraFinale','Vua Biển',finale?finale.start+finale.sec*rallyStart/30:null]
+  ]
+  for(const [id,label,time] of cues){
+   if(time===null)continue
+   const b=document.createElement('button')
+   b.id=id;b.textContent='▶ V4.7 · '+label
+   b.onclick=()=>{
+    if(time<0)$('seek').min=-10
+    jump(time);$('play').click()
+   }
+   arsenalTools.append(b)
+  }
+ }
  const run=stages.find(l=>l.chapter===1)
  const mixed=stages.find(l=>l.chapter===9)
  for(const [l,label,when] of [[run,'Đổi hướng',7.55],[mixed,'Phản lực & va chạm',14]]){
