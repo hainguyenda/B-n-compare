@@ -2,9 +2,9 @@
 'use strict';
 const worlds=Object.freeze([
  {id:'sea',tag:'01 · BIỂN',name:'Sea King',link:'survival.html?episode=71',short:'Biển · Vua Biển',detail:'Giữ căn cứ qua các đợt zombie trên bờ, trên không và dưới biển.',badge:'TẬP 71',art:'sea'},
- {id:'city',tag:'02 · THÀNH PHỐ',name:'City Blackout',link:'survival-city.html',short:'Thành phố mất điện',detail:'Sửa ga trên cao, mở tuyến và đưa cả đội lên chuyến tàu cuối.',badge:'MẪU 44 GIÂY',art:'city'},
+ {id:'city',tag:'02 · THÀNH PHỐ',name:'City Blackout',link:'survival-city.html',short:'Thành phố mất điện',detail:'Sửa ga trên cao, mở tuyến và đưa cả đội lên chuyến tàu cuối.',badge:'TẬP ĐẦY ĐỦ',art:'city',full:{href:'city-blackout.html',label:'Xem & xuất tập 8:00'},sample:{href:'survival-city.html',label:'Mẫu 0:44'},alternate:{href:'survival-city-story.html',label:'Hai kết cục'}},
  {id:'desert',tag:'03 · SA MẠC',name:'The Last Water Run',link:'survival-desert.html',short:'Sa mạc · Chuyến nước cuối',detail:'Đưa đủ ba bồn nước qua bão cát và cầu gãy tới trạm Oasis.',badge:'MẪU 34 GIÂY',art:'desert'},
- {id:'snow',tag:'04 · NÚI TUYẾT',name:'The Road to Snow Haven',link:'survival-snow.html',short:'Núi tuyết · Cứu hộ',detail:'Kéo hai bạn bị kẹt lên cáng và đưa cả sáu về trạm sưởi.',badge:'MỚI · 36 GIÂY',art:'snow'}
+ {id:'snow',tag:'04 · NÚI TUYẾT',name:'The Road to Snow Haven',link:'survival-snow.html',short:'Núi tuyết · Cứu hộ',detail:'Kéo hai bạn bị kẹt lên cáng và đưa cả sáu về trạm sưởi.',badge:'MẪU 36 GIÂY',art:'snow'}
 ]);
 const nav=document.querySelector('[data-world-nav]');
 if(nav){
@@ -30,11 +30,27 @@ const art={
  desert:'<svg viewBox="0 0 420 240" aria-hidden="true"><circle cx="324" cy="62" r="49" fill="#ffe39a"/><path fill="#b65f54" d="M0 160V75l77 7 44 87 34 17 43-74 54 6 58 66 68-79 42 20v115H0z"/><path fill="#e6a96b" d="M0 149q96-30 190 27t230-15v79H0z"/><path fill="#92554b" d="M0 187q104-23 239 12t181-14v55H0z"/><path d="M109 193h65l24-57h88l31 37h20v35H112z" stroke="#492e37" stroke-width="7" fill="#4c887e"/><path stroke="#c1dfc9" stroke-width="5" d="M200 163l12-21h56l15 21"/><circle cx="152" cy="209" r="19" fill="#382834"/><circle cx="291" cy="209" r="19" fill="#382834"/><path stroke="#b2e1d9" stroke-width="4" d="M145 209h14m125 0h14"/><path stroke="#83ecde" stroke-width="11" stroke-linecap="round" stroke-dasharray="18 9" d="M107 145h66"/></svg>'
 };
 worlds.forEach(w=>{
- const a=document.createElement('a');a.className='world-card world-'+w.art;a.href=w.link;
- const cover=document.createElement('div');cover.className='cover';cover.innerHTML=art[w.art];a.append(cover);
+ const card=document.createElement(w.full?'article':'a');
+ card.className='world-card world-'+w.art;
+ if(!w.full)card.href=w.link;
+ const cover=document.createElement('div');cover.className='cover';cover.innerHTML=art[w.art];card.append(cover);
  const body=document.createElement('div');body.className='world-body';
- function child(tag,cls,value){const n=document.createElement(tag);n.className=cls;n.textContent=value;body.append(n)}
- child('p','world-code',w.tag);child('h2','world-name',w.name);child('p','world-detail',w.detail);child('span','world-badge',w.badge);
- a.append(body);grid.append(a);
+ function child(tag,cls,value){const n=document.createElement(tag);n.className=cls;n.textContent=value;body.append(n);return n}
+ child('p','world-code',w.tag);
+ const title=child('h2','world-name',w.name);
+ child('p','world-detail',w.detail);child('span','world-badge',w.badge);
+ if(w.full){
+  title.id='world-name-'+w.id;card.setAttribute('aria-labelledby',title.id);
+  const actions=document.createElement('div');actions.className='world-actions';
+  actions.setAttribute('role','group');actions.setAttribute('aria-label','Xem '+w.name);
+  for(const [variant,destination] of [['primary',w.full],['secondary',w.sample],['secondary',w.alternate]]){
+   const link=document.createElement('a');
+   link.className='world-action world-action--'+variant;
+   link.href=destination.href;link.textContent=destination.label;
+   actions.append(link);
+  }
+  body.append(actions);
+ }
+ card.append(body);grid.append(card);
 });
 })();
