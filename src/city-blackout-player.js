@@ -8,7 +8,7 @@ const controls=['fullPlay','fullSeek','fullSound','fullResolution','fullMP4','fu
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function mute(){nodeToken++;for(const [s,g] of nodes){try{s.stop()}catch{}s.disconnect();g.disconnect()}nodes=[]}
 function draw(at){
- const scene=stage.draw(at);c.drawImage(stage.canvas,0,0,cv.width,cv.height);
+ const scene=stage.draw(at,{captions:busy||$('fullText').checked});c.drawImage(stage.canvas,0,0,cv.width,cv.height);
  if(!busy&&scene.ch!==current){current=scene.ch;Array.from($('fullChapters').children).forEach((b,i)=>b.setAttribute('aria-current',String(i===current)))}
 }
 function sync(){$('fullSeek').value=t;$('fullTime').value=fmt(t)+' / '+fmt(stage.D)}
@@ -63,8 +63,8 @@ function download(blob,name){
 const z=(x,n)=>String(x).padStart(n,'0');
 function srtTime(value){let x=Math.round(value*1000);return z(Math.floor(x/3600000),2)+':'+z(Math.floor(x/60000)%60,2)+':'+z(Math.floor(x/1000)%60,2)+','+z(x%1000,3)}
 function captions(){
- const S=stage.show.secondsPerShot;const lines=stage.show.chapters.flatMap(x=>x.shots);
- return lines.map(([speaker,words],i)=>(i+1)+'\n'+srtTime(i*S+.36)+' --> '+srtTime(i*S+5.66)+'\n'+speaker+': '+words+'\n').join('\n');
+ const lines=stage.show.chapters.flatMap(x=>x.shots);
+ return lines.map((_,i)=>{const {speaker,text,start,end}=stage.cue(i);return (i+1)+'\n'+srtTime(start)+' --> '+srtTime(end)+'\n'+speaker+': '+text+'\n';}).join('\n');
 }
 function trackFor(all,start,seconds){
  const length=Math.round(seconds*exportRate), offset=Math.round(start*exportRate), stride=stage.show.secondsPerShot*10*exportRate, rows=all.map(k=>k.getChannelData(0));
@@ -81,7 +81,7 @@ async function runExport(chapter=null){
  pause();busy=true;cancel=false;const singles=chapter==null,dur=singles?stage.D:stage.show.secondsPerShot*10,from=singles?0:chapter*dur;
  const name=singles?'Country-Survival-City-Blackout.mp4':'City-Blackout-Chapter-'+z(chapter+1,2)+'.mp4';
  let sink,closed=false;
- for(const id of controls)$(id).disabled=true;for(const b of $('fullChapters').children)b.disabled=true;
+ for(const id of controls)$(id).disabled=true;for(const b of $('fullQuick').querySelectorAll('button'))b.disabled=true;for(const b of $('fullChapters').children)b.disabled=true;
  $('fullCancel').hidden=false;const progress=$('fullProgress');progress.hidden=false;progress.value=0;
  const chk=()=>{if(cancel)throw Error('Đã hủy xuất.')};
  try{
@@ -101,7 +101,7 @@ async function runExport(chapter=null){
   if(sink&&!closed)try{await sink.abort()}catch{}
   cv.width=1280;cv.height=720;stage.canvas.width=1280;stage.canvas.height=720;
   busy=false;$('fullCancel').hidden=true;
-  for(const id of controls)$(id).disabled=false;for(const b of $('fullChapters').children)b.disabled=false;draw(t);
+  for(const id of controls)$(id).disabled=false;for(const b of $('fullQuick').querySelectorAll('button'))b.disabled=false;for(const b of $('fullChapters').children)b.disabled=false;draw(t);
  }
 }
 const showExport=()=>{$('fullTools').open=true};
@@ -111,13 +111,20 @@ $('fullPlay').onclick=()=>playing||prepare?pause():play();
 $('fullSeek').oninput=e=>{if(stage)go(e.target.value,false)};
 $('fullSeek').onchange=()=>{if(playing)scheduleAudio()};
 $('fullSound').onchange=scheduleAudio;
+$('fullText').onchange=()=>{if(stage&&!busy)draw(t)};
+const jumpLinks={hook:0,boss:329.5,rescue:394.5};
+for(const b of $('fullQuick').querySelectorAll('button')){
+ b.disabled=true;
+ b.onclick=()=>{if(!stage||busy)return;go(jumpLinks[b.dataset.jump]);if(!playing)play()};
+}
+
 $('fullCancel').onclick=()=>{cancel=true};
 $('fullMP4').onclick=()=>runExport();
 $('fullChapterMP4').onclick=()=>runExport(Math.max(0,current));
 $('fullCaptions').onclick=()=>download(new Blob([captions()],{type:'text/plain;charset=utf-8'}),'City-Blackout-English.srt');
 window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
 $('fullSeek').disabled=true;
-const f=document.createElement('iframe');f.title='Episode rendering stage';f.tabIndex=-1;f.src='survival-city.html?feature=1';
+const f=document.createElement('iframe');f.title='Episode rendering stage';f.tabIndex=-1;f.src='survival-city.html?feature=1&v=68';
 const timeout=setTimeout(()=>status('The episode did not load. Try refreshing.'),18000);
 f.onload=async()=>{
  try{
@@ -128,7 +135,8 @@ f.onload=async()=>{
    const b=document.createElement('button');b.type='button';b.textContent=fmt(i*stage.show.secondsPerShot*10)+' · '+ch.title;b.onclick=()=>go(i*stage.show.secondsPerShot*10);
    $('fullChapters').append(b);
   });
-  for(const id of controls)$(id).disabled=false;go(0);status('');
+  for(const id of controls)$(id).disabled=false;for(const b of $('fullQuick').querySelectorAll('button'))b.disabled=false;
+  const param=new URLSearchParams(location.search).get('scene');go(jumpLinks[param]??0);status('');
  }catch(e){clearTimeout(timeout);status(e.message)}
 };
 $('fullStage').append(f);
