@@ -525,4 +525,5 @@ $('cityExport').onclick=async()=>{
  finally{busy=false;controls.forEach(e=>e.disabled=false);$('cityStopExport').hidden=true;draw(T)}
 };
 selectVersion(Number(new URLSearchParams(location.search).get('v'))||54);
+if(new URLSearchParams(location.search).get('stage')==='1')window.SurvivalStage=Object.freeze({canvas:canvas,draw:(t)=>draw(t,54),audio:()=>soundData(54)});
 })();

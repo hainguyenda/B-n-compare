@@ -251,4 +251,5 @@ $('desertExport').onclick=async()=>{
  finally{busy=false;ui.forEach(n=>n.disabled=false);$('desertCancel').hidden=true;draw(time)}
 };
 draw(0);sync();
+if(new URLSearchParams(location.search).get('stage')==='1')window.SurvivalStage=Object.freeze({canvas:cv,draw,audio:soundtrack});
 })();
