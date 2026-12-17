@@ -55,7 +55,7 @@ const cinema=document.createElement('div')
 cinema.className='flex'
 cinema.style.margin='10px 0'
 cinema.innerHTML='<label><input type="checkbox" id="tracking" checked> Camera điện ảnh</label><label><input type="checkbox" id="directedCamera" checked> Góc máy V4.7</label><label><input type="checkbox" id="livingBase" checked> Nội thất V4.8</label><label><input type="checkbox" id="combatFx" checked> Hiệu ứng V5.0</label><label><input type="checkbox" id="atmosphere" checked> Ánh sáng và thời tiết</label><small>Áp dụng cả khi xuất MP4</small>'
-$('play').parentElement.after(cinema)
+$('playerAdvanced').append(cinema)
 cinema.onchange=e=>{if(e.target.id==="combatFx"){cache.clear();silence();playingLevel=-1}if(!playing&&!busy)refresh()}
 }
 let env
@@ -3205,14 +3205,17 @@ $('longCut').onclick=()=>{
 perf=document.createElement('div')
 perf.className='flex';perf.style.margin='8px 0'
 perf.innerHTML='<button id="celebrate">▶ Xem chiến thắng</button><label>Xem thử <select id="renderSize"><option value="960">Nhanh · 540p</option><option value="1280" selected>HD · 720p</option></select></label><small id="fpsLive">V5.0</small>'
-$('play').parentElement.after(perf)
+$('playerAdvanced').append(perf)
 $('renderSize').onchange=()=>{film.width=+$('renderSize').value;film.height=film.width*9/16;refresh()}
 $('celebrate').onclick=()=>{jump(total-stages.at(-1).sec*5.6/30);$('play').click()}
 const introTools=document.createElement('div')
 introTools.className='flex'
 introTools.style.margin='8px 0'
-introTools.innerHTML='<button id="replayHook">▶ Xem hook 10s</button><label><input type="checkbox" id="withHook" checked> Mở đầu khi xuất toàn phim</label>'
-$('play').parentElement.after(introTools)
+introTools.innerHTML='<button id="replayHook">▶ Xem đoạn mở đầu</button>'
+$('playerAdvanced').append(introTools)
+const includeIntro=document.createElement('label')
+includeIntro.innerHTML='<input type="checkbox" id="withHook" checked> Thêm đoạn mở đầu khi xuất toàn phim'
+$('scope').parentElement.after(includeIntro)
 $('scope').add(new Option('Hook 10 giây','hook'))
 $('count').max=80
 $('seek').min=-10
@@ -3902,12 +3905,14 @@ $('sample').onclick=()=>{if(confirm('Thay kịch bản hiện tại bằng bản
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;try{install(JSON.parse(await f.text()))}catch(e){error(e)}finally{$('file').value=''}}
 const shortcut=document.createElement('button')
-shortcut.textContent='V5.0 · Xuất video ↓'
+shortcut.id='goToExport'
+shortcut.className='primary'
+shortcut.textContent='Xuất MP4 ↓'
 shortcut.onclick=()=>{stop();$('scope').closest('.card').scrollIntoView({block:'center'});$('scope').focus({preventScroll:true})}
-perf.append(shortcut)
+$('playerActions').prepend(shortcut)
 const desk=document.createElement('div')
 desk.style.cssText='margin:0 0 14px;padding:14px;background:#10151d;border:1px solid #34444f;border-radius:10px'
-desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">V5.0 · Chuẩn bị xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
+desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">Thiết lập xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
 <div id="span30" hidden><div class="flex" style="margin-top:10px"><label>Từ cấp<select id="from30"></select></label><label>Đến cấp<select id="to30"></select></label></div></div>
 <p id="length30" style="color:#91e1ce;font-weight:650;margin:12px 0 5px"></p>
 <small id="report30" style="line-height:1.7;overflow-wrap:anywhere"></small> <button id="retry30" hidden>Thử tải lại cờ</button>
@@ -4047,7 +4052,7 @@ if(opening71){
 const arsenalTools=document.createElement('div')
 arsenalTools.className='flex'
 arsenalTools.style.margin='10px 0'
-$('play').parentElement.after(arsenalTools)
+$('playerAdvanced').append(arsenalTools)
 function arsenalButtons(){
  arsenalTools.replaceChildren()
  if(opening71){
@@ -4059,7 +4064,7 @@ function arsenalButtons(){
    const h=u?.shots.find(h=>h>=10&&h<23)
    if(h==null)continue
    const b=document.createElement('button')
-   b.id=id;b.textContent='▶ V5.0 · '+title
+   b.id=id;b.textContent='▶ '+title
    b.onclick=()=>{jump(l.start+(h-.68)*l.sec/30);$('play').click()}
    arsenalTools.append(b)
   }
@@ -4072,7 +4077,7 @@ function arsenalButtons(){
   for(const [id,label,time] of shots){
    if(time===null)continue
    const b=document.createElement('button')
-   b.id=id;b.textContent='▶ V4.8 · '+label
+   b.id=id;b.textContent='▶ '+label
    b.onclick=()=>{jump(time);$('play').click()}
    arsenalTools.append(b)
   }
@@ -4084,7 +4089,8 @@ function arsenalButtons(){
   for(const [id,label,time] of cues){
    if(time===null)continue
    const b=document.createElement('button')
-   b.id=id;b.textContent='▶ V4.7 · '+label
+   b.id=id;b.textContent='▶ '+label
+   if(id==='cameraHook')b.hidden=true
    b.onclick=()=>{
     if(time<0)$('seek').min=-10
     jump(time);$('play').click()
@@ -4097,7 +4103,7 @@ function arsenalButtons(){
  for(const [l,label,when] of [[run,'Đổi hướng',7.55],[mixed,'Phản lực & va chạm',14]]){
   if(!l)continue
   const b=document.createElement('button')
-  b.textContent='▶ V4.6 · '+label
+  b.textContent='▶ '+label
   b.onclick=()=>{jump(l.start+l.sec*when/30);$('play').click()}
   arsenalTools.append(b)
  }
