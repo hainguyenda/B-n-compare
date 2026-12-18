@@ -4,7 +4,8 @@ const worlds=Object.freeze([
  {id:'sea',tag:'01 · BIỂN',name:'Sea King',link:'survival.html?episode=71',short:'Biển · Vua Biển',detail:'Giữ căn cứ qua các đợt zombie trên bờ, trên không và dưới biển.',badge:'TẬP 71',art:'sea'},
  {id:'city',tag:'02 · THÀNH PHỐ',name:'City Blackout',link:'survival-city.html',short:'Thành phố mất điện',detail:'Sửa ga trên cao, mở tuyến và đưa cả đội lên chuyến tàu cuối.',badge:'MẪU 44 GIÂY',art:'city'},
  {id:'desert',tag:'03 · SA MẠC',name:'The Last Water Run',link:'survival-desert.html',short:'Sa mạc · Chuyến nước cuối',detail:'Đưa đủ ba bồn nước qua bão cát và cầu gãy tới trạm Oasis.',badge:'MẪU 34 GIÂY',art:'desert'},
- {id:'snow',tag:'04 · NÚI TUYẾT',name:'The Road to Snow Haven',link:'survival-snow.html',short:'Núi tuyết · Cứu hộ',detail:'Kéo hai bạn bị kẹt lên cáng và đưa cả sáu về trạm sưởi.',badge:'MỚI · 36 GIÂY',art:'snow'}
+ {id:'snow',tag:'04 · NÚI TUYẾT',name:'The Road to Snow Haven',link:'survival-snow.html',short:'Núi tuyết · Cứu hộ',detail:'Kéo hai bạn bị kẹt lên cáng và đưa cả sáu về trạm sưởi.',badge:'MỚI · 36 GIÂY',art:'snow'},
+ {id:'plane',tag:'05 · BẦU TRỜI',name:'Zombie Plane',link:'survival-plane.html',short:'Máy bay',detail:'Cùng 25 nước nâng cấp máy bay qua 14 đợt tấn công, từ cánh quạt đến pháo đài bay.',badge:'14:20',art:'plane'}
 ]);
 const nav=document.querySelector('[data-world-nav]');
 if(nav){
@@ -31,7 +32,12 @@ const art={
 };
 worlds.forEach(w=>{
  const a=document.createElement('a');a.className='world-card world-'+w.art;a.href=w.link;
- const cover=document.createElement('div');cover.className='cover';cover.innerHTML=art[w.art];a.append(cover);
+ const cover=document.createElement('div');cover.className='cover';if(w.id==='plane'){
+   const img=document.createElement('img');
+   img.alt='';img.src='plane-cover.webp';img.style.cssText='display:block;width:100%;aspect-ratio:7/4;object-fit:cover';
+   cover.append(img);
+ }else cover.innerHTML=art[w.art];
+ a.append(cover);
  const body=document.createElement('div');body.className='world-body';
  function child(tag,cls,value){const n=document.createElement(tag);n.className=cls;n.textContent=value;body.append(n)}
  child('p','world-code',w.tag);child('h2','world-name',w.name);child('p','world-detail',w.detail);child('span','world-badge',w.badge);
