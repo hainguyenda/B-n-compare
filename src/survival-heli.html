@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zombie Survival · Hold the Helicopter</title>
+<style>
+:root{font:16px system-ui;color-scheme:dark;background:#0b151e;color:#e9f3ee;--mint:#9ef1c9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0,#263e45,transparent 55%)}
+main{width:min(1150px,100%);margin:auto;padding:clamp(14px,5vw,42px)}
+a{color:var(--mint)} h1{font-size:clamp(1.95rem,5.75vw,4.65rem);letter-spacing:-.054em;line-height:1.03;margin:.3em 0 .16em}
+.eyebrow{font-size:.75rem;font-weight:850;letter-spacing:.13em;color:#9decc5;margin-top:22px}.lead{margin:8px 0 21px;color:#c5d9d4;line-height:1.5}
+canvas{display:block;width:100%;height:auto;background:#24445b;border:1px solid #638786;border-radius:14px}
+.controls,.beats,.export{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:12px}
+button,a.action{background:#233744;color:#f3faf5;font:750 14px system-ui;border:1px solid #547777;border-radius:8px;cursor:pointer;padding:9px 12px;min-height:42px;text-decoration:none}
+button:hover,a.action:hover{background:#3a555b}button.primary{background:var(--mint);border-color:var(--mint);color:#132c29}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #ffd18d;outline-offset:3px}
+button:disabled{opacity:.55;cursor:wait}#seek{flex:1;min-width:100px}output{font-variant-numeric:tabular-nums;font-size:13px;color:#bad3cc}input[type=checkbox],input[type=range],progress{accent-color:var(--mint)}label{font-size:13px}
+.export{border-top:1px solid #344a4d;padding-top:13px;margin-top:18px}.note{font-size:.875rem;color:#a7c3b9}progress{max-width:170px}
+</style></head>
+<body><main>
+<a href="survival-worlds.html">← Zombie Survival</a><div class="eyebrow">COUNTRY BY KAI · BẢN THỬ CẢNH MỚI</div>
+<h1>Hold the Helicopter</h1><p class="lead">48 giây, 4 cấp. Từ trực thăng trần đến sàn phụ, tời cứu hộ và khoang chắn. Đây là clip thử, chưa phải tập dài.</p>
+<canvas id="film" width="1280" height="720" aria-label="Cảnh hoạt hình trực thăng chống zombie"></canvas>
+<div class="controls"><button id="play" class="primary">▶ Phát</button><input id="seek" type="range" min="0" max="48" value="0" step=".01" aria-label="Vị trí clip"><output id="clock"></output><label><input type="checkbox" id="captions" checked> Chữ Anh</label><label><input type="checkbox" id="sound" checked> Nhạc và hiệu ứng</label></div>
+<nav class="beats" id="beats" aria-label="Xem nhanh theo cấp"></nav>
+<div class="export"><button id="export">Xuất MP4 720p/30</button><button id="cancel" hidden>Hủy</button><progress id="progress" max="1" value="0" hidden aria-label="Tiến độ xuất"></progress><output id="status" role="status"></output></div>
+<p class="note">Có nhạc và hiệu ứng, không giọng đọc. Xuất MP4 dùng cùng khung hình với bản xem trực tiếp.</p>
+</main><script src="survival-export.js?v=heli1"></script><script src="survival-heli-scene.js?v=heli1"></script><script src="survival-heli-player.js?v=heli1"></script></body></html>
