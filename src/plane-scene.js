@@ -1,3 +1,4 @@
+import { planeCinematic } from './plane-cinematic.js';
 // Each frame is a function of episode time, including particles and hit timing.
 const palettes = {
   sunset: ['#393060', '#f38b86', '#ffd17b', '#ae696e', '#e7b442', '#946026'],
@@ -38,14 +39,23 @@ export function prepare(script) {
   const valid = (n, min, max) => Number.isFinite(n) && n >= min && n <= max;
   if (
     script?.world !== 'plane' ||
-    script.version !== 1 ||
+    ![1, 2].includes(script.version) ||
     !Array.isArray(script.levels) ||
     !valid(script.levels.length, 1, 30) ||
     !valid(script.intro, 0, 15) ||
     !valid(script.outro, 0, 90)
   ) {
-    throw Error('Cần JSON Máy bay v1 với 1–30 cấp, intro 0–15 và outro 0–90 giây.');
+    throw Error('Cần JSON Máy bay v1 hoặc v2 với 1–30 cấp, intro 0–15 và outro 0–90 giây.');
   }
+  const cinematic = script.version === 2 && script.graphics?.quality === 'cinematic';
+  if (script.version === 2 && script.graphics?.quality != null &&
+      !['cinematic', 'classic'].includes(script.graphics.quality))
+    throw Error('Chất lượng hình cần là cinematic hoặc classic.');
+  const showcase = cinematic && script.graphics?.showcase === true;
+  if (showcase && (script.levels.length !== 1 || script.intro !== 0 ||
+      script.outro !== 0 || script.levels[0]?.sec !== 30 ||
+      script.levels[0]?.add?.length !== 5 || script.levels[0]?.form !== 'fighter'))
+    throw Error('Mẫu nâng cấp cần 1 cấp fighter dài 30 giây, 5 nước, không intro/outro.');
   const crew = [];
   let at = script.intro,
     kills = 0;
@@ -97,6 +107,8 @@ export function prepare(script) {
   return {
     levels,
     crew,
+    cinematic,
+    showcase,
     kills,
     intro: script.intro,
     outro: script.outro,
@@ -136,6 +148,7 @@ export async function loadFlags(crew) {
 
 export function renderer(canvas, film, flags) {
   const c = canvas.getContext('2d', { alpha: false });
+  const graphic = film.cinematic ? planeCinematic(c, flags) : null;
   const width = 1280,
     height = 720;
   function start(x, y, angle = 0, scale = 1) {
@@ -405,9 +418,9 @@ export function renderer(canvas, film, flags) {
       dark = form === 'stealth',
       prop = crop || fighter;
     const h = crop ? 24 : fighter ? 32 : jet ? 38 : dark ? 46 : 70;
-    const top = big ? '#fffce5' : dark ? '#6a768c' : '#a0a05e';
-    const mid = big ? '#cdd2cc' : dark ? '#3d495e' : '#777948';
-    const low = big ? '#78878d' : dark ? '#202437' : '#424730';
+    const top = big ? '#fffce5' : dark ? '#6a768c' : graphic ? '#c6be91' : '#a0a05e';
+    const mid = big ? '#cdd2cc' : dark ? '#3d495e' : graphic ? '#73795c' : '#777948';
+    const low = big ? '#78878d' : dark ? '#202437' : graphic ? '#373943' : '#424730';
     const metal = gradient(-h, h * 2, top, mid, mid, low);
     if (!prop) {
       for (const side of [-1, 1]) {
@@ -597,6 +610,7 @@ export function renderer(canvas, film, flags) {
       }
     }
     if (number >= 14) gun(half - 104, -h - 42, -0.55 + 0.36 * sin(t), t, battle);
+    if (graphic) graphic.hull(half, h, t, number);
     crew.forEach((code, i) => {
       const seats = crop ? 2 : prop ? 4 : jet ? 7 : 9;
       let x = ((i % seats) - (seats - 1) / 2) * Math.min(64, (half * 1.07) / seats) + half * 0.14;
@@ -623,7 +637,11 @@ export function renderer(canvas, film, flags) {
         y -= 32;
       }
       if (i >= crew.length - level.add.length && t < 3.15) y -= ease((3.15 - t) / 1.28) * 415;
-      ball(code, x, y + 1.6 * sin(5 * t + i), crop ? 16 : 14, true);
+      if (graphic) {
+        if (film.showcase && ((i >= 3 && t >= 10.7 && t < 15.2) ||
+            (i === 2 && t >= 15.15 && t < 20.1))) return;
+        graphic.crew(code, x, y + 1.2 * sin(5 * t + i), crop ? 20 : 17, t, i);
+      } else ball(code, x, y + 1.6 * sin(5 * t + i), crop ? 16 : 14, true);
     });
   }
 
@@ -654,6 +672,7 @@ export function renderer(canvas, film, flags) {
     finish();
   }
   function zombie(x, y, kind, time, side, scale) {
+    if (graphic) { graphic.figure(x, y, kind, time, side, scale); return; }
     start(x, y, sin(time * 13) * 0.14, scale);
     c.scale(side, 1);
     const bat = kind === 'bats',
@@ -812,6 +831,12 @@ export function renderer(canvas, film, flags) {
         }
         zombie(x, y, type, t + i, -side, 0.65 + random(seed + 6) * 0.63);
       }
+      if (graphic && age >= 0 && age < .8) {
+        c.save(); c.globalAlpha = 1 - age / .8;
+        start(targetX + side*age*60, targetY + age*age*220, side*age*3);
+        graphic.figure(0, 0, type, t+i, -side, .74);
+        finish(); c.restore();
+      }
       const shotTime = ground ? 0.86 : 0.34;
       if (age < 0 && age >= -shotTime) {
         const q = 1 + age / shotTime;
@@ -937,6 +962,57 @@ export function renderer(canvas, film, flags) {
       label('COMMENT BELOW!', 640, 532, 56, '#8df492');
     }
   }
+  function showcase(level,t) {
+    if(t >= 3 && t < 8) {
+      c.save();c.globalAlpha=ease((t-3)/.28)*(1-ease((t-7.65)/.35));
+      box(414,565,452,101,'#1a2338ee',12,'#e1b785',2);
+      label('FLIGHT CREW',640,579,13,'#ffd696',230,null);
+      level.crew.forEach((code,i)=>graphic.crew(code,462+i*89,615,26,t,i,{showRole:true}));
+      c.restore();
+    }
+    const beat=t>=23?'BACK IN FORMATION':t>=15.15&&t<20?'PATCH THE PANEL':t>=10.7&&t<15.15?'PULL THEM BACK':t>=8&&t<10.7?'HOLD ON!':null;
+    if(beat){
+      const at=t>=23?23:t>=15.15?15.15:t>=10.7?10.7:8;
+      c.save();c.globalAlpha=ease((t-at)/.22)*(1-ease((t-29.45)/.45));
+      box(443,78,394,42,'#21283bec',10,'#c8a283',1.5);
+      label(beat,640,101,22,'#fff0d2',375,null);c.restore();
+    }
+  }
+  function storyOnAircraft(level,t){
+    const half=sizes.fighter/2,
+      seatX=i=>((i%4)-1.5)*(half*1.07/4)+half*.14,
+      seatY=i=>(i===4?-51:8)+1.2*sin(5*t+i),
+      lerp=(a,b,u)=>a+(b-a)*u;
+    if(t>=10.7&&t<15.2){
+      const slide=ease((t-10.7)/.78)*(1-ease((t-14.25)/.95));
+      const drop=ease((t-11.25)/.9)*(1-ease((t-13.05)/1.48));
+      const help=ease((t-11.7)/.8)*(1-ease((t-14.2)/1.0));
+      const dx=lerp(seatX(4),-44,slide)-63*drop,dy=lerp(seatY(4),23,slide)+63*drop;
+      const mx=lerp(seatX(3),-34,help),my=lerp(seatY(3),13,help);
+      if(drop>.025){
+        c.save();c.globalAlpha=ease(drop*3);
+        const ax=lerp(-36,mx,help),ay=16+bounce(t,help);
+        line(ax,ay,dx+4,dy-7,'#403046',7);line(ax,ay,dx+4,dy-7,'#e7bd78',3);
+        c.restore();
+      }
+      graphic.crew(level.crew[3],mx,my,17,t,3);
+      graphic.crew(level.crew[4],dx,dy,17,t,4,{contact:drop<.085});
+    }
+    if(t>=15.15&&t<20.1){
+      const a=ease((t-15.15)/1.0)*(1-ease((t-19.5)/.6));
+      const cx=lerp(seatX(2),72,a),cy=lerp(seatY(2),35,a);
+      graphic.crew(level.crew[2],cx,cy,17,t,2);
+      c.save();c.globalAlpha=a;
+      const headX=cx+22+3*sin(t*15),headY=cy-12+3*cos(t*15);
+      line(cx+10,cy+7,headX,headY,'#332c38',8);line(cx+10,cy+7,headX,headY,'#ce9f6a',4);
+      line(headX-3,headY+3,headX+3,headY-3,'#d7d3bd',4);
+      const progress=ease((t-16.5)/2.5),px=91,py=18;
+      box(px-12,py-7,24,14,'#7f9088',2,'#303849',2);
+      for(let i=0;i<4;i++)if(progress>i*.22)oval(px-7+i*4,py,1.2,1.2,'#e9d6a4');
+      c.restore();
+    }
+  }
+  const bounce=(t,u)=>sin(t*8)*u*1.8;
   return (time) => {
     c.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     c.lineCap = 'round';
@@ -965,6 +1041,7 @@ export function renderer(canvas, film, flags) {
       return;
     }
     scenery(level.sky, t);
+    if (graphic) graphic.weather(t,level.sky);
     if (!intro && t < 6 && level.add.length) {
       const supplyX = -100 + ease((t - 1.5) / 2.2) * 437 - ease((t - 4.1) / 1.8) * 475;
       start(supplyX, 218 + sin(t * 3) * 8, 0, 0.57);
@@ -989,6 +1066,8 @@ export function renderer(canvas, film, flags) {
     const y = intro ? 347 + 14 * sin(time * 1.6) : 335 + 26 * sin(t * 1.45) + 21 * sin(t * 0.63);
     const roll = level.roll == null ? 0 : 2 * PI * ease((t - level.roll) / 1.9);
     const angle = intro ? 0.035 * sin(time * 1.82) : roll + 0.08 * sin(t * 1.6) + 0.06 * sin(t * 0.64);
+    const rescueZoom=film.showcase ? .70*ease((t-8)/1.25)*(1-ease((t-19.8)/2.0)) : 0;
+    if(rescueZoom>0){start(640,350,0,1+rescueZoom);c.translate(-640,-350);}
     const kills = battle(level, t, x, y, angle);
     if (level.sky === 'fog') {
       const age = t % 2.4;
@@ -1014,10 +1093,12 @@ export function renderer(canvas, film, flags) {
         }
       }
     }
-    start(x, y, angle, level.changed ? 0.8 + 0.2 * ease(t - 2) : 1);
+    start(x,y,angle,level.changed ? 0.8 + 0.2 * ease(t - 2) : 1);
     plane(level, t);
+    if(film.showcase)storyOnAircraft(level,t);
     finish();
-    if (t > 6.7 && t % 5 < 1.65 && t < level.sec - 4.3) {
+    if(rescueZoom>0)finish();
+    if (!film.showcase && t > 6.7 && t % 5 < 1.65 && t < level.sec - 4.3) {
       const phrase = ['FIRE!', 'KEEP FIRING!', 'HOLD ON!', 'COVER ME!', 'RELOAD!'][Math.floor(t / 5) % 5];
       const w = phrase.length * 11 + 22;
       box(x - w / 2, y - 160, w, 34, cream, 13, ink, 3);
@@ -1025,5 +1106,6 @@ export function renderer(canvas, film, flags) {
       label(phrase, x, y - 142, 16, ink, w - 12, null);
     }
     if (!intro) hud(level, t, kills);
+    if(film.showcase)showcase(level,t);
   };
 }

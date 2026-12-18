@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "world": "plane",
+  "graphics": { "quality": "cinematic", "showcase": true },
+  "intro": 0,
+  "outro": 0,
+  "levels": [
+    {
+      "add": ["US", "JP", "DE", "VN", "BR"],
+      "sec": 30,
+      "form": "fighter",
+      "sky": "sunset",
+      "upgrade": "The Golden Hour Rescue",
+      "count": 22,
+      "wave": "swarm",
+      "warning": "Everyone made it"
+    }
+  ]
+}

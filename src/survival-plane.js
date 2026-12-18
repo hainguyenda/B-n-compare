@@ -262,6 +262,16 @@ async function load(text) {
   }
 }
 $('sample').onclick = $('generate').onclick = () => load(JSON.stringify(sample));
+$('visual-demo').onclick = async () => {
+  if (busy) return;
+  try {
+    const response = await fetch('plane-visual-demo.json');
+    if (!response.ok) throw Error('Không tải được mẫu đồ họa 30 giây.');
+    await load(await response.text());
+  } catch (error) {
+    notice(error.message);
+  }
+};
 $('apply').onclick = () => load(code.value);
 $('open').onclick = () => $('file').click();
 $('file').onchange = async (event) => {
