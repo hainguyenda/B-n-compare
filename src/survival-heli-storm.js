@@ -8,6 +8,30 @@ const captions=[[0,'HOLD YOUR STATIONS'],[4.3,'THEY’RE COMING FROM THE REAR'],
 const sat=x=>Math.max(0,Math.min(1,x)), sm=x=>{x=sat(x);return x*x*(3-2*x)}, mix=(a,b,k)=>a+(b-a)*k, rand=i=>{const x=Math.sin(i*91.73+7.1)*43758.54;return x-Math.floor(x)};
 const palette={ink:'#121a22', trim:'#334955',edge:'#94b1a9',gold:'#f4bd76',sea:'#a9eadc',teal:'#66cdba',snow:'#cfdae2',damage:'#f37f65'};
 const P=palette;
+const oldArt=typeof location!=='undefined'&&new URLSearchParams(location.search).get('art')==='old';
+const atlas=typeof Image==='function'&&!oldArt?new Image():null;
+let artOk=false,artFailed=false;
+const ready=atlas?new Promise(resolve=>{
+ atlas.onload=()=>{artOk=true;resolve(true)};
+ atlas.onerror=()=>{artFailed=true;resolve(false)};
+ atlas.src='art/zombie-scout-atlas.webp?v=1';
+}):Promise.resolve(true);
+// Crops in half-resolution atlas plus chest pivots, measured independently for each pose.
+// The transparent padding prevents WebP filter taps clipping fingers or the exhaust.
+const poses=[
+ {s:[31,73,210,327],pivot:[122,134],height:1},
+ {s:[244,103,316,279],pivot:[126,99],height:.92},
+ {s:[573,87,250,289],pivot:[92,115],height:.93}
+];
+function scoutPose(approach,fall,readyToLunge){
+ return fall>.17?2:approach>.50&&readyToLunge?1:0;
+}
+function drawScout(c,pose,x,y,scale,tilt,fade=1){
+ const p=poses[pose],h=103*scale*p.height,ratio=h/p.s[3];
+ c.save();c.translate(x,y);c.rotate(tilt);c.globalAlpha=fade;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ c.drawImage(atlas,...p.s,-p.pivot[0]*ratio,-p.pivot[1]*ratio,p.s[2]*ratio,h);c.restore();
+}
+
 function state(raw){
  const t=Math.max(0,Math.min(duration,Number(raw)||0)),dt=t-strike,
   shock=dt>=0?Math.exp(-dt*3.5)*Math.sin(dt*23):0;
@@ -93,7 +117,18 @@ function paint(c,seconds,showText=true){
    oval(x-d*(fashion?85:65)*sc+rand(211+j)*15,y-d*22+rand(j+7)*13,(6+d*14)*sc,(5+d*10)*sc,j%3?'#20272d':'#706d62');c.restore();}
  }
  // The approaching pair use different vertical paths and silhouettes.
- function jet(x,y,scale,k,fall){
+ function jet(x,y,scale,k,fall,phase){
+  if(artOk){
+   const chosen=scoutPose(phase,fall,k%4!==3);
+   for(let j=0;j<8;j++){
+    c.save();c.globalAlpha=(1-j/8)*.20*(1-fall*.50);
+    const lift=chosen===1?26+j*2:44+j*2;
+    oval(x-32*scale-j*9,y+lift*scale+rand(j*19+k)*11,3+j*1.5,4+j*.95,j%3?'#243644':'#889299');c.restore();
+   }
+   drawScout(c,chosen,x,y,scale,chosen===2?-.14-fall*.38:.05*Math.sin(t*4.1+k)-.12*phase,1);
+   return;
+  }
+
   c.save();c.translate(x,y);c.scale(scale,scale);c.rotate(fall*(k%2?.72:-1.2)-.03);const shim=Math.sin(t*15+k)*4.5;
   for(let j=0;j<9;j++){c.save();c.globalAlpha=(1-j/9)*.30*(1-fall*.59);oval(-30-j*8,18+j*2+rand(j*19+k)*13,3+j*1.3,4+j*1.05,j%3?'#21323f':'#889299');c.restore()}
   const coat=k%3===0?'#756557':k%3===1?'#596776':'#5c625b';
@@ -129,7 +164,7 @@ function paint(c,seconds,showText=true){
   const baseX=X-460+rand(71+j*4)*165, surge=Math.sin(t*(1.9+rand(j+83))+.74*j)*19+15*Math.sin(t*4.37+j), xx=mix(-60-j*33,baseX,near)+surge;
   const yy=Y-190+rand(j*11+79)*340+Math.sin(t*(2.2+rand(2*j))+j)*22;
   let retreat=0;for(let k=0;k<landings.length;k++){const f=landings[k]+(j%4)*.069;if(t>=f&&j<6+6*k)retreat=Math.max(retreat,sm((t-f)/.82));}
-  if(yy+retreat*254<H+54)jet(xx-retreat*(95+rand(j)*45),yy+retreat*248,.67+.22*rand(j+13),j,retreat);
+  if(yy+retreat*254<H+54)jet(xx-retreat*(95+rand(j)*45),yy+retreat*248,.67+.22*rand(j+13),j,retreat,near);
  }
  if(t>5.25&&t<10.9){
   const k=sm((t-5.25)/(strike-5.25)), pos=WX(-300,64), f=Math.max(0,t-strike);
@@ -274,7 +309,7 @@ function makeAudio(){
  }
  return {length:N,sampleRate,getChannelData:i=>i?r:l};
 }
-const storm=Object.freeze({duration,marks,state,paint,makeAudio});
+const storm=Object.freeze({duration,marks,state,paint,makeAudio,ready,scoutPose,artMode:()=>oldArt?'old':artOk?'scout-atlas':artFailed?'missing':'loading'});
 g.HeliDefense=storm;
 if(typeof module==='object')module.exports=storm;
 })(globalThis);

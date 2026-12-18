@@ -22,7 +22,7 @@ $('play').onclick=()=>{if(busy)return;if(playing)return pause();if(playerTime>=H
 $('seek').oninput=e=>seek(e.target.value);
 $('captions').onchange=()=>{if(!busy)show(playerTime)};
 $('sound').onchange=()=>{$('sound').checked?void startSound():stopSound()};
-for(const [at,slug,label] of H.marks){const a=document.createElement('a');a.className='action';a.href='?scene='+slug;a.textContent=label;a.onclick=e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!busy){e.preventDefault();history.replaceState(null,'',a.href);seek(at)}};$('beats').append(a)}
+for(const [at,slug,label] of H.marks){const a=document.createElement('a');a.className='action';a.href='?scene='+slug+(new URLSearchParams(location.search).get('art')==='old'?'&art=old':'')+(!$('captions').checked?'&captions=0':'');a.textContent=label;a.onclick=e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!busy){e.preventDefault();history.replaceState(null,'',a.href);seek(at)}};$('beats').append(a)}
 $('cancel').onclick=()=>{cancel=true};
 $('export').onclick=async()=>{
  if(busy)return;if(!window.VideoEncoder||!window.AudioEncoder){$('status').value='Cần Chrome hoặc Edge có WebCodecs.';return}
@@ -35,5 +35,12 @@ $('export').onclick=async()=>{
  }catch(e){$('status').value=e.message}
  finally{busy=false;controls.forEach(x=>x.disabled=false);$('progress').hidden=$('cancel').hidden=true;show(playerTime)}
 };
-const opts=new URLSearchParams(location.search);if(opts.get('captions')==='0')$('captions').checked=false;const slug=opts.get('scene');seek(H.marks.find(x=>x[1]===slug)?.[0]??0);
+const opts=new URLSearchParams(location.search);if(opts.get('captions')==='0')$('captions').checked=false;const slug=opts.get('scene');
+const initial=H.marks.find(x=>x[1]===slug)?.[0]??0;
+if(H.ready){$('export').disabled=$('play').disabled=true;seek(initial);$('status').value='Đang tải hình nhân vật…';
+ H.ready.then(ok=>{
+  if(!ok){$('status').value='Không tải được hình zombie mới. Có thể xem bằng hình cũ, không xuất MP4.';$('play').disabled=false;return}
+  $('status').value='';$('export').disabled=$('play').disabled=false;show(playerTime);
+ });
+}else seek(initial);
 })();
