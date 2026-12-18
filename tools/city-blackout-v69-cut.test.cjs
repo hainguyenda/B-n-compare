@@ -40,8 +40,7 @@ test('cut follows lever contact, reveals the full rail surge, then holds importa
  const choice=[396.35,397.12,398.1,400.0];
  assert.equal(new Set(choice.map(t=>cameraAt(t).index)).size,1);
  for(const t of choice){
-  const vn=state.world(t).people.find(p=>p.code==='VN');
-  visible(t,vn.x,vn.y-26,30);
+  for (const actor of state.world(t).people) visible(t,actor.x,actor.y-26,30);
  }
  for(const t of [433.35,434.42,439.63,443.01,447.1]){
   const w=state.world(t);
