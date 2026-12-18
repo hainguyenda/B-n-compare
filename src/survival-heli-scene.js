@@ -1,8 +1,8 @@
 ((g)=>{
 'use strict';
 const duration=48;
-const marks=[[0.25,'hook','Cold open'],[5.5,'level1','Level 1 · One helicopter'],[14.5,'level2','Level 2 · Side platform'],[24.5,'level3','Level 3 · Rope rescue'],[36.5,'level4','Level 4 · Armored cabin']];
-const cues=[[0,'DON’T LET GO!'],[5,'EARLIER THAT FLIGHT'],[6.8,'LEVEL 1 · ONE HELICOPTER'],[12,'THEY’RE ON THE SKID'],[14,'LEVEL 2 · SIDE PLATFORM'],[21.5,'THEY CAME FROM BELOW'],[24,'LEVEL 3 · ROPE RESCUE'],[31,'PULL NOW!'],[36,'LEVEL 4 · ARMORED CABIN'],[43.2,'CREW SAFE · OUTER RAIL LOST']];
+const marks=[[0.25,'hook','Cold open'],[5.5,'level1','Level 1 · One helicopter'],[14.5,'level2','Level 2 · Side platform'],[24.5,'level3','Level 3 · Rope rescue'],[36.5,'level4','Level 4 · Flying fortress']];
+const cues=[[0,'DON’T LET GO!'],[5,'EARLIER THAT FLIGHT'],[6.8,'LEVEL 1 · ONE HELICOPTER'],[12,'THEY’RE ON THE SKID'],[14,'LEVEL 2 · SIDE PLATFORM'],[21.5,'THEY CAME FROM BELOW'],[24,'LEVEL 3 · ROPE RESCUE'],[31,'PULL NOW!'],[36,'LEVEL 4 · FLYING FORTRESS'],[43.2,'CREW SAFE · OUTER RAIL LOST']];
 const fires=[9,11.2,16.8,18.65,20.45,27.3,29.5,31.55,38.8,40.45,42.1];
 const cl=x=>Math.max(0,Math.min(1,x)),s=x=>{x=cl(x);return x*x*(3-2*x)},l=(a,b,p)=>a+(b-a)*p;
 const seed=i=>{const u=Math.sin(i*47.27+11.6)*43758.54;return u-Math.floor(u)};
@@ -46,16 +46,26 @@ function paint(c,seconds,caption=true){const o=state(seconds),t=o.raw,W=1280,H=7
   if(fall>.25)star(16,-40,7,gold);c.restore();
  }
  c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);c.lineJoin=c.lineCap='round';
- let grad=c.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#2a5570');grad.addColorStop(.6,'#82aaa8');grad.addColorStop(1,'#e2b483');box(0,0,W,H,0,grad);
- ellipse(1042,126,74,72,'#f8d89c');
+ const night=s((t-24)/16);
+ let grad=c.createLinearGradient(0,0,0,H);grad.addColorStop(0,night>.45?'#102239':'#29536d');grad.addColorStop(.65,night>.45?'#366674':'#83a9a9');grad.addColorStop(1,night>.45?'#709a9c':'#e2b483');box(0,0,W,H,0,grad);
+ if(night>0){c.save();c.globalAlpha=night*.72;
+  for(let j=0;j<94;j++){const x=seed(j*7+120)*W,y=seed(j*8+82)*315;ellipse(x,y,.75+seed(j+6)*1.65,.75+seed(j+6)*1.65,j%8?'#c8e7e6':'#ffe9a2');}
+  c.shadowColor='#46acb0';c.shadowBlur=23;
+  for(let j=0;j<5;j++){const pts=[];for(let x=-30;x<=W+30;x+=45)pts.push([x,203+21*j+33*Math.sin(x/220+t*.075+j*.33)]);path(pts,j%2?'#74d8bd24':'#37c5a13a',9);}
+  c.restore();
+ }
+ ellipse(1042,126,night>.45?55:74,night>.45?54:72,night>.45?'#ccead7':'#f8d89c');
  for(let k=0;k<3;k++){const pts=[[0,H]];for(let j=0;j<27;j++){const x=j*56-75,y=552+k*40-(60+k*23)*seed(j*7+k*29);pts.push([x,y])}pts.push([W,H]);path(pts,['#779799','#557983','#376075'][k],0,true)}
- for(let j=0;j<34;j++){let x=((j*74-t*52+10000)%1380)-46,y=560+seed(j)*153;const h=16+seed(j+8)*23;path([[x-14,y],[x,y-h],[x+13,y]],'#2c525a',1,true)}
+ for(let j=0;j<49;j++){let x=((j*69-t*(42+j%3*12)+10000)%1380)-46,y=548+seed(j)*176;const h=21+seed(j+8)*37;
+  const tone=j%2?'#294e59':'#2d5461';path([[x-19,y],[x-13,y-8],[x-7,y-19],[x,y-h],[x+9,y-17],[x+14,y-7],[x+20,y]],tone,1,true);
+  if(night>.42)path([[x-8,y-h*.59],[x,y-h],[x+8,y-h*.56],[x+2,y-h*.64],[x-2,y-h*.62]],'#a9c9c1',1,true);
+ }
  for(let j=0;j<5;j++){const x=((j*292-t*(12+j*.8)+5000)%1570)-190,y=153+j*85;ellipse(x,y,115,22,'#e7f1e443');ellipse(x-24,y-14,62,21,'#f6f4e45b')}
  // Cartoony air wake and perspective; reserved clear band below the cabin for the cable.
  for(let j=0;j<18;j++){let yy=95+j*25,xx=((j*241-t*(90+j%3*46)+20000)%1530)-90;path([[xx,yy],[xx+21+seed(j)*52,yy]],'#e1f3ed3d',2.7)}
  const yaw=o.stage===4?s((t-40.4)/2.6):0;
  const bob=Math.sin(t*3.8)*6;
- const hx=442+bob-40*yaw,hy=292+Math.sin(t*2.6)*4-18*yaw;
+ const hx=442+bob-34*yaw,hy=292+Math.sin(t*2.6)*4-18*yaw;
  const gust=Math.sin(t*4.2)*3+(o.rip*(1-o.climb))*8;
  // Enemies move from a distinct right-hand air lane; no overlap with the rescue rope.
  for(let j=0;j<9;j++){const f0=6.1+j*.54;const inA=s((t-f0)/2.85);if(t<f0||t>=43.5)continue;
@@ -66,8 +76,26 @@ function paint(c,seconds,caption=true){const o=state(seconds),t=o.raw,W=1280,H=7
   for(const f of fires){if(f<15&&j>1||f>=15&&f<23&&j>4)continue;const d=t-f-.50-j%3*.15;if(d>0 && d<2.25){const n=s(d/.42);out=Math.max(out,n*(62+j*8));release=Math.max(release,s((d-.34)/1.15));fall=Math.max(fall,n);y+=n*22+release*172}}
   x+=out;if(x<1350&&y<748)z(x,y,j,20+j%3,fall,release<.61);
  }
+ // Original heavy creature: damaged asymmetric wings, segmented mask, torn trail.
+ // It attacks from above the enemy lane and its shoulder drops on a visible impact.
+ function wingBeast(x,y,k,hit){
+  c.save();c.translate(x,y);c.rotate(-.14+hit*.38);c.scale(k,k);
+  const flap=Math.sin(t*8)*14;
+  path([[-22,3],[-59,-37-flap],[-135,-49-flap],[-119,15],[-101,8],[-89,36],[-72,27],[-55,41],[-23,24]],'#52627b',5,true,dark);
+  path([[10,2],[64,-43+flap],[136,-64+flap],[125,-13],[105,-19],[101,11],[82,6],[64,32],[24,28]],'#617590',5,true,dark);
+  path([[15,0],[67,-30+flap],[123,-54+flap]],'#a09baf',4);path([[-17,4],[-68,-26-flap],[-119,-39-flap]],'#7d94aa',4);
+  for(let j=0;j<3;j++){ellipse(75+j*9,-17+flap-j*5,4+j,3+j,'#324658');ellipse(-84-j*9,-15-flap-j*4,3+j,4+j,'#304458')}
+  path([[19,4],[44,30],[66,48],[49,43],[38,64],[12,36]],'#53606d',4,true,dark);
+  box(-33,-15,70,41,12,'#7a9864',dark,5);box(-44,-20,62,22,7,'#4f6574',dark,4);
+  ellipse(-25,-5,11,8,'#cbe373','#46545c',2);ellipse(-2,-5,7,7,'#b7d56c','#4f545c',2);
+  path([[-38,7],[-77,11],[-64,21],[-37,27],[-13,18]],'#5b675a',4,true,dark);
+  for(let j=0;j<4;j++)path([[-65+j*9,15],[-61+j*8,22],[-58+j*9,17]],'#e1e7c7',1,true);
+  if(hit>.25){for(let j=0;j<8;j++)path([[45+j*20,seed(j)*63-24],[55+j*20,seed(j)*63-22]],j%2?sea:'#f4cc92',2.5);}
+  c.restore();
+ }
+ if(t>=37.0&&t<45){const p=s((t-37)/1.15),r=s((t-41.15)/1.8);wingBeast(l(1200,939,p)+r*262,221+Math.sin(t*3)*10+r*109,1.14,r);}
  // Heli silhouette, tails stay left and the moving rotor reads from the very first frame.
- c.save();c.translate(hx,hy);c.rotate(Math.sin(t*2.9)*.021-.03*yaw);
+ c.save();c.translate(hx,hy);c.rotate(Math.sin(t*2.9)*.021-.03*yaw);c.scale(1+.095*o.wing,1+.095*o.wing);
  const body=193+o.wing*84;
  for(let k=0;k<2;k++)path([[-body-24,77+k*12],[body+7+k*4,77+k*12],[body+30,66+k*13]],k?'#6d9a9b':dark,k?6:10);
  for(const x of [-100,87+o.wing*32])path([[x,38],[x-14,76]],dark,12);
@@ -92,6 +120,36 @@ function paint(c,seconds,caption=true){const o=state(seconds),t=o.raw,W=1280,H=7
    if(t<22.1){box(deckL+deckW-15,13,17,29,3,'#80a8a4',dark,4)}
    if(o.rip>.02&&t<26.2){const d=(t-22.1);c.save();c.translate(deckL+deckW-7+25*o.rip,15+35*d*d);c.rotate(d*1.6);box(-7,0,14,28,3,'#80a8a4',dark,4);c.restore();}
    crew('BR',132,18,21,1,t<33&&t>22);
+ }
+ // Cutaway upgrade: a workshop, lower rescue pod and an exposed pulse module.
+ if(o.wing>.001){
+  c.save();c.globalAlpha=o.wing;
+  const hull=c.createLinearGradient(0,26,0,126);hull.addColorStop(0,'#c3d2ba');hull.addColorStop(.45,'#879f93');hull.addColorStop(.75,'#5a8183');hull.addColorStop(1,'#365d6b');
+  path([[-204,39],[-163,12],[258,12],[276,49],[260,77],[162,83],[103,136],[-21,136],[-78,89],[-194,85]],hull,6,true,dark);
+  path([[-186,42],[-163,31],[237,31],[250,52],[233,67],[-183,69]],'#203d4c',5,true,dark);
+  for(let x=-163;x<239;x+=22){box(x,45,16,19,2,'#415e65',dark,1.5);path([[x+3,48],[x+3,60]],'#90aa9d',1.1)}
+  path([[-62,87],[161,80],[103,128],[-19,128]],'#bfad75',4,true,dark);
+  box(-16,91,117,30,7,'#283b46',dark,3);box(-8,96,39,15,3,'#51b9a4',dark,2);
+  for(let j=0;j<7;j++)ellipse(37+j*8.3,104,2.5,2.5,j%2?gold:sea,dark,1);
+  path([[3,120],[13,145],[53,149],[91,142],[102,119]],'#4a7683',4,true,dark);
+  path([[7,146],[48,152],[92,146]],sea,3.5);
+  // Upper deck dividers and working machine details.
+  path([[-162,-42],[-126,-58],[-52,-58],[-30,-40],[-25,13],[-165,14]],'#739393',4,true,dark);
+  box(-151,-30,93,35,5,'#283e49',dark,3);
+  for(let j=0;j<3;j++){box(-144+j*26,-19,19,12,3,j===1?'#61917b':'#465d65',dark,1.5);ellipse(-138+j*26,-13,2.6,2.6,sea);}
+  box(-43,-44,73,55,5,'#2b454c',dark,3);for(let i=0;i<4;i++)path([[-40,-35+i*10],[25,-35+i*10]],'#506d72',1.6);
+  c.save();c.translate(50,-53);c.rotate(t*.65);ellipse(0,0,17,17,'#3a655d',dark,4);path([[-15,1],[15,1]],sea,2.6);path([[1,-15],[1,15]],sea,2.6);c.restore();
+  for(const j of [0,1]){const x=-143+j*33;box(x,-69,15,14,2,'#4e6b68',dark,3);ellipse(x+7,-61,3.3,3.3,j?gold:sea);}
+  for(let j=0;j<23;j++){const x=-187+j*19;ellipse(x,74,1.8,1.8,'#202f39');}
+  path([[-161,-69],[-106,-74],[-38,-78],[20,-75],[111,-72],[178,-66]],'#b8bf9a',1.7);
+  const pen=['#d64d53','#fff1d4','#349465','#5d83a8','#cf9a5c','#6f9b7d'];
+  for(let i=0;i<pen.length;i++){const x=-155+i*59,y=-69-Math.sin(i)*5;box(x,y,17,9,1,pen[i],dark,1.5);}
+  // The orange ladder is the visual route out; crescent on the right is a pulse emitter.
+  for(let y=22;y<110;y+=11)path([[116,y],[133,y]],'#735b44',2.5);
+  path([[116,19],[116,111]],'#b59a5f',3);path([[133,20],[133,103]],'#b59a5f',3);
+  c.save();c.shadowColor='#25f5d7';c.shadowBlur=15;ellipse(254,47,8,13,sea,dark,3);c.restore();
+  crew('CA',55,105,16,1,false);
+  c.restore();
  }
  // A pair of side panels become an armored cabin only after the earlier exposed platform fails.
  if(o.wing>0){c.save();c.globalAlpha=o.wing;box(139,-44,130,63,12,'#56868a',dark,5);box(149,-35,105,25,6,'#345d70',dark,4);for(let x=151;x<250;x+=24)path([[x,-29],[x+14,-19]],sea,3);for(let x=145;x<262;x+=27)ellipse(x+6,13,3,3,gold);c.restore();crew('US',227,0,23,1,false);}
@@ -121,7 +179,11 @@ function paint(c,seconds,caption=true){const o=state(seconds),t=o.raw,W=1280,H=7
  if(t>=26&&t<=43.8){const k=s((t-26)/2),exit=s((t-42)/1.8);c.save();c.translate(l(1194,1030,k)+261*exit,145+Math.sin(t*3)*7);c.scale(.49,.49);
   path([[-30,0],[-179,-11],[-177,11],[-45,35]],'#4c7975',7,true,dark);box(-58,-37,125,72,23,'#68998d',dark,7);box(9,-24,45,31,8,'#365e65',dark,4);
   path([[-24,-36],[-24,-58]],dark,10);ellipse(-24,-63,112,12,'#c1ebe768',null);path([[-24-117*Math.cos(t*27),-63],[-24+117*Math.cos(t*27),-63]],'#345869',7);
-  path([[-51,42],[62,42],[73,36]],dark,8);crew('CA',19,-3,20,1);c.restore();
+  path([[-51,42],[62,42],[73,36]],dark,8);ellipse(21,-4,9,9,sea,dark,3);c.restore();
+ }
+ if(t>=38.4&&t<=43.8){
+  c.save();const progress=s((t-38.4)/.73);c.globalAlpha=.52*progress*(1-s((t-43.2)/.6));
+  c.beginPath();c.ellipse(hx+172,hy+1,315,183,0,-1.11,1.07);c.lineWidth=3;c.strokeStyle=sea;c.shadowColor=sea;c.shadowBlur=10;c.stroke();c.restore();
  }
  if(caption){const cue=cues.findLast(([at])=>at<=o.t);const win=t>=43.1;
   box(32,25,236,40,8,'#183142d6');text('COUNTRY SURVIVAL',150,51,18,sea);
