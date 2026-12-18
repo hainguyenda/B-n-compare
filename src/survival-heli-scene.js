@@ -47,7 +47,8 @@ function paint(c,seconds,caption=true){const o=state(seconds),t=o.raw,W=1280,H=7
  }
  c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);c.lineJoin=c.lineCap='round';
  const night=s((t-24)/16);
- let grad=c.createLinearGradient(0,0,0,H);grad.addColorStop(0,night>.45?'#102239':'#29536d');grad.addColorStop(.65,night>.45?'#366674':'#83a9a9');grad.addColorStop(1,night>.45?'#709a9c':'#e2b483');box(0,0,W,H,0,grad);
+ const fadeRGB=(a,b)=>'rgb('+a.map((v,i)=>Math.round(l(v,b[i],night))).join(',')+')';
+ let grad=c.createLinearGradient(0,0,0,H);grad.addColorStop(0,fadeRGB([41,83,109],[16,34,57]));grad.addColorStop(.65,fadeRGB([131,169,169],[54,102,116]));grad.addColorStop(1,fadeRGB([226,180,131],[112,154,156]));box(0,0,W,H,0,grad);
  if(night>0){c.save();c.globalAlpha=night*.72;
   for(let j=0;j<94;j++){const x=seed(j*7+120)*W,y=seed(j*8+82)*315;ellipse(x,y,.75+seed(j+6)*1.65,.75+seed(j+6)*1.65,j%8?'#c8e7e6':'#ffe9a2');}
   c.shadowColor='#46acb0';c.shadowBlur=23;
@@ -115,11 +116,11 @@ function paint(c,seconds,caption=true){const o=state(seconds),t=o.raw,W=1280,H=7
  box(-53,-54,97,79,10,'#243643',dark,4);box(57,-53,74+o.wing*17,60,13,'#366c7d',dark,4);
  path([[69,-43],[108+o.wing*14,-43],[79,-18]],'#79ccd4',2);
  crew('VN',96,-14,25,1,t>21&&t<33);
- if(t<22.4||o.rescued)crew('JP',l(-16,-8,s((t-21.85)/.55)),t<22.4?l(4,72,s((t-21.85)/.55)):l(72,4,s((t-34.05)/.97)),22,1,t>21.85&&t<22.4);
+ if(t<36&&(t<22.4||o.rescued))crew('JP',l(-16,-8,s((t-21.85)/.55)),t<22.4?l(4,72,s((t-21.85)/.55)):l(72,4,s((t-34.05)/.97)),22,1,t>21.85&&t<22.4);
  if(o.rig>.25){const deckL=143, deckW=l(0,145,o.rig);box(deckL,40,deckW,16,4,'#af9b68',dark,4);path([[deckL+13,50],[deckL+65,71],[deckL+deckW-9,53]],'#d7b481',4);
    if(t<22.1){box(deckL+deckW-15,13,17,29,3,'#80a8a4',dark,4)}
    if(o.rip>.02&&t<26.2){const d=(t-22.1);c.save();c.translate(deckL+deckW-7+25*o.rip,15+35*d*d);c.rotate(d*1.6);box(-7,0,14,28,3,'#80a8a4',dark,4);c.restore();}
-   crew('BR',132,18,21,1,t<33&&t>22);
+   if(t<36)crew('BR',132,18,21,1,t<33&&t>22);
  }
  // Cutaway upgrade: a workshop, lower rescue pod and an exposed pulse module.
  if(o.wing>.001){
@@ -151,6 +152,7 @@ function paint(c,seconds,caption=true){const o=state(seconds),t=o.raw,W=1280,H=7
   crew('CA',55,105,16,1,false);
   c.restore();
  }
+ if(t>=36){crew('JP',l(-16,-105,o.wing),l(4,-12,o.wing),21,1,false);crew('BR',l(132,10,o.wing),l(18,-14,o.wing),20,1,false);}
  // A pair of side panels become an armored cabin only after the earlier exposed platform fails.
  if(o.wing>0){c.save();c.globalAlpha=o.wing;box(139,-44,130,63,12,'#56868a',dark,5);box(149,-35,105,25,6,'#345d70',dark,4);for(let x=151;x<250;x+=24)path([[x,-29],[x+14,-19]],sea,3);for(let x=145;x<262;x+=27)ellipse(x+6,13,3,3,gold);c.restore();crew('US',227,0,23,1,false);}
  const fxX=o.rig>0?181:143,fxY=o.rig>0?14:8;
