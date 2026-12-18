@@ -649,15 +649,21 @@ export function renderer(canvas, film, flags) {
       }
     }
     if (number >= 14) gun(half - 104, -h - 42, -0.55 + 0.36 * sin(t), t, battle);
-    const repair=graphic&&level.storyboard?.beats.find(b=>b.kind==='repair');
     if (graphic) {
-      const sc=half/195;
-      const damage=repair ? {
-        x:repair.panel[0]*sc, y:repair.panel[1]*sc,
-        strength:ease((t-repair.at+6)/.9)*(1-ease((t-repair.at-1.6)/1.7)),
+      const sc=half/195, repairs=level.storyboard?.beats.filter(b=>b.kind==='repair')??[];
+      const nextRepair=repairs.find(b=>t<b.until);
+      const damage=nextRepair ? {
+        x:nextRepair.panel[0]*sc, y:nextRepair.panel[1]*sc,
+        strength:ease((t-nextRepair.at+6)/.9)*(1-ease((t-nextRepair.at-1.6)/1.7)),
       } : null;
       graphic.hull(half,h,t,number,damage);
-      if(repair&&t>=repair.until)drawPatch(damage.x,damage.y,1);
+      for(const repair of repairs){
+        const u=(t-repair.at)/(repair.until-repair.at);
+        if(u<=.21)continue;
+        c.save();c.globalAlpha=ease((u-.21)/.15);
+        drawPatch(repair.panel[0]*sc,repair.panel[1]*sc,ease((u-.23)/.53));
+        c.restore();
+      }
     }
     const story=graphic?storyAt(level,t):null;
     for(const {code,i,x,y,highStation} of seatList(level,t,h,half)){
@@ -1026,7 +1032,7 @@ export function renderer(canvas, film, flags) {
         help=ease((u-.19)/.22)*(1-ease((u-.77)/.23));
       const [rx,ry]=beat.rail.map(n=>n*sc),[gx,gy]=beat.drop.map(n=>n*sc);
       const dx=lerp(guest.x,rx-27,slide)+(gx-rx+27)*drop,dy=lerp(guest.y,ry+31,slide)+(gy-ry-31)*drop;
-      const mx=lerp(lead.x,rx,help),my=lerp(lead.y,ry+22,help)+25*sin(PI*help);
+      const mx=lerp(lead.x,rx,help),my=lerp(lead.y,ry+34,help)+25*sin(PI*help);
       if(drop>.025){
         c.save();c.globalAlpha=ease(drop*3);
         line(mx-9,my+7,dx+5,dy-6,'#403046',8);line(mx-9,my+7,dx+5,dy-6,'#ffdf9b',3.5);
@@ -1041,7 +1047,6 @@ export function renderer(canvas, film, flags) {
       crewAt(lead,cx,cy,17+a*2);
       c.save();c.globalAlpha=a;
       const q=ease((u-.23)/.53);
-      drawPatch(px,py,q);
       const tipX=px-10+q*19,tipY=py+4*sin(t*16);
       line(cx+11,cy+3,tipX,tipY,'#332c38',9);line(cx+11,cy+3,tipX,tipY,'#e9b97b',4.5);
       line(tipX-4,tipY+4,tipX+4,tipY-4,'#efe3ba',4.5);
