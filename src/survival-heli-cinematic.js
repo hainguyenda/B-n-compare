@@ -2,13 +2,13 @@
 ((g)=>{
 'use strict';
 const base=g.HeliDefense; const W=1280,H=720,INK='#121921',TEAL='#abf4e2';
-const files=['art/storm-sky.webp?v=1','art/fortress-storm.webp?v=1','art/zombie-scout-atlas.webp?v=1'];
+const files=['art/storm-sky.webp?v=1','art/fortress-storm.webp?v=1','art/zombie-scout-atlas.webp?v=1','art/fortress-storm-empty.webp?v=1'];
 let assets,mode='loading';const ready=Promise.all(files.map(src=>new Promise(resolve=>{
  const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src;
 }))).then(ims=>{if(ims.every(Boolean)){assets=ims;mode='layered';return true;}mode='missing';return false});
 const sc=(v)=>Math.max(0,Math.min(1,v)),sm=v=>{v=sc(v);return v*v*(3-2*v)},lerp=(a,b,p)=>a+(b-a)*p;
 const rnd=i=>{const a=Math.sin(i*91.73+7.1)*43758.54;return a-Math.floor(a)},mod=(a,b)=>((a%b)+b)%b;
-const marks=[[0,'approach','Đàn áp đuôi'],[8.52,'impact','Tấm chắn rơi'],[13.85,'isolate','Cô lập khoang'],[18.24,'counter','Xung đánh bật đàn'],[25.45,'aftermath','Khoang hỏng vẫn tối']];
+const marks=[[0,'approach','Đàn áp đuôi'],[8.52,'impact','Tấm chắn rơi'],[11.65,'crew','Đội đổi trạm'],[13.85,'isolate','Cô lập khoang'],[18.24,'counter','Xung đánh bật đàn'],[25.45,'aftermath','Khoang hỏng vẫn tối']];
 const cues=[[0,'HOLD YOUR STATIONS'],[4.2,'THEY’RE AT THE TAIL'],[8.75,'REAR PANEL LOST'],[13.65,'SEAL THE REAR BAY'],[17.65,'PULSE TO THE REAR!'],[24.2,'CREW SAFE. THE BAY STAYS DARK.']];
 const pulses=[17.65,19.12,20.88];
 const source=[
@@ -18,7 +18,7 @@ const source=[
 ];
 function paint(c,secs,caption=true){
  if(!assets){base.paint(c,secs,caption);return}
- const S=base.state(secs),t=S.t,[sky,ship,atlas]=assets;
+ const S=base.state(secs),t=S.t,[sky,ship,atlas,emptyShip]=assets;
  c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);c.lineJoin=c.lineCap='round';c.imageSmoothingQuality='high';
  const rect=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
  const ellipse=(x,y,rx,ry,f)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=f;c.fill()};
@@ -55,10 +55,11 @@ function paint(c,secs,caption=true){
  for(const e of flashes)if(t>=e)lighting=Math.max(lighting,Math.exp(-(t-e)*10)*.21);
  if(lighting>.01)rect(0,0,W,H,'rgba(187,215,231,'+lighting+')');
  rain(104,.65);
- const dcx=707+Math.sin(t*.88)*14-sm((t-23.7)/3.9)*32,
+ const follow=sm((t-7.4)/.85)*(1-sm((t-15.2)/1.65));
+ const dcx=707+Math.sin(t*.88)*14-sm((t-23.7)/3.9)*32+follow*58,
   dcy=354+Math.sin(t*1.36)*8+S.shock*20+S.panel*10-sm((t-22.5)/4)*20,
   ang= Math.sin(t*1.31)*.017 + S.shock*.073 + S.panel*.025*(1-sm((t-18)/6));
- const dw=935,dh=dw*ship.naturalHeight/ship.naturalWidth,ox=-dw*.5,oy=-dh*.495;
+ const dw=935+follow*102,dh=dw*ship.naturalHeight/ship.naturalWidth,ox=-dw*.5,oy=-dh*.495;
  const pt=(u,v)=>{const x=ox+u*dw,y=oy+v*dh;return [dcx+x*Math.cos(ang)-y*Math.sin(ang),dcy+x*Math.sin(ang)+y*Math.cos(ang)]};
  const [breakX,breakY]=pt(.135,.535);
  function pSmoke(x,y,start,seed,scale=1,count=12){
@@ -95,8 +96,9 @@ function paint(c,secs,caption=true){
   if(t>23.7)force=Math.max(force,sm((t-23.7)/1.6));
   scout(j,x-force*(90+76*rnd(j+11)),y+force*(220+53*rnd(j+91)),force,u);
  }
- // Main body and attached equipment move together. The hatch state is separate from the plate.
- c.save();c.translate(dcx,dcy);c.rotate(ang);c.drawImage(ship,ox,oy,dw,dh);
+ // The ship now uses artwork with no people baked in; the crew is drawn separately.
+ c.save();c.translate(dcx,dcy);c.rotate(ang);c.drawImage(emptyShip,ox,oy,dw,dh);
+ g.FortressCrew.paint(c,ship,t,dw,ox,oy);
  const hx=ox+.095*dw,hy=oy+.492*dh,ww=.079*dw,hh=.108*dh;
  if(S.panel<1){
   c.save();c.translate(hx,hy);c.rotate(S.panel*1.7);
