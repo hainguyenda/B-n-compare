@@ -9,7 +9,7 @@ const worlds=Object.freeze([
 const nav=document.querySelector('[data-world-nav]');
 if(nav){
  const selected=nav.dataset.worldNav,first=document.createElement('a');
- first.textContent='Tất cả thế giới';first.href='survival-worlds.html';
+ first.textContent='Kho lưu';first.href='survival-archive.html';
  if(selected==='all')first.setAttribute('aria-current','page');
  const hint=document.createElement('span');hint.className='survival-worlds__label';hint.textContent='Thế giới';
  const editor=document.createElement('a');editor.textContent='Chỉnh tập';

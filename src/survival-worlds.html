@@ -1,14 +1,53 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bản Đồ Studio · Thế giới Country Survival</title>
-<link rel="stylesheet" href="survival-worlds.css?v=6">
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bản Đồ Studio · Zombie Survival</title>
 <style>
-:root{color-scheme:dark;font:16px system-ui;background:#080e1a;color:#e8f5ff}*{box-sizing:border-box}body{margin:0}main{width:min(1260px,100%);padding:clamp(14px,4vw,48px);margin:auto}body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 24% 4%,#28395b,transparent 52%)}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px}.home{font-weight:750;color:#9af4cf}.edition{font-size:.74rem;color:#b6ccd6;letter-spacing:.12em;border:1px solid #526578;padding:6px 10px;border-radius:20px}
-h1{font-size:clamp(2.25rem,7vw,5rem);line-height:.95;letter-spacing:-.055em;margin:28px 0 12px}.intro{color:#a9bed3;max-width:620px;margin:0 0 22px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:23px}
-.world-card{display:block;border:1px solid #314a65;border-radius:17px;background:#122037;overflow:hidden;text-decoration:none;color:#f2fbff;transition:border-color .15s,background-color .15s}.world-card:hover{border-color:#9bf9da;background:#1a2d46}a:focus-visible{outline:3px solid #ffda9c;outline-offset:4px}
-.cover{background:linear-gradient(#31436c,#9b95ab);overflow:hidden}.cover svg{display:block;width:100%;height:auto}.world-city .cover{background:linear-gradient(#262345,#645284)}.world-desert .cover{background:linear-gradient(#67455f,#eea775)}.world-body{padding:16px}.world-name{font-size:clamp(1.2rem,2.3vw,1.65rem);margin:.3em 0}.world-code{margin:0;letter-spacing:.10em;color:#9ff0ca;font-weight:800;font-size:.73rem}.world-detail{color:#bad0de;line-height:1.46;min-height:3em;margin:.5em 0 1.05em}.world-badge{border:1px solid #485d73;padding:4px 8px;border-radius:12px;color:#e7e5ca;font-size:.69rem;font-weight:800}.foot{color:#9eb5c9;margin-top:18px;font-size:.9rem}
-@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}}@media(max-width:500px){.grid{grid-template-columns:1fr}.world-detail{min-height:0}}
-</style></head>
-<body><main><header class="top"><a class="home" href="./">← Bản Đồ Studio</a><span class="edition">V6.7 · BẢN THỬ</span></header><h1>Chọn thế giới</h1><p class="intro">Cùng Country Survival, mỗi thế giới có một mục tiêu khác nhau. Chọn nơi anh muốn xem hoặc xuất phim.</p>
-<nav class="survival-worlds" aria-label="Bản đồ Country Survival" data-world-nav="all"><a href="survival.html?episode=71">Biển · Vua Biển</a><a href="survival-city.html">Thành phố mất điện</a><a href="survival-desert.html">Sa mạc · Chuyến nước cuối</a></nav>
-<p><a href="survival-episode.html" style="font-weight:800">Mở trình chỉnh tập →</a> · <a href="survival-city-story.html" style="font-weight:800">Thử hai kết cục Mất Điện →</a> · <a href="city-blackout.html" style="font-weight:800">City Blackout · Full episode (8:00) →</a></p>
-<section id="survivalWorldGrid" class="grid" aria-label="Bốn thế giới"></section><p class="foot">Tập 71 vẫn mở bằng đường dẫn cũ; các map mẫu không ghi đè kịch bản tập biển.</p></main><script src="survival-worlds.js?v=65en"></script></body></html>
+:root{color-scheme:dark;font:16px system-ui;background:#0a111b;color:#eff8f3}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 85% 10%,#163932,transparent 55%);min-height:100vh}
+main{width:min(1152px,100%);margin:auto;padding:clamp(18px,4vw,48px)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(28px,7vw,80px)}
+a{color:#bdeddb;text-underline-offset:4px}a:focus-visible,summary:focus-visible{outline:3px solid #ffd886;outline-offset:5px}
+.kicker{font-size:.78rem;font-weight:850;letter-spacing:.14em;color:#9bf5c9;margin:0}
+h1{font-size:clamp(2.9rem,8vw,6.2rem);line-height:.95;letter-spacing:-.06em;margin:.12em 0 .26em}
+.lead{line-height:1.65;color:#cedbd4;max-width:398px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,64px);align-items:center}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 14px}
+.action{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border-radius:8px;border:1px solid #526e66;text-decoration:none;font-weight:700;color:#f4fff8}
+.action:hover{background:#263e39}.primary{background:#a2f5cc;color:#0c231a;border-color:#a2f5cc}.primary:hover{background:#c6ffe0}
+.note{color:#a8bdb2;font-size:.875rem}
+figure{margin:0;border-radius:18px;background:#1b3639;overflow:hidden;border:1px solid #3d5b56}
+figure svg{width:100%;height:auto;display:block}
+figcaption{padding:12px 15px;font-size:.75rem;letter-spacing:.08em;background:#152724;color:#ccf7e2;font-weight:800}
+details{margin-top:clamp(24px,6vw,68px);padding-top:14px;border-top:1px solid #31473f;color:#adbbb5;font-size:.875rem}
+summary{cursor:pointer;width:fit-content}details p{margin:.8em 0 0}
+@media(max-width:730px){.hero{grid-template-columns:1fr}figure{max-width:490px}.lead{margin-bottom:0}}
+</style>
+</head>
+<body><main>
+<nav aria-label="Điều hướng chính"><a href="./">← Bản Đồ Studio</a><span class="kicker">COUNTRY BY KAI</span></nav>
+<section class="hero" aria-labelledby="mode-title">
+<div>
+<p class="kicker">COUNTRY SURVIVAL</p>
+<h1 id="mode-title">Zombie<br>Survival</h1>
+<p class="lead">Một căn cứ chống đàn zombie, từ Level 1 tới Level MAX. Dùng chung một studio để dựng các tập trong mùa.</p>
+<div class="actions"><a class="action primary" href="survival.html">Mở studio zombie →</a><a class="action" href="survival.html#script-json">Nhập JSON</a><a class="action" href="survival.html#export-mp4">Xuất MP4</a></div>
+<p class="note">Cần mở lại tập đã lưu? Tệp JSON và các link cũ vẫn dùng được.</p>
+</div>
+<figure>
+<svg viewBox="0 0 480 288" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<rect width="480" height="288" fill="#29464b"/><circle cx="351" cy="72" r="41" fill="#ddcf94"/><path fill="#233d40" d="M0 158l74-69 53 53 64-74 126 104 68-54 95 45v72H0z"/><path fill="#476953" d="M0 177h480v22H0z"/><path fill="#53493d" d="M0 196h480v92H0z"/><path stroke="#72654e" stroke-width="3" d="M0 226h95l20 7h50m200 11h46l24-12h45M14 263h89m286-49h57"/>
+<g stroke="#091820" stroke-width="6" stroke-linejoin="round"><path fill="#596a65" d="M121 193v-56h53v-35h76v35h55v56z"/><path fill="#364a47" d="M161 193v-40h49v40m35 0v-40h34v40"/><path fill="#465b56" d="M155 194h137v70H155z"/><path fill="#283c3d" d="M186 262v-38h80v38z"/><path fill="#969973" d="M109 136h210v14H109zM165 94h96v16h-96z"/><path stroke="#c2f7cf" stroke-width="6" d="M201 229h49M132 169h16m143 0h8m-109-47h49"/></g>
+<g stroke-width="3.5" stroke="#101f23"><circle cx="210" cy="82" r="16" fill="#df555e"/><circle cx="52" cy="160" r="16" fill="#91b763"/><circle cx="72" cy="170" r="15" fill="#91b763"/><circle cx="414" cy="170" r="15" fill="#91b763"/><circle cx="440" cy="158" r="18" fill="#91b763"/></g>
+<path fill="#fff4a9" d="M210 71l2.7 6.3 6.8.7-5.2 4.4 1.6 6.6-5.9-3.5-5.9 3.5 1.6-6.6-5.2-4.4 6.8-.7z"/>
+<path stroke="#1d3229" stroke-width="4" stroke-linecap="round" d="M49 159h1m8 0h1m11 11h1m8 0h1m328-2h1m8 0h1m17-11h1m8 0h1"/>
+</svg>
+<figcaption>MÙA 1 · 24 COUNTRIES. ONE BASE.</figcaption>
+</figure>
+</section>
+<details><summary>Dự án cũ</summary><p>Không tải cùng studio zombie. <a href="survival-archive.html">Mở kho lưu Survival</a></p></details>
+</main></body>
+</html>
