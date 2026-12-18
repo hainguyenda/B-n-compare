@@ -112,7 +112,7 @@ $('fullSeek').oninput=e=>{if(stage)go(e.target.value,false)};
 $('fullSeek').onchange=()=>{if(playing)scheduleAudio()};
 $('fullSound').onchange=scheduleAudio;
 $('fullText').onchange=()=>{if(stage&&!busy)draw(t)};
-const jumpLinks={hook:0,boss:329.5,rescue:394.5};
+let jumpLinks;
 for(const b of $('fullQuick').querySelectorAll('button')){
  b.disabled=true;
  b.onclick=()=>{if(!stage||busy)return;go(jumpLinks[b.dataset.jump]);if(!playing)play()};
@@ -124,19 +124,21 @@ $('fullChapterMP4').onclick=()=>runExport(Math.max(0,current));
 $('fullCaptions').onclick=()=>download(new Blob([captions()],{type:'text/plain;charset=utf-8'}),'City-Blackout-English.srt');
 window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
 $('fullSeek').disabled=true;
-const f=document.createElement('iframe');f.title='Episode rendering stage';f.tabIndex=-1;f.src='survival-city.html?feature=1&v=68';
+const f=document.createElement('iframe');f.title='Episode rendering stage';f.tabIndex=-1;f.src='survival-city.html?feature=1&v=69';
 const timeout=setTimeout(()=>status('The episode did not load. Try refreshing.'),18000);
 f.onload=async()=>{
  try{
   const renderer=await f.contentWindow?.CityFeatureReady;if(!renderer)throw Error('The episode could not load.');
   stage={...renderer,canvas:f.contentDocument.querySelector('#cityFilm')};if(!stage.canvas)throw Error('The episode canvas could not load.');
+  jumpLinks=f.contentWindow.CityBlackoutCut.keys;
+  const hasKey=f.contentWindow.CityBlackoutCut.hasKey;
   clearTimeout(timeout);$('fullSeek').max=stage.D;
   stage.show.chapters.forEach((ch,i)=>{
    const b=document.createElement('button');b.type='button';b.textContent=fmt(i*stage.show.secondsPerShot*10)+' · '+ch.title;b.onclick=()=>go(i*stage.show.secondsPerShot*10);
    $('fullChapters').append(b);
   });
   for(const id of controls)$(id).disabled=false;for(const b of $('fullQuick').querySelectorAll('button'))b.disabled=false;
-  const param=new URLSearchParams(location.search).get('scene');go(jumpLinks[param]??0);status('');
+  const param=new URLSearchParams(location.search).get('scene');go(hasKey(param)?jumpLinks[param]:0);status('');
  }catch(e){clearTimeout(timeout);status(e.message)}
 };
 $('fullStage').append(f);

@@ -3,16 +3,6 @@ window.makeCityBlackoutFeature=(A,show)=>{
 const {c,canvas,W,H,ink,steel,aqua,gold,yellow,pink,paper,clamp,smooth,lerp,between,rng,rect,edged,ellipse,circ,line,poly,label,grad,glow,star,edgeLine,tile,bolts,caution,skyline,rain,street,station,stationRoof,rails,train,floorDeck,ball,zombie,gap,gantry,boss,sparks,bolt}=A;
 const {sin,cos,min,max,floor}=Math,TAU=Math.PI*2;
 const S=show.secondsPerShot,D=show.chapters.length*10*S;
-const preset=[
- [[639,493,1],[403,474,1.5],[933,286,1.23],[688,561,1.65],[566,416,1.31],[771,435,1.28],[536,541,1.45],[685,559,1.39],[733,540,1.37],[1019,553,1.26]],
- [[657,520,1],[669,416,1.53],[406,476,1.53],[377,513,1.79],[301,535,1.28],[556,522,1.6],[716,526,1.55],[775,532,1.53],[900,502,1.22],[1006,468,1.36]],
- [[631,505,1],[919,473,1.38],[814,469,1.35],[704,518,1.47],[424,496,1.52],[568,543,1.39],[678,521,1.46],[750,510,1.51],[853,461,1.32],[937,432,1.16]],
- [[641,382,1],[446,505,1.54],[636,359,1.51],[785,353,1.52],[499,531,1.32],[771,495,1.52],[820,513,1.5],[644,385,1.32],[655,391,1.25],[950,473,1.25]],
- [[620,498,1],[382,467,1.24],[538,500,1.36],[560,380,1.48],[651,469,1.34],[585,464,1.28],[742,448,1.24],[816,505,1.18],[877,450,1.29],[969,433,1.18]],
- [[650,501,1],[979,423,1.36],[821,506,1.19],[971,510,1.31],[667,436,1.32],[820,464,1.27],[910,481,1.3],[1027,429,1.34],[900,489,1.19],[985,391,1.15]],
- [[654,501,1],[504,462,1.41],[618,485,1.31],[1037,519,1.32],[689,387,1.36],[445,484,1.29],[687,507,1.41],[565,485,1.32],[1056,496,1.44],[861,449,1.24]],
- [[642,498,1],[1049,492,1.41],[1080,473,1.45],[969,519,1.39],[770,484,1.33],[646,458,1.33],[572,514,1.39],[516,483,1.28],[748,431,1.16],[648,414,1]]
-];
 const rooms=['CENTRAL AVENUE','SERVICE ALLEY','SKYRAIL CENTRAL','SIGNAL CONTROL','MAINTENANCE ROOF','NORTH PLATFORM','LAST TRAIN OUT','NORTHBOUND'];
 const movement=window.V68_STATE,action=window.V68_ACTION;
 function span(t,a,b){return between(t,a,b)}
@@ -40,10 +30,16 @@ function battery(x,y,power,s=1){
  for(let i=0;i<3;i++)rect(-15+i*10,-12,6,19,power?aqua:'#726881',2);
  if(power)glow(0,0,41,'#75f8cf68');edged(-8,-26,16,7,'#bac5be',2,2);c.restore();
 }
-function serviceDoor(x,y,w,open,t,h=167){
- const lift=h*open;
- rect(x-w/2-5,y-h,w+10,h,'#202a45');c.save();c.beginPath();c.rect(x-w/2,y-h,w,h);c.clip();
- for(let j=0;j<8;j++)edged(x-w/2,y-h+j*h/8-lift,w,h/8-2,'#5c6f8b',2,2);
+function serviceDoor(x,y,w,open,t,drawBehind,h=167){
+ const lift=h*open,top=y-h-lift;
+ rect(x-w/2-5,y-h,w+10,h,'#202a45');
+ c.save();c.beginPath();c.rect(x-w/2,y-h,w,h);c.clip();
+ glow(x,y-51,86,'#ffcf8b38');
+ drawBehind?.();
+ // Open steel grille: JP remains visible before the battery moves it.
+ for(let j=1;j<10;j++)edgeLine(x-w/2+j*w/10,top,x-w/2+j*w/10,y-lift,4,'#7386a1');
+ for(let j=0;j<4;j++)edgeLine(x-w/2,top+j*h/4,x+w/2,top+j*h/4,6,'#5c6f8b');
+ edgeLine(x-w/2,y-lift,x+w/2,y-lift,8,'#95a2af');
  c.restore();
  for(const d of [-1,1])edgeLine(x+d*w/2,y-h,x+d*w/2,y+2,8,'#8193a6');
  const q=open>.92?aqua:pink;tile(x-w/2,y-h-30,w,24,'SERVICE ACCESS',q);
@@ -94,14 +90,15 @@ function alley(st){
  }
  edged(497,300,286,275,'#6e6789',6,5);
  const open=span(ct,36,45);
- serviceDoor(644,562,238,open,ct,230);
- if(open<.93)tile(574,499,125,21,'JP · TRAPPED',gold);
+ const jpOutside=ct>=42.2;
+ const drawJP=()=>ball(1,670+span(ct,42.2,58)*369,lerp(552,571,span(ct,42.2,44.2)),.95,ct,jpOutside?1:-1,jpOutside?'run':'idle');
+ serviceDoor(644,562,238,open,ct,jpOutside?null:drawJP,230);
  crate(344,504,119,55,true);crate(310,557,86,31);
  const batteryX=lerp(437,721,span(ct,25,37));
  battery(batteryX,ct<37?513:527,ct>18,.98);
  const hand=span(ct,14,32),leave=span(ct,48,59);
  group(st,[[429+hand*236+leave*195,593,0],[454+leave*297,572,2],[374+hand*139+leave*495,580,5],[259+leave*665,608,3],[505+leave*335,590,4]],id>6?'run':id>2?'repair':'idle',.85);
- if(id>=7)ball(1,670+span(ct,42,58)*369,571,.95,ct,1,'run');
+ if(jpOutside)drawJP();
  if(id>=5&&id<=7)sparks(727,526,ct,gold,10);
  for(let i=0;i<11;i++)ellipse(rng(i+74)*W,591+rng(i+173)*117,27+rng(i)*51,2.4,'#acc0e055');
  walkers(st,-112,603,6,34);
@@ -123,7 +120,7 @@ function platform(st){
  rain(ct,true);
 }
 function board(st){
- const {ct,id}=st,q=span(ct,37,48),power=span(ct,7,16);
+ const {ct}=st,q=span(ct,42.38,45.8),power=span(ct,7,16),green=span(ct,45.80,46.1);
  c.drawImage(skyline(1,true),0,0);
  rect(0,545,W,175,grad(0,545,0,720,[[0,'#586781'],[1,'#222e4a']]));caution(0,550,W);
  for(const d of [-1,1]){
@@ -135,16 +132,28 @@ function board(st){
  edged(393,254,493,185,'#163548',11,4);
  for(let i=0;i<10;i++)line(414+i*48,273,414+i*48,420,1,'#3a5868');
  for(let i=0;i<6;i++)line(415,275+i*28,865,275+i*28,1,'#3a5868');
- const up=q>.98?aqua:gold,down=q>.98?'#69829a':pink;
+ const up=green>.5?aqua:gold,down=green>.5?'#69829a':pink;
  edgeLine(442,369,547,369,8,'#acc2c0');edgeLine(547,369,664,306,8,up);edgeLine(664,306,854,306,8,up);
  edgeLine(547,369,855,390,7,down);
  label('NORTH PLATFORM',849,294,12,up,'right');label('TRACK B',849,414,12,down,'right');
- if(power>.4)for(const [x,y] of [[443,370],[652,307],[819,307],[841,390]]){circ(x,y,8,q>.98?aqua:yellow);glow(x,y,41,'#75f8cf72')}
- const leverX=720+56*q;
- edgeLine(736,486,leverX,440,9,steel);circ(leverX,437,11,up);
+ if(power>.4)for(const [x,y] of [[443,370],[652,307],[819,307],[841,390]]){
+  const hue=y>380?down:up;circ(x,y,8,hue);glow(x,y,34,hue+'65');
+ }
+ // Pulse tracks the confirmed movement on the monitor instead of appearing first.
+ const pulse=span(ct,45.85,47.6);
+ if(pulse>0&&pulse<1){const x=lerp(550,853,pulse),y=lerp(369,306,min(1,pulse*2.55));glow(x,y,49,'#75f8cf88');circ(x,y,4,paper)}
+ const leverX=720+56*q,leverY=441-9*sin(q*Math.PI);
+ edgeLine(736,486,leverX,leverY,9,steel);circ(leverX,leverY,10,up);
  battery(457,504,.4<power,.88);
- if(id===6||id===7)sparks(leverX,451,ct,gold,12);
- group(st,[[495,543,4],[784,548,2,-1],[675,556,0,-1],[310,585,1,1],[926,555,3,-1],[844,566,5,-1]],id<8?'repair':'idle',.92);
+ if(ct>42.38&&ct<44.05)sparks(leverX,449,ct,gold,7);
+ const take=span(ct,33.15,37.4),hand=span(ct,37.4,40.1)*(1-span(ct,46.25,47.6)),exit=span(ct,53.2,60);
+ const brx=784-28*take+19*q+146*exit,bry=548-45*take+8*q+45*exit;
+ group(st,[[495+234*exit,543,4],[675+214*exit,556,0,-1],[310+313*exit,585,1],[926+249*exit,555,3,-1],[844+205*exit,566,5,-1]],exit>.002?'run':'idle',.92);
+ ball(2,brx,bry,.95,st.t,exit>.002?1:-1,exit>.002||take>0&&take<1?'run':'idle');
+ if(hand>0){
+  const hx=lerp(brx-19,leverX,hand),hy=lerp(bry-18,leverY,hand);
+  edgeLine(brx-13,bry-23,hx,hy,5,paper);circ(hx,hy,4,gold);
+ }
 }
 function roof(st){
  const {ct,id}=st,t=22.65+span(ct,5,43)*7.4;
@@ -162,12 +171,10 @@ function roof(st){
 }
 const art=[avenue,alley,platform,board,roof,st=>action.giant(A,st),st=>window.V68_RESCUE.draw(A,st),st=>window.V68_RESCUE.draw(A,st)];
 function draw(t,{captions=true}={}){
- const st=story(t),pose=st.shot[2],forced=st.ch===0&&st.ct>=42&&st.ct<48?[817,481,1.06]:action?.camera?.(st),camera=st.ch>=6?[640,480,1]:(forced??preset[st.ch][pose]??preset[st.ch][0]),z=camera[2]+(st.ch>=6||forced?0:sin(st.age*.34)*.024);
+ const st=story(t),view=window.CityBlackoutCut.camera(st);
+ const frame=window.CityBlackoutCut.frame(view,W,H);
  c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
- c.save();
- const dx=Math.min(0,Math.max(W-W*z,W*.50-camera[0]*z)),dy=Math.min(0,Math.max(H-H*z,H*.62-camera[1]*z));
- c.translate(dx,dy);c.scale(z,z);art[st.ch](st);c.restore();
- if(st.age<.19&&st.number&&st.ch<6)rect(0,0,W,H,'rgba(12,22,39,'+(.38*(1-st.age/.19))+')');
+ c.save();c.translate(frame.x,frame.y);c.scale(frame.z,frame.z);art[st.ch](st);c.restore();
  const {text:caption,speaker:who,start,end}=cue(st.number),pm=st.ch===7?aqua:st.ch===6?pink:gold;
  edged(25,21,543,74,'#14263b',12,4);rect(27,28,6,59,pm,3);label(rooms[st.ch],49,53,26);label(st.chapter.objective.toUpperCase(),49,78,14,'#b8d4e0');
  edged(996,21,259,72,'#14263b',12,4);
