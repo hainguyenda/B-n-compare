@@ -1,19 +1,21 @@
 ((g)=>{
 'use strict';
-const duration=48;
-const marks=[[0.25,'hook','Cold open'],[5.5,'level1','Level 1 · One helicopter'],[14.5,'level2','Level 2 · Side platform'],[24.5,'level3','Level 3 · Rope rescue'],[36.5,'level4','Level 4 · Flying fortress']];
+const duration=84;
+const pacing=[[0,0],[5,5],[22,14],[42,24],[62,36],[84,48]];
+function sceneClock(t){const n=pacing.findIndex(([at])=>at>t);if(n<1)return 48;const [a,x]=pacing[n-1],[b,y]=pacing[n];return x+(y-x)*(t-a)/(b-a)}
+const marks=[[0.25,'hook','Cold open'],[6.0,'level1','Level 1 · One helicopter'],[23.1,'level2','Level 2 · Side platform'],[43.0,'level3','Level 3 · Rope rescue'],[63.0,'level4','Level 4 · Flying fortress']];
 const cues=[[0,'DON’T LET GO!'],[5,'EARLIER THAT FLIGHT'],[6.8,'LEVEL 1 · ONE HELICOPTER'],[12,'THEY’RE ON THE SKID'],[14,'LEVEL 2 · SIDE PLATFORM'],[21.5,'THEY CAME FROM BELOW'],[24,'LEVEL 3 · ROPE RESCUE'],[31,'PULL NOW!'],[36,'LEVEL 4 · FLYING FORTRESS'],[43.2,'CREW SAFE · OUTER RAIL LOST']];
 const fires=[9,11.2,16.8,18.65,20.45,27.3,29.5,31.55,38.8,40.45,42.1];
 const cl=x=>Math.max(0,Math.min(1,x)),s=x=>{x=cl(x);return x*x*(3-2*x)},l=(a,b,p)=>a+(b-a)*p;
 const seed=i=>{const u=Math.sin(i*47.27+11.6)*43758.54;return u-Math.floor(u)};
 function state(input){const t=Math.max(0,Math.min(duration,Number(input)||0));
- const raw=t<5?29.1+t*.75:t;
+ const raw=t<5?29.1+t*.75:sceneClock(t);
  const stage=raw<14?1:raw<24?2:raw<36?3:4;
  return {t,raw,stage,rig:s((raw-14)/1.55),wing:s((raw-36)/1.8),
    rip:s((raw-22.1)/.8),climb:s((raw-29.85)/4.2),
    hanging:raw>=22.4&&raw<34.05, rescued:raw>=34.05,
    shock:fires.filter(f=>raw>=f && raw<=f+1.28)};}
-function paint(c,seconds,caption=true){const o=state(seconds),t=o.raw,W=1280,H=720;
+function paint(c,seconds,caption=true){const o=state(seconds),t=o.raw,realtime=o.t,W=1280,H=720;
  const dark='#152231',white='#fcfaea',lime='#cfed93',sea='#8ef1de',gold='#f7d489';
  function box(x,y,w,h,r,q,e=null,n=4){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=q;c.fill();if(e){c.strokeStyle=e;c.lineWidth=n;c.stroke()}}
  function ellipse(x,y,rx,ry,q,edge=null,n=4){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=q;c.fill();if(edge){c.strokeStyle=edge;c.lineWidth=n;c.stroke()}}
@@ -36,7 +38,7 @@ function paint(c,seconds,caption=true){const o=state(seconds),t=o.raw,W=1280,H=7
   c.restore();
  }
  function z(x,y,j,r,fall=0,carry=true){
-  c.save();c.translate(x,y);c.rotate(fall*(j%2?1.05:-.91));const leg=Math.sin(t*15+j)*7;
+  c.save();c.translate(x,y);c.rotate(fall*(j%2?1.05:-.91));const leg=Math.sin(realtime*12+j)*7;
   if(carry){path([[3,4],[6,-57],[-22,-92],[18,-92],[6,-57]],'#393f50',3);path([[-50,-88],[-32,-115],[18,-119],[45,-91],[30,-84],[-33,-85]],['#996376','#858e69','#817495'][j%3],4,true,dark);path([[-18,-112],[-6,-87],[12,-96],[24,-90]],'#cab98987',2);}
   path([[-8,10],[-9+leg,27]],dark,8);path([[8,10],[12-leg,27]],dark,8);
   box(-16,-1,31,20,5,['#525b70','#6d563f','#655c77'][j%3],dark,4);
@@ -62,6 +64,16 @@ function paint(c,seconds,caption=true){const o=state(seconds),t=o.raw,W=1280,H=7
   if(night>.42)path([[x-8,y-h*.59],[x,y-h],[x+8,y-h*.56],[x+2,y-h*.64],[x-2,y-h*.62]],'#a9c9c1',1,true);
  }
  for(let j=0;j<5;j++){const x=((j*292-t*(12+j*.8)+5000)%1570)-190,y=153+j*85;ellipse(x,y,115,22,'#e7f1e443');ellipse(x-24,y-14,62,21,'#f6f4e45b')}
+ // A second moving ground layer distinguishes the slow early flight from the night chase.
+ if(t<34){
+  for(let j=0;j<17;j++){
+   const x=((j*111-realtime*24+18000)%1600)-110, y=650+seed(j*29)*48;
+   if(j%3===0){box(x-12,y-38,42,38,3,'#405e64',dark,2.2);path([[x-20,y-39],[x+9,y-57],[x+38,y-39]],'#725b5a',2.6,true,dark);box(x+5,y-21,9,10,2,gold);path([[x+1,y],[x+1,y+9]],'#324955',3);path([[x+19,y],[x+19,y+9]],'#324955',3);}
+   else{path([[x,y],[x+4,y-47],[x-4,y-66]],'#6a5d4c',5);for(let a=-2;a<=2;a++){c.save();c.translate(x-4,y-64);c.rotate((a-2)*.48);ellipse(9,0,16,3.8,'#456b58');c.restore()}}
+  }
+ }else{
+  for(let j=0;j<12;j++){const x=((j*131-realtime*24+18000)%1590)-110,y=687+seed(j)*16,n=22+seed(j*5)*43;box(x-18,y-n,38,n,2,'#264450',null);for(let k=4;k<n;k+=10)for(let a=0;a<3;a++)if(seed(k+a+j)>.34)box(x-13+a*12,y-k,5,3,1,'#e7ad72')}
+ }
  // Cartoony air wake and perspective; reserved clear band below the cabin for the cable.
  for(let j=0;j<18;j++){let yy=95+j*25,xx=((j*241-t*(90+j%3*46)+20000)%1530)-90;path([[xx,yy],[xx+21+seed(j)*52,yy]],'#e1f3ed3d',2.7)}
  const yaw=o.stage===4?s((t-40.4)/2.6):0;
@@ -76,6 +88,33 @@ function paint(c,seconds,caption=true){const o=state(seconds),t=o.raw,W=1280,H=7
   let fall=0,out=0,release=0;
   for(const f of fires){if(f<15&&j>1||f>=15&&f<23&&j>4)continue;const d=t-f-.50-j%3*.15;if(d>0 && d<2.25){const n=s(d/.42);out=Math.max(out,n*(62+j*8));release=Math.max(release,s((d-.34)/1.15));fall=Math.max(fall,n);y+=n*22+release*172}}
   x+=out;if(x<1350&&y<748)z(x,y,j,20+j%3,fall,release<.61);
+ }
+ // A distinct dark swarm uses the rear approach. Wisps follow each attacker and
+ // remain behind on screen; hit members visibly tumble down without teleporting.
+ function rearZombie(x,y,j,fall){
+  const swing=Math.sin(realtime*13+j)*4;
+  c.save();c.translate(x,y);c.rotate(fall*(-.68-j%2*.22));
+  for(let k=0;k<8;k++){const aa=(1-k/8)*(1-fall*.65);c.save();c.globalAlpha=aa*.35;ellipse(-22-k*8,y*.0+19+k*2+seed(j*7+k)*13,4+2*k,4+k,'#35465b');c.restore()}
+  path([[-8,6],[-14+swing,30]],dark,10);path([[7,5],[12-swing,31]],dark,10);
+  box(-24,-21,16,40,6,'#6d625d',dark,4);
+  const plume=17+8* Math.sin(realtime*27+j);
+  c.save();c.shadowColor='#ffbd81';c.shadowBlur=8;path([[-24,15],[-10,15],[-17,20+plume],[-30,19+plume*.47]],j%2?'#fabf80':'#8ee1d6',1,true);c.restore();
+  box(-14,-15,34,35,9,'#55596c',dark,4);for(const y0 of [-5,4,13])path([[-10,y0],[16,y0]],'#787e8f',2);
+  path([[9,-2],[20,1],[31,-4]],'#858475',9);path([[14,5],[23,11],[35,8]],'#9f9e86',7);
+  ellipse(-1,-24,17,18,'#777970',dark,4);path([[-15,-22],[-12,-34],[-3,-39],[10,-37],[16,-28],[15,-22]],'#494d56',3,true,dark);
+  box(1,-28,13,7,2,j%2?'#f5cf8a':'#adb38a',dark,2);
+  if(fall>.35)star(-3,-46,7,gold);
+  c.restore();
+ }
+ if(t>13.8){
+  for(let j=0;j<15;j++){
+   const enter=13.8+j*.41;const u=s((t-enter)/(3.6+j%4*.25));if(t<=enter)continue;
+   const cyc=j%5,baseY=207+cyc*39+Math.sin(realtime*3.25+j)*19;
+   let x=l(-55-j*18,289+j%3*47,u),y=baseY;let impact=0;
+   for(const f of [19.6,29.5,41.12]){const d=t-f-.40-j%4*.1;if(d>0&&d<2.95){const k=s(d/.6);impact=Math.max(impact,k);x-=68*k;y+=k*116+s((d-.67)/1.48)*103;}}
+   if(t>43.6){y+=s((t-43.6)/1.2)*310;}
+   if(y<755)rearZombie(x,y,j,impact);
+  }
  }
  // Original heavy creature: damaged asymmetric wings, segmented mask, torn trail.
  // It attacks from above the enemy lane and its shoulder drops on a visible impact.
@@ -109,7 +148,7 @@ function paint(c,seconds,caption=true){const o=state(seconds),t=o.raw,W=1280,H=7
  path([[-101,-70],[-84,-91],[79+o.wing*35,-91],[95+o.wing*35,-70]],'#447887',5,true,dark);
  // Main rotor with a thin blur disc and a readable moving leading edge.
  path([[-28,-88],[-28,-114]],dark,12);ellipse(-28,-119,233,15,'#bdeded52','#dbf9ed8f',2);
- const roll=Math.sin(t*31);path([[-28-222*Math.cos(t*31),-119+13*roll],[-28+223*Math.cos(t*31),-119-13*roll]],'#47626d',7);
+ const roll=Math.sin(realtime*31);path([[-28-222*Math.cos(realtime*31),-119+13*roll],[-28+223*Math.cos(realtime*31),-119-13*roll]],'#47626d',7);
  ellipse(-28,-119,15,7,'#a4cfc3',dark,4);
  // Cabin windows, VN keeps control while BR moves the pulse machine.
  box(-133,-49,65,42,12,'#315466',dark,4);path([[-120,-42],[-102,-42],[-118,-26]],'#9fe9e1',2.5);
@@ -177,6 +216,24 @@ function paint(c,seconds,caption=true){const o=state(seconds),t=o.raw,W=1280,H=7
   if(d>.5){for(let j=0;j<12;j++)ellipse(x+seed(j*2)*66-33,y+seed(j)*81-41,2.7,2.5,j%2?sea:gold)}
   c.restore();
  }
+ // A little scout on the second plane proves there is another aircraft
+ // before the rope scene. It has an independent approach and falls behind on impact.
+ if(t>7.4&&t<21.8){
+  const a=s((t-7.4)/2.1),b=s((t-18.4)/2.8),x=l(1110,788,a)+225*b,y=175+Math.sin(realtime*2.9)*8;
+  c.save();c.translate(x,y);c.scale(.50,.50);
+  path([[-71,-10],[-153,-30],[-150,17],[-53,25],[69,25],[99,11],[99,-17],[67,-33],[-27,-37]],'#8c9d70',6,true,dark);
+  path([[-15,3],[-22,47],[29,47],[76,7]],'#56766e',5,true,dark);path([[-130,-18],[-150,-52],[-167,-47],[-151,9]],'#799a7e',5,true,dark);
+  box(34,-40,36,27,7,'#335764',dark,4);ellipse(56,-24,10,9,'#a8dbc4',dark,3);path([[100,-38*Math.cos(realtime*34)],[100,37*Math.cos(realtime*34)]],dark,7);
+  c.restore();
+ }
+ // Rear/canopy contrast: a short shield pulse originating on the tail module,
+ // explicitly aimed away from the dangling character.
+ for(const f of [19.6,29.5,41.12]){
+  const d=t-f;if(d<0||d>1.08)continue;const x=hx-143-d*237,yy=hy+17-d*48;
+  c.save();c.globalAlpha=Math.min(1,1.4*(1.08-d));for(let j=0;j<3;j++){c.beginPath();c.ellipse(x+j*22,yy+j*4,8,16+14*j+12*d,0,0,7);c.strokeStyle=j?'#a5d8fa':'#fff6bf';c.lineWidth=3;c.stroke();}
+  if(d>.4){for(let j=0;j<9;j++)ellipse(x+seed(j*3)*77-36,yy+seed(j)*70-35,2+seed(j+8)*3,2.7,j%2?sea:gold)}
+  c.restore();
+ }
  // Escort silhouette enters during the rescue and peels away with the threat.
  if(t>=26&&t<=43.8){const k=s((t-26)/2),exit=s((t-42)/1.8);c.save();c.translate(l(1194,1030,k)+261*exit,145+Math.sin(t*3)*7);c.scale(.49,.49);
   path([[-30,0],[-179,-11],[-177,11],[-45,35]],'#4c7975',7,true,dark);box(-58,-37,125,72,23,'#68998d',dark,7);box(9,-24,45,31,8,'#365e65',dark,4);
@@ -187,7 +244,7 @@ function paint(c,seconds,caption=true){const o=state(seconds),t=o.raw,W=1280,H=7
   c.save();const progress=s((t-38.4)/.73);c.globalAlpha=.52*progress*(1-s((t-43.2)/.6));
   c.beginPath();c.ellipse(hx+172,hy+1,315,183,0,-1.11,1.07);c.lineWidth=3;c.strokeStyle=sea;c.shadowColor=sea;c.shadowBlur=10;c.stroke();c.restore();
  }
- if(caption){const cue=cues.findLast(([at])=>at<=o.t);const win=t>=43.1;
+ if(caption){const cue=o.t<5?cues[0]:cues.findLast(([at])=>at<=t);const win=t>=43.1;
   box(32,25,236,40,8,'#183142d6');text('COUNTRY SURVIVAL',150,51,18,sea);
   box(1045,25,202,40,8,'#183142d6');text(o.t<5?'COLD OPEN':'LEVEL '+o.stage+(win?'  CLEARED':''),1147,51,18,lime);
   const cap=cue[1],w=Math.max(310,cap.length*16+60);box((W-w)/2,634,w,57,11,'#162a38ef',null);text(cap,W/2,671,25,white);
@@ -196,7 +253,7 @@ function paint(c,seconds,caption=true){const o=state(seconds),t=o.raw,W=1280,H=7
 function makeAudio(){
  const sampleRate=24000,N=Math.round(duration*sampleRate),left=new Float32Array(N),right=new Float32Array(N);
  for(let i=0;i<N;i++){
-  const t=i/sampleRate,T=state(t).raw,fade=s(t/.1)*s((duration-t)/.45);
+  const t=i/sampleRate,T=t<5?29.1+t*.75:sceneClock(t),fade=s(t/.1)*s((duration-t)/.45);
   const hz=[58.27,65.41,49,55][Math.floor(t/4)%4];
   const air=Math.sin(T*17)*Math.sin(T*124)*.021;
   const wave=air+.029*Math.sin(2*Math.PI*hz*t)*(.64+.36*Math.sin(t*3.6))+.012*Math.sin(Math.PI*4*hz*t+Math.sin(t*1.7));

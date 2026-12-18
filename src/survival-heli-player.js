@@ -31,7 +31,7 @@ $('export').onclick=async()=>{
  const captions=$('captions').checked;
  try{
   const r=await renderSurvival({cv,draw:t=>H.paint(c,t,captions),track:$('sound').checked?score():null,FPS:30,N:Math.ceil(H.duration*30),vol:82,chk:()=>{if(cancel)throw Error('Đã hủy xuất')},prog:(p,label)=>{$('progress').value=p;$('status').value=label+' · '+Math.floor(p*100)+'%'}});
-  const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download='Country-Survival-Hold-the-Helicopter.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);$('status').value='Đã xuất · 0:48'+(r.warn||'');
+  const url=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=url;a.download='Country-Survival-Hold-the-Helicopter.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);$('status').value='Đã xuất · '+Math.floor(H.duration/60)+':'+String(H.duration%60).padStart(2,'0')+(r.warn||'');
  }catch(e){$('status').value=e.message}
  finally{busy=false;controls.forEach(x=>x.disabled=false);$('progress').hidden=$('cancel').hidden=true;show(playerTime)}
 };
