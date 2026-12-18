@@ -77,3 +77,16 @@ Mắt: `normal`, `serious`, `angry`, `shocked`, `cool`, chuyển mượt trong 1
 ## Kiểu `feast` — bóng há miệng ăn
 
 `"mode": "feast"` (menu: "Bóng há miệng ăn"): từng nước là một quả bóng há miệng, đoàn người tí hon kéo vali chạy ùa vào từ bên phải rồi nhảy vào miệng, quả bóng to dần đến đúng số rồi nhai. Hạng 1 vẫn là bóng đen "?" cho tới lúc lộ. Cảnh cuối: camera lùi xem top 3 rồi áp sát #1, quả bóng ợ "BURP!", rơi kính đen, đội vương miện, ôm cúp, rồi hiện câu hỏi cuối. Có tiếng nhai, tiếng bước chân, tiếng ợ. Đi cùng câu đố, hook, thẻ Việt Nam như kiểu `ball`. Outro mặc định 5,2 giây.
+
+### Country Survival: Máy bay, mẫu nâng cấp
+
+Mở `survival-plane.html` → **Thử đồ họa mới · 30 giây** → **Phát**.
+Nút **Quay lại kịch bản của tôi** khôi phục cả phần JSON đang viết dở trong phiên.
+Mở mẫu thử không ghi đè dự án đã lưu. Để giữ một bản khác, chọn **Tải JSON**.
+Để xuất mẫu chọn **Cả tập · 1080p · 60 FPS**, rồi **Xuất MP4** trên Chrome/Edge có bộ mã hóa H.264.
+
+Mẫu dùng `src/plane-visual-demo.json`. `version: 2` và
+`graphics.quality: "cinematic"` bật phần vẽ mới; V1 dùng hình cũ.
+Từng cấp V2 có thể thêm `story.roles` (vai trò theo mã quốc gia) và
+`story.beats` (mốc giây tương đối của cấp, không chồng nhau).
+Kiểm thử dữ liệu: `node tools/check-plane-visual.mjs`.

@@ -5,6 +5,11 @@ const canvas = $('film'),
   code = $('code'),
   seek = $('seek');
 const storageKey = 'country-survival.plane.v1';
+const storageV2 = 'country-survival.plane.v2';
+const activeStorage = 'country-survival.plane.active';
+let loadedText = null, beforeDemo = null, demoLoading = false;
+const returnButton = $('return-project');
+const exitDemo = () => { beforeDemo = null; returnButton.hidden = true; };
 const editorControls = document.querySelectorAll(
   'main button:not(#cancel), main select, main input, textarea',
 );
@@ -213,7 +218,7 @@ function openSource(id) {
   $('summary').textContent = '';
   notice('Bản gốc từ Drive. Quyền xem và tải do chủ tệp quản lý.');
 }
-async function load(text) {
+async function load(text, { persist = true } = {}) {
   if (busy) return;
   lock(true);
   pause();
@@ -223,8 +228,9 @@ async function load(text) {
     if (data?.version === 1 && data.world === 'plane' && data.source) {
       if (data.levels) throw Error('Chọn source để phát bản gốc hoặc levels để dựng cảnh.');
       openSource(data.source.driveId);
-      code.value = JSON.stringify(data, null, 2);
-      return;
+      code.value = loadedText = JSON.stringify(data, null, 2);
+      if (persist) exitDemo();
+      return true;
     }
     const script =
       data?.version === 1 && data.world === 'plane' && data.preset === 'sky-fortress' && !data.levels
@@ -237,7 +243,7 @@ async function load(text) {
     flags = images;
     draw = renderer(canvas, film, flags);
     score = soundtrack(film);
-    code.value = JSON.stringify(script, null, 2);
+    code.value = loadedText = JSON.stringify(script, null, 2);
     sourceFrame.removeAttribute('src');
     $('source').hidden = true;
     $('animation').hidden = false;
@@ -246,14 +252,20 @@ async function load(text) {
     seek.max = film.duration;
     steps();
     show(0);
-    try {
-      localStorage.setItem(storageKey, code.value);
-      notice('Đã nạp và lưu cảnh Máy bay trên trình duyệt.');
-    } catch {
-      notice('Đã nạp. Hãy tải JSON để lưu lại.');
-    }
+    if (persist) {
+      try {
+        localStorage.setItem(script.version === 2 ? storageV2 : storageKey, code.value);
+        localStorage.setItem(activeStorage, String(script.version));
+        notice('Đã nạp và lưu cảnh Máy bay trên trình duyệt.');
+      } catch {
+        notice('Đã nạp. Hãy tải JSON để lưu lại.');
+      }
+      exitDemo();
+    } else notice('Đã nạp. Mẫu thử không thay kịch bản đã lưu.');
+    return true;
   } catch (error) {
     notice('Chưa nạp được. ' + error.message);
+    return false;
   } finally {
     lock(false);
     if (!film) {
@@ -263,13 +275,30 @@ async function load(text) {
 }
 $('sample').onclick = $('generate').onclick = () => load(JSON.stringify(sample));
 $('visual-demo').onclick = async () => {
-  if (busy) return;
+  if (busy || demoLoading) return;
+  demoLoading = true;
   try {
     const response = await fetch('plane-visual-demo.json');
     if (!response.ok) throw Error('Không tải được mẫu đồ họa 30 giây.');
-    await load(await response.text());
+    const snapshot = beforeDemo || { loaded: loadedText, draft: code.value, position };
+    if (await load(await response.text(), { persist: false })) {
+      beforeDemo = snapshot;
+      returnButton.hidden = false;
+    }
   } catch (error) {
     notice(error.message);
+  } finally {
+    demoLoading = false;
+  }
+};
+returnButton.onclick = async () => {
+  const previous = beforeDemo;
+  if (!previous || busy) return;
+  if (await load(previous.loaded || JSON.stringify(sample), { persist: false })) {
+    if (previous.draft) code.value = previous.draft;
+    if (!$('animation').hidden) show(previous.position);
+    exitDemo();
+    notice('Đã quay lại kịch bản trước khi mở mẫu.');
   }
 };
 $('apply').onclick = () => load(code.value);
@@ -380,7 +409,8 @@ try {
   sample = await response.json();
   let saved;
   try {
-    saved = localStorage.getItem(storageKey);
+    const last = localStorage.getItem(activeStorage) === '2' ? storageV2 : storageKey;
+    saved = localStorage.getItem(last) || localStorage.getItem(storageKey);
   } catch {}
   lock(false);
   await load(saved || JSON.stringify(sample));

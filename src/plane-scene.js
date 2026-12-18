@@ -35,6 +35,31 @@ const random = (n) => (((sin(n * 21.73 + 3.15) * 42817.21) % 1) + 1) % 1;
 const clamp = (n) => Math.min(1, Math.max(0, n));
 const ease = (n) => clamp(n) ** 2 * (3 - 2 * clamp(n));
 
+const roleNames=['PILOT','LOOKOUT','ENGINEER','MEDIC','RADIO'];
+const storyKinds=['crew','cue','rescue','repair'];
+function readPlaneStory(raw,crew,seconds) {
+  if (raw == null) return null;
+  const roles=raw.roles??{};
+  if (typeof roles!=='object'||Array.isArray(roles)||
+    Object.entries(roles).some(([code,role])=>!crew.includes(code)||!roleNames.includes(role)))
+    throw Error('Kiểm tra vai trò và mã quốc gia trong story.roles.');
+  if (!Array.isArray(raw.beats)||raw.beats.length>20) throw Error('story.beats cần 0–20 hoạt cảnh.');
+  const point=p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isFinite(n)&&Math.abs(n)<=180);
+  let end=0;
+  const beats=raw.beats.map(b=>{
+    if (!b||!storyKinds.includes(b.kind)||!Number.isFinite(b.at)||!Number.isFinite(b.until)||
+      b.at<end||b.until-b.at<.6||b.until>seconds|| (b.label!=null&&(typeof b.label!=='string'||b.label.length>42)))
+      throw Error('Hoạt cảnh story.beats phải theo thứ tự, không chồng nhau và dài ít nhất 0,6 giây.');
+    if (b.kind==='rescue'&&(!crew.includes(b.lead)||!crew.includes(b.guest)||b.lead===b.guest||!point(b.rail)||!point(b.drop)))
+      throw Error('Cảnh giải cứu cần hai quốc gia khác nhau và tọa độ rail/drop.');
+    if (b.kind==='repair'&&(!crew.includes(b.lead)||!point(b.panel)))
+      throw Error('Cảnh sửa chữa cần mã quốc gia và tọa độ panel.');
+    end=b.until;
+    return b;
+  });
+  return {roles,beats};
+}
+
 export function prepare(script) {
   const valid = (n, min, max) => Number.isFinite(n) && n >= min && n <= max;
   if (
@@ -51,11 +76,6 @@ export function prepare(script) {
   if (script.version === 2 && script.graphics?.quality != null &&
       !['cinematic', 'classic'].includes(script.graphics.quality))
     throw Error('Chất lượng hình cần là cinematic hoặc classic.');
-  const showcase = cinematic && script.graphics?.showcase === true;
-  if (showcase && (script.levels.length !== 1 || script.intro !== 0 ||
-      script.outro !== 0 || script.levels[0]?.sec !== 30 ||
-      script.levels[0]?.add?.length !== 5 || script.levels[0]?.form !== 'fighter'))
-    throw Error('Mẫu nâng cấp cần 1 cấp fighter dài 30 giây, 5 nước, không intro/outro.');
   const crew = [];
   let at = script.intro,
     kills = 0;
@@ -94,6 +114,7 @@ export function prepare(script) {
       at,
       kills,
       changed: i > 0 && row.form !== script.levels[i - 1].form,
+      storyboard: cinematic ? readPlaneStory(row.story,crew,row.sec) : null,
     };
     level.hits = Array.from({ length: row.count }, (_, j) => {
       const fraction = (j + 0.3 + 0.6 * random(j)) / (row.count + 0.5);
@@ -108,7 +129,6 @@ export function prepare(script) {
     levels,
     crew,
     cinematic,
-    showcase,
     kills,
     intro: script.intro,
     outro: script.outro,
@@ -408,6 +428,25 @@ export function renderer(canvas, film, flags) {
     }
     finish();
   }
+  const storyAt=(level,t)=>level.storyboard?.beats.find(b=>t>=b.at&&t<b.until);
+  const seatList=(level,t,h,half)=>{
+    const crop=level.form==='crop', prop=crop||level.form==='fighter', big=level.form==='fortress';
+    const seats=crop?2:prop?4:level.form==='jet'?7:9;
+    return level.crew.map((code,i)=>{
+      let x=((i%seats)-(seats-1)/2)*Math.min(64,(half*1.07)/seats)+half*.14;
+      let y=h-(big?37:24), highStation=false;
+      if(i>=seats)y=-h-19;
+      if(i>=2*seats){const j=i-2*seats;y=h+22+Math.floor(j/5)*32;x=((j%5)-2)*34-20;}
+      if(crop){x=-2-i*36;y=-h-15;}
+      if(crop&&i===2){x=-13;y=22;}
+      if(big&&i>=9&&i<18&&x>72&&x<259)y-=56;
+      if(big&&i<9&&Math.abs(x-135)<45)x+=53;
+      if(i>=seats&&i<2*seats&&Math.abs(x-28)<25&&level.number>=7){highStation=true;y-=32;}
+      if(i>=level.crew.length-level.add.length&&t<3.15)y-=ease((3.15-t)/1.28)*415;
+      return {code,i,x,y,highStation};
+    });
+  };
+  const hullHeight=form=>({crop:24,fighter:32,jet:38,stealth:46,fortress:70})[form];
   function plane(level, t, battle = true) {
     const { form, number, crew } = level,
       half = sizes[form] / 2;
@@ -417,7 +456,7 @@ export function renderer(canvas, film, flags) {
     const big = form === 'fortress',
       dark = form === 'stealth',
       prop = crop || fighter;
-    const h = crop ? 24 : fighter ? 32 : jet ? 38 : dark ? 46 : 70;
+    const h = hullHeight(form);
     const top = big ? '#fffce5' : dark ? '#6a768c' : graphic ? '#c6be91' : '#a0a05e';
     const mid = big ? '#cdd2cc' : dark ? '#3d495e' : graphic ? '#73795c' : '#777948';
     const low = big ? '#78878d' : dark ? '#202437' : graphic ? '#373943' : '#424730';
@@ -610,39 +649,27 @@ export function renderer(canvas, film, flags) {
       }
     }
     if (number >= 14) gun(half - 104, -h - 42, -0.55 + 0.36 * sin(t), t, battle);
-    if (graphic) graphic.hull(half, h, t, number);
-    crew.forEach((code, i) => {
-      const seats = crop ? 2 : prop ? 4 : jet ? 7 : 9;
-      let x = ((i % seats) - (seats - 1) / 2) * Math.min(64, (half * 1.07) / seats) + half * 0.14;
-      let y = h - (big ? 37 : 24);
-      if (i >= seats) y = -h - 19;
-      if (i >= 2 * seats) {
-        const j = i - 2 * seats;
-        y = h + 22 + Math.floor(j / 5) * 32;
-        x = ((j % 5) - 2) * 34 - 20;
+    const repair=graphic&&level.storyboard?.beats.find(b=>b.kind==='repair');
+    if (graphic) {
+      const sc=half/195;
+      const damage=repair ? {
+        x:repair.panel[0]*sc, y:repair.panel[1]*sc,
+        strength:ease((t-repair.at+6)/.9)*(1-ease((t-repair.at-1.6)/1.7)),
+      } : null;
+      graphic.hull(half,h,t,number,damage);
+      if(repair&&t>=repair.until)drawPatch(damage.x,damage.y,1);
+    }
+    const story=graphic?storyAt(level,t):null;
+    for(const {code,i,x,y,highStation} of seatList(level,t,h,half)){
+      if(highStation){
+        box(x-19,-h-44,38,41,mid,4,ink);
+        box(x-15,-h-40,25,10,'#719baf',2,ink);
       }
-      if (crop) {
-        x = -2 - i * 36;
-        y = -h - 15;
-      }
-      if (crop && i === 2) {
-        x = -13;
-        y = 22;
-      }
-      if (big && i >= 9 && i < 18 && x > 72 && x < 259) y -= 56;
-      if (big && i < 9 && Math.abs(x - 135) < 45) x += 53;
-      if (i >= seats && i < 2 * seats && Math.abs(x - 28) < 25 && number >= 7) {
-        box(x - 19, -h - 44, 38, 41, mid, 4, ink);
-        box(x - 15, -h - 40, 25, 10, '#719baf', 2, ink);
-        y -= 32;
-      }
-      if (i >= crew.length - level.add.length && t < 3.15) y -= ease((3.15 - t) / 1.28) * 415;
       if (graphic) {
-        if (film.showcase && ((i >= 3 && t >= 10.7 && t < 15.2) ||
-            (i === 2 && t >= 15.15 && t < 20.1))) return;
-        graphic.crew(code, x, y + 1.2 * sin(5 * t + i), crop ? 20 : 17, t, i);
-      } else ball(code, x, y + 1.6 * sin(5 * t + i), crop ? 16 : 14, true);
-    });
+        if (story?.lead===code || story?.guest===code) continue;
+        graphic.crew(code,x,y+1.2*sin(5*t+i),crop?20:17,t,i,{roleName:level.storyboard?.roles[code]});
+      } else ball(code,x,y+1.6*sin(5*t+i),crop?16:14,true);
+    }
   }
 
   function burst(x, y, age, seed, r = 44) {
@@ -962,57 +989,65 @@ export function renderer(canvas, film, flags) {
       label('COMMENT BELOW!', 640, 532, 56, '#8df492');
     }
   }
-  function showcase(level,t) {
-    if(t >= 3 && t < 8) {
-      c.save();c.globalAlpha=ease((t-3)/.28)*(1-ease((t-7.65)/.35));
-      box(414,565,452,101,'#1a2338ee',12,'#e1b785',2);
-      label('FLIGHT CREW',640,579,13,'#ffd696',230,null);
-      level.crew.forEach((code,i)=>graphic.crew(code,462+i*89,615,26,t,i,{showRole:true}));
-      c.restore();
+  function showcase(level,t,beat) {
+    if(!beat)return;
+    const alpha=ease((t-beat.at)/.23)*(1-ease((t-beat.until+.23)/.23));
+    c.save();c.globalAlpha=alpha;
+    if(beat.kind==='crew'){
+      const crew=level.crew.slice(0,5),w=Math.min(1150,232*crew.length), cell=w/crew.length;
+      box(640-w/2,447,w,192,'#1b263bea',14,'#d6b38e',3);
+      label('FLIGHT CREW',640,470,23,'#ffdfad',450,null);
+      crew.forEach((code,i)=>{
+        const x=640-w/2+(i+.5)*cell, role=level.storyboard.roles[code]??roleNames[i%5];
+        box(x-cell*.44,488,cell*.88,137,'#29364bed',10,'#667a8e',1.5);
+        graphic.crew(code,x,541,42,t,i,{roleName:role});
+        label(role,x,605,31,'#fff3d4',cell*.82,null);
+      });
+    }else if(beat.label){
+      box(368,78,544,49,'#21283bec',10,'#c8a283',2);
+      label(beat.label,640,104,31,'#fff0d2',523,null);
     }
-    const beat=t>=23?'BACK IN FORMATION':t>=15.15&&t<20?'PATCH THE PANEL':t>=10.7&&t<15.15?'PULL THEM BACK':t>=8&&t<10.7?'HOLD ON!':null;
-    if(beat){
-      const at=t>=23?23:t>=15.15?15.15:t>=10.7?10.7:8;
-      c.save();c.globalAlpha=ease((t-at)/.22)*(1-ease((t-29.45)/.45));
-      box(443,78,394,42,'#21283bec',10,'#c8a283',1.5);
-      label(beat,640,101,22,'#fff0d2',375,null);c.restore();
-    }
+    c.restore();
   }
-  function storyOnAircraft(level,t){
-    const half=sizes.fighter/2,
-      seatX=i=>((i%4)-1.5)*(half*1.07/4)+half*.14,
-      seatY=i=>(i===4?-51:8)+1.2*sin(5*t+i),
-      lerp=(a,b,u)=>a+(b-a)*u;
-    if(t>=10.7&&t<15.2){
-      const slide=ease((t-10.7)/.78)*(1-ease((t-14.25)/.95));
-      const drop=ease((t-11.25)/.9)*(1-ease((t-13.05)/1.48));
-      const help=ease((t-11.7)/.8)*(1-ease((t-14.2)/1.0));
-      const dx=lerp(seatX(4),-44,slide)-63*drop,dy=lerp(seatY(4),23,slide)+63*drop;
-      const mx=lerp(seatX(3),-34,help),my=lerp(seatY(3),13,help);
+  function drawPatch(x,y,progress){
+    box(x-16,y-10,32,20,'#788b84',3,'#303849',2.5);
+    line(x-13,y-7,x+13,y-7,'#e6d098',2);
+    for(let i=0;i<4;i++)if(progress>i*.24)oval(x-10+i*6,y,1.7,1.7,'#f3daa4');
+  }
+  function storyOnAircraft(level,t,beat){
+    if(beat?.kind!=='rescue'&&beat?.kind!=='repair')return;
+    const u=(t-beat.at)/(beat.until-beat.at), half=sizes[level.form]/2;
+    const found=Object.fromEntries(seatList(level,t,hullHeight(level.form),half).map(p=>[p.code,p]));
+    const crewAt=(p,x,y,size=17,contact=true)=>graphic.crew(p.code,x,y,size,t,p.i,{contact,roleName:level.storyboard.roles[p.code]});
+    const lerp=(a,b,k)=>a+(b-a)*k,lead=found[beat.lead],sc=half/195;
+    if(beat.kind==='rescue'){
+      const guest=found[beat.guest], slide=ease(u/.20)*(1-ease((u-.76)/.24)),
+        drop=ease((u-.08)/.26)*(1-ease((u-.51)/.29)),
+        help=ease((u-.19)/.22)*(1-ease((u-.77)/.23));
+      const [rx,ry]=beat.rail.map(n=>n*sc),[gx,gy]=beat.drop.map(n=>n*sc);
+      const dx=lerp(guest.x,rx-27,slide)+(gx-rx+27)*drop,dy=lerp(guest.y,ry+31,slide)+(gy-ry-31)*drop;
+      const mx=lerp(lead.x,rx,help),my=lerp(lead.y,ry+22,help)+25*sin(PI*help);
       if(drop>.025){
         c.save();c.globalAlpha=ease(drop*3);
-        const ax=lerp(-36,mx,help),ay=16+bounce(t,help);
-        line(ax,ay,dx+4,dy-7,'#403046',7);line(ax,ay,dx+4,dy-7,'#e7bd78',3);
+        line(mx-9,my+7,dx+5,dy-6,'#403046',8);line(mx-9,my+7,dx+5,dy-6,'#ffdf9b',3.5);
         c.restore();
       }
-      graphic.crew(level.crew[3],mx,my,17,t,3);
-      graphic.crew(level.crew[4],dx,dy,17,t,4,{contact:drop<.085});
-    }
-    if(t>=15.15&&t<20.1){
-      const a=ease((t-15.15)/1.0)*(1-ease((t-19.5)/.6));
-      const cx=lerp(seatX(2),72,a),cy=lerp(seatY(2),35,a);
-      graphic.crew(level.crew[2],cx,cy,17,t,2);
+      crewAt(lead,mx,my,17+help*2);
+      crewAt(guest,dx,dy,17+drop*3,drop<.085);
+    }else {
+      const a=ease(u/.21)*(1-ease((u-.86)/.14));
+      const [px,py]=beat.panel.map(n=>n*sc);
+      const cx=lerp(lead.x,px-31,a),cy=lerp(lead.y,py+26,a);
+      crewAt(lead,cx,cy,17+a*2);
       c.save();c.globalAlpha=a;
-      const headX=cx+22+3*sin(t*15),headY=cy-12+3*cos(t*15);
-      line(cx+10,cy+7,headX,headY,'#332c38',8);line(cx+10,cy+7,headX,headY,'#ce9f6a',4);
-      line(headX-3,headY+3,headX+3,headY-3,'#d7d3bd',4);
-      const progress=ease((t-16.5)/2.5),px=91,py=18;
-      box(px-12,py-7,24,14,'#7f9088',2,'#303849',2);
-      for(let i=0;i<4;i++)if(progress>i*.22)oval(px-7+i*4,py,1.2,1.2,'#e9d6a4');
+      const q=ease((u-.23)/.53);
+      drawPatch(px,py,q);
+      const tipX=px-10+q*19,tipY=py+4*sin(t*16);
+      line(cx+11,cy+3,tipX,tipY,'#332c38',9);line(cx+11,cy+3,tipX,tipY,'#e9b97b',4.5);
+      line(tipX-4,tipY+4,tipX+4,tipY-4,'#efe3ba',4.5);
       c.restore();
     }
   }
-  const bounce=(t,u)=>sin(t*8)*u*1.8;
   return (time) => {
     c.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     c.lineCap = 'round';
@@ -1066,7 +1101,12 @@ export function renderer(canvas, film, flags) {
     const y = intro ? 347 + 14 * sin(time * 1.6) : 335 + 26 * sin(t * 1.45) + 21 * sin(t * 0.63);
     const roll = level.roll == null ? 0 : 2 * PI * ease((t - level.roll) / 1.9);
     const angle = intro ? 0.035 * sin(time * 1.82) : roll + 0.08 * sin(t * 1.6) + 0.06 * sin(t * 0.64);
-    const rescueZoom=film.showcase ? .70*ease((t-8)/1.25)*(1-ease((t-19.8)/2.0)) : 0;
+    const beat=intro?null:storyAt(level,t);
+    const action=beat?.kind==='rescue'||beat?.kind==='repair';
+    const effect=level.storyboard?.beats.some(b=>(b.kind==='rescue'||b.kind==='repair')&&t>=b.at-1&&t<=b.until+1);
+    const focus=effect?Math.max(...level.storyboard.beats.filter(b=>b.kind==='rescue'||b.kind==='repair').map(b=>
+      ease((t-b.at+1)/1.4)*(1-ease((t-b.until+.45)/1.45)))):0;
+    const rescueZoom=.97*focus;
     if(rescueZoom>0){start(640,350,0,1+rescueZoom);c.translate(-640,-350);}
     const kills = battle(level, t, x, y, angle);
     if (level.sky === 'fog') {
@@ -1095,10 +1135,10 @@ export function renderer(canvas, film, flags) {
     }
     start(x,y,angle,level.changed ? 0.8 + 0.2 * ease(t - 2) : 1);
     plane(level, t);
-    if(film.showcase)storyOnAircraft(level,t);
+    if(action)storyOnAircraft(level,t,beat);
     finish();
     if(rescueZoom>0)finish();
-    if (!film.showcase && t > 6.7 && t % 5 < 1.65 && t < level.sec - 4.3) {
+    if (!level.storyboard && t > 6.7 && t % 5 < 1.65 && t < level.sec - 4.3) {
       const phrase = ['FIRE!', 'KEEP FIRING!', 'HOLD ON!', 'COVER ME!', 'RELOAD!'][Math.floor(t / 5) % 5];
       const w = phrase.length * 11 + 22;
       box(x - w / 2, y - 160, w, 34, cream, 13, ink, 3);
@@ -1106,6 +1146,6 @@ export function renderer(canvas, film, flags) {
       label(phrase, x, y - 142, 16, ink, w - 12, null);
     }
     if (!intro) hud(level, t, kills);
-    if(film.showcase)showcase(level,t);
+    if(beat)showcase(level,t,beat);
   };
 }

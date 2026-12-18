@@ -1,7 +1,7 @@
 {
   "version": 2,
   "world": "plane",
-  "graphics": { "quality": "cinematic", "showcase": true },
+  "graphics": { "quality": "cinematic" },
   "intro": 0,
   "outro": 0,
   "levels": [
@@ -13,7 +13,17 @@
       "upgrade": "The Golden Hour Rescue",
       "count": 22,
       "wave": "swarm",
-      "warning": "Everyone made it"
+      "warning": "Everyone made it",
+      "story": {
+        "roles": { "US": "PILOT", "JP": "LOOKOUT", "DE": "ENGINEER", "VN": "MEDIC", "BR": "RADIO" },
+        "beats": [
+          { "kind": "crew", "at": 3, "until": 7.9 },
+          { "kind": "cue", "at": 8, "until": 10.7, "label": "HOLD ON!" },
+          { "kind": "rescue", "at": 10.7, "until": 15.2, "label": "PULL THEM BACK", "guest": "BR", "lead": "VN", "rail": [-53, 15], "drop": [-125, 110] },
+          { "kind": "repair", "at": 15.2, "until": 20.1, "label": "PATCH THE PANEL", "lead": "DE", "panel": [108, 33] },
+          { "kind": "cue", "at": 23, "until": 29.9, "label": "BACK IN FORMATION" }
+        ]
+      }
     }
   ]
 }
