@@ -17,7 +17,8 @@
       "upgrade": "Crop duster + Captain's pistol",
       "count": 26,
       "wave": "ground",
-      "warning": "They're below us"
+      "warning": "They're below us",
+      "assault": true
     },
     {
       "add": [
@@ -44,7 +45,8 @@
       "upgrade": "Twin nose MG + Patch crew",
       "count": 96,
       "wave": "birds",
-      "warning": "On our tail"
+      "warning": "On our tail",
+      "assault": true
     },
     {
       "add": [
@@ -58,7 +60,8 @@
       "count": 93,
       "wave": "flak",
       "roll": 25,
-      "warning": "Flak!"
+      "warning": "Flak!",
+      "assault": true
     },
     {
       "add": [
@@ -101,7 +104,8 @@
       "upgrade": "Vulcan turret + Autoloader",
       "count": 163,
       "wave": "swarm",
-      "warning": "Hold the line!"
+      "warning": "Hold the line!",
+      "assault": true
     },
     {
       "add": [
@@ -118,7 +122,8 @@
       "roll": 25,
       "boss": "zeppelin",
       "bossAt": 34,
-      "warning": "Boss: The zombie zeppelin"
+      "warning": "Boss: The zombie zeppelin",
+      "assault": true
     },
     {
       "add": [
@@ -131,7 +136,8 @@
       "upgrade": "Micro-missile swarm + Reactive armor",
       "count": 141,
       "wave": "flak",
-      "warning": "Missile lock!"
+      "warning": "Missile lock!",
+      "assault": true
     },
     {
       "add": [
@@ -144,7 +150,8 @@
       "upgrade": "Point-defense CIWS + Drone swarm",
       "count": 176,
       "wave": "swarm",
-      "warning": "Something in the storm"
+      "warning": "Something in the storm",
+      "assault": true
     },
     {
       "add": [
@@ -159,7 +166,8 @@
       "wave": "swarm",
       "boss": "twister",
       "bossAt": 28,
-      "warning": "Boss: The zombie twister"
+      "warning": "Boss: The zombie twister",
+      "assault": true
     },
     {
       "add": [
@@ -172,7 +180,8 @@
       "upgrade": "Stealth escort jets + Plasma cannon",
       "count": 195,
       "wave": "swarm",
-      "warning": "Everywhere at once"
+      "warning": "Everywhere at once",
+      "assault": true
     },
     {
       "add": [
@@ -186,7 +195,8 @@
       "wave": "bats",
       "boss": "ptero",
       "bossAt": 39,
-      "warning": "Boss: The ptero king"
+      "warning": "Boss: The ptero king",
+      "assault": true
     },
     {
       "add": [],
@@ -198,7 +208,9 @@
       "wave": "swarm",
       "boss": "ptero",
       "bossAt": 3,
-      "warning": "Fire the railgun!"
+      "warning": "We survived!",
+      "assault": true,
+      "victory": 14
     }
   ]
 }

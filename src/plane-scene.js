@@ -106,6 +106,7 @@ export function prepare(script) {
     )
       fail('Kiểm tra boss và thời điểm bossAt.');
     if (row.roll != null && !valid(row.roll, 0, row.sec)) fail('roll phải nằm trong thời lượng cấp.');
+    if (row.victory != null && !valid(row.victory, 0, row.sec - 5)) fail('victory cần từ 0 đến ít hơn thời lượng cấp 5 giây.');
     if (row.assault != null && typeof row.assault !== 'boolean') fail('assault cần là true hoặc false.');
     if ([row.upgrade, row.warning].some((s) => typeof s !== 'string' || s.length > 75))
       fail('upgrade và warning cần là chuỗi tối đa 75 ký tự.');
@@ -117,11 +118,13 @@ export function prepare(script) {
       kills,
       changed: i > 0 && row.form !== script.levels[i - 1].form,
       assault: cinematic && row.assault === true,
+      victory: cinematic && row.assault === true ? row.victory ?? 0 : 0,
       storyboard: cinematic ? readPlaneStory(row.story,crew,row.sec) : null,
     };
     level.hits = Array.from({ length: row.count }, (_, j) => {
       const fraction = (j + 0.3 + 0.6 * random(j)) / (row.count + 0.5);
-      return Math.min(row.sec * 0.42, 6) + (row.sec - Math.min(row.sec * 0.42, 6) - 0.3) * fraction ** 0.83;
+      const active = row.sec - level.victory; // Quiet seconds at the end are for celebrating.
+      return Math.min(active * 0.42, 6) + (active - Math.min(active * 0.42, 6) - 0.3) * fraction ** 0.83;
     });
     at += row.sec;
     kills += row.count;
@@ -959,7 +962,7 @@ export function renderer(canvas, film, flags) {
       start(640, 149, -0.07, 1 + 0.03 * sin(t * 11));
       const w = Math.min(1070, level.warning.length * 27 + 48);
       box(-w / 2, -47, w, 94, ink, 12, cream, 3);
-      box(-w / 2 + 8, -39, w - 16, 78, '#ce123f', 8, '#ff6180', 3);
+      box(-w / 2 + 8, -39, w - 16, 78, level.victory ? '#1d9a56' : '#ce123f', 8, level.victory ? '#7fe6a6' : '#ff6180', 3);
       label(level.warning.toUpperCase(), 0, 0, 46, cream, w - 34);
       finish();
     }
@@ -1132,7 +1135,7 @@ export function renderer(canvas, film, flags) {
       ease((t-b.at+1)/1.4)*(1-ease((t-b.until+.45)/1.45)))):0;
     const rescueZoom=.97*focus;
     if(rescueZoom>0){start(640,350,0,1+rescueZoom);c.translate(-640,-350);}
-    const kills = close && assault.handles(level)
+    const kills = close
       ? assault.back(level, previous, t, pose)
       : battle(level, t, x, y, angle);
     if (level.sky === 'fog') {
@@ -1160,14 +1163,15 @@ export function renderer(canvas, film, flags) {
       }
     }
     start(x,y,angle,level.changed ? 0.8 + 0.2 * ease(t - 2) : 1);
-    plane(level, t);
-    if (close && assault.handles(level)) assault.riding(level, t);
+    plane(level, t, !(level.victory && t > level.sec - level.victory));
+    if (close) assault.riding(level, t);
     if(action)storyOnAircraft(level,t,beat);
     finish();
-    if (close && assault.handles(level)) assault.front(level, t, pose);
+    if (close) assault.front(level, t, pose);
     if(rescueZoom>0)finish();
     if (!level.storyboard && t > 6.7 && t % 5 < 1.65 && t < level.sec - 4.3) {
-      const phrase = ['FIRE!', 'KEEP FIRING!', 'HOLD ON!', 'COVER ME!', 'RELOAD!'][Math.floor(t / 5) % 5];
+      const won = level.victory && t > level.sec - level.victory;
+      const phrase = (won ? ['WE DID IT!', 'YEAH!', 'WOOHOO!'] : ['FIRE!', 'KEEP FIRING!', 'HOLD ON!', 'COVER ME!', 'RELOAD!'])[Math.floor(t / 5) % (won ? 3 : 5)];
       const w = phrase.length * 11 + 22;
       box(x - w / 2, y - 160, w, 34, cream, 13, ink, 3);
       path([x - 6, y - 128, x - 2, y - 116, x + 11, y - 128], cream);

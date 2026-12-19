@@ -91,15 +91,21 @@ Từng cấp V2 có thể thêm `story.roles` (vai trò theo mã quốc gia) và
 `story.beats` (mốc giây tương đối của cấp, không chồng nhau).
 Kiểm thử dữ liệu: `node tools/check-plane-visual.mjs`.
 
-### Máy bay: trận đánh mới
+### Máy bay: trận đánh mới (14 cấp)
 
-Mở `survival-plane.html` → **Thử trận đánh mới · cấp 2 và 5**. Mẫu dùng `src/plane-battle-demo.json`.
-Trong JSON `version: 2` + `graphics.quality: "cinematic"`, thêm `"assault": true` vào một cấp để:
+`survival-plane.html` mở sẵn mẫu `src/plane-battle.json`. Nút **Mẫu 14 cấp** cũng nạp mẫu này.
+Kịch bản đã chỉnh và lưu trong trình duyệt vẫn giữ nguyên; V1 (`src/plane-episode.json`) vẫn chạy được.
 
-- zombie bám lên máy bay, máy bay rung, thủng, bốc khói rồi hồi lại khi bị gỡ ra;
-- zombie mặt đất đi thành đoàn, ngã và trôi theo mặt đất; xe tải nổ rồi cháy;
-- boss `shark` cắn mũi, vòng lại cắn đuôi, trúng pháo và rơi ở đầu cấp sau
-  (cấp sau cũng cần `assault: true`; cấp có boss nên dài ít nhất `bossAt + 23` giây).
+Trong JSON `version: 2` + `graphics.quality: "cinematic"`, mỗi cấp có thể thêm:
 
-Zeppelin, twister và ptero chưa có diễn biến mới: cấp có các boss này vẫn đánh kiểu cũ.
-Giờ hạ zombie lấy từ `level.hits` như trước, nên số KILLS và tiếng nổ không đổi.
+- `"assault": true`: zombie bám máy bay, máy bay hư hại rồi hồi lại, đoàn zombie và xe tải dưới đất,
+  boss có diễn biến và thanh máu. Vũ khí mới mở theo số cấp (lưới, tên lửa, EMP, plasma, laser...).
+- `"victory": 14`: số giây cuối cấp không còn địch, có pháo hoa và biển `warning` màu xanh.
+  Với `ptero`, đặt `victory` lớn hơn 0 sẽ dùng trận cuối có railgun.
+
+Boss cần đủ thời gian sau `bossAt`: `shark` và `ptero` 21 giây, `zeppelin` 22 giây, `twister` 31 giây,
+trận cuối `ptero` 47 giây (chưa tính `victory`). Cấp ngắn hơn sẽ dừng giữa diễn biến.
+`shark`, `zeppelin`, `twister` rơi hoặc tan ở đầu cấp sau, nếu cấp sau cũng bật `assault`.
+
+- `src/plane-assault.js`: zombie, hư hại, xe tải, vũ khí, cá mập
+- `src/plane-bosses.js`: zeppelin, twister, ptero và mốc giờ của mọi boss

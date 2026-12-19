@@ -22,9 +22,13 @@ assert.throws(()=>prepare(alternative),/hai quốc gia/);
 assert.throws(()=>prepare({...json,graphics:{quality:'unknown'}}),/cinematic hoặc classic/);
 assert.equal(prepare({...legacy,version:2}).levels[0].storyboard,null);
 // Close-quarters battle stays opt-in and keeps the original kill timing.
-const battle=read('plane-battle-demo.json'), fight=prepare(battle);
-assert.deepEqual(fight.levels.filter(l=>l.assault).map(l=>l.number),[2,5,6]);
-assert.deepEqual(fight.levels.map(l=>l.hits),old.levels.map(l=>l.hits));
+const battle=read('plane-battle.json'), fight=prepare(battle);
+assert(fight.levels.every(l=>l.assault));
+assert.deepEqual(fight.levels.slice(0,13).map(l=>l.hits),old.levels.slice(0,13).map(l=>l.hits));
+const last=fight.levels[13];
+assert.equal(last.victory,14);
+assert(Math.max(...last.hits)<last.sec-last.victory);
+assert.equal(fight.duration,old.duration);
 assert.equal(fight.kills,old.kills);
 assert.equal(prepare({...battle,version:1}).levels.some(l=>l.assault),false);
 const wrong=structuredClone(battle);wrong.levels[1].assault='yes';

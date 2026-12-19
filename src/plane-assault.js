@@ -1,6 +1,7 @@
 // Close-quarters battle for cinematic levels with "assault": true.
 // Everything is a pure function of level time, so seeking and MP4 export match the preview.
 // Kill times come from level.hits, so counters and the soundtrack stay in sync.
+import { bossPlan, bossDrag, planeBosses } from './plane-bosses.js';
 const { sin, cos, PI, abs, max, min, floor } = Math;
 const ink = '#1d1b2d';
 const clamp = (n) => min(1, max(0, n));
@@ -10,17 +11,16 @@ const rnd = (n) => (((sin(n * 12.9898 + 4.137) * 43758.5453) % 1) + 1) % 1;
 const GROUND = 636;
 const SCROLL = 108; // Same speed as the trees, so wrecks and bodies stay on the ground.
 
-// Shark timeline, in seconds after bossAt.
-export const sharkBlows = [7, 17, 18.1, 19.2];
-export const sharkBites = [3.1, 13.2];
+const sharkBlows = [7, 17, 18.1, 19.2];
 const SHARK_FALL = 4.1; // Seconds into the next level when the shark hits the ground.
 
 export function assaultSounds(level, previous) {
-  const list = [];
-  if (level.boss === 'shark') {
-    for (const b of [...sharkBites, ...sharkBlows]) if (level.bossAt + b < level.sec) list.push(level.bossAt + b);
-  }
-  if (previous?.assault && previous.boss === 'shark') list.push(SHARK_FALL);
+  const list = [],
+    plan = bossPlan(level);
+  if (plan) for (const b of [...plan.bites, ...plan.blows]) if (level.bossAt + b < level.sec) list.push(level.bossAt + b);
+  if (plan?.rail && level.bossAt + plan.fall < level.sec) list.push(level.bossAt + plan.fall);
+  const before = previous?.assault && bossPlan(previous);
+  if (before?.fall && previous.boss !== 'ptero') list.push(before.fall);
   return list;
 }
 
@@ -42,6 +42,9 @@ export function planeAssault(c, graphic, sizes, hullHeight) {
   const smokeArt = () => soft('smoke', [[0, '#25232eff'], [0.45, '#2b2934cc'], [1, '#35323e00']]);
   const dustArt = () => soft('dust', [[0, '#d9c9a6dd'], [0.5, '#bfae8d88'], [1, '#bfae8d00']]);
   const fireArt = () => soft('fire', [[0, '#fffbd8ff'], [0.28, '#ffd95aff'], [0.58, '#ff7a25cc'], [1, '#e2381700']]);
+  const softArt = () => soft('eye', [[0, '#d8ff6dff'], [0.4, '#a6ef3fcc'], [1, '#7be02a00']]);
+  const blueArt = () => soft('blue', [[0, '#ffffffff'], [0.3, '#a4f7ffee'], [0.6, '#36b5ff99'], [1, '#1d7bff00']]);
+  const redArt = () => soft('red', [[0, '#ffb3c4cc'], [0.45, '#ff315d88'], [1, '#ff003c00']]);
   function puff(art, x, y, r, alpha) {
     if (alpha <= 0.01 || r <= 0) return;
     c.globalAlpha = min(1, alpha);
@@ -134,6 +137,14 @@ export function planeAssault(c, graphic, sizes, hullHeight) {
     graphic.figure(0, 0, kind === 'ground' ? 'ground' : kind === 'flak' ? 'ground-air' : kind, t * (gripping ? 1.35 : 1) + seed, 1, 1);
   }
 
+  function weaponFor(number, seed, clings) {
+    const unlocked = [['gun', 1], ['net', 2], ['rocket', 4], ['vulcan', 7], ['swarm', 9], ['ciws', 10], ['emp', 11], ['plasma', 12], ['escort', 12], ['laser', 13]]
+      .filter(([name, from]) => from <= number && !(clings && ['net', 'rocket', 'swarm', 'escort'].includes(name)))
+      .map(([name]) => name);
+    // Half the time the newest tools get the shot.
+    return rnd(seed + 31) < 0.5 ? unlocked.at(rnd(seed + 32) < 0.5 ? -1 : -Math.min(2, unlocked.length)) : unlocked[floor(rnd(seed + 33) * unlocked.length)];
+  }
+
   // ---------- Per-level plan, computed once ----------
   const plans = new WeakMap();
   function plan(level) {
@@ -142,8 +153,10 @@ export function planeAssault(c, graphic, sizes, hullHeight) {
       h = hullHeight(level.form),
       crop = level.form === 'crop';
     const spots = [];
-    for (let i = 0; i < 9; i++) spots.push([lerp(-0.86, 0.5, i / 8) * half, -h - 12, 0]);
-    for (let i = 0; i < 5; i++) spots.push([lerp(-0.6, 0.45, i / 4) * half, h * 0.1, 0.15]);
+    const rows = Math.round(half / 24) + 3;
+    for (let i = 0; i < rows; i++) spots.push([lerp(-0.86, 0.5, i / (rows - 1)) * half, -h - 12, 0]);
+    const mid = Math.round(rows * 0.55);
+    for (let i = 0; i < mid; i++) spots.push([lerp(-0.7, 0.5, i / (mid - 1)) * half, h * (0.1 - 0.3 * (i % 2)), 0.15]);
     for (let i = 0; i < 4; i++) spots.push([lerp(-0.42, 0.3, i / 3) * half, h + 13, PI]);
     if (crop) for (let i = 0; i < 3; i++) spots.push([4 + i * 36, -98, 0]);
     else spots.push([-half * 0.93, -h - 52, -0.2]);
@@ -164,12 +177,14 @@ export function planeAssault(c, graphic, sizes, hullHeight) {
       return {
         hit, seed, kind, hold, clings: hold > 0.5, lx: lx + 12 * (rnd(seed + 9) - 0.5), ly, la,
         land: hit - hold, fly: 2.4 + 1.3 * rnd(seed + 10), side: tail ? -1 : 1,
-        sy: 60 + 430 * rnd(seed + 11), wait: 120 + 150 * rnd(seed + 12), net: level.number >= 2 && !clings && i % 2 === 0,
+        sy: 60 + 430 * rnd(seed + 11), wait: 120 + 150 * rnd(seed + 12), weapon: weaponFor(level.number, seed, clings),
         scale: kind === 'birds' ? 0.95 + 0.25 * rnd(seed + 13) : 0.9 + 0.18 * rnd(seed + 13),
       };
     });
     // Smoothed pressure on the airframe, sampled ten times a second.
     const step = 0.1,
+      boss = bossPlan(level),
+      limit = 5 + half / 36,
       n = Math.ceil((level.sec + 1) / step),
       load = new Float32Array(n);
     let level0 = 0;
@@ -177,17 +192,14 @@ export function planeAssault(c, graphic, sizes, hullHeight) {
       const t = k * step;
       let grip = 0;
       for (const f of fighters) if (f.clings && t > f.land && t < f.hit) grip++;
-      let hurt = clamp(grip / 9);
-      if (level.boss === 'shark') {
-        const b = t - level.bossAt;
-        if ((b > 3 && b < 7) || (b > 13.1 && b < 17)) hurt = 1;
-      }
+      let hurt = clamp(grip / limit);
+      if (boss?.strain.some(([a, z]) => t - level.bossAt > a && t - level.bossAt < z)) hurt = 1;
       level0 += (hurt - level0) * (hurt > level0 ? 0.075 : 0.03);
       load[k] = level0;
     }
     const trucks = [];
     if (level.wave === 'flak' || level.number > 5)
-      for (let s = 5.5, i = 0; s < level.sec - 3; s += 4.6 + 2.2 * rnd(i + level.number), i++)
+      for (let s = 5.5, i = 0; s < level.sec - 3 - level.victory; s += 4.6 + 2.2 * rnd(i + level.number), i++)
         trucks.push({ from: s, dead: s + 3.3 + 1.5 * rnd(i + 60), i });
     const value = { half, h, fighters, load, step, trucks };
     plans.set(level, value);
@@ -201,23 +213,9 @@ export function planeAssault(c, graphic, sizes, hullHeight) {
   };
 
   // ---------- Shark ----------
-  const bitten = (b) => [ease((b - 2.7) / 0.5) * (1 - ease((b - 7) / 0.35)), ease((b - 12.8) / 0.5) * (1 - ease((b - 17) / 0.35))];
-  function drag(level, t) {
-    if (level.boss !== 'shark') return [0, 0, 0];
-    const b = t - level.bossAt,
-      [nose, tail] = bitten(b);
-    const kick = (at0) => (b > at0 && b < at0 + 0.9 ? Math.exp(-(b - at0) * 5) * sin((b - at0) * 42) : 0);
-    const shake = kick(sharkBites[0]) + kick(sharkBites[1]) + kick(7) + kick(17);
-    const tug = sin(t * 9) * 0.028;
-    return [
-      nose * -26 + tail * 34 + shake * 9,
-      nose * 34 + tail * 22 + shake * 7,
-      nose * (0.17 + tug) - tail * (0.19 + tug) + shake * 0.035,
-    ];
-  }
   function pose(level, t) {
     const l = strain(level, t),
-      [dx, dy, da] = drag(level, t);
+      [dx, dy, da] = bossDrag(level, t);
     return {
       x: dx - 10 * l + l * 3 * sin(t * 23),
       y: dy + 27 * l + l * 3.4 * sin(t * 31),
@@ -427,12 +425,13 @@ export function planeAssault(c, graphic, sizes, hullHeight) {
     blast(end[0] - late * SCROLL, GROUND - 30, t - SHARK_FALL, 165, 4);
   }
   function bossBar(level, t) {
-    if (level.boss !== 'shark') return;
+    const plan = bossPlan(level);
+    if (!plan) return;
     const b = t - level.bossAt;
-    if (b < 0.8 || t > level.sec - 4.4) return;
+    if (b < 0.8 || t < 6.7 || t > level.sec - 4.4 || (plan.rail && b > plan.blows.at(-1) + 2)) return;
     c.save();
     c.globalAlpha = ease((b - 0.8) / 0.4);
-    const left = 1 - sharkBlows.reduce((n, s) => n + ease((b - s) / 0.3), 0) / (sharkBlows.length + 0.6);
+    const left = 1 - plan.blows.reduce((n, s) => n + ease((b - s) / 0.3), 0) / (plan.blows.length + (plan.rail ? 0 : 0.6));
     c.beginPath();
     c.roundRect(430, 22, 420, 46, 10);
     paint('#1b1f38ee', '#ff8a70', 3);
@@ -446,7 +445,7 @@ export function planeAssault(c, graphic, sizes, hullHeight) {
     c.font = '1000 17px "Arial Black","DejaVu Sans",sans-serif';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText('SCRAPYARD SKY SHARK', 640, 35);
+    c.fillText(plan.name, 640, 35);
     c.restore();
   }
 
@@ -505,7 +504,7 @@ export function planeAssault(c, graphic, sizes, hullHeight) {
       const age = t - f.hit;
       if (t < f.from || age > 10 || t < 2) continue;
       // Two friends march with every counted zombie, so waves read as a crowd.
-      for (let j = 2; j >= 0; j--) {
+      for (let j = level.number > 1 ? 2 : 0; j >= 0; j--) {
         const gap = j ? (j === 1 ? -1 : 1) * (34 + 20 * rnd(f.seed + j * 7)) : 0,
           seed = f.seed + j * 13;
         const x0 = f.x + gap,
@@ -528,7 +527,19 @@ export function planeAssault(c, graphic, sizes, hullHeight) {
           w = P(f.hit - 0.85),
           x = lerp(w.x + 5, f.x, q),
           y = lerp(w.y + p.h + 18, GROUND - 16, q * q);
-        at(x, y, q * 5 + f.seed, 1, 1, () => {
+        if (level.number === 1) {
+          const k = clamp(1 + age / 0.24);
+          if (k > 0) {
+            line([lerp(w.x + 40, f.x, max(0, k - 0.3)), lerp(w.y - 34, GROUND - 34, max(0, k - 0.3)), lerp(w.x + 40, f.x, k), lerp(w.y - 34, GROUND - 34, k)], '#fff0b5', 5);
+            if (k < 0.5) puff(fireArt(), w.x + 40, w.y - 34, 24, 1 - k);
+          }
+        } else if (level.number >= 6) {
+          line([w.x, w.y + p.h, f.x, GROUND - 20], '#ff4b6677', 1.6);
+          at(x, y, 0.5 + q * 0.9, 1, 1, () => {
+            shape([-17, -5, 10, -5, 19, 0, 10, 5, -17, 5], '#8b9477', ink, 2.2);
+            shape([-17, -5, -25, -11, -22, 0, -25, 11, -17, 5], '#59634e', ink, 2);
+          });
+        } else at(x, y, q * 5 + f.seed, 1, 1, () => {
           oval(0, 2, 11, 12, '#b28a5a', ink, 2.4);
           shape([-5, -9, -8, -17, 8, -17, 5, -9], '#8d6940', ink, 2);
           line([0, -17, 5, -24], '#3b2f33', 2.4);
@@ -537,8 +548,9 @@ export function planeAssault(c, graphic, sizes, hullHeight) {
       }
       if (age >= 0 && age < 1.7) {
         const x = f.x - age * SCROLL * 0.8;
-        blast(x, GROUND - 22, age, 58, f.seed);
-        for (let i = 0; i < 5; i++) puff(dustArt(), x + (i - 2) * 34 * ease(age / 0.6), GROUND - 8 - 12 * rnd(f.seed + i), 18 + 34 * age, 0.6 * (1 - age / 1.5));
+        if (level.number > 1) blast(x, GROUND - 22, age, 58, f.seed);
+        else if (age < 0.4) puff(fireArt(), x, GROUND - 34, 26, 1 - age / 0.4);
+        if (level.number > 1) for (let i = 0; i < 5; i++) puff(dustArt(), x + (i - 2) * 34 * ease(age / 0.6), GROUND - 8 - 12 * rnd(f.seed + i), 18 + 34 * age, 0.6 * (1 - age / 1.5));
       }
     }
   }
@@ -594,24 +606,20 @@ export function planeAssault(c, graphic, sizes, hullHeight) {
           q = 1 + age / 0.3;
         const [gx, gy] = f.clings ? toWorld(w, f.lx + (f.lx > 0 ? -74 : 74), -p.h - 8) : toWorld(w, f.side * p.half * 0.86, -p.h * 0.5);
         const [tx, ty] = goalOf(f, t, P, p);
-        if (f.net) {
-          const nx = lerp(gx, tx, q),
-            ny = lerp(gy, ty, q) - 24 * sin(PI * q);
-          net(nx, ny, 8 + 24 * q, t * 6);
-        } else {
-          const r = max(0, q - 0.4);
-          line([lerp(gx, tx, r), lerp(gy, ty, r), lerp(gx, tx, q), lerp(gy, ty, q)], '#ffe59b', 4);
-          if (q < 0.5) puff(fireArt(), gx, gy, 20, 1 - q);
-        }
+        fire(f.weapon, gx, gy, tx, ty, q, t, f.seed, w, p);
         continue;
       }
       const dir = f.clings ? (f.lx > 0 ? 0.5 : -1) : f.side * 0.8;
       const x = x0 + dir * 120 * age - 70 * age * age,
         y = y0 - 120 * age + 400 * age * age;
       if (y < GROUND + 30)
-        at(x, y, (f.net ? 1.4 : 6) * age * (dir < 0 ? -1 : 1), facing(f) * f.scale, f.scale, () => attacker(f.kind === 'flak' ? 'ground' : f.kind, f.net ? t : f.seed, f.seed));
-      if (f.net) net(x, y, 34, age * 2);
-      else if (age < 0.5) {
+        at(x, y, (f.weapon === 'net' ? 1.4 : 6) * age * (dir < 0 ? -1 : 1), facing(f) * f.scale, f.scale, () => attacker(f.kind === 'flak' ? 'ground' : f.kind, f.weapon === 'net' ? t : f.seed, f.seed));
+      if (f.weapon === 'net') net(x, y, 34, age * 2);
+      else if (f.weapon === 'emp' && age < 0.9) {
+        zap(x, y, 30, t, f.seed, 1 - age / 0.9);
+      } else if (f.weapon === 'plasma' && age < 0.5) {
+        puff(blueArt(), x0, y0, 52 * (1 + age), 1 - age / 0.5);
+      } else if (age < 0.5) {
         const k = age / 0.5;
         puff(fireArt(), x0, y0, 34 * (1 - k * 0.4), 1 - k);
         for (let i = 0; i < 7; i++) {
@@ -627,6 +635,113 @@ export function planeAssault(c, graphic, sizes, hullHeight) {
           at(x0 + cos(a) * r - age * 60, y0 + sin(a) * r + age * 46, a + age * 5, 1, 1, () => oval(0, 0, 6.5, 1.9, '#5d5058', ink, 0.8));
           c.globalAlpha = 1;
         }
+    }
+  }
+  function zap(x, y, r, t, seed, alpha) {
+    c.globalAlpha = clamp(alpha);
+    for (let k = 0; k < 3; k++) {
+      const p = [];
+      for (let i = 0; i <= 6; i++) {
+        const a = k * 2.1 + i * 0.5,
+          d = r * (0.7 + 0.6 * rnd(floor(t * 20) + i * 5 + k * 11 + seed));
+        p.push(x + cos(a) * d, y + sin(a) * d);
+      }
+      line(p, '#56c8ff', 5);
+      line(p, '#f2ffff', 2);
+    }
+    c.globalAlpha = 1;
+  }
+  // Every upgrade adds its own way to clear attackers.
+  function fire(weapon, gx, gy, tx, ty, q, t, seed, w, p) {
+    const px = lerp(gx, tx, q),
+      py = lerp(gy, ty, q);
+    if (weapon === 'net') return net(px, py - 24 * sin(PI * q), 8 + 24 * q, t * 6);
+    if (weapon === 'laser') {
+      const [sx, sy] = toWorld(w, 118, -p.h - 92);
+      line([sx, sy, tx, ty], '#ff2d58cc', 9);
+      return line([sx, sy, tx, ty], '#fff0f3', 3);
+    }
+    if (weapon === 'emp') return zap(tx, ty, 12 + 22 * q, t, seed, q);
+    if (weapon === 'plasma') {
+      const [sx, sy] = toWorld(w, p.half - 80, -p.h - 16);
+      puff(blueArt(), sx, sy, 40 * (1 - q), 1);
+      for (let i = 0; i < 4; i++) puff(blueArt(), lerp(sx, tx, max(0, q - i * 0.08)), lerp(sy, ty, max(0, q - i * 0.08)), 26 - i * 5, 1 - i * 0.2);
+      return;
+    }
+    if (weapon === 'swarm' || weapon === 'rocket') {
+      const n = weapon === 'swarm' ? 3 : 1;
+      for (let j = 0; j < n; j++) {
+        const side = n === 1 ? 0.5 : j - 1,
+          pos = (k) => [lerp(gx, tx, k) + side * 60 * sin(PI * k), lerp(gy, ty, k) - side * 76 * sin(PI * k)];
+        for (let i = 1; i < 7; i++) puff(dustArt(), ...pos(max(0, q - i * 0.07)), 4 + i, 0.7 * (1 - i / 7));
+        const [x, y] = pos(q),
+          [ox, oy] = pos(max(0, q - 0.04));
+        at(x, y, Math.atan2(y - oy, x - ox), 1, 1, () => {
+          puff(fireArt(), -10, 0, 10, 1);
+          shape([-8, -3, 6, -3, 12, 0, 6, 3, -8, 3], '#dcd7c4', ink, 1.6);
+        });
+      }
+      return;
+    }
+    if (weapon === 'escort') {
+      const [x, y] = jetAt(floor(seed) % 2, t);
+      line([x, y, lerp(x, tx, q), lerp(y, ty, q)], '#c9f6ffaa', 3);
+      return;
+    }
+    const burst = weapon === 'ciws' ? 6 : weapon === 'vulcan' ? 4 : 1;
+    for (let j = 0; j < burst; j++) {
+      const k = q - j * 0.13,
+        r = max(0, k - (burst > 1 ? 0.1 : 0.4)),
+        o = burst > 1 ? (rnd(seed + j) - 0.5) * 15 : 0;
+      if (k > 0) line([lerp(gx, tx, r), lerp(gy, ty + o, r), lerp(gx, tx, k), lerp(gy, ty + o, k)], weapon === 'ciws' ? '#ffffff' : '#ffe59b', burst > 1 ? 3 : 4);
+    }
+    if (q < 0.6) puff(fireArt(), gx, gy, burst > 1 ? 27 : 20, 1 - q);
+  }
+  const jetAt = (i, t) => [640 + (i ? -1 : 1) * 330 * cos(t * 0.34 + i) + 60 * sin(t * 0.9), (i ? 78 : 112) + 26 * sin(t * 0.8 + i * 2)];
+  function escorts(level, t) {
+    if (level.number < 12 || t < 3.4) return;
+    for (const i of [0, 1]) {
+      const [x, y] = jetAt(i, t),
+        arrive = ease((t - 3.4) / 2);
+      const px = lerp(-160, x, arrive);
+      for (let k = 1; k < 8; k++) puff(dustArt(), px - 34 - k * 17, y + 2, 6 + k, 0.42 * (1 - k / 8));
+      at(px, y, 0.06 * cos(t * 0.8 + i * 2), 0.8, 0.8, () => {
+        puff(fireArt(), -44, 1, 17, 1);
+        shape([-38, -15, -27, -15, -6, -4, -34, -2], '#2c3346', ink, 2.5);
+        shape([-42, 1, -24, -8, 24, -7, 50, 2, 24, 7, -30, 8], '#4b556d', ink, 3);
+        shape([4, 3, -34, 19, -14, 4], '#363f55', ink, 2.5);
+        shape([14, -7, 23, -12, 34, -5], '#7fe9ee', ink, 2);
+      });
+    }
+  }
+  function laserRing(level, t) {
+    if (level.number < 13) return;
+    const { h } = plan(level),
+      y = -h - 92;
+    line([118, -h - 54, 118, y + 22], ink, 9);
+    line([118, -h - 54, 118, y + 22], '#9aa3ac', 4);
+    puff(redArt(), 118, y, 46 + 5 * sin(t * 9), 0.9);
+    oval(118, y, 23, 23, null, ink, 11);
+    oval(118, y, 23, 23, null, '#ff4d70', 6);
+    for (let i = 0; i < 5; i++) oval(118 + cos(t * 2 + i * 1.257) * 23, y + sin(t * 2 + i * 1.257) * 23, 4, 4, '#ffe9ee', ink, 1.6);
+  }
+  function fireworks(level, t) {
+    const from = level.sec - level.victory;
+    if (!level.victory || t < from) return;
+    for (let i = 0; i < level.victory / 0.75; i++) {
+      const age = t - from - i * 0.75;
+      if (age < 0 || age > 1.5) continue;
+      const x = 110 + 1060 * rnd(i + 3),
+        y = 60 + 150 * rnd(i + 40),
+        col = ['#ffd84f', '#ff7290', '#79f0c4', '#86cfff', '#d8a0ff'][i % 5];
+      if (age < 0.2) puff(softArt(), x, y, 60, 1 - age / 0.2);
+      c.globalAlpha = 1 - age / 1.5;
+      for (let k = 0; k < 22; k++) {
+        const a = k * 0.2856,
+          d = (k % 2 ? 108 : 70) * (1 - Math.exp(-age * 4));
+        line([x + cos(a) * d * 0.86, y + sin(a) * d * 0.86 + 40 * age * age, x + cos(a) * d, y + sin(a) * d + 44 * age * age], col, 4);
+      }
+      c.globalAlpha = 1;
     }
   }
   function net(x, y, r, a) {
@@ -666,6 +781,7 @@ export function planeAssault(c, graphic, sizes, hullHeight) {
     return n;
   }
 
+  const bosses = planeBosses({ c, shape, line, oval, at, puff, blast, trail, smokeArt, fireArt, dustArt, softArt, blueArt, graphic, GROUND, SCROLL });
   return {
     pose,
     strain,
@@ -673,19 +789,23 @@ export function planeAssault(c, graphic, sizes, hullHeight) {
       trucks(level, t, P);
       groundFighters(level, t, P);
       if (previous?.assault && previous.boss === 'shark') sharkFalls(level, t);
+      bosses.back(level, previous, t);
+      escorts(level, t);
+      fireworks(level, t);
       wounds(level, t, P);
       airborne(level, t, P);
       return kills(level, t);
     },
     riding(level, t) {
       scars(level, t);
+      laserRing(level, t);
       clinging(level, t);
     },
     front(level, t, P) {
       if (level.boss === 'shark') shark(level, t, P);
+      else bosses.front(level, t, P);
       falls(level, t, P);
     },
     bossBar,
-    handles: (level) => !level.boss || level.boss === 'shark',
   };
 }

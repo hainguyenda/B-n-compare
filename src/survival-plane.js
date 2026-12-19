@@ -277,7 +277,7 @@ async function load(text, { persist = true } = {}) {
   }
 }
 $('sample').onclick = $('generate').onclick = () => load(JSON.stringify(sample));
-async function openDemo(file, level = 1) {
+async function openDemo(file) {
   if (busy || demoLoading) return;
   demoLoading = true;
   try {
@@ -287,7 +287,6 @@ async function openDemo(file, level = 1) {
     if (await load(await response.text(), { persist: false })) {
       beforeDemo = snapshot;
       returnButton.hidden = false;
-      show(film.levels[level - 1].at + 2);
     }
   } catch (error) {
     notice(error.message);
@@ -296,7 +295,6 @@ async function openDemo(file, level = 1) {
   }
 }
 $('visual-demo').onclick = () => openDemo('plane-visual-demo.json');
-$('battle-demo').onclick = () => openDemo('plane-battle-demo.json', 2);
 returnButton.onclick = async () => {
   const previous = beforeDemo;
   if (!previous || busy) return;
@@ -410,13 +408,16 @@ $('export').onclick = async () => {
 
 lock(true);
 try {
-  const response = await fetch('plane-episode.json');
+  const [response, first] = await Promise.all([fetch('plane-battle.json'), fetch('plane-episode.json')]);
   if (!response.ok) throw Error('Không tải được mẫu Máy bay.');
   sample = await response.json();
+  const legacy = first.ok ? JSON.stringify(await first.json()) : null;
   let saved;
   try {
     const last = localStorage.getItem(activeStorage) === '2' ? storageV2 : storageKey;
     saved = localStorage.getItem(last) || localStorage.getItem(storageKey);
+    // An untouched copy of the first sample moves to the new battle. Edited scripts stay as they are.
+    if (saved && legacy && JSON.stringify(JSON.parse(saved)) === legacy) saved = null;
   } catch {}
   lock(false);
   await load(saved || JSON.stringify(sample));
