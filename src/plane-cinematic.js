@@ -13,10 +13,11 @@ export function planeCinematic(c,flags){
  const shape=(points,fill,edge=ink,w=2)=>{c.beginPath();c.moveTo(...points[0]);for(const p of points.slice(1))c.lineTo(...p);c.closePath();paint(fill,edge,w);};
  const paint=(fill,edge,w)=>{if(fill){c.fillStyle=fill;c.fill();}if(edge){c.strokeStyle=edge;c.lineWidth=w;c.stroke();}};
  const grad=(x,y,x2,y2,stops)=>{const g=c.createLinearGradient(x,y,x2,y2);stops.forEach(([a,col])=>g.addColorStop(a,col));return g;};
- function crew(code,x,y,r,t,index,{contact=true,roleName=null}={}){
-  c.save();c.translate(x,y);c.rotate(.065*Math.sin(t*3+index*.77));c.scale(r/25,r/25);
+ function crew(code,x,y,r,t,index,{contact=true,roleName=null,alarm:tense=null,relief:calm=null,look=null,lean=0}={}){
+  c.save();c.translate(x,y);c.rotate(lean+.065*Math.sin(t*3+index*.77));c.scale(r/25,r/25);
   const role=roleName&&roles.includes(roleName)?roles.indexOf(roleName):index%roles.length, bl=1-pulse((t+index*.79)%3.7,2.82,2.92,2.98,3.11)*.9;
-  const alarm=pulse(t,9.4,10.3,12.7,14.3), relief=pulse(t,13.2,14.2,21,24);
+  const alarm=tense??pulse(t,9.4,10.3,12.7,14.3), relief=calm??pulse(t,13.2,14.2,21,24);
+  const face=look?Math.max(-1,Math.min(1,look[0])):1;
   if(contact)ellipse(-2,24,27,8,'#1017266b');
   ellipse(-3,9,24.5,19,'#111926',ink,3.6);
   c.save();ellipse(0,1,23.5,23.9,null,ink,4);c.clip();
@@ -27,10 +28,10 @@ export function planeCinematic(c,flags){
   c.restore();
   c.save();c.beginPath();c.ellipse(0,1,23.5,23.9,0,3.18,4.68);paint(null,'#ffe0a6',1.35);c.restore();
   for(const s of [-1,1]){
-   const ex=9*s+2.7,ey=-1+alarm*1.5,ew=6.0,eh=(5.4+2*alarm)*bl;
+   const ex=9*s+2.7*(look?face*1.6:1),ey=-1+alarm*1.5,ew=6.0,eh=(5.4+2*alarm)*bl;
    c.save();c.translate(ex,ey);c.rotate(s*(.03+.22*alarm));
    ellipse(0,0,ew,eh,'#fff8e3',ink,1.65);
-   if(bl>.28)ellipse(2+Math.sin(t*1.4+role)*.9,0,2,Math.min(3,eh*.72),'#303549');
+   if(bl>.28)ellipse(look?face*2.6:2+Math.sin(t*1.4+role)*.9,look?look[1]*1.9:0,look?2.4:2,Math.min(3,eh*.72),'#303549');
    stroke([[-6,-eh-2],[-1,-eh-3-s*alarm*2],[5,-eh-1]],'#211e2a',1.6);c.restore();
   }
   c.beginPath();c.moveTo(2,12);c.quadraticCurveTo(7,13+5*relief-3*alarm,12,11);paint(null,'#252237',1.8);

@@ -46,7 +46,7 @@ export function bossDrag(level, t) {
 }
 
 export function planeBosses(T) {
-  const { c, shape, line, oval, at, puff, blast, trail, smokeArt, fireArt, dustArt, softArt, graphic, GROUND, SCROLL } = T;
+  const { c, shape, line, oval, at, puff, blast, trail, smokeArt, fireArt, dustArt, softArt, graphic, GROUND, SCROLL, stationAt } = T;
 
   // ---------- Galleon zeppelin ----------
   function zeppelinArt(t, hurt) {
@@ -170,8 +170,7 @@ export function planeBosses(T) {
         const q = 1 + age / 0.8,
           w = P(t);
         for (let j = 0; j < 3; j++) {
-          const sx = w.x - 30 + j * 40,
-            sy = w.y + 46;
+          const [sx, sy] = stationAt(level, 'rockets', w, t);
           const pos = (k) => [lerp(sx, gx + (j - 1) * 28, ease(k)), lerp(sy, gy, k) + 70 * sin(PI * k) * (1 - j * 0.5)];
           for (let i = 1; i < 9; i++) puff(dustArt(), ...pos(max(0, q - i * 0.05)), 7 + i, 0.6 * (1 - i / 9));
           const [x, y] = pos(q),
@@ -287,16 +286,16 @@ export function planeBosses(T) {
     // EMP strikes.
     plan.blows.forEach((blow, n) => {
       const age = b - blow;
-      if (age > -0.7 && age < 0) puff(T.blueArt(), w.x + 150, w.y - 130, 70 * (1 + age / 0.7), 0.95);
+      if (age > -0.7 && age < 0) puff(T.blueArt(), ...stationAt(level, 'emp', w, t), 70 * (1 + age / 0.7), 0.95);
       if (age < 0 || age > 1.1) return;
       const r = 900 * ease(age / 1.1);
       c.globalAlpha = 1 - age / 1.1;
-      oval(w.x + 150, w.y - 110, r, r, null, '#8ff3ff', 12);
-      oval(w.x + 150, w.y - 110, r * 0.82, r * 0.82, null, '#4cc4ff', 5);
+      oval(...stationAt(level, 'emp', w, t), r, r, null, '#8ff3ff', 12);
+      oval(...stationAt(level, 'emp', w, t), r * 0.82, r * 0.82, null, '#4cc4ff', 5);
       c.globalAlpha = 1;
       if (age < 0.75)
         for (let k = 0; k < 4; k++) {
-          const p = [w.x - 120, w.y - 60 + k * 26];
+          const p = stationAt(level, 'emp', w, t);
           for (let i = 1; i <= 8; i++) p.push(lerp(p[0], x, i / 8), lerp(p[1], 170 + k * 110, i / 8) + (rnd(floor(t * 18) + i * 3 + k * 17 + n) - 0.5) * 58);
           line(p, '#4cb8ff', 8);
           line(p, '#efffff', 3);
@@ -473,8 +472,7 @@ export function planeBosses(T) {
       const age = b - blow,
         g = state(level.bossAt + blow),
         w = P(t),
-        sx = w.x + 170,
-        sy = w.y - 150;
+        [sx, sy] = stationAt(level, 'laser', w, t);
       if (age > -0.3 && age < 0.22) {
         const s = state(min(t, level.bossAt + blow));
         line([sx, sy, s.x, s.y], '#ff335c', 15);

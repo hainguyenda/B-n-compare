@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { prepare } from '../src/plane-scene.js';
+import { modules, roleColors } from '../src/plane-crew.js';
 const read = name => JSON.parse(readFileSync(new URL('../src/'+name,import.meta.url),'utf8'));
 const legacy=read('plane-episode.json'), old=prepare(legacy), json=read('plane-visual-demo.json'), film=prepare(json);
 assert.equal(old.levels.length,14);
@@ -33,4 +34,7 @@ assert.equal(fight.kills,old.kills);
 assert.equal(prepare({...battle,version:1}).levels.some(l=>l.assault),false);
 const wrong=structuredClone(battle);wrong.levels[1].assault='yes';
 assert.throws(()=>prepare(wrong),/assault/);
+assert.equal(modules.length,25);
+assert.equal(new Set(modules.map(m=>m.id)).size,25);
+assert(modules.every(m=>roleColors[m.role]));
 console.log('PASS V1, V2, reproducible timing, data-driven roles and actions, story validation');

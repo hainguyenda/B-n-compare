@@ -107,5 +107,10 @@ Boss cần đủ thời gian sau `bossAt`: `shark` và `ptero` 21 giây, `zeppel
 trận cuối `ptero` 47 giây (chưa tính `victory`). Cấp ngắn hơn sẽ dừng giữa diễn biến.
 `shark`, `zeppelin`, `twister` rơi hoặc tan ở đầu cấp sau, nếu cấp sau cũng bật `assault`.
 
+Mỗi nước vận hành một trạm theo **thứ tự tham gia** (nước thứ 1 cầm súng ngắn, thứ 2 ném bom, thứ 3 bắn lưới...).
+Danh sách 25 trạm nằm ở `modules` trong `src/plane-crew.js`. Đổi nước trong JSON thì trạm giữ nguyên, chỉ đổi người;
+nhớ sửa `upgrade` cho khớp tên vũ khí. Đạn bay ra từ nòng của trạm hạ được zombie đó.
+
+- `src/plane-crew.js`: 25 trạm, động tác của bóng, khoang máy bay, railgun
 - `src/plane-assault.js`: zombie, hư hại, xe tải, vũ khí, cá mập
 - `src/plane-bosses.js`: zeppelin, twister, ptero và mốc giờ của mọi boss

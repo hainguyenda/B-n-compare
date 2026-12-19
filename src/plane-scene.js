@@ -1,5 +1,6 @@
 import { planeCinematic } from './plane-cinematic.js';
 import { planeAssault } from './plane-assault.js';
+import { modules, roleColors } from './plane-crew.js';
 // Each frame is a function of episode time, including particles and hit timing.
 const palettes = {
   sunset: ['#393060', '#f38b86', '#ffd17b', '#ae696e', '#e7b442', '#946026'],
@@ -31,10 +32,11 @@ const country = (code) =>
 const ink = '#1b192e',
   cream = '#fffdf3',
   gold = '#ffd736';
-const { sin, cos, PI } = Math;
+const { sin, cos, PI, min } = Math;
 const random = (n) => (((sin(n * 21.73 + 3.15) * 42817.21) % 1) + 1) % 1;
 const clamp = (n) => Math.min(1, Math.max(0, n));
 const ease = (n) => clamp(n) ** 2 * (3 - 2 * clamp(n));
+const lerpTo = (a, b, k) => a + (b - a) * k;
 
 const roleNames=['PILOT','LOOKOUT','ENGINEER','MEDIC','RADIO'];
 const storyKinds=['crew','cue','rescue','repair'];
@@ -453,7 +455,7 @@ export function renderer(canvas, film, flags) {
     });
   };
   const hullHeight=form=>({crop:24,fighter:32,jet:38,stealth:46,fortress:70})[form];
-  const assault = graphic ? planeAssault(c, graphic, sizes, hullHeight) : null;
+  const assault = graphic ? planeAssault(c, graphic, flags, sizes, hullHeight) : null;
   function plane(level, t, battle = true) {
     const { form, number, crew } = level,
       half = sizes[form] / 2;
@@ -489,9 +491,10 @@ export function renderer(canvas, film, flags) {
     );
     line(-half - 8, -fin + 7, -half + fin * 0.63, -fin + 7, gold, 4);
     if (!crop) label('PZ-' + number, -half + fin * 0.34, -fin * 0.55, 15, cream, 66);
+    const manned = Boolean(graphic && level.assault);
     if (!crop) {
       path([-half + 9, 12, -half - 43, 25, -half + 89, 25, -half + 138, -7], mid, ink, 3);
-      path([-half * 0.38, -h, -half * 0.66, -h - 64, -half * 0.3, -h - 64, half * 0.26, -h], mid, ink, 3);
+      if (!manned) path([-half * 0.38, -h, -half * 0.66, -h - 64, -half * 0.3, -h - 64, half * 0.26, -h], mid, ink, 3);
     }
     if (big) {
       path(
@@ -529,9 +532,9 @@ export function renderer(canvas, film, flags) {
         ink,
         4,
       );
-      if (!crop)
+      if (!crop && !manned)
         path([half - 180, -h, half - 133, -h - 50, half - 86, -h - 50, half - 49, -h], '#86c2cfad', ink, 4);
-      if (!crop) line(half - 123, -h - 50, half - 110, -h, ink, 4);
+      if (!crop && !manned) line(half - 123, -h - 50, half - 110, -h, ink, 4);
     }
     for (let x = -half * 0.52; x < half - 60; x += 27) {
       line(x, -h + 4, x, h - 6, '#201e3340', 1.4);
@@ -592,6 +595,11 @@ export function renderer(canvas, film, flags) {
       oval(half + 12, 0, 7, 60, '#e0e4ec44');
       oval(half + 12, 0, 5, 2 + Math.abs(sin(t * 42)) * 58, '#9b6b43', ink);
       oval(half + 12, 0, 8, 8, '#df9b44', ink);
+    }
+    if (manned) {
+      graphic.hull(half, h, t, number, null);
+      assault.stations(level, t, battle);
+      return;
     }
     if (!crop) {
       const station = big ? -half + 188 : -half * 0.42;
@@ -926,6 +934,81 @@ export function renderer(canvas, film, flags) {
       }
     }
   }
+  const hello = { US: 'HOWDY!', VN: 'XIN CHÀO!', BR: 'OLÁ!', PH: 'KUMUSTA!', ID: 'HALO!', MX: '¡HOLA!', AR: '¡BUENAS!', JP: 'KONNICHIWA!', KR: 'ANNYEONG!', TW: 'NI HAO!', TH: 'SAWASDEE!', TR: 'MERHABA!', UZ: 'SALOM!', PE: '¡HOLA!', EC: '¡HOLA!', MY: 'HAI!', PK: 'SALAAM!', DZ: 'SALAM!', CA: 'HEY, EH!', AU: "G'DAY!", IN: 'NAMASTE!', VE: '¡EPA!', GB: 'HELLO!', DE: 'HALLO!', ES: '¡HOLA!', FR: 'BONJOUR!', IT: 'CIAO!' };
+  const talk = {
+    sacks: ['BOMBS AWAY!', 'HEADS UP!'], guided: ['LOCKED ON!', 'BOMBS AWAY!'], patch: ['PATCHING!', 'HOLD STILL!', 'ALMOST FIXED!'], loader: ['MORE AMMO!', 'LOADING!'],
+    radar: ['INCOMING!', 'BEHIND US!'], scope: ['I SEE THEM!', 'SO MANY!'], armor: ['HOLD THE LINE!', 'ARMOR UP!'], sweeper: ['GET OFF!', 'SHOO!'], nets: ['GOTCHA!', 'CAUGHT ONE!'],
+    rockets: ['ROCKETS!', 'DIRECT HIT!'], cannon: ['BOOM!', 'RELOAD!'], flares: ['LIGHT THEM UP!', 'CATCH!'], fire: ['TOO HOT?', 'BURN!'], drones: ['FLY, MATES!', 'GO GO GO!'],
+    emp: ['ZAP!', 'CHARGING!'], targeting: ['TARGET LOCKED!', 'GOT A FIX!'], escort: ['JETS, GO!', 'ON YOUR LEFT!'], plasma: ['CHARGED!', 'FIRE!'], laser: ['ZAP!', 'SPIN IT UP!'],
+  };
+  const guns = ['GOT ONE!', 'SPLAT!', 'TOO MANY!', 'KEEP FIRING!', 'COVER ME!'];
+  function bubble(text, x, y, alpha) {
+    c.font = '1000 13px "Arial Black","DejaVu Sans",sans-serif';
+    const w = c.measureText(text).width + 18;
+    c.save();
+    c.globalAlpha = alpha;
+    box(x - w / 2, y - 24, w, 24, cream, 10, ink, 2.6);
+    path([x - 5, y - 2, x, y + 8, x + 6, y - 2], cream, null);
+    path([x - 5, y, x, y + 8, x + 6, y], null, ink, 2.4);
+    label(text, x, y - 12, 13, ink, w - 8, null);
+    c.restore();
+  }
+  // Two voices at a time, spoken by the crew member whose station is at work.
+  function chatter(level, t, x, y) {
+    const all = assault.crew.layout(level).all,
+      top = (s) => [x + s.x - 10, y + s.y - (s.zone === 'belly' ? 4 : s.zone === 'tail' ? 32 : 58)];
+    const fresh = assault.crew.fresh(level);
+    if (t > 4 && t < 6.4) {
+      fresh.forEach((s, i) => {
+        const q = t - 4 - i * 0.35;
+        if (q > 0) bubble(hello[s.code] || 'HELLO!', ...top(s), ease(q / 0.15) * (1 - ease((t - 6.2) / 0.2)));
+      });
+      return;
+    }
+    if (t < 6.9) return;
+    const won = level.victory && t > level.sec - level.victory;
+    const used = [];
+    for (const lane of [0, 1]) {
+      const beat = (t + lane * 1.15) / 2.3,
+        k = Math.floor(beat),
+        u = (beat - k) * 2.3;
+      const s = all[Math.floor(random(k * 3 + lane * 17 + level.number) * all.length)];
+      if (u > 1.7 || used.some((m) => Math.abs(m.x - s.x) < 95 && Math.abs(m.y - s.y) < 40)) continue;
+      used.push(s);
+      const lines = won ? ['WE DID IT!', 'YEAH!', 'WOOHOO!'] : talk[s.id] || guns;
+      bubble(lines[Math.floor(random(k + lane * 5) * lines.length)], ...top(s), ease(u / 0.12) * (1 - ease((u - 1.5) / 0.2)));
+    }
+  }
+  // Brackets and cables mark every new station while it is being assembled.
+  function reveal(level, t, x, y) {
+    if (t < 2.6 || t > 6.6) return;
+    const a = ease((t - 2.6) / 0.3) * (1 - ease((t - 6.1) / 0.5));
+    for (const s of assault.crew.fresh(level).length ? assault.crew.fresh(level) : assault.crew.extra(level)) {
+      const cx = x + s.x,
+        cy = y + s.y + (s.zone === 'belly' ? 26 : s.zone === 'tail' ? 0 : -26),
+        r = 44 + 16 * (1 - ease((t - 2.6) / 0.5));
+      c.save();
+      c.globalAlpha = a;
+      line(cx, -200, cx, cy - r, ink, 7);
+      line(cx, -200, cx, cy - r, gold, 3);
+      for (const i of [-1, 1]) for (const j of [-1, 1]) {
+        path([cx + i * r, cy + j * r * 0.5, cx + i * r, cy + j * r, cx + i * r * 0.5, cy + j * r], null, ink, 8);
+        path([cx + i * r, cy + j * r * 0.5, cx + i * r, cy + j * r, cx + i * r * 0.5, cy + j * r], null, gold, 4);
+      }
+      c.restore();
+      const age = t - 3.15;
+      if (age > 0 && age < 1.1)
+        for (let i = 0; i < 16; i++) {
+          const q = i * 0.393,
+            d = 82 * (1 - Math.exp(-age * 4)) * (0.6 + 0.6 * random(i));
+          c.globalAlpha = 1 - age / 1.1;
+          start(cx + cos(q) * d, cy + sin(q) * d + 46 * age * age, age * 5 + i);
+          box(-4, -4, 8, 8, [gold, '#ff5258', '#6effa3', '#5cdbff'][i % 4], 1, ink, 1.4);
+          finish();
+          c.globalAlpha = 1;
+        }
+    }
+  }
   function hud(level, t, kills) {
     const count = level.crew.length,
       codes = level.add;
@@ -947,17 +1030,29 @@ export function renderer(canvas, film, flags) {
       label(forms[level.form].toUpperCase(), 640, 200, 28);
     } else if (t < 6.6) {
       const left = 226 + codes.length * 55;
-      line(640, 80, 640, 261, ink, 9);
-      line(640, 80, 640, 261, gold, 4);
-      box(592, 259, 96, 78, null, 9, gold, 5);
+      const manned = Boolean(graphic && level.assault);
+      if (!manned) {
+        line(640, 80, 640, 261, ink, 9);
+        line(640, 80, 640, 261, gold, 4);
+        box(592, 259, 96, 78, null, 9, gold, 5);
+      }
       box(151, 18, 978, 79, '#1c203a', 12, gold, 3);
       box(151, 18, 69, 79, gold, 9);
       label('NEW', 185, 41, 16, ink, 53, null);
       label('+', 185, 73, 37);
       codes.forEach((code, i) => ball(code, 251 + i * 55, 55, 23));
       label('+ ' + caption, (left + 1116) / 2, 51, 33, cream, 1100 - left);
-      label(codes.map(country).join(' + ') || 'MAX LEVEL', (left + 1116) / 2, 80, 16, '#a5d0ff');
-      confetti(t, 642, 303, 32, 107);
+      if (manned && codes.length) {
+        const part = (800 - (codes.length > 2 ? 60 : 160)) / codes.length;
+        codes.forEach((code, i) => {
+          const role = modules[(level.crew.length - codes.length + i) % modules.length].role,
+            mx = (left + 1116) / 2 + (i - (codes.length - 1) / 2) * part;
+          label(country(code), mx - 44, 80, 15, '#a5d0ff', part - 104);
+          box(mx + 14 + min(58, country(code).length * 5), 70, 84, 20, roleColors[role], 9, ink, 2);
+          label(role, mx + 56 + min(58, country(code).length * 5), 80, 12, cream, 76, null);
+        });
+      } else label(codes.map(country).join(' + ') || 'MAX LEVEL', (left + 1116) / 2, 80, 16, '#a5d0ff');
+      if (!manned) confetti(t, 642, 303, 32, 107);
     } else if (t > level.sec - 4.3 && level.warning) {
       start(640, 149, -0.07, 1 + 0.03 * sin(t * 11));
       const w = Math.min(1070, level.warning.length * 27 + 48);
@@ -1091,6 +1186,30 @@ export function renderer(canvas, film, flags) {
       label(finale ? 'LVL ' + model.number + ' ?' : 'COUNTRYBALL PLANE', 640, 134, 64, gold);
       return;
     }
+    // One pose function drives the aircraft, its smoke and everything that holds on to it.
+    const close = !intro && level.assault;
+    const pose = (e) => {
+      const roll = level.roll == null ? 0 : 2 * PI * ease((e - level.roll) / 1.9);
+      const hold = close ? assault.pose(level, e) : { x: 0, y: 0, a: 0 };
+      return {
+        x: 640 + 42 * sin(e * 0.82) + 13 * sin(e * 2) + hold.x,
+        y: 335 + 26 * sin(e * 1.45) + 21 * sin(e * 0.63) + hold.y,
+        a: roll + 0.08 * sin(e * 1.6) + 0.06 * sin(e * 0.64) + hold.a,
+      };
+    };
+    // Lean in while a new station is built, and once more in mid-battle to watch the crew work.
+    let zoom = 1;
+    if (close) {
+      const peek = (from, to) => ease((t - from) / 0.8) * (1 - ease((t - to) / 0.8));
+      const calm = (level.sec - level.victory) * 0.44;
+      const clear = (level.roll == null || Math.abs(level.roll - calm - 2) > 6) && (!level.boss || level.bossAt > calm + 6);
+      const lean = { crop: 0.62, fighter: 0.5, jet: 0.3, stealth: 0.2, fortress: 0.12 }[level.form];
+      zoom += lean * Math.max(level.add.length ? peek(2.5, 6.1) : 0, clear ? 1.25 * peek(calm, calm + 5) : 0);
+      const at = pose(t), keep = (v, size) => Math.min(size - size / 2 / zoom, Math.max(size / 2 / zoom, v));
+      c.save();
+      c.scale(zoom, zoom);
+      c.translate(640 / zoom - keep(at.x, width), 360 / zoom - keep(at.y + 30, height));
+    }
     scenery(level.sky, t);
     if (graphic) graphic.weather(t,level.sky);
     if (!intro && t < 6 && level.add.length) {
@@ -1113,17 +1232,6 @@ export function renderer(canvas, film, flags) {
       }
       finish();
     }
-    // One pose function drives the aircraft, its smoke and everything that holds on to it.
-    const close = !intro && level.assault;
-    const pose = (e) => {
-      const roll = level.roll == null ? 0 : 2 * PI * ease((e - level.roll) / 1.9);
-      const hold = close ? assault.pose(level, e) : { x: 0, y: 0, a: 0 };
-      return {
-        x: 640 + 42 * sin(e * 0.82) + 13 * sin(e * 2) + hold.x,
-        y: 335 + 26 * sin(e * 1.45) + 21 * sin(e * 0.63) + hold.y,
-        a: roll + 0.08 * sin(e * 1.6) + 0.06 * sin(e * 0.64) + hold.a,
-      };
-    };
     const { x, y, a: angle } = intro
       ? { x: 661 + 27 * sin(time * 1.7), y: 347 + 14 * sin(time * 1.6), a: 0.035 * sin(time * 1.82) }
       : pose(t);
@@ -1168,10 +1276,14 @@ export function renderer(canvas, film, flags) {
     if(action)storyOnAircraft(level,t,beat);
     finish();
     if (close) assault.front(level, t, pose);
+    if (close) {
+      reveal(level, t, x, y);
+      chatter(level, t, x, y);
+      c.restore();
+    }
     if(rescueZoom>0)finish();
-    if (!level.storyboard && t > 6.7 && t % 5 < 1.65 && t < level.sec - 4.3) {
-      const won = level.victory && t > level.sec - level.victory;
-      const phrase = (won ? ['WE DID IT!', 'YEAH!', 'WOOHOO!'] : ['FIRE!', 'KEEP FIRING!', 'HOLD ON!', 'COVER ME!', 'RELOAD!'])[Math.floor(t / 5) % (won ? 3 : 5)];
+    if (!close && !level.storyboard && t > 6.7 && t % 5 < 1.65 && t < level.sec - 4.3) {
+      const phrase = ['FIRE!', 'KEEP FIRING!', 'HOLD ON!', 'COVER ME!', 'RELOAD!'][Math.floor(t / 5) % 5];
       const w = phrase.length * 11 + 22;
       box(x - w / 2, y - 160, w, 34, cream, 13, ink, 3);
       path([x - 6, y - 128, x - 2, y - 116, x + 11, y - 128], cream);
