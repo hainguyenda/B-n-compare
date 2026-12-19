@@ -174,8 +174,8 @@ export async function loadFlags(crew) {
   return flags;
 }
 
-export function renderer(canvas, film, flags) {
-  const c = canvas.getContext('2d', { alpha: false });
+export function renderer(canvas, film, flags, shadowOf = null) {
+  const c = canvas.getContext('2d', { alpha: Boolean(shadowOf) });
   const graphic = film.cinematic ? planeCinematic(c, flags) : null;
   const width = 1280,
     height = 720;
@@ -1159,6 +1159,31 @@ export function renderer(canvas, film, flags) {
       c.restore();
     }
   }
+  // A black cut-out of an aircraft, painted once and reused: filtering every stroke stalls the intro.
+  const shadows = new Map();
+  function shadow(model) {
+    if (!shadows.has(model)) {
+      const sheet = document.createElement('canvas');
+      sheet.width = canvas.width;
+      sheet.height = canvas.height;
+      renderer(sheet, film, flags, model);
+      shadows.set(model, sheet);
+    }
+    return shadows.get(model);
+  }
+  if (shadowOf) {
+    c.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    start(640, 355, 0, 1.07);
+    plane(shadowOf, 9, false);
+    finish();
+    c.globalCompositeOperation = 'source-in';
+    box(0, 0, width, height, '#000');
+    return null;
+  }
+  // Prepare both during loading so the first pass through the intro is smooth too.
+  if (film.intro) for (const model of [film.levels.at(-1), film.levels[0]]) shadow(model);
   return (time) => {
     c.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     c.lineCap = 'round';
@@ -1179,11 +1204,9 @@ export function renderer(canvas, film, flags) {
       const finale = time < film.intro * 0.87;
       const model = finale ? film.levels.at(-1) : film.levels[0];
       scenery(model.sky, time);
-      start(640, 355, 0, 1.07);
-      c.filter = 'brightness(0%)';
-      plane(model, 9, false);
-      finish();
-      label(finale ? 'LVL ' + model.number + ' ?' : 'COUNTRYBALL PLANE', 640, 134, 64, gold);
+      const drift = time - film.intro * (finale ? 0.66 : 0.87);
+      c.drawImage(shadow(model), -24 + 18 * drift, 7 * sin(time * 2.4), width, height);
+      label(finale ? 'LVL ' + model.number + ' ?' : 'COUNTRYBALL PLANE', 640, finale ? 58 : 134, 64, gold);
       return;
     }
     // One pose function drives the aircraft, its smoke and everything that holds on to it.
