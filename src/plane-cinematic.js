@@ -1,5 +1,6 @@
 // Paint-only, deterministic extensions for the fictional Country Survival scene.
 // Coordinates are in the original 1280 × 720 stage. No simulation state is mutated.
+import { planeZombies } from './plane-zombies.js';
 const ink='#202237', gold='#ffd79b', pale='#fff4d8';
 const clamp=x=>Math.max(0,Math.min(1,x));
 const mix=(a,b,x)=>a+(b-a)*x;
@@ -50,38 +51,6 @@ export function planeCinematic(c,flags){
   }
   c.restore();
  }
- function figure(x,y,kind,t,side,scale){
-  const flyer=kind==='birds'||kind==='bats', rider=kind==='flak'||kind==='ground-air';
-  const phase=t*(flyer?9:rider?5.8:10.8), s=Math.sin(phase), lift=Math.abs(s);
-  c.save();c.translate(x,y);c.scale(side*scale,scale);
-  if(!flyer&&!rider)ellipse(-3,29,22,4,'#20233369');
-  c.translate(0,-2.5*lift);c.rotate((rider?.09:.15)+.05*Math.sin(phase*.5));
-  if(flyer)for(const j of [-1,1]){
-   c.save();c.scale(j,1);c.rotate(.14+.45*s);
-   const wing=kind==='bats'?'#5b335c':'#3e5964';
-   shape([[1,0],[16,-22],[44,-31],[36,-10],[29,1],[21,-4],[13,8],[4,6]],grad(8,-27,22,8,[[0,wing],[1,'#211f38']]),ink,2.6);
-   stroke([[3,0],[18,-18],[37,-28]],'#c5a5a5',1.1);stroke([[18,-18],[21,-4]],'#25233d',1.2);c.restore();
-  }
-  for(const j of [-1,1]){
-   const swing=j*s, knee=rider?18:6+8*swing;
-   stroke([[-4,6],[knee,16],[knee-6+6*swing,26]],j<0?'#283545':'#3f5057',7);
-   stroke([[knee-7+6*swing,27],[knee+1+6*swing,27]],ink,4);
-  }
-  for(const j of [-1,1]){
-   const swing=j*s;
-   stroke([[2,-9],[13,-3+swing*5],[22,-10+swing*4]],ink,6.6);
-   stroke([[2,-9],[13,-3+swing*5],[22,-10+swing*4]],j<0?'#586965':'#8d9873',4.5);
-   ellipse(24,-10+swing*4,3,2.8,'#a9a381',ink,1);
-  }
-  shape([[-13,-10],[-3,-15],[8,-13],[12,1],[4,12],[-10,9],[-12,3]],grad(-12,-15,7,11,[[0,'#8c6c58'],[.52,'#50485a'],[1,'#363848']]),ink,2.7);
-  stroke([[-9,-6],[-2,-3],[-3,4],[4,7]],'#ba9982',1.2);
-  c.save();c.translate(4,-14);c.rotate(.1+.1*Math.sin(phase*.67));
-  shape([[-9,-9],[-4,-15],[5,-14],[12,-8],[14,0],[10,8],[2,10],[-7,5],[-10,-1]],grad(-10,-16,13,8,[[0,'#bdba87'],[.54,'#828c72'],[1,'#414d4b']]),ink,2.35);
-  shape([[-8,-8],[-6,-13],[1,-16],[8,-12],[7,-10],[2,-11],[-2,-8]],'#3b4140',null);
-  ellipse(7,-5,4.5,3.05,'#392c40');ellipse(8,-5,2.0,1.85,'#ffb773');
-  shape([[4,4],[13,1],[10,6],[6,8]],'#433745',null);stroke([[7,4],[11,3]],pale,1.3);
-  c.restore();c.restore();
- }
  function hull(half,h,t,stage,storyDamage=null){
   c.save();
   const lo=-half*.47,hi=half*.70,mark=h-8,damage=storyDamage?.strength??0;
@@ -110,5 +79,5 @@ export function planeCinematic(c,flags){
   for(let i=0;i<21;i++){const x=((i*97.33-t*(16+7*(i%4)))%1360+1360)%1360-40,y=82+(i*137)%513+.9*Math.sin(t+i);ellipse(x,y,1+(i%4)*.3,.7,'#fff0bf4d');}
   c.restore();
  }
- return {crew,figure,hull,weather};
+ return {crew,...planeZombies(c),hull,weather};
 }

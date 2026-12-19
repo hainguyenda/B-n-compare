@@ -741,8 +741,8 @@ export function renderer(canvas, film, flags, shadowOf = null) {
     }
     finish();
   }
-  function zombie(x, y, kind, time, side, scale) {
-    if (graphic) { graphic.figure(x, y, kind, time, side, scale); return; }
+  function zombie(x, y, kind, time, side, scale, seed = 0) {
+    if (graphic) { graphic.figure(x, y, kind, time, side, scale, seed); return; }
     start(x, y, sin(time * 13) * 0.14, scale);
     c.scale(side, 1);
     const bat = kind === 'bats',
@@ -813,7 +813,7 @@ export function renderer(canvas, film, flags, shadowOf = null) {
       oval(63, -14, 10, 13, ink);
       oval(94, -14, 10, 13, ink);
       for (const sign of [-1, 1]) line(79 + sign * 49, -55, 79 - sign * 49, 47, '#dedaba', 6);
-      for (let i = 0; i < 5; i++) zombie(-100 + 46 * i, 121, 'ground', t + i, -1, 0.72);
+      for (let i = 0; i < 5; i++) zombie(-100 + 46 * i, 121, 'ground', t + i, -1, 0.72, i);
     } else {
       for (const side of [-1, 1]) {
         start(0, 0, side * (0.51 + 0.64 * sin(t * 3)));
@@ -899,12 +899,12 @@ export function renderer(canvas, film, flags, shadowOf = null) {
           );
           path([x + 26 * side, y + 12, x + 60 * side, y + 14, x + 30 * side, y + 16], gold, null);
         }
-        zombie(x, y, type, t + i, -side, 0.65 + random(seed + 6) * 0.63);
+        zombie(x, y, type, t + i, -side, 0.65 + random(seed + 6) * 0.63, i);
       }
       if (graphic && age >= 0 && age < .8) {
         c.save(); c.globalAlpha = 1 - age / .8;
         start(targetX + side*age*60, targetY + age*age*220, side*age*3);
-        graphic.figure(0, 0, type, t+i, -side, .74);
+        graphic.figure(0, 0, type, t+i, -side, .74, i, true);
         finish(); c.restore();
       }
       const shotTime = ground ? 0.86 : 0.34;

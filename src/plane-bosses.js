@@ -94,7 +94,7 @@ export function planeBosses(T) {
       oval(-116 + i * 48, 153, 8, 8, '#241c25', '#b08a55', 2.5);
       at(-116 + i * 48, 153, 0.5 + PI / 2, 1, 1, () => shape([-5, 0, 5, 0, 6, 18, -6, 18], '#3c3c48', ink, 2.4));
     }
-    for (let i = 0; i < 4; i++) at(-92 + i * 48, 100, 0.05 * sin(t * 7 + i), -0.8, 0.8, () => graphic.figure(0, 0, 'ground', t * 0.7 + i, 1, 1));
+    for (let i = 0; i < 4; i++) at(-92 + i * 48, 100, 0.05 * sin(t * 7 + i), -0.8, 0.8, () => graphic.figure(0, 0, 'ground', t * 0.7 + i, 1, 1, i * 3));
     if (hurt > 0.2)
       for (const [x, y] of [[70, -20], [-60, -46], [150, 30]].slice(0, Math.ceil(hurt * 3))) {
         shape([x - 26, y - 12, x - 4, y - 22, x + 24, y - 10, x + 16, y + 14, x - 12, y + 20], '#251a26', '#e57a3b', 3);
@@ -122,7 +122,7 @@ export function planeBosses(T) {
       at(px, py, 0.12 * sin(age * 3 + i), 1, 1, () => {
         shape([-34 * open, -48, -25 * open, -66, 0, -75, 25 * open, -66, 34 * open, -48, 17 * open, -53, 0, -49, -17 * open, -53], i % 2 ? '#a94c46' : '#c9b27c', ink, 2.5);
         for (const s of [-30, 0, 30]) line([s * open, -50, 0, -12], '#e8dfc6', 1.4);
-        graphic.figure(0, 0, 'ground-air', t * 0.6 + i, -1, 0.9);
+        graphic.figure(0, 0, 'ground-air', t * 0.6 + i, -1, 0.9, i);
       });
     }
     // Cannon volleys on the aircraft.
@@ -220,7 +220,7 @@ export function planeBosses(T) {
     }
   }
   function debris(kind, t) {
-    if (kind === 0) graphic.figure(0, 0, 'ground-air', t, 1, 0.95);
+    if (kind === 0) graphic.figure(0, 0, 'ground-air', t, 1, 0.95, 4);
     else if (kind === 1) {
       shape([-26, -5, 25, -8, 27, 2, -24, 6], '#9a6c43', ink, 2.4);
       line([-18, -1, 18, -3], '#c79b63', 1.6);

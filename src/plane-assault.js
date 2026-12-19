@@ -163,33 +163,6 @@ export function planeAssault(c, graphic, flags, sizes, hullHeight) {
   }
 
   // ---------- Attackers ----------
-  function bird(t, seed, gripping) {
-    const flap = sin(t * (gripping ? 21 : 12) + seed) * (gripping ? 0.55 : 0.85);
-    const wing = (dark, dir) => {
-      c.save();
-      c.translate(-2, -3);
-      c.rotate(dir * 0.2 - flap);
-      shape([0, 4, -9, -14, -16, -36, -11, -31, -8, -42, -3, -32, 3, -43, 5, -30, 12, -36, 10, -18, 12, 2], dark ? '#2c2734' : '#463c45', ink, 2);
-      line([-8, -15, -10, -30], '#6c5c61', 1.4);
-      line([1, -14, 2, -32], '#6c5c61', 1.4);
-      c.restore();
-    };
-    wing(true, 1);
-    shape([-14, 0, -33, -5, -29, 1, -35, 5, -27, 6, -14, 8], '#352e39', ink, 2);
-    shape([-17, -1, -6, -10, 9, -9, 16, -2, 11, 8, -3, 11, -14, 8], '#4b4049', ink, 2.4);
-    line([-6, 2, -1, 6, 4, 2, 8, 6], '#75646a', 1.3);
-    oval(13, -8, 7, 5, '#d8cfc0', ink, 1.6);
-    line([14, -9, 20, -17], ink, 8);
-    line([14, -9, 20, -17], '#a98d80', 5);
-    oval(22, -19, 6.5, 5.8, '#b0968a', ink, 2);
-    shape([27, -21, 37, -17, 34, -11, 31, -15, 27, -15], '#e2b04c', ink, 1.8);
-    oval(23.5, -20.5, 2.3, 2.3, '#ff4a3d', ink, 1);
-    wing(false, 0);
-    if (gripping) {
-      line([-2, 10, 2, 17, 7, 17], '#c08d3e', 3);
-      line([6, 8, 10, 15, 15, 15], '#c08d3e', 3);
-    }
-  }
   function pack(t, seed, idle) {
     const flare = 15 + 7 * sin(t * 47 + seed);
     if (!idle) for (const x of [-21, -13]) {
@@ -204,10 +177,10 @@ export function planeAssault(c, graphic, flags, sizes, hullHeight) {
       line([x - 4, -7, x + 4, -7], '#d7b25a', 2);
     }
   }
-  function attacker(kind, t, seed, gripping = false) {
-    if (kind === 'birds') return bird(t, seed, gripping);
+  function attacker(kind, t, seed, gripping = false, ko = false) {
+    if (kind === 'birds') return graphic.bird(t, seed, gripping, ko);
     if (kind === 'flak') pack(t, seed, gripping);
-    graphic.figure(0, 0, kind === 'ground' ? 'ground' : kind === 'flak' ? 'ground-air' : kind, t * (gripping ? 1.35 : 1) + seed, 1, 1);
+    graphic.figure(0, 0, kind === 'ground' ? 'ground' : kind === 'flak' ? 'ground-air' : kind, t * (gripping ? 1.35 : 1) + seed, 1, 1, seed, ko);
   }
 
   // ---------- Per-level plan, computed once ----------
@@ -519,7 +492,7 @@ export function planeAssault(c, graphic, flags, sizes, hullHeight) {
     paint(body, ink, 3);
     shape([24, 12, 24, -30, 47, -30, 62, -8, 62, 12], cab, ink, 3);
     shape([31, -24, 44, -24, 52, -9, 31, -9], dead ? '#17161b' : '#a7cfd6', ink, 2);
-    if (!dead) for (let i = 0; i < 3; i++) at(-50 + i * 24, -32, 0.06 * sin(t * 8 + i), 0.78, 0.78, () => graphic.figure(0, 0, 'ground', t + i, -1, 1));
+    if (!dead) for (let i = 0; i < 3; i++) at(-50 + i * 24, -32, 0.06 * sin(t * 8 + i), 0.78, 0.78, () => graphic.figure(0, 0, 'ground', t + i, -1, 1, i * 3));
     if (!dead) shape([-66, -18, -66, -8, 26, -8, 26, -18], '#75825a', ink, 2);
     for (const x of [-44, 40]) {
       oval(x, 14, 14, 14, '#23222b', ink, 3);
@@ -580,7 +553,7 @@ export function planeAssault(c, graphic, flags, sizes, hullHeight) {
           up = 4 * u * (1 - u) * (52 + 46 * rnd(seed + 4)),
           fly = gap * 1.1 * u + (j ? 0 : 14 * u);
         const turn = (rnd(seed + 6) < 0.5 ? -1 : 1) * (PI / 2) * (1 + 0.1 * rnd(seed));
-        at(x + fly, GROUND - lerp(29, 9, u) - up, turn * ease(u), -size, size, () => graphic.figure(0, 0, 'ground', seed, 1, 1));
+        at(x + fly, GROUND - lerp(29, 9, u) - up, turn * ease(u), -size, size, () => graphic.figure(0, 0, 'ground', seed, 1, 1, seed, true));
       }
       if (age > -0.85 && age < 0) {
         const q = 1 + age / 0.85,
@@ -676,7 +649,7 @@ export function planeAssault(c, graphic, flags, sizes, hullHeight) {
       const x = x0 + dir * 120 * age - 70 * age * age,
         y = y0 - 120 * age + 400 * age * age;
       if (y < GROUND + 30)
-        at(x, y, (f.weapon === 'net' ? 1.4 : 6) * age * (dir < 0 ? -1 : 1), facing(f) * f.scale, f.scale, () => attacker(f.kind === 'flak' ? 'ground' : f.kind, f.weapon === 'net' ? t : f.seed, f.seed));
+        at(x, y, (f.weapon === 'net' ? 1.4 : 6) * age * (dir < 0 ? -1 : 1), facing(f) * f.scale, f.scale, () => attacker(f.kind === 'flak' ? 'ground' : f.kind, f.weapon === 'net' ? t : f.seed, f.seed, false, f.weapon !== 'net'));
       if (f.weapon === 'net') net(x, y, 34, age * 2);
       else if (f.weapon === 'emp' && age < 0.9) {
         zap(x, y, 30, t, f.seed, 1 - age / 0.9);
