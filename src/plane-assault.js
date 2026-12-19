@@ -28,7 +28,7 @@ export function assaultSounds(level, previous) {
 const hullSizes = { crop: 282, fighter: 390, jet: 578, stealth: 814, fortress: 940 };
 const hullHeights = { crop: 24, fighter: 32, jet: 38, stealth: 46, fortress: 70 };
 // Each attacker is cleared by one country's module; the newest ones get half the shots.
-function moduleFor(level, seed, { ground, clings, side }) {
+function moduleFor(level, seed, { ground, clings, side, rush }) {
   const usable = level.crew.map((_, i) => i).filter((i) => {
     const m = modules[i % modules.length];
     if (ground) return m.ground;
@@ -37,15 +37,17 @@ function moduleFor(level, seed, { ground, clings, side }) {
     return !(clings && ['net', 'rocket', 'swarm', 'escort', 'shell'].includes(m.weapon));
   });
   if (!usable.length) return 0;
-  // The opening favours guns and missiles: they read fastest on a small screen.
-  const heavy = level.hook ? usable.filter((i) => ['gun', 'vulcan', 'ciws', 'rocket', 'swarm', 'shell'].includes(modules[i % modules.length].weapon)) : [];
+  // All-out attacks favour guns and missiles: they read fastest on a small screen.
+  const heavy = rush ? usable.filter((i) => ['gun', 'vulcan', 'ciws', 'rocket', 'swarm', 'shell'].includes(modules[i % modules.length].weapon)) : [];
   if (heavy.length && rnd(seed + 35) < 0.72) return heavy[floor(rnd(seed + 33) * heavy.length)];
-  const fresh = level.hook ? [] : usable.filter((i) => i >= level.crew.length - level.add.length);
+  const fresh = rush ? [] : usable.filter((i) => i >= level.crew.length - level.add.length);
   const pool = fresh.length && rnd(seed + 31) < 0.5 ? fresh : usable;
   return pool[floor(rnd(seed + 33) * pool.length)];
 }
 
 const rosters = new WeakMap();
+// True while a level's all-out attack is running.
+export const rushing = (level, t) => Boolean(level.rush) && t >= level.rush.at && t < level.rush.at + level.rush.sec;
 // Who attacks, from where, and which module clears them. Picture and sound both read this list.
 export function attackersOf(level) {
   if (rosters.has(level)) return rosters.get(level);
@@ -63,22 +65,23 @@ export function attackersOf(level) {
   else spots.push([-half * 0.93, -h - 52, -0.2]);
   const list = level.hits.map((hit, i) => {
     const seed = i + level.number * 97,
-      part = hit / level.sec;
-    const ground = level.wave === 'ground' || rnd(seed) < (part < 0.45 ? 0.5 : 0.16);
+      part = hit / level.sec,
+        rush = rushing(level, hit);
+    const ground = level.wave === 'ground' || rnd(seed) < (rush ? 0.3 : part < 0.45 ? 0.5 : 0.16);
     if (ground) {
       const x = 330 + rnd(seed + 1) * 620,
         pace = 68 + 34 * rnd(seed + 2);
-      return { ground: true, module: moduleFor(level, seed, { ground: true }), hit, seed, x, pace, from: hit - (1350 - x) / pace, scale: 1.06 + 0.2 * rnd(seed + 3) };
+      return { ground: true, rush, module: moduleFor(level, seed, { ground: true, rush }), hit, seed, x, pace, from: hit - (1350 - x) / pace, scale: 1.06 + 0.2 * rnd(seed + 3) };
     }
     const kind = level.wave === 'swarm' ? ['birds', 'bats', 'flak'][i % 3] : level.wave;
-    const clings = rnd(seed + 5) < (level.hook ? 0.3 : 0.45 + 0.45 * part);
-    const hold = clings ? min(1.6 + 6.5 * part * (0.5 + rnd(seed + 6)), max(0, hit - (level.hook ? 2.4 : 9))) : 0;
+    const clings = rnd(seed + 5) < (rush ? 0.3 : 0.45 + 0.45 * part);
+    const hold = clings ? min(1.6 + 6.5 * part * (0.5 + rnd(seed + 6)), max(0, hit - (rush ? level.rush.at - 1.5 : 9))) : 0;
     const [lx, ly, la] = spots[floor(rnd(seed + 7) * spots.length)];
     const tail = kind === 'flak' ? rnd(seed + 8) < 0.74 : rnd(seed + 8) < 0.42;
     const side = tail ? -1 : 1,
-      module = moduleFor(level, seed, { clings, side: clings ? (lx < 0 ? -1 : 1) : side });
+      module = moduleFor(level, seed, { rush, clings, side: clings ? (lx < 0 ? -1 : 1) : side });
     return {
-      module, hit, seed, kind, hold, clings: hold > 0.5, lx: lx + 12 * (rnd(seed + 9) - 0.5), ly, la,
+      module, rush, hit, seed, kind, hold, clings: hold > 0.5, lx: lx + 12 * (rnd(seed + 9) - 0.5), ly, la,
       land: hit - hold, fly: 2.4 + 1.3 * rnd(seed + 10), side: tail ? -1 : 1,
       sy: 60 + 430 * rnd(seed + 11), wait: 120 + 150 * rnd(seed + 12), weapon: modules[module % modules.length].weapon ?? 'gun',
       scale: (clings ? 0.86 : 1) * (kind === 'birds' ? 0.95 + 0.25 * rnd(seed + 13) : 0.9 + 0.18 * rnd(seed + 13)),
@@ -90,7 +93,7 @@ export function attackersOf(level) {
 // Machine guns also lay down covering fire between kills.
 export function suppressing(level, i, t) {
   if (!['nose', 'tail', 'vulcan', 'ciws'].includes(modules[i % modules.length].id)) return false;
-  if (level.hook) return true;
+  if (rushing(level, t)) return true;
   return t > 7 && t < level.sec - level.victory - 0.6 && sin(t * 0.83 + i * 2.1) > 0.3;
 }
 
@@ -809,7 +812,7 @@ export function planeAssault(c, graphic, flags, sizes, hullHeight) {
         const age = t - k / pace,
           b = a + (rnd(k + s.i * 31) - 0.5) * 0.11,
           d = age * 1750;
-        line([x + cos(b) * d, y + sin(b) * d, x + cos(b) * (d + 34), y + sin(b) * (d + 34)], s.id === 'ciws' ? '#ffffff' : '#ffe08a', level.hook ? 5 : 3.4);
+        line([x + cos(b) * d, y + sin(b) * d, x + cos(b) * (d + 34), y + sin(b) * (d + 34)], s.id === 'ciws' ? '#ffffff' : '#ffe08a', rushing(level, t) ? 5 : 3.4);
       }
     }
   }

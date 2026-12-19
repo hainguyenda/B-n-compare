@@ -109,12 +109,16 @@ export function prepare(script) {
     )
       fail('Kiểm tra boss và thời điểm bossAt.');
     if (row.roll != null && !valid(row.roll, 0, row.sec)) fail('roll phải nằm trong thời lượng cấp.');
+    if (row.rush != null && !(valid(row.rush?.at, 6, row.sec - 3) && valid(row.rush.sec, 3, 25) && row.rush.at + row.rush.sec < row.sec - (row.victory ?? 0) && Number.isInteger(row.rush.count) && valid(row.rush.count, 1, 350)))
+      fail('rush cần at từ giây 6, sec 3–25, count 1–350 và kết thúc trước khi hết trận.');
     if (row.victory != null && !valid(row.victory, 0, row.sec - 5)) fail('victory cần từ 0 đến ít hơn thời lượng cấp 5 giây.');
     if (row.assault != null && typeof row.assault !== 'boolean') fail('assault cần là true hoặc false.');
     if ([row.upgrade, row.warning].some((s) => typeof s !== 'string' || s.length > 75))
       fail('upgrade và warning cần là chuỗi tối đa 75 ký tự.');
+    const rush = cinematic && row.assault === true && row.rush ? row.rush : null;
     const level = {
       ...row,
+      rush,
       number: i + 1,
       crew: crew.slice(),
       at,
@@ -129,16 +133,22 @@ export function prepare(script) {
       const active = row.sec - level.victory; // Quiet seconds at the end are for celebrating.
       return Math.min(active * 0.42, 6) + (active - Math.min(active * 0.42, 6) - 0.3) * fraction ** 0.83;
     });
+    // An all-out attack adds its own dense wave on top of the regular one.
+    if (rush) {
+      const extra = Array.from({ length: rush.count }, (_, j) => rush.at + (rush.sec * (j + 0.8 * random(j + 5))) / rush.count);
+      level.hits = [...level.hits, ...extra].sort((a, b) => a - b);
+    }
     at += row.sec;
-    kills += row.count;
+    kills += level.hits.length;
     return level;
   });
   if (at + script.outro > 1200) throw Error('Tổng thời lượng tối đa 20 phút.');
-  // The opening shows the battle at full heat, then the biggest strike of the episode.
-  const fierce = cinematic && (levels.findLast((l) => l.assault && l.form === 'stealth') ?? levels.findLast((l) => l.assault));
-  const hook = fierce ? { ...fierce, hook: true, at: -1, sec: 20, sky: 'crimson', wave: 'swarm', boss: null, bossAt: 0, roll: null, victory: 0, storyboard: null, hits: Array.from({ length: 190 }, (_, j) => 3.6 + 0.058 * (j + 0.8 * random(j + 5))) } : null;
+  // The opening is cut from the episode itself: the first all-out attack, then the biggest strike.
+  const rushed = levels.find((l) => l.rush && l.rush.sec >= 7);
+  const busiest = cinematic && levels.filter((l) => l.assault && l.sec > 24).sort((a, b) => b.hits.length / b.sec - a.hits.length / a.sec)[0];
+  const opening = rushed ? { level: rushed, t: rushed.rush.at + min(4, rushed.rush.sec * 0.35) } : busiest ? { level: busiest, t: busiest.sec * 0.5 } : null;
   const strike = levels.findLast((l) => l.assault && bossPlan(l)?.rail && l.bossAt + bossPlan(l).blows.at(-1) + 1.4 < l.sec);
-  const teaser = hook && script.intro > 5 ? [{ from: 0, level: hook, t: 8.2 }] : [];
+  const teaser = opening && script.intro > 5 ? [{ from: 0, ...opening }] : [];
   if (teaser.length && strike) teaser.push({ from: script.intro * 0.47, level: strike, t: strike.bossAt + bossPlan(strike).blows.at(-1) - 0.62 });
   return {
     teaser,
@@ -1061,6 +1071,13 @@ export function renderer(canvas, film, flags, shadowOf = null) {
         });
       } else label(codes.map(country).join(' + ') || 'MAX LEVEL', (left + 1116) / 2, 80, 16, '#a5d0ff');
       if (!manned) confetti(t, 642, 303, 32, 107);
+    } else if (level.rush && t > level.rush.at - 0.6 && t < level.rush.at + 2) {
+      start(640, 149, 0.04, 1 + 0.05 * sin(t * 14));
+      const text = String(level.rush.label || 'All-out attack!').toUpperCase().slice(0, 40), w = text.length * 30 + 60;
+      box(-w / 2, -47, w, 94, ink, 12, gold, 4);
+      box(-w / 2 + 8, -39, w - 16, 78, '#e2571b', 8, '#ffb35c', 3);
+      label(text, 0, 0, 48, cream, w - 34);
+      finish();
     } else if (t > level.sec - 4.3 && level.warning) {
       start(640, 149, -0.07, 1 + 0.03 * sin(t * 11));
       const w = Math.min(1070, level.warning.length * 27 + 48);
@@ -1242,11 +1259,12 @@ export function renderer(canvas, film, flags, shadowOf = null) {
       const clear = (level.roll == null || Math.abs(level.roll - calm - 2) > 6) && (!level.boss || level.bossAt > calm + 6);
       const lean = { crop: 0.62, fighter: 0.5, jet: 0.3, stealth: 0.2, fortress: 0.12 }[level.form];
       zoom += lean * Math.max(level.add.length ? peek(2.5, 6.1) : 0, clear ? 1.25 * peek(calm, calm + 5) : 0);
-      if (clip) zoom = level.hook ? 1.1 + 0.03 * time : 1.04;
+      const storm = level.rush ? ease((t - level.rush.at) / 1.2) * (1 - ease((t - level.rush.at - level.rush.sec) / 1.5)) : 0;
+      zoom = Math.max(zoom, 1 + storm * 0.16);
       const at = pose(t), keep = (v, size) => Math.min(size - size / 2 / zoom, Math.max(size / 2 / zoom, v));
       c.save();
       c.scale(zoom, zoom);
-      const kick = clip && level.hook ? 2.4 : 0; // Gunfire rattles the opening shot.
+      const kick = 2.4 * storm; // Gunfire rattles the camera during an all-out attack.
       c.translate(640 / zoom - keep(at.x, width) + kick * sin(t * 71), 360 / zoom - keep(at.y + 30, height) + kick * sin(t * 83 + 1));
     }
     scenery(level.sky, t);

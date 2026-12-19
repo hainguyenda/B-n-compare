@@ -1,5 +1,5 @@
 // Synthesised battle sounds. Waves are built once, then placed on the film timeline in stereo.
-import { attackersOf, suppressing } from './plane-assault.js';
+import { attackersOf, rushing, suppressing } from './plane-assault.js';
 import { modules } from './plane-crew.js';
 import { bossPlan } from './plane-bosses.js';
 export const rate = 48000;
@@ -63,15 +63,15 @@ export function battleSounds(level, waves, put, { from = 0, to = level.sec, shif
   const busy = min(1, (9 * level.sec) / max(1, level.hits.length * 3)); // Crowded levels keep some headroom.
   attackersOf(level).forEach((f, i) => {
     const pan = max(-0.8, min(0.8, f.ground ? (f.x - 640) / 640 : f.clings ? f.lx / 520 : f.side * 0.6)),
-      g = 0.62 + 0.38 * busy;
+      g = f.rush ? 1 : 0.62 + 0.38 * busy;
     const id = modules[f.module % modules.length].id;
     if (f.ground) {
       if (id === 'revolver') place(f.hit - 0.24, waves.revolver, 0.62, pan);
-      else place(f.hit, waves.bombs[i % 3], (level.hook ? 0.24 : 0.46) * g, pan);
+      else place(f.hit, waves.bombs[i % 3], (f.rush ? 0.24 : 0.46) * g, pan);
     } else {
-      // In the opening a few clear shots read better than a wall of noise.
-      if (!level.hook || i % 4 === 0 || !['gun', 'vulcan', 'ciws'].includes(f.weapon)) place(f.hit - 0.3, id === 'revolver' ? waves.revolver : waves[guns[f.weapon]] ?? waves.gun, (id === 'revolver' ? 0.5 : level.hook ? 0.5 : 0.6) * g, pan);
-      if (!level.hook || i % 3 === 0) place(f.hit, waves.splat, 0.4 * g, pan);
+      // In an all-out attack a few clear shots read better than a wall of noise.
+      if (!f.rush || i % 4 === 0 || !['gun', 'vulcan', 'ciws'].includes(f.weapon)) place(f.hit - 0.3, id === 'revolver' ? waves.revolver : waves[guns[f.weapon]] ?? waves.gun, (id === 'revolver' ? 0.5 : f.rush ? 0.5 : 0.6) * g, pan);
+      if (!f.rush || i % 3 === 0) place(f.hit, waves.splat, 0.4 * g, pan);
     }
     if (i % 5 === 2) place(f.hit - 1.4, waves.growls[i % 3], 0.2, pan);
   });
@@ -82,8 +82,13 @@ export function battleSounds(level, waves, put, { from = 0, to = level.sec, shif
     if (!wave) return;
     const step = 0.5,
       turn = ['nose', 'tail', 'vulcan', 'ciws'].indexOf(m.id);
-    for (let n = 0, t = 0; t < level.sec; n++, t = n * step) if (suppressing(level, i, t) && (!level.hook || n % 4 === turn || (turn === 0 && n % 4 === 2))) place(t, waves[wave], level.hook ? 1.05 : 0.34, m.side ? m.side * 0.5 : 0.1);
+    for (let n = 0, t = 0; t < level.sec; n++, t = n * step) if (suppressing(level, i, t) && (!rushing(level, t) || n % 4 === turn || (turn === 0 && n % 4 === 2))) place(t, waves[wave], rushing(level, t) ? 1.05 : 0.34, m.side ? m.side * 0.5 : 0.1);
   });
+  if (level.rush) {
+    place(level.rush.at, waves.huge, 0.5);
+    place(level.rush.at - 0.2, waves.growls[2], 0.7);
+    for (let b = 0; b < level.rush.sec * 4; b++) place(level.rush.at + b / 4, b % 4 === 2 ? waves.snare : waves.kick, b % 2 ? 0.16 : 0.3);
+  }
   const plan = bossPlan(level);
   if (plan) {
     for (const b of plan.bites) { place(level.bossAt + b, waves.bombs[2], 0.6); place(level.bossAt + b - 0.7, waves.growls[2], 0.6); }

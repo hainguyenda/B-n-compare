@@ -160,14 +160,20 @@
       ],
       "sec": 60,
       "form": "stealth",
-      "sky": "storm",
+      "sky": "crimson",
       "upgrade": "EMP cannon + AI targeting pod",
       "count": 145,
       "wave": "swarm",
       "boss": "twister",
       "bossAt": 28,
       "warning": "Boss: The zombie twister",
-      "assault": true
+      "assault": true,
+      "rush": {
+        "at": 9,
+        "sec": 12,
+        "count": 200,
+        "label": "They're everywhere!"
+      }
     },
     {
       "add": [
@@ -189,14 +195,20 @@
       ],
       "sec": 62,
       "form": "fortress",
-      "sky": "crimson",
+      "sky": "storm",
       "upgrade": "Laser ring",
       "count": 122,
       "wave": "bats",
       "boss": "ptero",
       "bossAt": 39,
       "warning": "Boss: The ptero king",
-      "assault": true
+      "assault": true,
+      "rush": {
+        "at": 20,
+        "sec": 13,
+        "count": 190,
+        "label": "All-out attack!"
+      }
     },
     {
       "add": [],
@@ -210,7 +222,13 @@
       "bossAt": 3,
       "warning": "We survived!",
       "assault": true,
-      "victory": 14
+      "victory": 14,
+      "rush": {
+        "at": 27,
+        "sec": 15,
+        "count": 220,
+        "label": "Last stand!"
+      }
     }
   ]
 }

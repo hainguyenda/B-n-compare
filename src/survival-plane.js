@@ -88,7 +88,6 @@ function soundtrack(film) {
     const end = film.teaser[i + 1]?.from ?? film.intro * 0.66;
     battleSounds(clip.level, loud, add, { from: clip.t, to: clip.t + end - clip.from, shift: clip.from - clip.t });
     add(clip.from, loud.huge, 0.4);
-    if (clip.level.hook) for (let b = 0; b < (end - clip.from) * 4; b++) add(clip.from + b / 4, b % 4 === 2 ? loud.snare : loud.kick, b % 2 ? 0.16 : 0.3);
   });
   if (film.teaser.length) for (const k of [0.66, 0.87]) add(film.intro * k, loud.huge, 0.6);
   events.sort((a, b) => a.at - b.at);
@@ -433,7 +432,10 @@ try {
     const last = localStorage.getItem(activeStorage) === '2' ? storageV2 : storageKey;
     saved = localStorage.getItem(last) || localStorage.getItem(storageKey);
     // An untouched copy of the first sample moves to the new battle. Edited scripts stay as they are.
-    if (saved && legacy && JSON.stringify(JSON.parse(saved)) === legacy) saved = null;
+    const earlier = structuredClone(sample);
+    for (const l of earlier.levels) delete l.rush;
+    [earlier.levels[10].sky, earlier.levels[12].sky] = [earlier.levels[12].sky, earlier.levels[10].sky];
+    if (saved && [legacy, JSON.stringify(earlier)].includes(JSON.stringify(JSON.parse(saved)))) saved = null;
   } catch {}
   lock(false);
   await load(saved || JSON.stringify(sample));

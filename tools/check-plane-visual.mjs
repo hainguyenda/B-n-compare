@@ -25,12 +25,14 @@ assert.equal(prepare({...legacy,version:2}).levels[0].storyboard,null);
 // Close-quarters battle stays opt-in and keeps the original kill timing.
 const battle=read('plane-battle.json'), fight=prepare(battle);
 assert(fight.levels.every(l=>l.assault));
-assert.deepEqual(fight.levels.slice(0,13).map(l=>l.hits),old.levels.slice(0,13).map(l=>l.hits));
+assert.deepEqual(fight.levels.slice(0,10).map(l=>l.hits),old.levels.slice(0,10).map(l=>l.hits));
+assert.deepEqual(fight.levels.filter(l=>l.rush).map(l=>l.number),[11,13,14]);
 const last=fight.levels[13];
 assert.equal(last.victory,14);
 assert(Math.max(...last.hits)<last.sec-last.victory);
 assert.equal(fight.duration,old.duration);
-assert.equal(fight.kills,old.kills);
+assert.equal(fight.kills,fight.levels.reduce((n,l)=>n+l.hits.length,0));
+assert.equal(fight.kills,old.kills+610);
 assert.equal(prepare({...battle,version:1}).levels.some(l=>l.assault),false);
 const wrong=structuredClone(battle);wrong.levels[1].assault='yes';
 assert.throws(()=>prepare(wrong),/assault/);
@@ -40,6 +42,9 @@ assert(modules.every(m=>roleColors[m.role]));
 const {attackersOf}=await import('../src/plane-assault.js');
 assert.equal(film.teaser.length+old.teaser.length,0);
 assert.equal(fight.teaser.length,2);
-assert(fight.teaser[0].level.hook);
+// The hook must be real footage: same level object, inside its all-out attack.
+for(const clip of fight.teaser)assert(fight.levels.includes(clip.level));
+assert.equal(fight.teaser[0].level.number,11);
+assert(fight.teaser[0].t>fight.teaser[0].level.rush.at&&fight.teaser[0].t+4.5<fight.teaser[0].level.rush.at+fight.teaser[0].level.rush.sec);
 assert.equal(attackersOf(fight.levels[4]).length,fight.levels[4].hits.length);
 console.log('PASS V1, V2, reproducible timing, data-driven roles and actions, story validation');
