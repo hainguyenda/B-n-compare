@@ -1,26 +1,37 @@
 (()=>{
 'use strict';
+const seasons=Object.freeze([
+ {id:1,name:'Mùa 1 · Thủ thành'},
+ {id:2,name:'Mùa 2 (TBD)',later:true}
+]);
 const worlds=Object.freeze([
- {id:'sea',tag:'01 · BIỂN',name:'Sea King',link:'survival.html?episode=71',short:'Biển · Vua Biển',detail:'Giữ căn cứ qua các đợt zombie trên bờ, trên không và dưới biển.',badge:'TẬP 71',art:'sea'},
- {id:'city',tag:'02 · THÀNH PHỐ',name:'City Blackout',link:'survival-city.html',short:'Thành phố mất điện',detail:'Sửa ga trên cao, mở tuyến và đưa cả đội lên chuyến tàu cuối.',badge:'MẪU 44 GIÂY',art:'city'},
- {id:'desert',tag:'03 · SA MẠC',name:'The Last Water Run',link:'survival-desert.html',short:'Sa mạc · Chuyến nước cuối',detail:'Đưa đủ ba bồn nước qua bão cát và cầu gãy tới trạm Oasis.',badge:'MẪU 34 GIÂY',art:'desert'},
- {id:'snow',tag:'04 · NÚI TUYẾT',name:'The Road to Snow Haven',link:'survival-snow.html',short:'Núi tuyết · Cứu hộ',detail:'Kéo hai bạn bị kẹt lên cáng và đưa cả sáu về trạm sưởi.',badge:'MỚI · 36 GIÂY',art:'snow'},
- {id:'plane',tag:'05 · BẦU TRỜI',name:'Zombie Plane',link:'survival-plane.html',short:'Máy bay',detail:'Cùng 25 nước nâng cấp máy bay qua 14 đợt tấn công, từ cánh quạt đến pháo đài bay.',badge:'14:20',art:'plane'}
+ {id:'sea',season:1,tag:'01 · BIỂN',name:'Sea King',link:'survival.html?episode=71',short:'Biển · Vua Biển',detail:'Giữ căn cứ qua các đợt zombie trên bờ, trên không và dưới biển.',badge:'TẬP 71',art:'sea'},
+ {id:'city',season:2,tag:'THÀNH PHỐ',name:'City Blackout',link:'survival-city.html',short:'Thành phố mất điện',detail:'Sửa ga trên cao, mở tuyến và đưa cả đội lên chuyến tàu cuối.',badge:'MẪU 44 GIÂY',art:'city'},
+ {id:'desert',season:2,tag:'SA MẠC',name:'The Last Water Run',link:'survival-desert.html',short:'Sa mạc · Chuyến nước cuối',detail:'Đưa đủ ba bồn nước qua bão cát và cầu gãy tới trạm Oasis.',badge:'MẪU 34 GIÂY',art:'desert'},
+ {id:'snow',season:2,tag:'NÚI TUYẾT',name:'The Road to Snow Haven',link:'survival-snow.html',short:'Núi tuyết · Cứu hộ',detail:'Kéo hai bạn bị kẹt lên cáng và đưa cả sáu về trạm sưởi.',badge:'MẪU 36 GIÂY',art:'snow'},
+ {id:'plane',season:1,tag:'02 · BẦU TRỜI',name:'Zombie Plane',link:'survival-plane.html',short:'Máy bay',detail:'Cùng 25 nước nâng cấp máy bay qua 14 đợt tấn công, từ cánh quạt đến pháo đài bay.',badge:'14:20',art:'plane'}
 ]);
 const nav=document.querySelector('[data-world-nav]');
 if(nav){
  const selected=nav.dataset.worldNav,first=document.createElement('a');
  first.textContent='Tất cả thế giới';first.href='survival-worlds.html';
  if(selected==='all')first.setAttribute('aria-current','page');
- const hint=document.createElement('span');hint.className='survival-worlds__label';hint.textContent='Thế giới';
  const editor=document.createElement('a');editor.textContent='Chỉnh tập';
  editor.href='survival-episode.html'+(['city','desert','snow'].includes(selected)?'?world='+selected:'');
  if(selected==='episode')editor.setAttribute('aria-current','page');
- nav.replaceChildren(hint,first,...worlds.map(w=>{
-  const a=document.createElement('a');a.textContent=w.short;a.href=w.link;
-  if(w.id===selected)a.setAttribute('aria-current','page');
-  return a;
- }),editor);
+ nav.replaceChildren(first,...seasons.map(s=>{
+  const group=document.createElement('div'),label=document.createElement('span');
+  group.className='survival-season'+(s.later?' survival-season--later':'');
+  group.setAttribute('role','group');group.setAttribute('aria-label',s.name);
+  label.className='survival-worlds__label';label.textContent=s.name;
+  group.append(label,...worlds.filter(w=>w.season===s.id).map(w=>{
+   const a=document.createElement('a');a.textContent=w.short;a.href=w.link;
+   if(w.id===selected)a.setAttribute('aria-current','page');
+   return a;
+  }));
+  if(s.later)group.append(editor);
+  return group;
+ }));
 }
 const grid=document.querySelector('#survivalWorldGrid');
 if(!grid)return;
@@ -30,17 +41,22 @@ const art={
  city:'<svg viewBox="0 0 420 240" aria-hidden="true"><circle cx="322" cy="58" r="49" fill="#e0a1aa"/><path fill="#473d68" d="M0 121h42v-30h41v24h45V78h39v56h49V103h44v21h49V92h37v28h45V82h29v158H0z"/><path stroke="#101a34" stroke-width="24" d="M0 182h420"/><path stroke="#b49d8f" stroke-width="4" stroke-dasharray="17 9" d="M0 181h420"/><path stroke="#536988" stroke-width="8" d="M51 154V85h90m-46 71V94m40 64V93"/><path stroke="#6cffe0" stroke-width="5" d="M55 86h80"/><rect x="166" y="105" width="195" height="61" rx="13" fill="#397983" stroke="#0f253d" stroke-width="9"/><path stroke="#dc996d" stroke-width="8" d="M171 148h187"/><path stroke="#7ee4c7" stroke-width="19" stroke-dasharray="30 14" d="M183 126h163"/><circle cx="194" cy="164" r="12" fill="#182640"/><circle cx="327" cy="164" r="12" fill="#182640"/><path stroke="#99b5c3" stroke-width="5" d="M66 190l55 49m-6-49-49 49m243-50 55 49m-6-49-49 49"/></svg>',
  desert:'<svg viewBox="0 0 420 240" aria-hidden="true"><circle cx="324" cy="62" r="49" fill="#ffe39a"/><path fill="#b65f54" d="M0 160V75l77 7 44 87 34 17 43-74 54 6 58 66 68-79 42 20v115H0z"/><path fill="#e6a96b" d="M0 149q96-30 190 27t230-15v79H0z"/><path fill="#92554b" d="M0 187q104-23 239 12t181-14v55H0z"/><path d="M109 193h65l24-57h88l31 37h20v35H112z" stroke="#492e37" stroke-width="7" fill="#4c887e"/><path stroke="#c1dfc9" stroke-width="5" d="M200 163l12-21h56l15 21"/><circle cx="152" cy="209" r="19" fill="#382834"/><circle cx="291" cy="209" r="19" fill="#382834"/><path stroke="#b2e1d9" stroke-width="4" d="M145 209h14m125 0h14"/><path stroke="#83ecde" stroke-width="11" stroke-linecap="round" stroke-dasharray="18 9" d="M107 145h66"/></svg>'
 };
-worlds.forEach(w=>{
+seasons.forEach(s=>{
+ const part=document.createElement('section'),title=document.createElement('h2'),cards=document.createElement('div');
+ part.className='season'+(s.later?' season--later':'');title.className='season-title';title.textContent=s.name;cards.className='grid';
+ part.append(title,cards);grid.append(part);
+ worlds.filter(w=>w.season===s.id).forEach(w=>{
  const a=document.createElement('a');a.className='world-card world-'+w.art;a.href=w.link;
  const cover=document.createElement('div');cover.className='cover';if(w.id==='plane'){
    const img=document.createElement('img');
-   img.alt='';img.src='plane-cover.webp';img.style.cssText='display:block;width:100%;aspect-ratio:7/4;object-fit:cover';
+   img.alt='';img.src='plane-cover.webp?v=season1';img.style.cssText='display:block;width:100%;aspect-ratio:7/4;object-fit:cover';
    cover.append(img);
  }else cover.innerHTML=art[w.art];
  a.append(cover);
  const body=document.createElement('div');body.className='world-body';
  function child(tag,cls,value){const n=document.createElement(tag);n.className=cls;n.textContent=value;body.append(n)}
- child('p','world-code',w.tag);child('h2','world-name',w.name);child('p','world-detail',w.detail);child('span','world-badge',w.badge);
- a.append(body);grid.append(a);
+ child('p','world-code',w.tag);child('h3','world-name',w.name);child('p','world-detail',w.detail);child('span','world-badge',w.badge);
+ a.append(body);cards.append(a);
+ });
 });
 })();
