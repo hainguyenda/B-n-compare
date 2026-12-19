@@ -90,3 +90,16 @@ Mẫu dùng `src/plane-visual-demo.json`. `version: 2` và
 Từng cấp V2 có thể thêm `story.roles` (vai trò theo mã quốc gia) và
 `story.beats` (mốc giây tương đối của cấp, không chồng nhau).
 Kiểm thử dữ liệu: `node tools/check-plane-visual.mjs`.
+
+### Máy bay: trận đánh mới
+
+Mở `survival-plane.html` → **Thử trận đánh mới · cấp 2 và 5**. Mẫu dùng `src/plane-battle-demo.json`.
+Trong JSON `version: 2` + `graphics.quality: "cinematic"`, thêm `"assault": true` vào một cấp để:
+
+- zombie bám lên máy bay, máy bay rung, thủng, bốc khói rồi hồi lại khi bị gỡ ra;
+- zombie mặt đất đi thành đoàn, ngã và trôi theo mặt đất; xe tải nổ rồi cháy;
+- boss `shark` cắn mũi, vòng lại cắn đuôi, trúng pháo và rơi ở đầu cấp sau
+  (cấp sau cũng cần `assault: true`; cấp có boss nên dài ít nhất `bossAt + 23` giây).
+
+Zeppelin, twister và ptero chưa có diễn biến mới: cấp có các boss này vẫn đánh kiểu cũ.
+Giờ hạ zombie lấy từ `level.hits` như trước, nên số KILLS và tiếng nổ không đổi.

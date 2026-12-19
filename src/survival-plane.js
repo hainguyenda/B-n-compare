@@ -1,4 +1,5 @@
 import { prepare, loadFlags, renderer } from './plane-scene.js';
+import { assaultSounds } from './plane-assault.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('film'),
@@ -54,6 +55,7 @@ function soundtrack(film) {
   const noise = (i) => Math.sin(i * i * 3.79) * Math.sin(i * 8.45);
   const motor = sound(1, (t, i) => 0.018 * tone(61, t) + 0.011 * tone(123, t) + 0.012 * noise(i));
   const hit = sound(0.57, (t, i) => Math.exp(-8 * t) * (0.32 * noise(i) + 0.26 * tone(77 - 61 * t, t)));
+  const boom = sound(1.1, (t, i) => Math.exp(-3.6 * t) * (0.34 * noise(i) * Math.exp(-5 * t) + 0.5 * tone(64 - 26 * t, t)));
   const shot = sound(0.14, (t, i) => Math.exp(-32 * t) * (0.22 * noise(i) + 0.08 * tone(470 - 1540 * t, t)));
   const chime = sound(0.72, (t) => 0.13 * Math.exp(-4 * t) * (tone(659, t) + tone(t < 0.18 ? 784 : 988, t)));
   const bass = [55, 55, 82.41, 65.41, 73.42, 73.42, 98, 82.41].map((hz) =>
@@ -75,6 +77,7 @@ function soundtrack(film) {
       add(l.at + h, hit);
     }
     if (l.boss) add(l.at + l.bossAt, hit);
+    if (l.assault) for (const at of assaultSounds(l, film.levels[l.number - 2])) add(l.at + at, boom);
   }
   if (film.outro) for (let i = 0; i < 4; i++) add(film.duration - film.outro + i * 0.26, chime);
   events.sort((a, b) => a.at - b.at);
@@ -274,23 +277,26 @@ async function load(text, { persist = true } = {}) {
   }
 }
 $('sample').onclick = $('generate').onclick = () => load(JSON.stringify(sample));
-$('visual-demo').onclick = async () => {
+async function openDemo(file, level = 1) {
   if (busy || demoLoading) return;
   demoLoading = true;
   try {
-    const response = await fetch('plane-visual-demo.json');
-    if (!response.ok) throw Error('Không tải được mẫu đồ họa 30 giây.');
+    const response = await fetch(file);
+    if (!response.ok) throw Error('Không tải được mẫu thử.');
     const snapshot = beforeDemo || { loaded: loadedText, draft: code.value, position };
     if (await load(await response.text(), { persist: false })) {
       beforeDemo = snapshot;
       returnButton.hidden = false;
+      show(film.levels[level - 1].at + 2);
     }
   } catch (error) {
     notice(error.message);
   } finally {
     demoLoading = false;
   }
-};
+}
+$('visual-demo').onclick = () => openDemo('plane-visual-demo.json');
+$('battle-demo').onclick = () => openDemo('plane-battle-demo.json', 2);
 returnButton.onclick = async () => {
   const previous = beforeDemo;
   if (!previous || busy) return;

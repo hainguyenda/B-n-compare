@@ -50,7 +50,7 @@ export function planeCinematic(c,flags){
   c.restore();
  }
  function figure(x,y,kind,t,side,scale){
-  const flyer=kind==='birds'||kind==='bats', rider=kind==='flak';
+  const flyer=kind==='birds'||kind==='bats', rider=kind==='flak'||kind==='ground-air';
   const phase=t*(flyer?9:rider?5.8:10.8), s=Math.sin(phase), lift=Math.abs(s);
   c.save();c.translate(x,y);c.scale(side*scale,scale);
   if(!flyer&&!rider)ellipse(-3,29,22,4,'#20233369');

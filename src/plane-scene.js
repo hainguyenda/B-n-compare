@@ -1,4 +1,5 @@
 import { planeCinematic } from './plane-cinematic.js';
+import { planeAssault } from './plane-assault.js';
 // Each frame is a function of episode time, including particles and hit timing.
 const palettes = {
   sunset: ['#393060', '#f38b86', '#ffd17b', '#ae696e', '#e7b442', '#946026'],
@@ -105,6 +106,7 @@ export function prepare(script) {
     )
       fail('Kiểm tra boss và thời điểm bossAt.');
     if (row.roll != null && !valid(row.roll, 0, row.sec)) fail('roll phải nằm trong thời lượng cấp.');
+    if (row.assault != null && typeof row.assault !== 'boolean') fail('assault cần là true hoặc false.');
     if ([row.upgrade, row.warning].some((s) => typeof s !== 'string' || s.length > 75))
       fail('upgrade và warning cần là chuỗi tối đa 75 ký tự.');
     const level = {
@@ -114,6 +116,7 @@ export function prepare(script) {
       at,
       kills,
       changed: i > 0 && row.form !== script.levels[i - 1].form,
+      assault: cinematic && row.assault === true,
       storyboard: cinematic ? readPlaneStory(row.story,crew,row.sec) : null,
     };
     level.hits = Array.from({ length: row.count }, (_, j) => {
@@ -447,6 +450,7 @@ export function renderer(canvas, film, flags) {
     });
   };
   const hullHeight=form=>({crop:24,fighter:32,jet:38,stealth:46,fortress:70})[form];
+  const assault = graphic ? planeAssault(c, graphic, sizes, hullHeight) : null;
   function plane(level, t, battle = true) {
     const { form, number, crew } = level,
       half = sizes[form] / 2;
@@ -607,7 +611,11 @@ export function renderer(canvas, film, flags) {
         box(x, h - 6, 10, 4, j % 2 ? '#f8c753' : '#c5d1d1', 1, ink, 1);
       }
     }
-    if (number >= 3) gun(half - 57, -h - 11, -0.3 * sin(t * 1.4), t, battle);
+    const mount = (x, y, a, time, leg) => {
+      path([x - 13, y + leg + 5, x - 7, y + 4, x + 7, y + 4, x + 13, y + leg + 5], mid, ink, 3);
+      gun(x, y, a, time, battle);
+    };
+    if (number >= 3) mount(half - (big ? 96 : 57), -h - (big ? 13 : 11), -0.3 * sin(t * 1.4), t, big ? 12 : 4);
     if (number >= 4) gun(-half + 28, -19, PI + 0.4 * cos(t), t + 0.1, battle);
     if (number >= 5) {
       gun(half * 0.42, h + 12, 1.4 + 0.76 * sin(t * 1.9), t + 0.04, battle);
@@ -637,7 +645,7 @@ export function renderer(canvas, film, flags) {
       finish();
     }
     if (number >= 11) {
-      line(211, -h - 48, 211, -h - 112, ink, 7);
+      line(211, -h - (big ? 48 : 2), 211, -h - 112, ink, 7);
       oval(211, -h - 112, 26, 9, '#d4a760', ink, 3);
       oval(211, -h - 117, 8, 8, '#86f6ff', ink);
       if (battle) {
@@ -648,7 +656,7 @@ export function renderer(canvas, film, flags) {
         finish();
       }
     }
-    if (number >= 14) gun(half - 104, -h - 42, -0.55 + 0.36 * sin(t), t, battle);
+    if (number >= 14) mount(half - 150, -h - 40, -0.42 + 0.2 * sin(t), t, 38);
     if (graphic) {
       const sc=half/195, repairs=level.storyboard?.beats.filter(b=>b.kind==='repair')??[];
       const nextRepair=repairs.find(b=>t<b.until);
@@ -1102,10 +1110,21 @@ export function renderer(canvas, film, flags) {
       }
       finish();
     }
-    const x = intro ? 661 + 27 * sin(time * 1.7) : 640 + 42 * sin(t * 0.82) + 13 * sin(t * 2);
-    const y = intro ? 347 + 14 * sin(time * 1.6) : 335 + 26 * sin(t * 1.45) + 21 * sin(t * 0.63);
-    const roll = level.roll == null ? 0 : 2 * PI * ease((t - level.roll) / 1.9);
-    const angle = intro ? 0.035 * sin(time * 1.82) : roll + 0.08 * sin(t * 1.6) + 0.06 * sin(t * 0.64);
+    // One pose function drives the aircraft, its smoke and everything that holds on to it.
+    const close = !intro && level.assault;
+    const pose = (e) => {
+      const roll = level.roll == null ? 0 : 2 * PI * ease((e - level.roll) / 1.9);
+      const hold = close ? assault.pose(level, e) : { x: 0, y: 0, a: 0 };
+      return {
+        x: 640 + 42 * sin(e * 0.82) + 13 * sin(e * 2) + hold.x,
+        y: 335 + 26 * sin(e * 1.45) + 21 * sin(e * 0.63) + hold.y,
+        a: roll + 0.08 * sin(e * 1.6) + 0.06 * sin(e * 0.64) + hold.a,
+      };
+    };
+    const { x, y, a: angle } = intro
+      ? { x: 661 + 27 * sin(time * 1.7), y: 347 + 14 * sin(time * 1.6), a: 0.035 * sin(time * 1.82) }
+      : pose(t);
+    const previous = film.levels[level.number - 2];
     const beat=intro?null:storyAt(level,t);
     const action=beat?.kind==='rescue'||beat?.kind==='repair';
     const effect=level.storyboard?.beats.some(b=>(b.kind==='rescue'||b.kind==='repair')&&t>=b.at-1&&t<=b.until+1);
@@ -1113,7 +1132,9 @@ export function renderer(canvas, film, flags) {
       ease((t-b.at+1)/1.4)*(1-ease((t-b.until+.45)/1.45)))):0;
     const rescueZoom=.97*focus;
     if(rescueZoom>0){start(640,350,0,1+rescueZoom);c.translate(-640,-350);}
-    const kills = battle(level, t, x, y, angle);
+    const kills = close && assault.handles(level)
+      ? assault.back(level, previous, t, pose)
+      : battle(level, t, x, y, angle);
     if (level.sky === 'fog') {
       const age = t % 2.4;
       const from = age < 1.2 ? 133 : 1166;
@@ -1140,8 +1161,10 @@ export function renderer(canvas, film, flags) {
     }
     start(x,y,angle,level.changed ? 0.8 + 0.2 * ease(t - 2) : 1);
     plane(level, t);
+    if (close && assault.handles(level)) assault.riding(level, t);
     if(action)storyOnAircraft(level,t,beat);
     finish();
+    if (close && assault.handles(level)) assault.front(level, t, pose);
     if(rescueZoom>0)finish();
     if (!level.storyboard && t > 6.7 && t % 5 < 1.65 && t < level.sec - 4.3) {
       const phrase = ['FIRE!', 'KEEP FIRING!', 'HOLD ON!', 'COVER ME!', 'RELOAD!'][Math.floor(t / 5) % 5];
@@ -1151,6 +1174,7 @@ export function renderer(canvas, film, flags) {
       label(phrase, x, y - 142, 16, ink, w - 12, null);
     }
     if (!intro) hud(level, t, kills);
+    if (close) assault.bossBar(level, t);
     if(beat)showcase(level,t,beat);
   };
 }
