@@ -107,6 +107,7 @@ export function planeCrew(T, graphic, flags, sizes, hullHeight) {
     for (const list of map.values()) list.sort((a, b) => a.hit - b.hit);
     shotLists.set(level, map);
   }
+  let covering = () => false;
   let targetOf = null; // (fighter) => local target point at hit time, supplied by the battle.
   const angles = new WeakMap();
   function drive(level, s, t) {
@@ -138,12 +139,13 @@ export function planeCrew(T, graphic, flags, sizes, hullHeight) {
     if (past && t - past.hit < 0.8) turn(aimAt(past), 1 - ease((t - past.hit - 0.25) / 0.55));
     if (next && next.hit - t < 1.1) turn(aimAt(next), ease(1 - (next.hit - t - 0.28) / 0.82));
     const lead = next ? next.hit - t : 9;
-    const recoil = max(exp(-max(0, t - last) * 7) * (t - last < 1 ? 1 : 0), lead < 0.3 ? 0.75 : 0);
-    const busy = lead < 1.1 || t - last < 0.5;
+    const cover = covering(level, s.i, t) && (t * ({ vulcan: 24, ciws: 30 }[s.id] ?? 13)) % 1 < 0.6 ? 0.72 : 0;
+    const recoil = max(cover, exp(-max(0, t - last) * 7) * (t - last < 1 ? 1 : 0), lead < 0.3 ? 0.75 : 0);
+    const busy = cover > 0 || lead < 1.1 || t - last < 0.5;
     return { a, recoil, busy, lead, since: t - last };
   }
   const reach = { revolver: 60, nose: 50, tail: 46, vulcan: 56, ciws: 50, plasma: 66, cannon: 52, nets: 34, rockets: 34, laser: 0, emp: 0, flares: 22, swarm: 18, fire: 0, sweeper: 0, drones: 20, escort: 0, sacks: 0, guided: 0 };
-  function muzzle(level, i, t) {
+  function muzzle(level, i, t, along = 1) {
     const { all, h } = layout(level),
       s = all[i];
     if (!s) return [0, 0];
@@ -154,7 +156,7 @@ export function planeCrew(T, graphic, flags, sizes, hullHeight) {
     const { a } = drive(level, s, t),
       up = s.zone === 'belly' ? 30 : s.zone === 'tail' ? 0 : -34,
       gx = s.x + (s.zone === 'roof' ? 14 : s.zone === 'nose' ? 62 : s.zone === 'tail' ? -14 : 12);
-    const r = reach[s.id] ?? 30;
+    const r = (reach[s.id] ?? 30) * along;
     return [gx + cos(a) * r, s.y + (s.zone === 'nose' ? -22 : up) + sin(a) * r];
   }
 
@@ -794,5 +796,5 @@ export function planeCrew(T, graphic, flags, sizes, hullHeight) {
     }
   }
   const fresh = (level) => layout(level).all.filter((s) => s.fresh);
-  return { draw, layout, muzzle, setShots, fresh, extra, setTarget: (f) => (targetOf = f) };
+  return { draw, layout, muzzle, setShots, fresh, extra, setCover: (f) => (covering = f), setTarget: (f) => (targetOf = f) };
 }

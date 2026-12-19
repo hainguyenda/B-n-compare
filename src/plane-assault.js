@@ -25,6 +25,75 @@ export function assaultSounds(level, previous) {
   return list;
 }
 
+const hullSizes = { crop: 282, fighter: 390, jet: 578, stealth: 814, fortress: 940 };
+const hullHeights = { crop: 24, fighter: 32, jet: 38, stealth: 46, fortress: 70 };
+// Each attacker is cleared by one country's module; the newest ones get half the shots.
+function moduleFor(level, seed, { ground, clings, side }) {
+  const usable = level.crew.map((_, i) => i).filter((i) => {
+    const m = modules[i % modules.length];
+    if (ground) return m.ground;
+    if (!m.weapon || (m.side && m.side !== side)) return false;
+    if (!clings && m.weapon === 'sweep') return false; // The broom only reaches climbers.
+    return !(clings && ['net', 'rocket', 'swarm', 'escort', 'shell'].includes(m.weapon));
+  });
+  if (!usable.length) return 0;
+  // The opening favours guns and missiles: they read fastest on a small screen.
+  const heavy = level.hook ? usable.filter((i) => ['gun', 'vulcan', 'ciws', 'rocket', 'swarm', 'shell'].includes(modules[i % modules.length].weapon)) : [];
+  if (heavy.length && rnd(seed + 35) < 0.72) return heavy[floor(rnd(seed + 33) * heavy.length)];
+  const fresh = level.hook ? [] : usable.filter((i) => i >= level.crew.length - level.add.length);
+  const pool = fresh.length && rnd(seed + 31) < 0.5 ? fresh : usable;
+  return pool[floor(rnd(seed + 33) * pool.length)];
+}
+
+const rosters = new WeakMap();
+// Who attacks, from where, and which module clears them. Picture and sound both read this list.
+export function attackersOf(level) {
+  if (rosters.has(level)) return rosters.get(level);
+  const half = hullSizes[level.form] / 2,
+    h = hullHeights[level.form],
+    crop = level.form === 'crop';
+  const spots = [];
+  const rows = Math.round(half / 24) + 3;
+  for (let i = 0; i < rows; i++) spots.push([lerp(-0.86, 0.5, i / (rows - 1)) * half, -h - 12, 0]);
+  const mid = Math.round(rows * 0.55);
+  // Keep the cabin readable: climbers hold on to the tail, nose and edges, not the crew.
+  for (let i = 0; i < mid; i++) spots.push(i % 2 ? [lerp(-0.95, -0.62, i / mid) * half, -h * 0.2, 0.1] : [lerp(0.72, 0.88, i / mid) * half, -h * 0.1, 0.1]);
+  for (let i = 0; i < 4; i++) spots.push([[-0.78, -0.68, 0.56, 0.66][i] * half, h * (crop ? 0.5 : 0.95) + 10, PI]);
+  if (crop) for (let i = 0; i < 3; i++) spots.push([4 + i * 36, -98, 0]);
+  else spots.push([-half * 0.93, -h - 52, -0.2]);
+  const list = level.hits.map((hit, i) => {
+    const seed = i + level.number * 97,
+      part = hit / level.sec;
+    const ground = level.wave === 'ground' || rnd(seed) < (part < 0.45 ? 0.5 : 0.16);
+    if (ground) {
+      const x = 330 + rnd(seed + 1) * 620,
+        pace = 68 + 34 * rnd(seed + 2);
+      return { ground: true, module: moduleFor(level, seed, { ground: true }), hit, seed, x, pace, from: hit - (1350 - x) / pace, scale: 1.06 + 0.2 * rnd(seed + 3) };
+    }
+    const kind = level.wave === 'swarm' ? ['birds', 'bats', 'flak'][i % 3] : level.wave;
+    const clings = rnd(seed + 5) < (level.hook ? 0.3 : 0.45 + 0.45 * part);
+    const hold = clings ? min(1.6 + 6.5 * part * (0.5 + rnd(seed + 6)), max(0, hit - (level.hook ? 2.4 : 9))) : 0;
+    const [lx, ly, la] = spots[floor(rnd(seed + 7) * spots.length)];
+    const tail = kind === 'flak' ? rnd(seed + 8) < 0.74 : rnd(seed + 8) < 0.42;
+    const side = tail ? -1 : 1,
+      module = moduleFor(level, seed, { clings, side: clings ? (lx < 0 ? -1 : 1) : side });
+    return {
+      module, hit, seed, kind, hold, clings: hold > 0.5, lx: lx + 12 * (rnd(seed + 9) - 0.5), ly, la,
+      land: hit - hold, fly: 2.4 + 1.3 * rnd(seed + 10), side: tail ? -1 : 1,
+      sy: 60 + 430 * rnd(seed + 11), wait: 120 + 150 * rnd(seed + 12), weapon: modules[module % modules.length].weapon ?? 'gun',
+      scale: (clings ? 0.86 : 1) * (kind === 'birds' ? 0.95 + 0.25 * rnd(seed + 13) : 0.9 + 0.18 * rnd(seed + 13)),
+    };
+  });
+  rosters.set(level, list);
+  return list;
+}
+// Machine guns also lay down covering fire between kills.
+export function suppressing(level, i, t) {
+  if (!['nose', 'tail', 'vulcan', 'ciws'].includes(modules[i % modules.length].id)) return false;
+  if (level.hook) return true;
+  return t > 7 && t < level.sec - level.victory - 0.6 && sin(t * 0.83 + i * 2.1) > 0.3;
+}
+
 export function planeAssault(c, graphic, flags, sizes, hullHeight) {
   const sprites = new Map();
   function soft(name, stops, size = 128) {
@@ -138,60 +207,13 @@ export function planeAssault(c, graphic, flags, sizes, hullHeight) {
     graphic.figure(0, 0, kind === 'ground' ? 'ground' : kind === 'flak' ? 'ground-air' : kind, t * (gripping ? 1.35 : 1) + seed, 1, 1);
   }
 
-  // Each attacker is cleared by one country's module; the newest ones get half the shots.
-  function moduleFor(level, seed, { ground, clings, side }) {
-    const usable = level.crew.map((_, i) => i).filter((i) => {
-      const m = modules[i % modules.length];
-      if (ground) return m.ground;
-      if (!m.weapon || (m.side && m.side !== side)) return false;
-      if (!clings && m.weapon === 'sweep') return false; // The broom only reaches climbers.
-      return !(clings && ['net', 'rocket', 'swarm', 'escort', 'shell'].includes(m.weapon));
-    });
-    if (!usable.length) return 0;
-    const fresh = usable.filter((i) => i >= level.crew.length - level.add.length);
-    const pool = fresh.length && rnd(seed + 31) < 0.5 ? fresh : usable;
-    return pool[floor(rnd(seed + 33) * pool.length)];
-  }
-
   // ---------- Per-level plan, computed once ----------
   const plans = new WeakMap();
   function plan(level) {
     if (plans.has(level)) return plans.get(level);
     const half = sizes[level.form] / 2,
       h = hullHeight(level.form),
-      crop = level.form === 'crop';
-    const spots = [];
-    const rows = Math.round(half / 24) + 3;
-    for (let i = 0; i < rows; i++) spots.push([lerp(-0.86, 0.5, i / (rows - 1)) * half, -h - 12, 0]);
-    const mid = Math.round(rows * 0.55);
-    // Keep the cabin readable: climbers hold on to the tail, nose and edges, not the crew.
-    for (let i = 0; i < mid; i++) spots.push(i % 2 ? [lerp(-0.95, -0.62, i / mid) * half, -h * 0.2, 0.1] : [lerp(0.72, 0.88, i / mid) * half, -h * 0.1, 0.1]);
-    for (let i = 0; i < 4; i++) spots.push([[-0.78, -0.68, 0.56, 0.66][i] * half, h * (crop ? 0.5 : 0.95) + 10, PI]);
-    if (crop) for (let i = 0; i < 3; i++) spots.push([4 + i * 36, -98, 0]);
-    else spots.push([-half * 0.93, -h - 52, -0.2]);
-    const fighters = level.hits.map((hit, i) => {
-      const seed = i + level.number * 97,
-        part = hit / level.sec;
-      const ground = level.wave === 'ground' || rnd(seed) < (part < 0.45 ? 0.5 : 0.16);
-      if (ground) {
-        const x = 330 + rnd(seed + 1) * 620,
-          pace = 68 + 34 * rnd(seed + 2);
-        return { ground: true, module: moduleFor(level, seed, { ground: true }), hit, seed, x, pace, from: hit - (1350 - x) / pace, scale: 1.06 + 0.2 * rnd(seed + 3) };
-      }
-      const kind = level.wave === 'swarm' ? ['birds', 'bats', 'flak'][i % 3] : level.wave;
-      const clings = rnd(seed + 5) < 0.45 + 0.45 * part;
-      const hold = clings ? min(1.6 + 6.5 * part * (0.5 + rnd(seed + 6)), max(0, hit - 9)) : 0;
-      const [lx, ly, la] = spots[floor(rnd(seed + 7) * spots.length)];
-      const tail = kind === 'flak' ? rnd(seed + 8) < 0.74 : rnd(seed + 8) < 0.42;
-      const side = tail ? -1 : 1,
-        module = moduleFor(level, seed, { clings, side: clings ? (lx < 0 ? -1 : 1) : side });
-      return {
-        module, hit, seed, kind, hold, clings: hold > 0.5, lx: lx + 12 * (rnd(seed + 9) - 0.5), ly, la,
-        land: hit - hold, fly: 2.4 + 1.3 * rnd(seed + 10), side: tail ? -1 : 1,
-        sy: 60 + 430 * rnd(seed + 11), wait: 120 + 150 * rnd(seed + 12), weapon: modules[module % modules.length].weapon ?? 'gun',
-        scale: (clings ? 0.86 : 1) * (kind === 'birds' ? 0.95 + 0.25 * rnd(seed + 13) : 0.9 + 0.18 * rnd(seed + 13)),
-      };
-    });
+      fighters = attackersOf(level);
     // Smoothed pressure on the airframe, sampled ten times a second.
     const step = 0.1,
       boss = bossPlan(level),
@@ -225,6 +247,7 @@ export function planeAssault(c, graphic, flags, sizes, hullHeight) {
   };
 
   const crew = planeCrew({ c, shape, line, oval, at, puff, fireArt, dustArt, blueArt, redArt }, graphic, flags, sizes, hullHeight);
+  crew.setCover(suppressing);
   crew.setTarget((level, f) => {
     const p = plan(level);
     if (f.ground) return [f.x - 640, GROUND - 335];
@@ -774,6 +797,22 @@ export function planeAssault(c, graphic, flags, sizes, hullHeight) {
     }
     if (q < 0.6) puff(fireArt(), gx, gy, burst > 1 ? 27 : 20, 1 - q);
   }
+  function covering(level, t, P) {
+    for (const s of crew.layout(level).all) {
+      if (!suppressing(level, s.i, t)) continue;
+      const w = P(t),
+        [x, y] = gunPoint(level, { module: s.i }, t, w),
+        [x0, y0] = toWorld(w, ...crew.muzzle(level, s.i, t, -0.5));
+      const a = Math.atan2(y - y0, x - x0),
+        pace = { vulcan: 24, ciws: 30 }[s.id] ?? 13;
+      for (let k = floor((t - 0.42) * pace) + 1; k <= t * pace; k++) {
+        const age = t - k / pace,
+          b = a + (rnd(k + s.i * 31) - 0.5) * 0.11,
+          d = age * 1750;
+        line([x + cos(b) * d, y + sin(b) * d, x + cos(b) * (d + 34), y + sin(b) * (d + 34)], s.id === 'ciws' ? '#ffffff' : '#ffe08a', level.hook ? 5 : 3.4);
+      }
+    }
+  }
   const jetAt = (i, t) => [640 + (i ? -1 : 1) * 330 * cos(t * 0.34 + i) + 60 * sin(t * 0.9), (i ? 78 : 112) + 26 * sin(t * 0.8 + i * 2)];
   function escorts(level, t) {
     if (level.number < 12 || t < 3.4) return;
@@ -867,6 +906,7 @@ export function planeAssault(c, graphic, flags, sizes, hullHeight) {
       clinging(level, t);
     },
     front(level, t, P) {
+      covering(level, t, P);
       if (level.boss === 'shark') shark(level, t, P);
       else bosses.front(level, t, P);
       falls(level, t, P);

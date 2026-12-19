@@ -1,6 +1,7 @@
 import { planeCinematic } from './plane-cinematic.js';
 import { planeAssault } from './plane-assault.js';
 import { modules, roleColors } from './plane-crew.js';
+import { bossPlan } from './plane-bosses.js';
 // Each frame is a function of episode time, including particles and hit timing.
 const palettes = {
   sunset: ['#393060', '#f38b86', '#ffd17b', '#ae696e', '#e7b442', '#946026'],
@@ -133,7 +134,14 @@ export function prepare(script) {
     return level;
   });
   if (at + script.outro > 1200) throw Error('Tổng thời lượng tối đa 20 phút.');
+  // The opening shows the battle at full heat, then the biggest strike of the episode.
+  const fierce = cinematic && (levels.findLast((l) => l.assault && l.form === 'stealth') ?? levels.findLast((l) => l.assault));
+  const hook = fierce ? { ...fierce, hook: true, at: -1, sec: 20, sky: 'crimson', wave: 'swarm', boss: null, bossAt: 0, roll: null, victory: 0, storyboard: null, hits: Array.from({ length: 190 }, (_, j) => 3.6 + 0.058 * (j + 0.8 * random(j + 5))) } : null;
+  const strike = levels.findLast((l) => l.assault && bossPlan(l)?.rail && l.bossAt + bossPlan(l).blows.at(-1) + 1.4 < l.sec);
+  const teaser = hook && script.intro > 5 ? [{ from: 0, level: hook, t: 8.2 }] : [];
+  if (teaser.length && strike) teaser.push({ from: script.intro * 0.47, level: strike, t: strike.bossAt + bossPlan(strike).blows.at(-1) - 0.62 });
   return {
+    teaser,
     levels,
     crew,
     cinematic,
@@ -1192,10 +1200,10 @@ export function renderer(canvas, film, flags, shadowOf = null) {
       endCard(time - film.duration + film.outro);
       return;
     }
-    const intro = time < film.intro;
+    let intro = time < film.intro;
     let level = film.active(time);
     if (intro) level = film.levels[Math.min(6, film.levels.length - 1)];
-    const t = intro ? level.sec * 0.52 + time : time - level.at;
+    let t = intro ? level.sec * 0.52 + time : time - level.at;
     if (!intro && t < 2) {
       title(level, t);
       return;
@@ -1208,6 +1216,12 @@ export function renderer(canvas, film, flags, shadowOf = null) {
       c.drawImage(shadow(model), -24 + 18 * drift, 7 * sin(time * 2.4), width, height);
       label(finale ? 'LVL ' + model.number + ' ?' : 'COUNTRYBALL PLANE', 640, finale ? 58 : 134, 64, gold);
       return;
+    }
+    const clip = intro ? film.teaser.findLast((m) => m.from <= time) : null;
+    if (clip) {
+      intro = false;
+      level = clip.level;
+      t = clip.t + time - clip.from;
     }
     // One pose function drives the aircraft, its smoke and everything that holds on to it.
     const close = !intro && level.assault;
@@ -1228,10 +1242,12 @@ export function renderer(canvas, film, flags, shadowOf = null) {
       const clear = (level.roll == null || Math.abs(level.roll - calm - 2) > 6) && (!level.boss || level.bossAt > calm + 6);
       const lean = { crop: 0.62, fighter: 0.5, jet: 0.3, stealth: 0.2, fortress: 0.12 }[level.form];
       zoom += lean * Math.max(level.add.length ? peek(2.5, 6.1) : 0, clear ? 1.25 * peek(calm, calm + 5) : 0);
+      if (clip) zoom = level.hook ? 1.1 + 0.03 * time : 1.04;
       const at = pose(t), keep = (v, size) => Math.min(size - size / 2 / zoom, Math.max(size / 2 / zoom, v));
       c.save();
       c.scale(zoom, zoom);
-      c.translate(640 / zoom - keep(at.x, width), 360 / zoom - keep(at.y + 30, height));
+      const kick = clip && level.hook ? 2.4 : 0; // Gunfire rattles the opening shot.
+      c.translate(640 / zoom - keep(at.x, width) + kick * sin(t * 71), 360 / zoom - keep(at.y + 30, height) + kick * sin(t * 83 + 1));
     }
     scenery(level.sky, t);
     if (graphic) graphic.weather(t,level.sky);
@@ -1312,8 +1328,13 @@ export function renderer(canvas, film, flags, shadowOf = null) {
       path([x - 6, y - 128, x - 2, y - 116, x + 11, y - 128], cream);
       label(phrase, x, y - 142, 16, ink, w - 12, null);
     }
-    if (!intro) hud(level, t, kills);
-    if (close) assault.bossBar(level, t);
+    if (!intro && !clip) hud(level, t, kills);
+    if (close && !clip) assault.bossBar(level, t);
+    if (clip && time - clip.from < 0.12) {
+      c.globalAlpha = 0.85 * (1 - (time - clip.from) / 0.12);
+      box(0, 0, width, height, cream);
+      c.globalAlpha = 1;
+    }
     if(beat)showcase(level,t,beat);
   };
 }

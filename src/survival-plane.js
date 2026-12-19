@@ -1,5 +1,6 @@
 import { prepare, loadFlags, renderer } from './plane-scene.js';
 import { assaultSounds } from './plane-assault.js';
+import { battleWaves, battleSounds } from './plane-sound.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('film'),
@@ -65,22 +66,33 @@ function soundtrack(film) {
     ),
   );
   const events = [];
-  function add(t, wave) {
-    events.push({ at: Math.round(t * rate), wave });
+  function add(t, wave, gain = 1, pan = 0) {
+    events.push({ at: Math.round(t * rate), wave, l: gain * Math.min(1, 1 - pan), r: gain * Math.min(1, 1 + pan) });
   }
+  const loud = film.levels.some((l) => l.assault) ? battleWaves() : null;
   for (let i = 0; i < film.duration * 2; i++) add(i / 2, bass[i % 8]);
   for (const l of film.levels) {
     add(l.at, chime);
     add(l.at + 2, chime);
-    for (const h of l.hits) {
+    if (l.assault) {
+      battleSounds(l, loud, add);
+    } else for (const h of l.hits) {
       add(l.at + h - 0.34, shot);
       add(l.at + h, hit);
     }
     if (l.boss) add(l.at + l.bossAt, hit);
-    if (l.assault) for (const at of assaultSounds(l, film.levels[l.number - 2])) add(l.at + at, boom);
+    if (l.assault) for (const at of assaultSounds(l, film.levels[l.number - 2])) add(l.at + at, boom, 0.6);
   }
   if (film.outro) for (let i = 0; i < 4; i++) add(film.duration - film.outro + i * 0.26, chime);
+  film.teaser.forEach((clip, i) => {
+    const end = film.teaser[i + 1]?.from ?? film.intro * 0.66;
+    battleSounds(clip.level, loud, add, { from: clip.t, to: clip.t + end - clip.from, shift: clip.from - clip.t });
+    add(clip.from, loud.huge, 0.4);
+    if (clip.level.hook) for (let b = 0; b < (end - clip.from) * 4; b++) add(clip.from + b / 4, b % 4 === 2 ? loud.snare : loud.kick, b % 2 ? 0.16 : 0.3);
+  });
+  if (film.teaser.length) for (const k of [0.66, 0.87]) add(film.intro * k, loud.huge, 0.6);
   events.sort((a, b) => a.at - b.at);
+  const longest = Math.max(...events.map((e) => e.wave.length));
   function track(start, duration) {
     const offset = Math.round(start * rate);
     let cursor = 0;
@@ -89,15 +101,18 @@ function soundtrack(film) {
       length: Math.round(duration * rate),
       read(off, len, data, volume) {
         const first = offset + off;
-        for (let i = 0; i < len; i++) data[i] = motor[(first + i) % rate];
-        while (cursor < events.length && events[cursor].at + events[cursor].wave.length <= first) cursor++;
+        for (let i = 0; i < len; i++) data[i] = data[len + i] = motor[(first + i) % rate];
+        while (cursor < events.length && events[cursor].at + longest <= first) cursor++;
         for (let j = cursor; j < events.length && events[j].at < first + len; j++) {
-          const { at, wave } = events[j],
+          const { at, wave, l, r } = events[j],
             delta = at - first;
-          for (let i = Math.max(0, -delta); i < Math.min(wave.length, len - delta); i++)
-            data[delta + i] += wave[i];
+          for (let i = Math.max(0, -delta); i < Math.min(wave.length, len - delta); i++) {
+            data[delta + i] += wave[i] * l;
+            data[len + delta + i] += wave[i] * r;
+          }
         }
-        for (let i = 0; i < len; i++) data[len + i] = data[i] = volume * Math.max(-1, Math.min(1, data[i]));
+        // Soft limiting keeps crowded moments loud without harsh clipping.
+        for (let i = 0; i < 2 * len; i++) data[i] = volume * Math.tanh(data[i] * 1.25);
       },
     };
   }
@@ -117,10 +132,11 @@ function syncAudio() {
     const track = score(nextAudio, seconds);
     nextAudio += seconds;
     if (!track.length) break;
-    const buffer = audio.createBuffer(1, track.length, track.sampleRate);
+    const buffer = audio.createBuffer(2, track.length, track.sampleRate);
     const data = new Float32Array(track.length * 2);
     track.read(0, track.length, data, 0.85);
     buffer.copyToChannel(data.subarray(0, track.length), 0);
+    buffer.copyToChannel(data.subarray(track.length), 1);
     const node = audio.createBufferSource();
     node.buffer = buffer;
     node.connect(audio.destination);

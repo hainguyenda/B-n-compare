@@ -111,6 +111,9 @@ Mỗi nước vận hành một trạm theo **thứ tự tham gia** (nước th�
 Danh sách 25 trạm nằm ở `modules` trong `src/plane-crew.js`. Đổi nước trong JSON thì trạm giữ nguyên, chỉ đổi người;
 nhớ sửa `upgrade` cho khớp tên vũ khí. Đạn bay ra từ nòng của trạm hạ được zombie đó.
 
+Mở đầu (khi `intro` dài hơn 5 giây) tự dựng một cảnh bắn dày đặc, rồi cắt sang phát railgun cuối nếu tập có trận đó.
+
+- `src/plane-sound.js`: tiếng riêng từng loại súng, nổ, zombie gầm; dùng chung mốc giờ với hình
 - `src/plane-crew.js`: 25 trạm, động tác của bóng, khoang máy bay, railgun
 - `src/plane-assault.js`: zombie, hư hại, xe tải, vũ khí, cá mập
 - `src/plane-bosses.js`: zeppelin, twister, ptero và mốc giờ của mọi boss
