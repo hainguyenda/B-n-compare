@@ -26,7 +26,7 @@ const forms = {
   stealth: 'Stealth bomber',
   fortress: 'Sky fortress',
 };
-const flagCodes = 'US VN BR PH ID MX AR JP KR TW TH TR UZ PE EC MY PK DZ CA AU IN VE GB DE ES'.split(' ');
+const flagCodes = 'US VN BR PH ID MX AR JP KR TW TH TR UZ PE EC MY PK DZ CA AU IN VE GB DE ES IT PL CO NG EG BD MA FR ZA'.split(' ');
 const names = new Intl.DisplayNames(['en'], { type: 'region' });
 const country = (code) =>
   (({ US: 'USA', KR: 'South Korea', TR: 'Turkey' })[code] || names.of(code)).toUpperCase();
@@ -165,7 +165,7 @@ export function prepare(script) {
 
 export async function loadFlags(crew) {
   const atlas = new Image();
-  atlas.src = 'plane-flags.webp';
+  atlas.src = 'plane-flags.webp?v=2';
   await atlas.decode();
   const flags = new Map();
   await Promise.all(
@@ -952,7 +952,7 @@ export function renderer(canvas, film, flags, shadowOf = null) {
       }
     }
   }
-  const hello = { US: 'HOWDY!', VN: 'XIN CHÀO!', BR: 'OLÁ!', PH: 'KUMUSTA!', ID: 'HALO!', MX: '¡HOLA!', AR: '¡BUENAS!', JP: 'KONNICHIWA!', KR: 'ANNYEONG!', TW: 'NI HAO!', TH: 'SAWASDEE!', TR: 'MERHABA!', UZ: 'SALOM!', PE: '¡HOLA!', EC: '¡HOLA!', MY: 'HAI!', PK: 'SALAAM!', DZ: 'SALAM!', CA: 'HEY, EH!', AU: "G'DAY!", IN: 'NAMASTE!', VE: '¡EPA!', GB: 'HELLO!', DE: 'HALLO!', ES: '¡HOLA!', FR: 'BONJOUR!', IT: 'CIAO!' };
+  const hello = { US: 'HOWDY!', VN: 'XIN CHÀO!', BR: 'OLÁ!', PH: 'KUMUSTA!', ID: 'HALO!', MX: '¡HOLA!', AR: '¡BUENAS!', JP: 'KONNICHIWA!', KR: 'ANNYEONG!', TW: 'NI HAO!', TH: 'SAWASDEE!', TR: 'MERHABA!', UZ: 'SALOM!', PE: '¡HOLA!', EC: '¡HOLA!', MY: 'HAI!', PK: 'SALAAM!', DZ: 'SALAM!', CA: 'HEY, EH!', AU: "G'DAY!", IN: 'NAMASTE!', VE: '¡EPA!', GB: 'HELLO!', DE: 'HALLO!', ES: '¡HOLA!', FR: 'BONJOUR!', IT: 'CIAO!', PL: 'CZEŚĆ!', CO: '¡QUIUBO!', NG: 'HOW FAR!', EG: 'AHLAN!', BD: 'KEMON ACHO!', MA: 'SALAM!', ZA: 'HOWZIT!' };
   const talk = {
     sacks: ['BOMBS AWAY!', 'HEADS UP!'], guided: ['LOCKED ON!', 'BOMBS AWAY!'], patch: ['PATCHING!', 'HOLD STILL!', 'ALMOST FIXED!'], loader: ['MORE AMMO!', 'LOADING!'],
     radar: ['INCOMING!', 'BEHIND US!'], scope: ['I SEE THEM!', 'SO MANY!'], armor: ['HOLD THE LINE!', 'ARMOR UP!'], sweeper: ['GET OFF!', 'SHOO!'], nets: ['GOTCHA!', 'CAUGHT ONE!'],

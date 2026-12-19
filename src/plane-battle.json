@@ -81,7 +81,7 @@
     },
     {
       "add": [
-        "TW",
+        "IT",
         "TH"
       ],
       "sec": 56,
@@ -96,7 +96,7 @@
     {
       "add": [
         "TR",
-        "UZ"
+        "PL"
       ],
       "sec": 58,
       "form": "jet",
@@ -109,9 +109,9 @@
     },
     {
       "add": [
-        "PE",
-        "EC",
-        "MY"
+        "CO",
+        "NG",
+        "EG"
       ],
       "sec": 58,
       "form": "jet",
@@ -127,8 +127,8 @@
     },
     {
       "add": [
-        "PK",
-        "DZ"
+        "BD",
+        "MA"
       ],
       "sec": 60,
       "form": "stealth",
@@ -156,7 +156,7 @@
     {
       "add": [
         "IN",
-        "VE"
+        "FR"
       ],
       "sec": 60,
       "form": "stealth",
@@ -191,7 +191,7 @@
     },
     {
       "add": [
-        "ES"
+        "ZA"
       ],
       "sec": 62,
       "form": "fortress",
