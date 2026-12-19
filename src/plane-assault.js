@@ -1,6 +1,7 @@
 // Close-quarters battle for cinematic levels with "assault": true.
 // Everything is a pure function of level time, so seeking and MP4 export match the preview.
 // Kill times come from level.hits, so counters and the soundtrack stay in sync.
+import { bossArt } from './plane-boss-art.js';
 import { bossPlan, bossDrag, planeBosses } from './plane-bosses.js';
 import { modules, planeCrew } from './plane-crew.js';
 const { sin, cos, PI, abs, max, min, floor } = Math;
@@ -242,66 +243,7 @@ export function planeAssault(c, graphic, flags, sizes, hullHeight) {
       a: da + l * (0.05 * sin(t * 2.3) + 0.022 * sin(t * 19)),
     };
   }
-  function sharkArt(t, jaw, hurt, dead = false) {
-    // Scrapyard shark: bolted steel jaw, strapped rockets and a patched tail.
-    const tail = 15 * sin(t * 5.2);
-    if (!dead) for (const y of [-58, 46]) {
-      const flame = 46 + 16 * sin(t * 43 + y);
-      puff(fireArt(), 122, y + 4, 40, 0.75);
-      shape([108, y - 8, 108 + flame, y + 3, 108, y + 14], '#ff9b35', null);
-      shape([108, y - 4, 108 + flame * 0.6, y + 3, 108, y + 10], '#fff3bd', null);
-    }
-    shape([128, -20, 176, -11 + tail * 0.4, 214, -74 + tail, 207, -5 + tail, 226, 62 + tail, 172, 14 + tail * 0.4, 126, 22], '#63748c', ink, 5);
-    line([188, -28 + tail, 204, 16 + tail], '#c9a35c', 4);
-    shape([18, -62, 66, -137, 78, -117, 70, -103, 84, -86, 80, -52], '#5b6c84', ink, 5);
-    shape([-22, 40, 20, 104, 33, 98, 34, 38], '#56677e', ink, 5);
-    c.beginPath();
-    c.moveTo(-178, -8);
-    c.bezierCurveTo(-142, -66, -44, -82, 44, -66);
-    c.bezierCurveTo(112, -52, 156, -26, 180, -8);
-    c.bezierCurveTo(150, 26, 92, 54, 14, 58);
-    c.bezierCurveTo(-34, 60, -74, 52, -98, 34);
-    c.lineTo(-88, 12);
-    c.closePath();
-    const skin = c.createLinearGradient(0, -78, 0, 60);
-    skin.addColorStop(0, '#50617b');
-    skin.addColorStop(0.52, '#8394a6');
-    skin.addColorStop(0.72, '#cfd6d8');
-    skin.addColorStop(1, '#a9b2b8');
-    paint(skin, ink, 5);
-    // Mouth lining, upper teeth, then the hinged steel jaw.
-    const open = 0.1 + 0.55 * jaw;
-    shape([-172, -4, -88, 12, -92, 34 + 30 * jaw, -150, 26 + 46 * jaw], '#651c2e', ink, 3);
-    for (let i = 0; i < 6; i++) shape([-168 + i * 14, -3 + i * 2.6, -160 + i * 14, 15 + i * 2.6, -155 + i * 14, -0.5 + i * 2.6], '#fbf4dc', ink, 1.4);
-    at(-88, 20, -open, 1, 1, () => {
-      shape([8, -10, -78, -6, -88, 2, -74, 19, -22, 28, 14, 20], '#8a6a4b', ink, 4.5);
-      line([-72, 10, -20, 17, 8, 12], '#c8a070', 2.5);
-      for (let i = 0; i < 6; i++) shape([-82 + i * 14, -5, -75 + i * 14, -21, -69 + i * 14, -6], '#d7dde0', ink, 1.4);
-      oval(-2, 4, 7, 7, '#c9ced1', ink, 2.5);
-      for (let i = 0; i < 3; i++) oval(-58 + i * 20, 10, 2.3, 2.3, '#2b2630', null);
-    });
-    for (let i = 0; i < 4; i++) line([-46 + i * 12, -26, -54 + i * 12, -6, -47 + i * 12, 14], '#36445a', 4);
-    shape([6, -42, 48, -44, 52, -12, 10, -8], '#a98a5c', ink, 3);
-    for (const [x, y] of [[12, -36], [43, -38], [46, -18], [15, -14]]) oval(x, y, 2.4, 2.4, '#3a3238', null);
-    for (const y of [-58, 46]) {
-      c.beginPath();
-      c.roundRect(34, y - 11, 78, 28, 12);
-      paint('#b1493d', ink, 4);
-      line([44, y - 4, 100, y - 4], '#e98a70', 3);
-      line([58, y - 11, 58, y + 17], '#3a3338', 5);
-    }
-    oval(-108, -32, 15, 12, '#2a2533', ink, 3);
-    if (!dead) puff(soft('eye', [[0, '#d8ff6dff'], [0.4, '#a6ef3fcc'], [1, '#7be02a00']]), -110, -32, 30, 0.8);
-    oval(-110, -32, 6, 6, dead ? '#59615a' : '#e9ff9a', null);
-    line([-128, -49, -94, -42], ink, 6);
-    if (hurt > 0.15) {
-      c.globalAlpha = clamp(hurt * 1.4);
-      shape([82, -34, 100, -24, 116, -30, 108, -8, 92, -2, 78, -14], '#471a27', '#271520', 3);
-      for (let i = 0; i < 3; i++) line([86 + i * 10, -26, 89 + i * 9, -8], '#eadfc7', 3.4);
-      if (hurt > 0.5) shape([-30, 22, -10, 16, 6, 30, -8, 44, -28, 40], '#471a27', '#271520', 3);
-      c.globalAlpha = 1;
-    }
-  }
+  const sharkArt = (...a) => art.shark(...a);
   function sharkState(level, b, t, P) {
     const p = plan(level),
       world = P(t);
@@ -450,7 +392,7 @@ export function planeAssault(c, graphic, flags, sizes, hullHeight) {
       [x, y, a] = at0(t);
     if (t < SHARK_FALL + 0.25) {
       trail(t, (e) => at0(e), () => 1, 20, 1.4, 40);
-      at(x, y, a, -1.02, 1.02, () => sharkArt(t, 0.8, 1));
+      at(x, y, a, -1.02, 1.02, () => sharkArt(t, 0.8, 1, false, true));
     } else {
       const gx = end[0] - late * SCROLL;
       at(gx, GROUND - 14, 0.32, -1.02, 0.9, () => sharkArt(0, 0.55, 1, true));
@@ -862,7 +804,8 @@ export function planeAssault(c, graphic, flags, sizes, hullHeight) {
     return n;
   }
 
-  const bosses = planeBosses({ c, shape, line, oval, at, puff, blast, trail, smokeArt, fireArt, dustArt, softArt, blueArt, graphic, GROUND, SCROLL, stationAt });
+  const art = bossArt({ c, puff, fireArt, softArt, dustArt, graphic, GROUND });
+  const bosses = planeBosses({ c, shape, line, oval, at, puff, blast, trail, smokeArt, fireArt, dustArt, softArt, blueArt, graphic, GROUND, SCROLL, stationAt }, art);
   return {
     pose,
     strain,

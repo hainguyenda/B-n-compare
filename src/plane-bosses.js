@@ -45,62 +45,11 @@ export function bossDrag(level, t) {
   return [(z * 12 - a * 8) + shake * 7, 44 * ease(b / 3) * over + (a + z + m) * 18 + shake * 8, a * (0.05 + tug * 0.5) - z * (0.06 + tug * 0.5) + shake * 0.022];
 }
 
-export function planeBosses(T) {
+export function planeBosses(T, art) {
   const { c, shape, line, oval, at, puff, blast, trail, smokeArt, fireArt, dustArt, softArt, graphic, GROUND, SCROLL, stationAt } = T;
 
   // ---------- Galleon zeppelin ----------
-  function zeppelinArt(t, hurt) {
-    const grad = c.createLinearGradient(0, -100, 0, 100);
-    grad.addColorStop(0, '#b9a27d');
-    grad.addColorStop(0.5, '#86705f');
-    grad.addColorStop(1, '#4a3c48');
-    shape([196, -42, 286, -104, 300, -30, 232, 2], '#79463f', ink, 5);
-    shape([196, 42, 286, 100, 300, 30, 232, -2], '#5e3540', ink, 5);
-    for (const x of [-150, -60, 40, 130]) line([x, 78, x * 0.72 - 20, 132], '#3a2f33', 4);
-    c.beginPath();
-    c.ellipse(0, 0, 270, 98, 0, 0, 2 * PI);
-    c.fillStyle = grad;
-    c.fill();
-    c.strokeStyle = ink;
-    c.lineWidth = 5;
-    c.stroke();
-    c.save();
-    c.clip();
-    for (let i = -3; i <= 3; i++) {
-      c.beginPath();
-      c.ellipse(0, 0, 268, 14 + 27 * abs(i), 0, 0, 2 * PI);
-      c.strokeStyle = '#3a2d3a66';
-      c.lineWidth = 2;
-      c.stroke();
-    }
-    for (const [x, y, w, h, col] of [[40, -62, 74, 46, '#8e5548'], [120, 12, 62, 40, '#5d7a72'], [-40, 34, 66, 38, '#a7824c']]) {
-      shape([x, y, x + w, y + 5, x + w - 6, y + h, x + 4, y + h - 4], col, '#33283a', 2.5);
-      for (let i = 0; i < 6; i++) line([x + 4 + i * (w / 6), y - 4, x + 8 + i * (w / 6), y + 5], '#e7d7b0', 1.8);
-    }
-    c.restore();
-    // A stitched grin on the nose.
-    shape([-262, 4, -214, 26, -150, 30, -120, 14, -152, 52, -214, 50], '#3a1826', ink, 4);
-    for (let i = 0; i < 8; i++) shape([-250 + i * 16, 11 + (i < 4 ? i * 4 : 18 - (i - 4) * 1.5), -243 + i * 16, 31 + (i < 4 ? i * 3 : 8), -236 + i * 16, 13 + (i < 4 ? i * 4 : 18 - (i - 4) * 1.5)], '#f5ecd0', ink, 1.3);
-    for (const x of [-206, -150]) {
-      oval(x, -26, 20, 16, '#2a2030', ink, 4);
-      puff(softArt(), x, -26, 34, 0.75);
-      oval(x - 2, -26, 6, 7, '#eaff9c', null);
-    }
-    // Hanging ship with a row of cannons.
-    shape([-176, 124, 108, 124, 138, 108, 120, 168, 84, 184, -120, 184, -152, 160], '#6d4a37', ink, 5);
-    line([-164, 142, 124, 142], '#a77a4d', 4);
-    line([-150, 162, 112, 162], '#4c3230', 3);
-    for (let i = 0; i < 5; i++) {
-      oval(-116 + i * 48, 153, 8, 8, '#241c25', '#b08a55', 2.5);
-      at(-116 + i * 48, 153, 0.5 + PI / 2, 1, 1, () => shape([-5, 0, 5, 0, 6, 18, -6, 18], '#3c3c48', ink, 2.4));
-    }
-    for (let i = 0; i < 4; i++) at(-92 + i * 48, 100, 0.05 * sin(t * 7 + i), -0.8, 0.8, () => graphic.figure(0, 0, 'ground', t * 0.7 + i, 1, 1, i * 3));
-    if (hurt > 0.2)
-      for (const [x, y] of [[70, -20], [-60, -46], [150, 30]].slice(0, Math.ceil(hurt * 3))) {
-        shape([x - 26, y - 12, x - 4, y - 22, x + 24, y - 10, x + 16, y + 14, x - 12, y + 20], '#251a26', '#e57a3b', 3);
-        line([x - 16, y - 8, x + 12, y + 10], '#8b7358', 3);
-      }
-  }
+  const zeppelinArt = art.zeppelin;
   const zepAt = (b) => [lerp(1640, 1000, ease(b / 3.4)) + 26 * sin(b * 0.7), 168 + 14 * sin(b * 1.1) + 10 * ease((b - 18) / 4), 0.03 * sin(b * 0.9)];
   function zeppelin(level, t, P) {
     const b = t - level.bossAt,
@@ -156,7 +105,7 @@ export function planeBosses(T) {
       [x, y, a] = spot(min(t, end)),
       gx = x - late * SCROLL;
     for (const dx of [-120, 30, 150]) trail(t, (e) => { const [u, v] = spot(min(e, end)); return [u + dx - max(0, e - end) * SCROLL, v - 40]; }, () => 1, 11, 1.7, 46);
-    at(gx, y, a, 1, 1 - 0.16 * ease(late / 1.2), () => zeppelinArt(late ? 0 : t, 1));
+    at(gx, y, a, 1, 1 - 0.16 * ease(late / 1.2), () => zeppelinArt(late ? 0 : t, 1, true));
     for (const [dx, d] of [[-170, 0], [40, 0.18], [190, 0.36]]) blast(gx + dx, GROUND - 46, t - end - d, 150, 7 + dx);
   }
 
@@ -186,39 +135,7 @@ export function planeBosses(T) {
   }
 
   // ---------- Twister ----------
-  function funnel(t, x, power, anger, front) {
-    for (let j = front ? 0 : 46; front ? j < 47 : j >= 0; front ? j++ : j--) {
-      const u = j / 46,
-        w = (34 + 168 * u ** 1.25) * power,
-        cx = x + cos(t * 2.6 + u * 4) * 26 * (0.4 + u),
-        y = GROUND - 4 - 600 * u;
-      c.beginPath();
-      c.ellipse(cx, y, w, 12 + 17 * u, 0, front ? 0 : PI, front ? PI : 2 * PI);
-      c.strokeStyle = front ? (j % 4 ? '#6f7682' : '#a9adb4') : '#383b47';
-      c.globalAlpha = (front ? 0.66 : 0.8) * min(1, power * 1.3);
-      c.lineWidth = 13 + 5 * u;
-      c.stroke();
-    }
-    c.globalAlpha = 1;
-    for (let i = 0; i < 12; i++) puff(dustArt(), x + sin(t * 5 + i * 1.7) * 120 * power, GROUND - 8 - 14 * rnd(i), 42 * power, 0.5);
-    if (front && power > 0.35) {
-      // The storm has a face, so viewers can read it as a character.
-      const fx = x + 24 + cos(t * 2.6 + 2.4) * 20;
-      c.globalAlpha = clamp((power - 0.35) * 3);
-      for (const s of [-1, 1]) {
-        puff(softArt(), fx + s * 48, 266, 62, 0.85);
-        shape([fx + s * 18, 276, fx + s * 34, 250 + 6 * anger, fx + s * 84, 232, fx + s * 72, 280, fx + s * 40, 290], '#efff9d', '#38451f', 4);
-        oval(fx + s * 50 + 6, 265, 7, 9, '#27331d', null);
-      }
-      const open = 18 + 30 * anger;
-      shape([fx - 78, 336, fx - 30, 326, fx + 34, 326, fx + 84, 338, fx + 54, 340 + open * 1.5, fx - 46, 340 + open * 1.5], '#20202c', ink, 5);
-      for (let i = 0; i < 7; i++) {
-        shape([fx - 66 + i * 20, 331, fx - 57 + i * 20, 349, fx - 47 + i * 20, 330], '#d9dccb', ink, 1.8);
-        if (i < 5) shape([fx - 40 + i * 20, 338 + open * 1.5, fx - 31 + i * 20, 320 + open * 1.5, fx - 22 + i * 20, 338 + open * 1.5], '#c3c7b7', ink, 1.8);
-      }
-      c.globalAlpha = 1;
-    }
-  }
+  const funnel = art.twister;
   function debris(kind, t) {
     if (kind === 0) graphic.figure(0, 0, 'ground-air', t, 1, 0.95, 4);
     else if (kind === 1) {
@@ -307,59 +224,13 @@ export function planeBosses(T) {
     const k = clamp((t - 1.5) / 4);
     const x = 118 - 30 * k;
     funnel(t, x, 0.5 * (1 - ease(k)) + 0.001, 0, false);
-    funnel(t, x, 0.5 * (1 - ease(k)) + 0.001, 0, true);
+    funnel(t, x, 0.5 * (1 - ease(k)) + 0.001, 0, true, true);
     swirl(1.5 + (t - 1.5) * (1 - 0.6 * k), x, 0.55, true, k * 1.5);
     swirl(1.5 + (t - 1.5) * (1 - 0.6 * k), x, 0.55, false, k * 1.5);
   }
 
   // ---------- Ptero King ----------
-  function pteroArt(t, flap, jaw, hurt, dead = false) {
-    const beat = dead ? 0.5 : 0.55 * sin(flap);
-    const wing = (back) => {
-      c.save();
-      c.translate(back ? 34 : 8, -14);
-      c.rotate((back ? 0.2 : 0) - beat * 0.5);
-      c.scale(1, 1 - 0.5 * max(0, -beat));
-      shape([-26, 6, -34, -96, 8, -196, 92, -262, 214, -286, 158, -222, 206, -186, 146, -152, 168, -104, 112, -92, 118, -46, 58, -34, 46, 8], back ? '#4d303b' : '#7c4a4a', ink, 6);
-      shape([48, -188, 88, -182, 80, -140, 44, -148], back ? '#594a3d' : '#b08a55', '#37262c', 2.5);
-      for (let i = 0; i < 5; i++) line([50 + i * 9, -194 + i, 53 + i * 9, -184 + i], '#efe0bd', 1.8);
-      for (const p of [[-28, -4, 8, -190, 200, -282], [8, -186, 150, -152], [0, -150, 112, -92], [-12, -100, 62, -36]]) {
-        line(p, ink, 11);
-        line(p, back ? '#8f7a6c' : '#dcc9a3', 6);
-      }
-      if (hurt > 0.5) shape([88, -128, 112, -138, 118, -114, 98, -106], '#1c1626', '#e5773f', 2.4);
-      c.restore();
-    };
-    wing(true);
-    shape([64, 6, 150, 18, 232, 4, 158, 34, 66, 34], '#6d5552', ink, 4);
-    shape([-66, -18, -18, -42, 54, -32, 92, 6, 62, 40, -16, 46, -62, 22], '#93766a', ink, 5);
-    for (let i = 0; i < 5; i++) line([-34 + i * 21, -8, -40 + i * 21, 14, -30 + i * 21, 34], '#f0e3c4', 5);
-    for (const x of [-18, 34]) {
-      line([x, 38, x - 4, 64, x - 16, 78], ink, 12);
-      line([x, 38, x - 4, 64, x - 16, 78], '#b3937b', 7);
-      for (const d of [-14, 0, 14]) line([x - 16, 76, x - 18 + d, 94], '#efe0bd', 5);
-    }
-    line([-54, -6, -102, -38, -136, -44], ink, 34);
-    line([-54, -6, -102, -38, -136, -44], '#93766a', 24);
-    c.save();
-    c.translate(-140, -46);
-    c.rotate(-0.08 + 0.05 * sin(t * 4));
-    shape([8, -22, 74, -62, 48, -14, 12, 10], '#a5573f', ink, 4);
-    at(-10, 8, -0.1 - 0.42 * jaw, 1, 1, () => {
-      shape([6, -6, -152, 0, -8, 18], '#8b6c5f', ink, 4);
-      for (let i = 0; i < 6; i++) shape([-28 - i * 17, -4, -35 - i * 17, -16, -42 - i * 17, -3], '#f5ecd2', ink, 1.3);
-    });
-    shape([16, -24, -22, -30, -182, -2, -24, 8, 14, 8], '#b39280', ink, 4.5);
-    for (let i = 0; i < 7; i++) shape([-40 - i * 18, 5 - i * 0.6, -47 - i * 18, 18 - i, -54 - i * 18, 4 - i * 0.6], '#f5ecd2', ink, 1.3);
-    if (!dead) puff(softArt(), -18, -14, 34, 0.85);
-    oval(-18, -14, 8, 8, dead ? '#5c6158' : '#eaffa0', ink, 3);
-    // The crown makes the king easy to spot in a busy frame.
-    shape([-26, -28, -30, -58, -14, -44, -4, -66, 6, -44, 22, -56, 18, -24], '#f3bd3d', ink, 3.5);
-    for (const [x, y] of [[-30, -59], [-4, -67], [22, -57]]) oval(x, y, 4, 4, '#e2474b', ink, 1.6);
-    c.restore();
-    wing(false);
-    if (hurt > 0.2) shape([6, -24, 26, -30, 40, -14, 24, -2, 8, -8], '#401c28', '#e5773f', 3);
-  }
+  const pteroArt = art.ptero;
   function pteroState(level, b, t, P) {
     const plan = bossPlan(level),
       w = P(t);
@@ -418,7 +289,7 @@ export function planeBosses(T) {
       const [x, y, a] = spot(u);
       if (late < 14) {
         trail(t, (e) => { const q = e - level.bossAt - last - 0.15, [m, n] = spot(clamp(q / hit)); return [m - max(0, q - hit) * SCROLL, n - 14]; }, (e) => (e - level.bossAt - last > 0.15 ? (b - last > hit ? 0.6 * (1 - ease((late - 3) / 3)) : 1) : 0), 14, 1.6, 38);
-        at(x - late * SCROLL, y, late ? 0.5 : a, 1, late ? 0.82 : 1, () => pteroArt(late ? 0 : t, t * 13, 0.9, 1, late > 0));
+        at(x - late * SCROLL, y, late ? 0.5 : a, 1, late ? 0.82 : 1, () => pteroArt(late ? 0 : t, t * 13, 0.9, 1, late > 0, true));
       }
       blast(x - late * SCROLL, GROUND - 34, age - hit, 170, 8);
     }
