@@ -103,8 +103,8 @@ const world=n=>{const o=new OffscreenCanvas(2688,1512),x=o.getContext('2d');retu
 const piece=(x,r,e=1)=>{const[a,b,d,f]=r,m=x.canvas.width==2688?2:1;x.drawImage(BG.plate,a*2,b*2,(d-a)*2,(f-b)*2,a*m,b*m,(d-a)*m,(f-b)*m)};
 const soft=(x,r,pad)=>{const[a,b,d,f]=r,o=new OffscreenCanvas((d-a)*2,(f-b)*2),q=o.getContext('2d');q.drawImage(BG.plate,a*2,b*2,(d-a)*2,(f-b)*2,0,0,o.width,o.height);q.globalCompositeOperation='destination-in';q.filter=`blur(${pad}px)`;q.fillRect(pad*1.6,pad*1.6,o.width-pad*3.2+(d>1340?99:0),o.height-pad*3.2);x.drawImage(o,a*2,b*2)};
 const cache=new Map(),LRU=(k,f)=>{if(cache.has(k)){const v=cache.get(k);cache.delete(k);cache.set(k,v);return v}const v=f();cache.set(k,v);if(cache.size>7)cache.delete(cache.keys().next().value);return v};
-const baseOf=(n,sky)=>LRU('b'+n+sky,()=>{const[o,x]=world();x.drawImage(BG.day,0,0);x.drawImage(BG[sky],0,0,2688,652,0,0,2688,652);
- for(const T of TUN)if(n>T[4]-0)soft(x,[T[0]+(T[3]>0?6:0),T[2]-(T[2]==555?42:66),T[1],T[2]+12],7);
+const baseOf=(n,sky,dig=0)=>LRU('b'+n+sky+dig,()=>{const[o,x]=world();x.drawImage(BG.day,0,0);x.drawImage(BG[sky],0,0,2688,652,0,0,2688,652);
+ for(const T of TUN)if(n+dig>T[4])soft(x,[T[0]+(T[3]>0?6:0),T[2]-(T[2]==555?42:66),T[1],T[2]+12],7);
  if(n>=12){const r=[195,322,350,652],q=new OffscreenCanvas(310,660),y=q.getContext('2d');y.drawImage(BG.silo,10,64,310,660,0,0,310,660);y.globalCompositeOperation='destination-in';y.filter='blur(5px)';y.fillRect(8,0,294,652);x.drawImage(q,390,644)}
  for(let i=1;i<n;i++)for(const k of OPEN[i])if(RG[k])piece(x,RG[k]);
  const b=SH[n-1];if(b){piece(x,[626,320,684,b]);x.drawImage(BG.plate,1252,1280,116,24,1252,b*2-24,116,24)}
@@ -194,7 +194,7 @@ const frame=(L,u,o={})=>{const n=L.n,s=sim(L),day=L.sky=='day',nt=L.sky=='night'
  if(!done&&SH[n-1]>(SH[n-2]??0)){const a=SH[n-2]||320,b=SH[n-1],g=E(2.3,3.9,u);if(g>0){c.drawImage(baseOf(n,L.sky),1252,a*2-26,116,(b-a)*2*g+26,626,a-13,58,(b-a)*g+13)}}
  if(n==1){const g=E(1.9,3,u);if(g>0){c.save();c.beginPath();c.rect(560,320,200,76*g);c.clip();c.drawImage(pit,575,322,150,75);c.restore();glow(648,350,40,'#ffd28a66',.5*g)}}
  // Tunnels open as the first diggers arrive.
- for(const q of s.U)if(q.first&&u>q.a){const T=q.T,g=E(q.a,q.a+6.5,u),w=(T[1]-T[0])*g,xx=T[3]>0?T[1]-w:T[0];c.save();c.beginPath();c.rect(xx,T[2]-70,w,90);c.clip();c.drawImage(baseOf(n+1>12?12:n+1,L.sky),T[0]*2,(T[2]-70)*2,(T[1]-T[0])*2,180,T[0],T[2]-70,T[1]-T[0],90);c.restore()}
+ for(const q of s.U)if(q.first&&u>q.a){const T=q.T,g=E(q.a,q.a+6.5,u),w=(T[1]-T[0])*g,xx=T[3]>0?T[1]-w:T[0];c.save();c.beginPath();c.rect(xx,T[2]-70,w,90);c.clip();c.drawImage(baseOf(n,L.sky,1),T[0]*2,(T[2]-70)*2,(T[1]-T[0])*2,180,T[0],T[2]-70,T[1]-T[0],90);c.restore()}
  const have=L.old.concat(L.add.filter((a,i)=>u>3+i*2).map(a=>a[0])),H=k=>have.includes(k),rooms=OPEN.slice(0,done?n:n-1).flat();
  const black=n==5?E(.4,.5,u)*(1-E(7.2,7.6,u))+(u>7.2&&u<8.4&&sin(u*40)>0?.5:0):0;
  for(const[q,x,y,r,col]of LAMPS)if(rooms.includes(q)){const hit=s.Q.some(([a,p])=>p>9&&u>a&&u<a+.5);glow(x,y,r,(col??'#ffd28a')+'66',(.35+.1*sin(u*3+x)+.08*sin(u*17+x*3))*(hit&&sin(u*60+x)>0?.1:1)*(1-black))}

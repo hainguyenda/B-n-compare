@@ -10,7 +10,6 @@ def sheet(k,w):
     return Image.fromarray(np.dstack([np.where(a[...,None]>0,k/np.maximum(a[...,None],.01),0).clip(0,255),a*255]).round().astype('uint8'))
 S={'arm':('w8yk3b','1n48yt'),'zom':('m21hwq','4e64ic'),'worm':('l28150','zs8bll'),'spid':('vu9ia8','gdl9vn'),'exc':('1bo9os','zwa3jf')}
 for n,(a,b) in S.items(): sheet(a,b).save(f'src/{n}.png')
-for n,k in {'day':'42po9n','night':'0u2zqz','storm':'m5qp9h'}.items(): G(k).save(f'src/{n}.png')
 B={'arm':dict(hut=(20,30,330,235),rifle=(350,90,655,185),light=(1075,15,1250,240),tesla=(60,255,240,500),flame=(365,280,650,490),bow=(695,270,995,490),quad=(1060,270,1295,495),sonic=(45,515,285,745),freeze=(360,540,652,735),drone=(690,555,992,705)),
 'zom':dict(dig0=(85,10,250,245),dig1=(410,35,600,245),br0=(730,10,925,245),br1=(1060,10,1260,245),cr0=(35,362,290,495),cr1=(368,362,625,495),ba0=(755,268,920,495),ba1=(1088,268,1250,495),bat0=(85,528,265,690),bat1=(418,565,575,735),rat=(682,625,992,740)),
 'worm':dict(whead=(10,85,325,300),wjaw=(378,100,632,300),wseg=(698,80,985,300),wseg2=(1045,90,1308,290),wtail=(28,475,310,660),mound=(338,495,670,650)),
