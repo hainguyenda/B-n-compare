@@ -9,7 +9,7 @@ const I={},K={},half=n=>/^(z\d|dig|br\d|cr\d|ba\d|bat|rat|sbaby|drone)/.test(n);
 for(const n of Object.keys(M)){const i=await load(BASE+'p/'+n+'.png'),k=half(n)?2:1;if(k>1){const o=new OffscreenCanvas(i.width/2,i.height/2),x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,o.width,o.height);I[n]=await createImageBitmap(o)}else I[n]=await createImageBitmap(i);K[n]=k}
 const tint=(n,col,a)=>{const i=I[n],o=new OffscreenCanvas(i.width,i.height),x=o.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=a;x.fillStyle=col;x.fillRect(0,0,o.width,o.height);return o};
 AX.sbaby=.5;const ZN=Object.keys(AX);for(const n of ZN){I['I'+n]=tint(n,'#8fe6ff',.62);I['B'+n]=tint(n,'#1a0d08',.8);K['I'+n]=K['B'+n]=K[n];AX['I'+n]=AX['B'+n]=AX[n]}
-I.ice=tint('sm0','#b9f2ff',.75);K.ice=1;I.tox=tint('sm0','#79e02a',.7);K.tox=1;
+I.foam=tint('sm0','#ffffff',.82);K.foam=1;I.ice=tint('sm0','#b9f2ff',.75);K.ice=1;I.tox=tint('sm0','#79e02a',.7);K.tox=1;
 const BG={};for(const n of['plate','day','night','storm','silo'])BG[n]=await createImageBitmap(await load(BASE+'p/bg_'+n+'.webp'));
 const CC='vn us it jp br de kr fr id gb in tr se ca mx co pl eg ng au za ar th ph sa'.split(' '),F={};
 for(const k of CC){const i=await load(BASE+'fl/'+k+'.svg'),o=new OffscreenCanvas(200,150);o.getContext('2d').drawImage(i,0,0,200,150);F[k]=o}
@@ -195,6 +195,17 @@ const evOf=(L,s)=>L.ev2??=(()=>{const n=L.n,E=[];
  {const open=OPEN.slice(0,n).flat().filter(k=>RG[k]&&!['dr','mc','H'].includes(k)),hv=s.Q.filter(q=>q[1]>=10&&q[0]>L.b+4).map(q=>q[0]),at=n>=3&&open.length>2?(hv.length?hv[0]+.1:L.warnAt+1.5):null;if(at!=null){const k=open[floor(rnd(n*13)*open.length)],R=RG[k];E.push({k:'fire',big:1,a:at,x:(R[0]+R[2])/2,w:R[2]-R[0],y0:R[1],y1:R[3],row:ROWOF(R[1]+60),dur:3})}if(n==12){const R=RG.F;E.push({k:'fire',big:1,a:SLAM[2]+.1,x:(R[0]+R[2])/2,w:R[2]-R[0],y0:R[1],y1:R[3],row:ROWOF(R[1]+60),dur:3})}}
  s.U.forEach(q=>E.push({k:'tunnel',a:q.b-3.6,b:q.b,row:ROWOF(q.T[2]),side:q.T[3]}));
  return E.sort((p,q)=>p.a-q.a)})();
+const extinguisher=(x,y,dir,u,i,spray,fx)=>{c.save();c.translate(x+dir*12,y+2);c.scale(dir,1);c.rotate(-.12);
+ // Tank, gauge, handle and hose.
+ c.lineWidth=1.6;c.strokeStyle='#17100e';const g=c.createLinearGradient(-5,0,5,0);g.addColorStop(0,'#7a1410');g.addColorStop(.35,'#ff5a46');g.addColorStop(1,'#a3221a');c.fillStyle=g;c.beginPath();c.roundRect(-5,-8,10,20,4);c.fill();c.stroke();
+ c.fillStyle='#e8e2d4';c.fillRect(-4,-1,8,5);c.strokeRect(-4,-1,8,5);c.fillStyle='#2a2a2a';c.fillRect(-2,-13,4,5);c.beginPath();c.arc(3.5,-10,2.2,0,TAU);c.fillStyle='#f4f0e6';c.fill();c.stroke();
+ c.beginPath();c.moveTo(-2,-12);c.lineTo(-8,-15);c.lineTo(4,-15);c.lineWidth=2.2;c.stroke();
+ c.beginPath();c.moveTo(2,-12);c.quadraticCurveTo(14,-14,16,-4);c.strokeStyle='#1a1a1a';c.lineWidth=2.4;c.stroke();c.fillStyle='#1a1a1a';c.fillRect(14,-6,6,4);c.restore();
+ if(!spray)return;const nx=x+dir*32,ny=y-2,L=max(30,abs(fx-nx)+10);
+ // Foam jet: a widening cone of white puffs that piles up on the fire.
+ c.save();c.globalAlpha=.55;const cg=c.createLinearGradient(nx,0,nx+dir*L,0);cg.addColorStop(0,'#ffffffee');cg.addColorStop(1,'#ffffff00');c.fillStyle=cg;c.beginPath();c.moveTo(nx,ny-2);c.lineTo(nx+dir*L,ny-14);c.lineTo(nx+dir*L,ny+12);c.lineTo(nx,ny+2);c.fill();c.restore();
+ for(let m=0;m<12;m++){const v=(u*2.6+m/12+rnd(m+i)*.2)%1;spr('foam',nx+dir*L*v,ny+(rnd(m*3+i)-.5)*26*v-4*sin(v*PI),.025+.08*v,.95*(1-v*.6),m+u)}
+ for(let m=0;m<5;m++){const v=(u*1.2+m/5)%1;spr('foam',nx+dir*(L+6*(rnd(m)-.5)),ny-6-26*v,.06+.09*v,.6*(1-v),m)}};
 const crew=(L,u,s,have,rooms,done)=>{const n=L.n,lv=done?n:n-1,deep=DEEP.filter(d=>d<=(SH[lv-1]||0)).length;
  const ext=[0,1,2,3].map(rw=>{let a=1e9,b=-1e9;for(const k of rooms){const R=RG[k];if(!R||ROWOF(R[1]+60)!=rw)continue;a=min(a,R[0]+16);b=max(b,R[2]-16)}if(rw==0&&rooms.includes('silo'))a=min(a,312);return a<b?[a,b]:null});
  const hits=s.Q.filter(q=>q[1]>=10).map(q=>q[0]),panic=hits.some(a=>u>a&&u<a+1.5),guns=have.filter(q=>GUN[q]&&!['vn','fr','au'].includes(q)).map(q=>GUN[q].x(n));
@@ -227,13 +238,14 @@ const crew=(L,u,s,have,rooms,done)=>{const n=L.n,lv=done?n:n-1,deep=DEEP.filter(
   if(P){if(t<T){const p=pathPos(P,t);[x,y,vert]=p;dir=p[3]||dir;mode='go';carry=load}else if(t<T+work){[x,y]=[D[0],D[1]];mode='job';if(job=='ammo'&&D[2])dir=1;if(job=='fix')carry='spark'}else if(t<2*T+work){const p=pathPos([...P].reverse(),t-T-work);[x,y,vert]=p;dir=p[3]||dir;mode='go'}}
   const rs=RESP.get(q);if(rs){const{e,P:RP,T:RT,end}=rs,tt=u-e.a;if(tt>=0&&tt<RT){const p=pathPos(RP,tt);[x,y,vert]=p;dir=p[3]||dir;mode='go';carry=null}else if(u<end){x=RP.at(-1)[0];y=RP.at(-1)[1];vert=0;mode='resp';dir=e.k=='fire'?(e.x>x?1:-1):e.side}else if(u<end+RT){const p=pathPos([...RP].reverse(),u-end);[x,y,vert]=p;dir=p[3]||dir;mode='go';carry=null}}
   if(mode=='idle'){const a=ACT[q];x=hx+(a=='pedal'||a=='radar'?0:16*sin(u*.8+i*2));if(a=='hammer'&&sin(u*3+i)>.4)mode='hammer'}
-  if(mode=='resp'&&rs.e.big){const fx=rs.fx;dir=fx>x?1:-1;const L2=abs(fx-x)+6;for(let m=0;m<9;m++){const v=(u*3+m/9)%1;c.fillStyle='#bfe9ff';c.globalAlpha=.85*(1-v*.5);c.beginPath();c.arc(x+dir*(10+L2*v),y-6-10*sin(v*PI)+v*8,2.2+1.5*v,0,TAU);c.fill()}c.globalAlpha=1;stroke([x+dir*6,y-1,x+dir*16,y-5],'#3a5a8a',3)}
-  else if(mode=='resp'){const e=rs.e;if(e.k=='fire'){for(let m=0;m<7;m++){const v=(u*3.2+m/7)%1;spr('sm0',x+dir*(14+30*v),y-4-6*v+4*sin(m*3),.03+.06*v,.85*(1-v),m)}c.fillStyle='#d9372b';c.strokeStyle='#17100e';c.lineWidth=1.4;c.fillRect(x+dir*8-3,y-2,6,11);c.strokeRect(x+dir*8-3,y-2,6,11)}
+  if(mode=='resp'&&rs.e.big){dir=rs.fx>x?1:-1}
+  else if(mode=='resp'){const e=rs.e;if(e.k=='fire'){}
    else{const fire=sin(u*22+i)>.2;stroke([x+dir*6,y,x+dir*20,y-1],'#3a3632',3.2);if(fire){spr('ex0',x+dir*24,y-1,.09,1,u*30);glow(x+dir*24,y-1,24,'#ffb84aff',.7);const v=(u*9)%1;stroke([x+dir*(26+60*v),y-1,x+dir*(40+60*v),y-1],'#fff0bd',1.4)}}}
   if(panic&&mode!='go'&&mode!='resp'){x+=4*sin(u*38+i);dir=sin(u*7+i)>0?1:-1}
   const run=mode=='go'&&!vert,bob=run?abs(sin(u*14+i))*3.5:vert?0:mode=='idle'&&ACT[q]=='pedal'?abs(sin(u*16))*2:abs(sin(u*3+i))*1.1,j=s.Q.reduce((m,[a,p])=>{const d=u-a;return d>0&&d<.4&&p>8?max(m,9*sin(d/.4*PI)):m},0);
   const bx=x+(vert?2.5*sin(u*12+i):0),by=y-bob-j*rnd(ci+2),r=BR*(jn<1?.4+.6*jn+.25*sin(jn*PI):1);
   ball(q,bx,by,r,{look:vert?0:dir,rot:run?dir*.12:vert?.08*sin(u*12+i):0,sq:run?.05*sin(u*28+i):0});
+  if(rs&&rs.e.k=='fire'&&(mode=='resp'||mode=='go'))extinguisher(bx,by,dir,u,i,mode=='resp',rs.e.big?rs.fx:rs.e.x);
   if(carry&&carry!='spark')prop(carry,bx,by-r-4,u,i);
   if(carry=='spark')sparks(bx+dir*13,by+2,u,ci);
   if(mode=='job'&&job=='ammo'&&t>0){prop('ammo',bx+dir*14,G-4,u,i)}
