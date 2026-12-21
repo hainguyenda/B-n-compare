@@ -4,7 +4,7 @@
   const view = $('film'), ctx = view.getContext('2d'), status = (m) => ($('status').textContent = m);
   const fmt = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
   let film, position = 0, playing = false, busy = false, cancel = false, t0 = 0, p0 = 0;
-  const audio = new Audio('bunker/am-thanh.m4a?v=1');
+  const audio = new Audio('bunker/am-thanh.m4a?v=2');
   audio.preload = 'auto';
   try {
     film = await makeFilm({ base: 'bunker/', scale: 2 / 3 });
@@ -63,7 +63,7 @@
     if (!pcm) {
       status('Đang chuẩn bị âm thanh…');
       const ac = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 48000, 48000);
-      pcm = await ac.decodeAudioData(await (await fetch('bunker/am-thanh.m4a?v=1')).arrayBuffer());
+      pcm = await ac.decodeAudioData(await (await fetch('bunker/am-thanh.m4a?v=2')).arrayBuffer());
     }
     const sr = pcm.sampleRate, off = Math.round(start * sr), L = pcm.getChannelData(0), R = pcm.getChannelData(1);
     return {
