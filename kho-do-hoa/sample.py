@@ -1,7 +1,6 @@
 from run import *
 import subprocess
-# Level 9, wide on the bunker so every room shows, plus a short level 12 bit during the boss.
-segs=[(9,14,8,[650,470,1.18]),(12,26,7,[640,470,1.1])]
+segs=[(9,10.5,8,[650,470,1.3]),(12,26,7,[650,470,1.3])]
 with sync_playwright() as p:
     b,pg=page(p);ff=subprocess.Popen('ffmpeg -y -loglevel error -f image2pipe -c:v mjpeg -framerate 30 -i - -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p mau.mp4'.split(),stdin=subprocess.PIPE)
     for n,u0,d,cam in segs:
