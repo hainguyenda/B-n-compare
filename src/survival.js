@@ -4127,4 +4127,32 @@ $('jumpHeart').onclick=()=>{
 }
 try{$('restore').hidden=!localStorage.getItem(key+'.backup');install(JSON.parse(localStorage.getItem(key)||'null')||(opening71?heartCut:campaign))}catch(e){install(campaign);error(e)}
 
+if(!offThread&&window.SurvivalShort){
+ // Vertical Shorts: the sea preset frames the final fight against the Drowned Captain.
+ const shortReady=setInterval(()=>{
+  if(!stages?.length||total<980)return
+  clearInterval(shortReady)
+  SurvivalShort.mount({host:$('export').closest('.card'),vol:+$('vol').value,
+   presets:[{label:'Vua Biển · cấp 15 · trận cuối với Thuyền trưởng',sub:'COUNTRY SURVIVAL · THE SEA',title:'30 COUNTRIES VS THE DROWNED CAPTAIN',
+    from:928,to:980,pace:1.25,file:'Short-Vua-Bien-cap15',aspect:1.3,cam:[[0,700,360,1],[4,740,360,1],[11,720,360,1],[14,640,360,1],[21,660,360,1],[26,750,360,1],[42,760,360,1]]}],
+   frame16(w){
+    if(w>film.width){film.width=w;film.height=w*9/16;surfaces.clear()}
+    return{cv:film,draw:t=>draw(t),done(){surfaces.clear();film.width=+$('renderSize').value;film.height=film.width*9/16;refresh()}}
+   },
+   track(from,dur,pace){
+    let l=null,pcm=null
+    return{sampleRate:rate,length:Math.round(dur*rate),read(off,len,buf,vol){
+     for(let i=0;i<len;i++){
+      const t=from+(off+i)/rate*pace
+      if(!l||t<l.start||t>=l.start+l.sec){l=stages.find(x=>t>=x.start&&t<x.start+x.sec);pcm=l&&score(l).getChannelData(0)}
+      if(!pcm){buf[i]=0;continue}
+      const q=(t-l.start)*rate,j=Math.floor(q)
+      buf[i]=(pcm[j]+(q-j)*((pcm[j+1]??pcm[j])-pcm[j]))*vol
+     }
+     buf.copyWithin(len,0,len)
+    }}
+   }})
+ },400)
+}
+if(!offThread)globalThis.__sea={get stages(){return stages},get total(){return total},draw,film,score,rate,flags};
 })();

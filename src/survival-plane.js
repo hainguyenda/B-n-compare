@@ -268,6 +268,7 @@ async function load(text, { persist = true } = {}) {
     $('summary').textContent =
       film.levels.length + ' cấp · ' + film.crew.length + ' nước · ' + clock(film.duration);
     seek.max = film.duration;
+    mountShort();
     steps();
     show(0);
     if (persist) {
@@ -443,4 +444,31 @@ try {
   notice(error.message);
   lock(false);
   for (const el of $('animation').querySelectorAll('button,select,input')) el.disabled = true;
+}
+
+// Vertical Shorts: the plane preset is the level 14 finale, from the railgun to "WE SURVIVED!".
+function mountShort() {
+  if (mountShort.done || !window.SurvivalShort || film.duration < 805) return;
+  mountShort.done = true;
+  window.SurvivalShort.mount({
+    host: $('export').closest('.pad'),
+    presets: [
+      {
+        label: 'Máy bay · cấp 14 · trận cuối với khủng long bay',
+        sub: 'COUNTRY SURVIVAL · THE PLANE',
+        title: '25 COUNTRIES VS THE SKY DINOSAUR',
+        from: 748.5,
+        to: 804.5,
+        file: 'Short-May-bay-cap14',
+        cam: [[0, 650, 360, 1], [18, 650, 360, 1], [24, 660, 350, 1.08], [40, 660, 350, 1.08], [47, 650, 360, 1]],
+      },
+    ],
+    frame16(w) {
+      const cv = document.createElement('canvas');
+      cv.width = w;
+      cv.height = (w * 9) / 16;
+      return { cv, draw: renderer(cv, film, flags) };
+    },
+    track: (from, seconds) => score(from, seconds),
+  });
 }
