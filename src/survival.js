@@ -4133,8 +4133,8 @@ if(!offThread&&window.SurvivalShort){
   if(!stages?.length||total<980)return
   clearInterval(shortReady)
   SurvivalShort.mount({host:$('export').closest('.card'),vol:+$('vol').value,
-   presets:[{label:'Vua Biển · cấp 15 · trận cuối với Thuyền trưởng',sub:'COUNTRY SURVIVAL · THE SEA',title:'30 COUNTRIES VS THE DROWNED CAPTAIN',
-    from:928,to:980,pace:1.25,file:'Short-Vua-Bien-cap15',aspect:1.3,cam:[[0,700,360,1],[4,740,360,1],[11,720,360,1],[14,640,360,1],[21,660,360,1],[26,750,360,1],[42,760,360,1]]}],
+   presets:[{label:'Vua Biển · cấp 15 · trận cuối với Vua Biển (nạp code tập 2)',sub:'COUNTRY SURVIVAL · THE SEA',title:'30 COUNTRIES VS THE SEA KING',
+    range:()=>{const l=stages.at(-1);return[l.start+32,l.start+82]},pace:1.25,file:'Short-Vua-Bien-cap15',aspect:1.3,cam:[[0,700,360,1],[4,760,360,1],[24,760,360,1],[27,660,360,1],[36,700,360,1],[40,740,360,1]]}],
    frame16(w){
     if(w>film.width){film.width=w;film.height=w*9/16;surfaces.clear()}
     return{cv:film,draw:t=>draw(t),done(){surfaces.clear();film.width=+$('renderSize').value;film.height=film.width*9/16;refresh()}}

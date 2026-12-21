@@ -27,15 +27,18 @@
     c.fillStyle = fill;
     c.fillText(text, x, y);
   };
+  // One line when it fits, otherwise two lines of balanced width.
   const lines = (c, text, size) => {
     c.font = size + 'px ShortAnton, Impact, sans-serif';
-    const words = text.split(' '), out = [''];
-    for (const w of words) {
-      const next = out.at(-1) ? out.at(-1) + ' ' + w : w;
-      if (c.measureText(next).width > 960 && out.at(-1)) out.push(w);
-      else out[out.length - 1] = next;
+    if (c.measureText(text).width <= 960) return [text];
+    const words = text.split(' ');
+    let best = [text], score = Infinity;
+    for (let k = 1; k < words.length; k++) {
+      const a = words.slice(0, k).join(' '), b = words.slice(k).join(' ');
+      const m = Math.max(c.measureText(a).width, c.measureText(b).width);
+      if (m < score) (score = m), (best = [a, b]);
     }
-    return out.slice(0, 2);
+    return best;
   };
 
   // Draws one vertical frame from a rendered 16:9 frame.
@@ -121,11 +124,13 @@
     const choose = () => {
       p = { ...o.presets[+q('pick').value] };
       q('title').value = p.title;
+      if (p.range) [p.from, p.to] = p.range();
       p.pace ??= 1;
       p.dur = (p.to - p.from) / p.pace;
       q('info').textContent = `Đoạn ${p.from.toFixed(1)}–${p.to.toFixed(1)} giây của tập · Short dài ${Math.round(p.dur)} giây` + (p.pace !== 1 ? ` (tua ${p.pace}×)` : '');
       still(0.8);
     };
+    const fresh = () => { if (p.range) { [p.from, p.to] = p.range(); p.dur = (p.to - p.from) / p.pace; } };
     const show = (t) => {
       small ??= o.frame16(1280);
       small.draw(p.from + t * p.pace);
@@ -146,13 +151,14 @@
     q('play').onclick = async () => {
       if (playing) return stop();
       await ready;
+      fresh();
       playing = true; t0 = performance.now(); q('play').textContent = '❚❚ Dừng';
       requestAnimationFrame(loop);
     };
     q('cancel').onclick = () => (cancel = true);
     q('export').onclick = async () => {
       if (busy) return;
-      stop(); busy = true; cancel = false;
+      stop(); fresh(); busy = true; cancel = false;
       const dur = p.dur, title = q('title').value, bar = q('bar'), say = (m) => (q('status').textContent = m);
       q('export').disabled = true; q('cancel').hidden = false; bar.hidden = false; bar.value = 0;
       let big;
