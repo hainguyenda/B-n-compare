@@ -167,6 +167,7 @@
         await ready;
         say('Đang chuẩn bị hình và tiếng…');
         big = o.frame16(2560);
+        await big.ready;
         small = null;
         const track = await o.track(p.from, dur, p.pace);
         const result = await window.renderSurvival({

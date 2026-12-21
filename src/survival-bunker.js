@@ -109,4 +109,31 @@
       $('cancel').hidden = true; progress.hidden = true; $('export').disabled = false; busy = false; paint();
     }
   };
+
+  // Vertical Shorts: the bunker preset is the final fight with the Bunker King.
+  if (window.SurvivalShort) {
+    const last = film.LV.at(-1);
+    window.SurvivalShort.mount({
+      host: $('export').closest('section'),
+      presets: [
+        {
+          label: 'Hầm ngầm · cấp 12 · trận cuối với Vua Hầm Ngầm',
+          sub: 'COUNTRY SURVIVAL · THE BUNKER',
+          title: '25 COUNTRIES VS THE BUNKER KING',
+          from: last.at + 16.8,
+          to: last.at + 76.8,
+          file: 'Short-Ham-ngam-cap12',
+          aspect: 1.35,
+          cam: [[0, 740, 360, 1], [60, 740, 360, 1]],
+        },
+      ],
+      frame16(w) {
+        if (w <= film.cv.width) return { cv: film.cv, draw: (t) => film.draw(t) };
+        let big = null;
+        const ready = makeFilm({ base: 'bunker/', scale: Math.min(1, w / 1920) }).then((f) => (big = f));
+        return { get cv() { return big ? big.cv : film.cv; }, draw: (t) => (big ?? film).draw(t), ready };
+      },
+      track: (from, seconds) => soundFrom(from, seconds),
+    });
+  }
 })();
