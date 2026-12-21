@@ -9,7 +9,8 @@ const worlds=Object.freeze([
  {id:'city',season:2,tag:'THÀNH PHỐ',name:'City Blackout',link:'survival-city.html',short:'Thành phố mất điện',detail:'Sửa ga trên cao, mở tuyến và đưa cả đội lên chuyến tàu cuối.',badge:'MẪU 44 GIÂY',art:'city'},
  {id:'desert',season:2,tag:'SA MẠC',name:'The Last Water Run',link:'survival-desert.html',short:'Sa mạc · Chuyến nước cuối',detail:'Đưa đủ ba bồn nước qua bão cát và cầu gãy tới trạm Oasis.',badge:'MẪU 34 GIÂY',art:'desert'},
  {id:'snow',season:2,tag:'NÚI TUYẾT',name:'The Road to Snow Haven',link:'survival-snow.html',short:'Núi tuyết · Cứu hộ',detail:'Kéo hai bạn bị kẹt lên cáng và đưa cả sáu về trạm sưởi.',badge:'MẪU 36 GIÂY',art:'snow'},
- {id:'plane',season:1,tag:'02 · BẦU TRỜI',name:'Zombie Plane',link:'survival-plane.html',short:'Máy bay',detail:'Cùng 25 nước nâng cấp máy bay qua 14 đợt tấn công, từ cánh quạt đến pháo đài bay.',badge:'14:20',art:'plane'}
+ {id:'plane',season:1,tag:'02 · BẦU TRỜI',name:'Zombie Plane',link:'survival-plane.html',short:'Máy bay',detail:'Cùng 25 nước nâng cấp máy bay qua 14 đợt tấn công, từ cánh quạt đến pháo đài bay.',badge:'14:20',art:'plane'},
+ {id:'bunker',season:1,tag:'03 · DƯỚI ĐẤT',name:'The Bunker',link:'survival-bunker.html',short:'Hầm ngầm',detail:'25 nước đào một căn hầm 4 tầng, chạy lên chạy xuống giữ nó qua 12 cấp và 4 boss.',badge:'11:35',art:'bunker',cover:'bunker-cover.webp?v=1'}
 ]);
 const nav=document.querySelector('[data-world-nav]');
 if(nav){
@@ -47,9 +48,9 @@ seasons.forEach(s=>{
  part.append(title,cards);grid.append(part);
  worlds.filter(w=>w.season===s.id).forEach(w=>{
  const a=document.createElement('a');a.className='world-card world-'+w.art;a.href=w.link;
- const cover=document.createElement('div');cover.className='cover';if(w.id==='plane'){
+ const cover=document.createElement('div');cover.className='cover';if(w.id==='plane'||w.cover){
    const img=document.createElement('img');
-   img.alt='';img.src='plane-cover.webp?v=season1';img.style.cssText='display:block;width:100%;aspect-ratio:7/4;object-fit:cover';
+   img.alt='';img.src=w.cover||'plane-cover.webp?v=season1';img.style.cssText='display:block;width:100%;aspect-ratio:7/4;object-fit:cover';
    cover.append(img);
  }else cover.innerHTML=art[w.art];
  a.append(cover);
