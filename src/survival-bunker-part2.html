@@ -1,0 +1,119 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hầm ngầm · Part 2 — Countries by Kai</title>
+<link rel="stylesheet" href="survival-worlds.css?v=season1">
+<style>
+*{box-sizing:border-box}body{background:#0b0e14;color:#f1f4f8;font:15px system-ui,sans-serif;color-scheme:dark;margin:auto;max-width:1540px;padding:20px 3%}header,footer,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{margin:0 0 20px;justify-content:space-between}strong{display:block;color:#ffcb4f;letter-spacing:2px;font-size:12px}h1{letter-spacing:-1px;margin:5px 0 0;font-size:26px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:16px;align-items:start}section,aside{background:#171c26;border:1px solid #2c3545;border-radius:14px;overflow:hidden}
+canvas,input,progress{width:100%;display:block;accent-color:#ffca45}canvas{aspect-ratio:16/9;cursor:pointer;background:black}input{margin:0;cursor:pointer}
+button,select{background:#252d3c;color:inherit;border:none;font:600 14px system-ui;padding:10px 13px;border-radius:8px;cursor:pointer}button:hover{background:#354258}button:disabled{opacity:.5}
+#go,#save{color:#201b12;background:#ffcc56}#save{margin-left:auto}nav{padding:12px 15px 16px}time{font-variant-numeric:tabular-nums;font-size:14px}#audio{margin-left:0}
+aside{padding:7px;display:flex;flex-direction:column;gap:2px;max-height:78vh;overflow:auto}aside button{display:flex;align-items:center;justify-content:space-between;text-align:left;font-size:13px;gap:8px;background:none}aside button.on{color:#ffcf64;background:#413420}aside span{font-weight:500;opacity:.77}#status{color:#bec9d6;font-size:13px;line-height:1.6}footer{margin:16px 0 0}progress{height:6px}article{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}article button{font-weight:500;color:#d9e6fc;font-size:13px}article span{padding:8px 5px;color:#ffcc56;font-size:13px}button[hidden],progress[hidden]{display:none}
+@media(max-width:950px){main{display:flex;flex-direction:column}aside,section{width:100%}aside{max-height:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(224px,1fr))}button,select{padding:8px;font-size:12px}nav{padding:8px}h1{font-size:22px}#save{margin-left:0}}
+</style>
+<div class="survival-worlds" role="navigation" aria-label="Bản đồ Country Survival" data-world-nav="bunker2"></div>
+<header><div><strong>COUNTRIES BY KAI &nbsp; / &nbsp; 25 QUỐC GIA &nbsp; / &nbsp; 15 LEVEL &nbsp; / &nbsp; 10:57</strong><h1>Hầm ngầm · Part 2</h1></div>
+<div><select id="scope"><option value="level">Chương đang xem</option><option value="clip">30 giây từ đây</option><option value="all">Toàn bộ phim</option></select> <select id="fps"><option>60 fps</option><option>30 fps</option></select> <button disabled id="save">Xuất MP4</button></div></header>
+<main><section><canvas width="1920" height="1080" id="screen"></canvas><nav><input aria-label="Tua" id="seek" type="range" min="0" max="657" value="0" step=".001"><button id="go" disabled>▶ Phát</button><time id="time"></time><button id="dialog">Lời thoại bật</button><button id="audio">Âm thanh bật</button><button id="full">Toàn màn hình</button></nav></section><aside id="list"></aside></main>
+<article id="highlights"><span>Xem nhanh</span></article><footer><progress hidden max="1" id="bar"></progress><button hidden id="cancel">Hủy xuất</button><span id="status">Đang chuẩn bị hình và âm thanh…</span></footer>
+<script src="survival-worlds.js?v=bunker2"></script>
+<script src="survival-export.js?v=6.5"></script>
+<script src="bunker/part2.js?v=1"></script>
+<script>
+const $=s=>document.getElementById(s),cv=$('screen')
+const times=[0,12,42,76,112,152,190,230,272,314,360,406,452,502,550,602,632,657]
+const chapters=['Mở đầu','Việt Nam trụ lại','Giữ phía đông','Súng máy hạng nặng','Gã khổng lồ','Đột kích ban đêm','Bệ tên lửa','Quái vật có cánh','Tường phía tây','Kẻ phá thành','Đào xuyên hầm','Hai đường ngầm','Đoàn tàu bọc thép','Hầm phóng','Lưới chắn','Pháo điện từ','Điểm danh']
+const stamp=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':')
+const sound=new Audio(),label=s=>$('status').textContent=s
+let dialogActive=true
+let active=-1,cached=-1,render,at=0,busy=false,cancelled=false,raf
+function paint(t,ui=true){
+ t=Math.max(0,Math.min(657-1/60,t))
+ let i=times.findLastIndex(s=>s<=t),n=i===16?15:i|| (t<3?12:t<6?9:t<8?1:t<10?9:14)
+ if(cached!==n){render=undefined;render=engine(n,times[n+1]-times[n],cv);cached=n}
+ render(t-times[i],i===0,i===16)
+ if(!ui)return
+ at=t
+ $('time').textContent=stamp(t)+' / 10:57';$('seek').value=t
+ if(i!==active){
+  active=i
+  const list=$('list'),row=list.children[i]
+  for(let b of list.children)b.classList.toggle('on',b===row)
+  if(row.offsetTop-list.offsetTop<list.scrollTop||row.offsetTop-list.offsetTop+row.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=row.offsetTop-list.offsetTop-100
+ }
+}
+function pause(){sound.pause();cancelAnimationFrame(raf);$('go').textContent='▶ Phát'}
+function tick(){paint(sound.currentTime);if(sound.ended||at>=656.983){pause();return}raf=requestAnimationFrame(tick)}
+function toggle(){
+ if(busy||$('go').disabled)return
+ if(!sound.paused){pause();return}
+ if(at>656.96)jump(0)
+ sound.play().then(()=>{$('go').textContent='Ⅱ Dừng';tick()}).catch(e=>label(e.message))
+}
+function jump(t){if(busy||$('go').disabled)return;paint(t);sound.currentTime=at}
+async function load(){
+ // Reassemble the two byte ranges in order so playback and export share one gapless MP3.
+ const soundtrack=Promise.all([0,1].map(async i=>{
+  const res=await fetch('bunker/part2-audio-'+i)
+  if(!res.ok)throw Error('Không tải được âm thanh Part 2.')
+  return res.blob()
+ })).then(parts=>{sound.src=URL.createObjectURL(new Blob(parts,{type:'audio/mpeg'}))})
+ const asset=async(k,folder,ext,obj)=>{
+  const img=new Image(); img.src='bunker/'+folder+'/'+k+'.'+ext
+  await img.decode()
+  if(ext==='svg'){
+   const flag=createCanvas(240,180)
+   flag.getContext('2d').drawImage(img,0,0,240,180)
+   obj[k]=flag
+  }else obj[k]=img
+ }
+ await Promise.all([soundtrack,...data.imgs.map(k=>asset(k,'p','png',I)),...data.svg.map(k=>asset(k,'fl','svg',flags))])
+ chapters.forEach((title,i)=>{
+   const b=document.createElement('button'),s=document.createElement('span')
+   s.textContent=stamp(times[i]);b.append((i&&i!==16?String(i).padStart(2,'0')+' · ':'')+title,s);b.onclick=()=>jump(times[i]);$('list').append(b)
+ })
+ for(const [mark,text]of [[0,'Mở đầu'],[6,'Bóng căn cứ'],[53,'Tiếp đạn'],[138,'Khổng lồ'],[145.7,'Đăng ký'],[255.9,'Quái vật bay'],[343.6,'Sâu khoan'],[486,'Nhện chúa'],[504,'Hạ tên lửa'],[586,'Vua Hầm Ngầm'],[602,'Pháo điện từ'],[632,'Điểm danh'],[648.5,'Nhá hàng Mặt Trăng']]){
+   let b=document.createElement('button');b.textContent=stamp(mark)+' · '+text;b.onclick=()=>jump(mark);$('highlights').append(b)
+ }
+ paint(0);$('go').disabled=$('save').disabled=false
+ $('go').onclick=cv.onclick=toggle;$('seek').oninput=e=>jump(+e.target.value)
+ $('full').onclick=()=>cv.requestFullscreen()
+ $('dialog').onclick=()=>{if(busy)return;dialogActive=!dialogActive;$('dialog').textContent='Lời thoại '+(dialogActive?'bật':'tắt');paint(at)}
+ $('audio').onclick=()=>{sound.muted=!sound.muted;$('audio').textContent='Âm thanh '+(sound.muted?'tắt':'bật')}
+ document.onkeydown=e=>{if(busy||e.target.tagName==='SELECT')return
+ if(e.code==='Space'){e.preventDefault();toggle()}
+ if(['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();pause();jump(at+(e.code==='ArrowLeft'?-1:1)/60)}}
+ label('Phím cách để phát hoặc dừng · ← → để xem từng khung hình · Nút lời thoại áp dụng cho cả 15 level khi xem và xuất MP4.')
+}
+load().catch(e=>label(e.message))
+$('cancel').onclick=()=>{cancelled=true}
+$('save').onclick=async()=>{
+ if(busy)return
+ pause();busy=true;cancelled=false
+ let sink,closed=false
+ const fps=parseInt($('fps').value),scope=$('scope').value,start=scope==='level'?times[active]:scope==='all'?0:at
+ const end=scope==='level'?times[active+1]:scope==='all'?657:Math.min(657,start+30)
+ const name='Bunker-Part2-'+(scope==='level'?(active===16?'Outro':active?'Level'+active:'Intro'):scope)+'-'+fps+'fps.mp4'
+ const chk=()=>{if(cancelled)throw Error('Đã hủy xuất.')}
+ $('bar').hidden=$('cancel').hidden=false;$('bar').value=0;$('save').disabled=true
+ try{
+  if(!window.VideoEncoder)throw Error('Dùng Chrome hoặc Edge có hỗ trợ WebCodecs.')
+  if(scope==='all'&&window.showSaveFilePicker){
+    let handle=await showSaveFilePicker({suggestedName:name});sink=await handle.createWritable()
+  }
+  label('Đang chuẩn bị âm thanh…')
+  let ac=new OfflineAudioContext(2,1,48000)
+  let pcm=await ac.decodeAudioData(await(await fetch(sound.src)).arrayBuffer())
+  const track={sampleRate:48000,length:Math.round((end-start)*48000),read(o,n,d,v){
+   for(let i=0;i<2;i++){let j=Math.round(start*48000)+o;d.set(pcm.getChannelData(i).subarray(j,j+n),i*n)}
+  }}
+  chk()
+  const r=await renderSurvival({cv,sink,FPS:fps,N:Math.max(1,Math.round((end-start)*fps)),draw:t=>paint(t+start,false),track,vol:100,chk,prog:(v,msg)=>{$('bar').value=v;label(msg+' · '+Math.round(v*100)+'%')}})
+  chk()
+  if(sink){await sink.close();closed=true}
+  else{let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(r.blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+  label('Đã xuất '+name+(r.warn||''))
+ }catch(e){label(e.message)}
+ finally{if(sink&&!closed)await sink.abort().catch(()=>{});busy=false;$('save').disabled=false;$('bar').hidden=$('cancel').hidden=true;paint(at)}
+}
+</script></html>
