@@ -1,0 +1,75 @@
+// ---------- The story ----------
+const LV=[
+ {t:'THE LAST FISHING BOAT',sky:'dusk',ship:1,sec:40,add:[['vn','OLD RIFLE']],warn:'THEY CAN SWIM',N:64,mix:'w'},
+ {t:'ALL HANDS ON DECK',sky:'day',ship:1,sec:46,add:[['id','BOW GUN'],['it','WORKSHOP']],warn:"THEY'RE UNDER THE HULL",N:120,mix:'wwwwd'},
+ {t:'STEEL PLATES',sky:'fog',ship:2,sec:50,add:[['jp','SONAR ROOM'],['se','DEPTH CHARGES']],warn:'FINS IN THE WATER',N:150,mix:'wwwddr'},
+ {t:'POWER ON',sky:'storm',ship:2,sec:52,add:[['de','BIG DIESEL'],['kr','TESLA COIL']],warn:'LOOK UP!',N:190,mix:'wwwdsr'},
+ {t:'LIGHTS IN THE DARK',sky:'night',ship:2,sec:62,add:[['fr','SEARCHLIGHT'],['gb','TWIN CANNON']],warn:'SOMETHING HUGE',N:220,mix:'wwwdsrp'},
+ {t:'THE DESTROYER',sky:'day',ship:3,sec:52,add:[['br','STERN GUN'],['tr','FLAMETHROWER']],warn:'PARATROOPERS!',N:300,mix:'wwwddsrpj'},
+ {t:'ROCKET SEASON',sky:'dusk',ship:3,sec:54,add:[['us','ROCKET PODS'],['eg','THE GALLEY']],warn:'MINES DEAD AHEAD',N:330,mix:'wwwddsrpujB'},
+ {t:'COLD FRONT',sky:'storm',ship:3,sec:64,add:[['ca','FREEZE CANNON'],['mx','GREENHOUSE'],['co','SICK BAY']],warn:'THE DEEP IS MOVING',N:360,mix:'wwwddssrpujBm'},
+ {t:'TORPEDO ALLEY',sky:'fog',ship:3,sec:54,add:[['pl','AMMO LIFT'],['ng','TORPEDO TUBES']],warn:'SKULL SUBS',N:390,mix:'wwwddsrpujBmUt'},
+ {t:'THE BATTLESHIP',sky:'day',ship:4,sec:56,add:[['au','DRONE SWARM'],['in','MAP ROOM']],warn:'THE SKY IS FULL',N:470,mix:'wwwddsrppuujBmU'}];
+const G3=(n)=>n;
+// Every ship: picture scale, painted water line, and where people and guns stand (in picture pixels).
+const SH=[0,
+ {s:.30,wl:492,deck:[[100,372],[215,384],[470,414],[1010,414],[1070,372],[1230,338]],lad:714,fl:[612],hull:[[70,372],[92,470],[180,560],[250,650],[420,676],[1080,668],[1190,600],[1250,430],[1290,290]],
+  rooms:{en:[300,520,0],ho:[565,845,0],ca:[890,1030,0]},R:{it:'ho'},slot:{vn:[388,196],id:[1120,372]},top:73,w:[58,1298]},
+ {s:.36,wl:492,deck:[[100,372],[300,384],[640,430],[985,414],[1070,372],[1230,340]],lad:735,fl:[608],hull:[[70,372],[92,470],[180,560],[250,650],[420,676],[1080,668],[1190,600],[1250,430],[1290,290]],
+  rooms:{en:[290,478,0],ws:[515,700,0],am:[735,905,0],ra:[930,1090,0]},R:{it:'ws',jp:'ra',de:'en'},slot:{vn:[600,228],id:[1165,352],se:[200,378],kr:[960,412],fr:[505,230],gb:[392,318]},top:51,w:[57,1297]},
+ {s:.54,wl:492,deck:[[75,436],[355,444],[560,452],[700,446],[930,440],[1250,409]],lad:702,fl:[573],hull:[[55,440],[70,520],[130,555],[270,615],[700,620],[1200,614],[1240,560],[1290,405]],
+  rooms:{en:[205,362,0],ws:[388,535,0],am:[560,690,0],ga:[712,845,0],si:[872,996,0],ma:[1020,1172,0]},R:{it:'ws',jp:'ma',de:'en',eg:'ga',co:'si',pl:'am',mx:'ga'},slot:{vn:[790,304],id:[1205,412],br:[112,436],se:[205,440],tr:[300,443],gb:[1040,430],kr:[960,436],us:[500,388],fr:[757,262],ca:[866,384],ng:[600,452]},top:92,w:[50,1293]},
+ {s:.62,wl:503,deck:[[70,416],[390,428],[700,436],[1000,428],[1250,396]],lad:677,fl:[529,619],hull:[[52,412],[62,500],[130,560],[220,645],[700,660],[1200,648],[1270,610],[1255,500],[1292,390]],
+  rooms:{ws:[200,370,0],am:[392,540,0],ga:[556,690,0],si:[712,850,0],ma:[866,1005,0],cr:[1022,1165,0],en:[245,410,1],bo:[430,588,1],sh:[604,762,1],pu:[775,950,1],ge:[972,1125,1]},R:{it:'ws',jp:'ma',de:'en',eg:'ga',co:'si',pl:'am',mx:'cr',in:'ma'},slot:{vn:[735,313],id:[1215,402],br:[105,417],se:[170,420],tr:[240,422],gb:[827,362],kr:[1090,418],us:[951,388],fr:[655,190],ca:[1150,410],ng:[560,434],au:[331,388]},top:61,w:[50,1293]}];
+const LEN=S=>S.w[1]-S.w[0];
+for(const S of SH.slice(1)){S.X=x=>CX+(x-CX)*S.s;S.Y=y=>WL+(y-S.wl)*S.s;S.pl=(P,x)=>{if(x<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(x<P[i][0])return mix(P[i-1][1],P[i][1],(x-P[i-1][0])/(P[i][0]-P[i-1][0]));return P.at(-1)[1]};S.dy=x=>S.pl(S.deck,x);
+ // Hull sides at the water line, and its underside.
+ const cross=(P,y)=>{for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if((a[1]-y)*(b[1]-y)<=0&&a[1]!=b[1])return mix(a[0],b[0],(y-a[1])/(b[1]-a[1]))}return P[0][0]};
+ S.L=S.X(cross(S.hull,S.wl));S.RR=S.X(cross([...S.hull].reverse(),S.wl));S.LT=[S.X(S.hull[0][0]),S.Y(S.hull[0][1])];S.RT=[S.X(S.hull.at(-1)[0]),S.Y(S.hull.at(-1)[1])];S.bot=x=>S.Y(S.pl(S.hull.filter(p=>p[1]>S.wl),CX+(x-CX)/S.s))}
+LV.forEach((L,i)=>{L.n=i+1;L.S=SH[L.ship];L.b=3+2*L.add.length+.6;L.have=LV.slice(0,i+1).flatMap(q=>q.add.map(a=>a[0]));L.old=LV.slice(0,i).flatMap(q=>q.add.map(a=>a[0]));L.warnAt=L.sec-13;L.newShip=i&&LV[i-1].ship!=L.ship});
+// Guns: reload, damage, reach, what they can hit.
+const AIR='pu',SURF='wrjBxt',DEEP='dsmU';
+const GUN={vn:{k:'rifle',cd:.6,d:1,r:330,on:SURF+AIR+'m'},id:{k:'mg',cd:.11,d:.34,r:330,on:SURF+AIR},br:{k:'mg',cd:.115,d:.34,r:330,on:SURF+AIR},se:{k:'depth',cd:1.5,d:3,r:420,on:DEEP,sp:62},kr:{k:'tesla',cd:1.05,d:1.3,r:300,on:SURF+AIR},gb:{k:'cannon',cd:1.25,d:3,r:560,on:SURF+'U',sp:52},tr:{k:'flame',cd:.1,d:.16,r:240,on:SURF},us:{k:'quad',cd:2.3,d:2.4,r:600,on:SURF+AIR,sp:46},ca:{k:'freeze',cd:.12,d:.2,r:260,on:SURF+AIR},ng:{k:'torp',cd:2.2,d:5,r:600,on:DEEP+'rBj',sp:56},au:{k:'drone',cd:.12,d:.34,r:620,on:SURF+AIR}};
+const HP={w:1.6,d:1.8,s:3,r:2.4,B:11,j:2,p:.9,u:1,m:1.5,U:12,t:1},V={w:[34,48],d:[34,46],s:[88,115],r:[26,34],B:[20,26],j:[105,130],p:[70,95],u:[34,44],m:[17,22],U:[30,36],t:[18,26]};
+// ---------- The battle is simulated once, then every frame just reads it ----------
+const DK={rifle:.1,mg:.09,tesla:.02,cannon:.2,flame:.28,freeze:.28,drone:.12,quad:.85,torp:1,depth:1.2};
+const sims=[];
+const sim=L=>{if(sims[L.n])return sims[L.n];const n=L.n,S=L.S,r=q=>rnd(n*1000+q),hk=[.6,.75,.85,.95,1.05,1.15,1.2,1.3,1.35,1.4][n-1]??1.5;
+ const sd=[0,300,350,520,600][L.ship]+60,Z=[],SS=[],P=[],HIT=[],st=L.b-(n<2?3.5:7),en=L.sec-1;
+ const add=(i,k,born,side,q)=>{const v=mix(...V[k],r(i+1600)),sp=r(i+4400);let a,b,c,dk=0;
+  if('wrjBxt'.includes(k)){const e=side>0?S.RR:S.L,pile=k=='B'||k=='r'?14+40*sp:k=='j'?4:2+62*sp*sp;a=[CX+side*(sd+50*r(i+2000)),WL+(r(i+2800)-.5)*9];b=[e+side*pile,a[1]];c=null}
+  else if(k=='d'||k=='s'||k=='m'){const y0=WL+(k=='m'?50:46)+r(i+2400)*170,half=side>0?S.RR-CX:CX-S.L;a=[CX+side*(sd+50*r(i+2000)),y0];const u=k=='d'?r(i+2900):.62+.38*r(i+2900),tx=CX+side*half*(k=='d'?mix(.12,1.02,u):mix(.8,1.03,u));const by=S.bot(tx);const v0=r(i+3000);b=k=='d'?[tx,by+7+5*sp]:v0<.5?[(side>0?S.RR:S.L)+side*(24+46*sp),mix(WL+22,by+30,v0*2)]:[CX+side*half*mix(.25,.95,u),by+16+26*sp];c=[CX+side*(half+60),mix(b[1],y0,.6)+20]}
+  else if(k=='U'){a=[CX+side*(sd+90),WL+70+70*r(i+2400)];b=[side>0?S.RR+115+50*sp:S.L-115-50*sp,a[1]-14];c=null}
+  else if(k=='p'){a=[CX+side*(sd+40),70+120*r(i+2400)];const x=mix(S.L+20,S.RR-20,r(i+2900));b=[x,S.Y(S.dy(CX+(x-CX)/S.s))-26-26*sp];c=[CX+side*sd*.35,40+60*sp]}
+  else{const x=mix(S.L+10,S.RR-10,r(i+2900));a=[x+60*(sp-.5),-40];b=[x,S.Y(S.dy(CX+(x-CX)/S.s))-20];c=null}
+  let len=0,p=a;for(let j=1;j<=12;j++){const q2=bez(a,c,b,j/12);len+=hypot(q2[0]-p[0],q2[1]-p[1]);p=q2}
+  Z.push({i,k,side,born,v,a,b,c,T:len/v,ph:r(i+3600)*6,s:({w:.122,d:.122,s:.225,r:.19,B:.185,j:.185,p:.165,u:.17,m:.13,U:.32,t:.15}[k])*(.92+.16*r(i+4000)),hp:HP[k]*hk,die:1e9,sp,climb:k=='w'&&sp<.62&&r(i+77)<.7})};
+ for(let i=0;i<L.N;i++){const surge=i>L.N*.62,q=r(i),born=surge?L.warnAt-2.5+(L.sec-5-L.warnAt+2.5)*q:st+(en-9-st)*q**.85,side=r(i+400)<.47?-1:1;let k=L.mix[floor(r(i+800)*L.mix.length)];
+  if(surge){const w=L.warn;if(/UNDER|DEEP/.test(w)&&r(i+51)<.55)k='d';if(/FINS/.test(w)&&r(i+51)<.5)k='s';if(/LOOK|SKY/.test(w)&&r(i+51)<.5)k='p';if(/PARA/.test(w)&&r(i+51)<.5)k='u';if(/MINES/.test(w)&&r(i+51)<.14)k='m';if(/SUBS/.test(w)&&r(i+51)<.05)k='U'}
+  if('BU'.includes(k)&&r(i+60)<(k=='U'?.86:.62))k='w';if(k=='m'&&r(i+61)<.75)k='d';if(k=='j'&&r(i+62)<.55)k='w';add(i,k,born,side)}
+ Z.sort((a,b)=>a.born-b.born);
+ // Where an enemy is, and what it is doing there.
+ const pos=(z,t)=>{const e=t-z.born,u=e/z.T;if(u<1){const p=bez(z.a,z.c,z.b,max(0,u));if(z.k=='d'||z.k=='s'||z.k=='m'||z.k=='U')p[1]+=4*sin(t*2+z.ph)*(1-u);if(z.k=='p')p[1]+=7*sin(t*2.4+z.ph)*(1-u);return[p[0],p[1],0,e]}
+  const d=e-z.T;if(z.climb&&d>.6){const g=E(.6,3.1,d),T=z.side>0?S.RT:S.LT,top=[z.side>0?S.RT[0]-16*z.sp*S.s*4:S.LT[0]+16*z.sp*S.s*4,S.Y(S.dy(z.side>0?S.deck.at(-1)[0]-40*z.sp:S.deck[0][0]+40*z.sp))-8];return[mix(z.b[0],top[0],g**.7),mix(z.b[1],top[1],g),g<1?1:2,d]}
+  return[z.b[0],z.b[1]+('ds'.includes(z.k)?2*sin(t*3+z.ph):z.k=='U'?4*sin(t+z.ph):z.k=='p'?4*sin(t*4+z.ph):0),2,d]};
+ const guns=L.have.filter(c=>GUN[c]&&S.slot[c]).map((c,i)=>{const[x,y]=S.slot[c];return{c,...GUN[c],x:S.X(x),y:S.Y(y),next:(L.add.some(a=>a[0]==c)?3.9+2*L.add.findIndex(a=>a[0]==c):L.b-3)+i*.13,b:0}});
+ let hp=100;const HPt=[];
+ for(let t=0;t<L.sec+10;t+=1/15){const live=Z.filter(z=>z.born<t&&z.die>t),Q=new Map(live.map(z=>[z,pos(z,t)]));
+  for(const z of live){const p=Q.get(z);if(p[2]!=2)continue;if(z.k=='j'||z.k=='m'||z.k=='t'){z.die=t;z.how='boom';P.push({t,x:p[0],y:p[1],s:z.k=='j'?.4:.5,w:z.k=='m'?1:0});HIT.push([t,z.side,p[0]])}if(z.k=='U'){const m=floor((t-z.born-z.T-.6)/3.4);if(m>=0&&m!=(z.fm??-1)){z.fm=m;const x=z.side>0?S.RR:S.L,h=t+abs(x-p[0]+z.side*34)/95;SS.push({t,h,k:'etorp',x,y:p[1]*.4+(WL+26)*.6,x0:p[0]-z.side*34,y0:p[1]});if(h<L.sec-1){P.push({t:h,x,y:WL+26,s:.5,w:1});HIT.push([h,z.side,x])}}}}
+  for(const g of guns){if(t<g.next||t>L.sec+5)continue;const c2=[];for(const z of live){if(z.hp<=0||!g.on.includes(z.k)&&!(z.k=='d'&&0))continue;const p=Q.get(z);if(p[2]>0&&z.k=='w'&&g.k=='cannon')continue;const d=hypot(p[0]-g.x,p[1]-g.y);if(d<g.r&&p[0]>CX-sd-20&&p[0]<CX+sd+20&&p[1]>10)c2.push([d,z,p])}
+   if(!c2.length){g.next=t+.1;continue}c2.sort((a,b)=>a[0]-b[0]);g.b++;g.next=t+g.cd*(.9+.2*r(g.b+g.x))+(g.k=='mg'||g.k=='drone'?(g.b%7==0?.45:0):0);
+   const h0=t+DK[g.k],hit=(z,d,how,h)=>{z.hp-=d;if(z.hp<=0&&z.die>1e8){z.die=h;z.how=how;if('jmtU'.includes(z.k)){const q=pos(z,h);P.push({t:h,x:q[0],y:q[1],s:z.k=='U'?.75:.42,w:'mU'.includes(z.k)?1:0})}}};
+   const z=c2[g.k=='cannon'||g.k=='quad'||g.k=='depth'?floor(r(g.b+3)*min(6,c2.length)):g.k=='drone'?floor(r(g.b+3)*min(4,c2.length)):0][1];
+   const area=(x,y,h,how)=>{for(const o of live){const q=pos(o,h);if(hypot(q[0]-x,(q[1]-y)*1.2)<g.sp)hit(o,g.d,how,h)}};
+   if(g.k=='depth'){const y=pos(z,t+1.4),fall=.75,h=t+fall+max(.25,(y[1]-WL)/95),q=pos(z,h);SS.push({t,h,c:g.c,k:g.k,x:q[0],y:q[1]+4,fall});P.push({t:h,x:q[0],y:q[1]+4,s:.6,w:1});area(q[0],q[1]+4,h,'boom')}
+   else if(g.k=='torp'){const q0=pos(z,t+1.6),dir=q0[0]>CX?1:-1,x0=dir>0?S.RR-30:S.L+30,h=t+.35+abs(q0[0]-x0)/190,q=pos(z,h);SS.push({t,h,c:g.c,k:g.k,x:q[0],y:max(WL+10,q[1]),x0,y0:WL+34,dir});P.push({t:h,x:q[0],y:max(WL+10,q[1]),s:.62,w:1});area(q[0],q[1],h,'boom')}
+   else if(g.k=='tesla'){const T=c2.slice(0,4).map(q=>q[1]);SS.push({t,h:h0,c:g.c,k:g.k,via:T.map(q=>pos(q,h0).slice(0,2)),x:0,y:0});SS.at(-1).x=SS.at(-1).via[0][0];SS.at(-1).y=SS.at(-1).via[0][1];T.forEach(q=>hit(q,g.d,'zap',h0))}
+   else if(g.k=='quad'){for(let i=0;i<4;i++){const o=c2[floor(r(g.b*5+i)*min(10,c2.length))][1],h=h0+i*.12,q=pos(o,h);SS.push({t:t+i*.12,h,c:g.c,k:g.k,x:q[0],y:q[1],j:i});P.push({t:h,x:q[0],y:q[1],s:.34,sp:abs(q[1]-WL)<16});area(q[0],q[1],h,'boom')}}
+   else{const q=pos(z,h0);SS.push({t,h:h0,c:g.c,k:g.k,x:q[0],y:q[1]});if(g.k=='cannon'){P.push({t:h0,x:q[0],y:q[1],s:.46,sp:1});area(q[0],q[1],h0,'boom')}else if(g.k=='flame'||g.k=='freeze')c2.slice(0,5).forEach(o=>hit(o[1],g.d,g.k=='flame'?'burn':'ice',h0));else hit(z,g.d,'shot',h0)}}
+  const bite=live.filter(z=>Q.get(z)[2]==2).length;if(t>L.b&&t<L.sec)hp-=min(1.4,bite*.06)*.12;HPt.push(hp)}
+ for(let i=0;i<HIT.length;i++)if(i&&HIT[i][0]-HIT[i-1][0]<.1)HIT[i][3]=1;HIT.sort((a,b)=>a[0]-b[0]);
+ const D=Z.filter(z=>z.die<1e8).map(z=>z.die).sort((a,b)=>a-b);
+ const Q=[[.32,8],...HIT.map(h=>[h[0],9]),...P.filter(p=>p.s>.45).map(p=>[p.t,2])];
+ return sims[n]={L,Z,S:SS,P,pos,D,Q,HIT,HPt,sd,guns}};
+const bez=(a,c,b,u)=>c?[(1-u)*(1-u)*a[0]+2*u*(1-u)*c[0]+u*u*b[0],(1-u)*(1-u)*a[1]+2*u*(1-u)*c[1]+u*u*b[1]]:[mix(a[0],b[0],u),mix(a[1],b[1],u)];
+let base=0;for(const L of LV){const s=sim(L);L.k0=base;base+=s.D.filter(d=>d<L.sec).length}const TOTAL=base;
