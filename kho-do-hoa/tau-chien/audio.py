@@ -27,7 +27,7 @@ _t=T(3.2);S['beam']=[np.tanh((lp(nz(3.2),500)[:len(_t)]*5+np.sin(pi2*np.cumsum(1
 V.update(roar=.5,sonic=.2,bolt=.2,harp=.13,saw=.2,charge=.26,beam=.8)
 mt=lambda n:440*2**((n-69)/12)
 V.update(uboom=.55,splash=.2,depth=.22,torp=.26,leak=.3,fire=.3)
-def build(evs,segs,out):
+def build(evs,segs,out,plan=None,rain=()):
     DURS=sum(s[2] for s in segs);N=int(DURS*R)+R*4;M=np.zeros((N,2),np.float32);off=0;g=globals()
     Mu=np.zeros(N,np.float32);g['Mu']=Mu;g['N']=N
     def put(x,a,k):
@@ -42,8 +42,13 @@ def build(evs,segs,out):
             a+=off
             if k in('flame','freeze') and a-last.get(k,-9)<.2 or k in('mg','drone','sboom','uboom','boom','splash') and a-last.get(k,-9)<.05:continue
             last[k]=a;q=(S[k][i%len(S[k])]*V[k]*(.85+.3*((i*37)%10)/10)).astype(np.float32);j=int(a*R);M[j:j+len(q),0]+=q*min(1,1-pan);M[j:j+len(q),1]+=q*min(1,1+pan)
-        g['music'](off,off+d,112+2*n,max(2,n),1 if n>7 else 0);off+=d
+        if not plan:g['music'](off,off+d,112+2*n,max(2,n),1 if n>7 else 0)
+        off+=d
+    for q in plan or ():g['music'](*q)
     sea=lp(nz(20),420)*(1+.5*np.sin(pi2*.21*T(20)))+bp(nz(20),500,2600)*.25*(1+np.sin(pi2*.33*T(20)+1));A=np.tile(sea,int(N/R/20)+2)[:N]*.045
+    rn=bp(nz(20),1200,9000)
+    for a,b in rain:
+        i,j=int(a*R),int(b*R);e=np.minimum(1,np.minimum(np.arange(j-i),np.arange(j-i)[::-1])/R);A[i:j]+=np.tile(rn,(j-i)//len(rn)+1)[:j-i]*.03*e
     env=np.abs(M).max(1);n=R//50;e=env[:len(env)//n*n].reshape(-1,n).max(1);f=np.zeros_like(e);k=0
     for i,x in enumerate(e):k=max(x,k*.9);f[i]=k
     duck=1/(1+np.repeat(f,n)*.9);duck=np.pad(duck,(0,N-len(duck)),mode='edge')
