@@ -15,7 +15,7 @@ for k,L in enumerate(d['LV']):
     elif L['re']:M+=[(w,a+L['end'],136,9,1),(a+L['end']+1.6,e-.2,100,4,0,1)];E.append([L['end']+1.1,'win',0])
     else:M.append((w,e-.2,124,9,1))
 # The opening's own hits: one on every cut, a second when a ship turns into a shadow, the king's roar and two strokes of lightning at the end
-for k,X in enumerate([[[.02,'boom',.2]],[[0,'boom',0],[.05,'roar',.2]],[[0,'card',0],[1.15,'card',0],[1.2,'thud',0]],[[0,'card',0],[.3,'thud',0]],[[0,'card',0],[.3,'thud',0],[2.05,'boom',.3]],[[0,'thud',0],[.18,'roar',0],[.64,'boom',-.4],[1.3,'boom',.4]]]):evs[k]=[e for e in evs[k] if k<5 and not(k>2 and e[1] in('join','hammer','alarm'))]+X
+for k,X in enumerate([[[.02,'boom',.2]],[[0,'boom',0],[.05,'roar',.2]],[[0,'card',0],[.3,'thud',0]],[[0,'card',0],[.3,'thud',0]],[[0,'card',0],[.3,'thud',0],[2.05,'boom',.3]],[[0,'thud',0],[.18,'roar',0],[.64,'boom',-.4],[1.3,'boom',.4]]]):evs[k]=[e for e in evs[k] if k<5 and not(k>2 and e[1] in('join','hammer','alarm'))]+X
 for E in evs:E.sort(key=lambda x:x[0])
 rain=[(L['at'],L['at']+L['sec']) for L in d['LV'] if L['sky']=='storm']
 audio.build(evs,segs,'full.wav',M,rain);print(d['DUR'],d['HT'],sum(map(len,evs)))

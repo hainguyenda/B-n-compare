@@ -80,13 +80,13 @@ const talk=out=>{const D=[];for(const b of out){c.font='15px anton,antonx';const
 // ---------- Enemies ----------
 const DUR1=1.7;
 const foe=(z,s,u,S)=>{const w=s.L.wreck,q=w?(u-w)/1.7:0;if(q>1)return;if(q<=0)return foe1(z,s,u,S);c.save();c.globalAlpha=1-q;c.translate(0,45*q*q);foe1(z,s,u,S);c.restore()};
-const foe1=(z,s,u,S)=>{if(u<z.born)return;const d=u-z.die;if(d>DUR1)return;const L=s.L,k=z.k,td=min(u,z.die),p=s.pos(z,td),ph=z.ph,sd=z.side;if(d<0&&(p[0]<VIEW[0]||p[0]>VIEW[1]||p[1]<VIEW[2]-40||p[1]>VIEW[3]))return;let[x,y,st]=p,rot=0,a=1,f=sd,P='',nm,sc=z.s*({1:.92,2:.96}[S==SH[1]?1:S==SH[2]?2:0]??1.12),w=u*(z.v/14)+ph,fn=null,Yb=0,sy=1,ax=.5;const e=p[3],up=st&&z.climb&&e>.6,surf='wrjBt'.includes(k),alive=d<0,NB=(k=='s'||k=='U'?10:7)-(VIEW[4]<2?2:0);
+const foe1=(z,s,u,S)=>{if(u<z.born)return;const d=u-z.die;if(d>DUR1)return;const L=s.L,k=z.k,td=min(u,z.die),p=s.pos(z,td),ph=z.ph,sd=z.side;if(d<0&&(p[0]<VIEW[0]||p[0]>VIEW[1]||p[1]<VIEW[2]-40||p[1]>VIEW[3]))return;let[x,y,st]=p,rot=0,a=1,f=sd,P='',nm,sc=z.s*({1:.92,2:.96}[S==SH[1]?1:S==SH[2]?2:0]??1.12),w=u*(z.v/14)+ph,nx=null,nk=0,fn=null,Yb=0,sy=1,ax=.5;const e=p[3],up=st&&z.climb&&e>.6,surf='wrjBt'.includes(k),alive=d<0,NB=(k=='s'||k=='U'?10:7)-(VIEW[4]<2?2:0);
  // On the water they ride the waves; on the hull they move with the ship.
  if(st){const h=onHull(L,td,s,x,y),g=up?cl((e-.6)/.6):cl(e*1.6);if(surf&&!up)x+=(h[0]-x)*g,y=lift(L,x,y,td);else{const y0=surf?lift(L,x,WL,td)+y-WL:y;x=mix(x,h[0],g);y=mix(y0,h[1],g)}}else if(surf)y=lift(L,x,y,td);
  const sl=surf&&!up?atan2(wave(x+10,td,L.sky)-wave(x-10,td,L.sky),20):0;
- if(k=='w'){if(up){const q=sin(u*5.4+ph);nm=q>0?'cl0':'cl1';if(alive){y-=(st==2?1.6:3)*max(0,q);rot=(st==2?.2:.13)*sin(u*5.4+ph+.6)}Yb=1;fn=v=>v>.45?(v-.45)*26*sin(u*10.8+ph):-(.45-v)*16*sin(u*5.4+ph)}
-  else{nm='sw'+(floor(w*1.3)%4);const q=sin(w*1.3*PI/2);fn=v=>(3+15*v)*sin(u*9+ph-v*3.4);rot=sl;if(alive){if(st){const m=max(0,sin(u*4.6+ph));y-=5*m;x-=sd*3.4*m*m;rot+=f*(.28+.3*m)}else{x-=sd*2.6*q;rot+=.09*q;if(q>.55)spr('foam',x-sd*17,lift(L,x-sd*17,WL,u)-1,.028+.02*q,.75*(q-.4),floor(w))}}}}
- else if(k=='d'||k=='s'){nm=k=='d'?'dv'+(floor(w*1.5)%4):'sh'+(floor(u*4+ph)%2);if(!st){const q=s.pos(z,td+.05),qx=q[0]-x,qy=q[1]-y;rot=atan2(qy,abs(qx)+.001)*(qx<0?-1:1);f=qx<0?1:-1}
+ if(k=='w'){if(up){const q=sin(u*5.4+ph);nm=q>0?'cl0':'cl1';nx=q>0?'cl1':'cl0';nk=.5*(1-cl(abs(q)/.45));if(alive){y-=(st==2?1.6:3)*max(0,q);rot=(st==2?.2:.13)*sin(u*5.4+ph+.6)}Yb=1;fn=v=>v>.45?(v-.45)*26*sin(u*10.8+ph):-(.45-v)*16*sin(u*5.4+ph)}
+  else{const st0=w*1.3;nm='sw'+(floor(st0)%4);nx='sw'+((floor(st0)+1)%4);nk=E(.66,1,st0%1);const q=sin(w*1.3*PI/2);fn=v=>(3+15*v)*sin(u*9+ph-v*3.4);rot=sl;if(alive){if(st){const m=max(0,sin(u*4.6+ph));y-=5*m;x-=sd*3.4*m*m;rot+=f*(.28+.3*m)}else{x-=sd*2.6*q;rot+=.09*q;if(q>.55)spr('foam',x-sd*17,lift(L,x-sd*17,WL,u)-1,.028+.02*q,.75*(q-.4),floor(w))}}}}
+ else if(k=='d'||k=='s'){{const st0=k=='d'?w*1.5:u*4+ph,m=k=='d'?4:2,b=k=='d'?'dv':'sh';nm=b+floor(st0)%m;nx=b+(floor(st0)+1)%m;nk=E(.5,1,st0%1)}if(!st){const q=s.pos(z,td+.05),qx=q[0]-x,qy=q[1]-y;rot=atan2(qy,abs(qx)+.001)*(qx<0?-1:1);f=qx<0?1:-1}
   if(k=='d'){fn=v=>15*v**1.3*sin(u*10+ph-v*2.6);if(st){const m=max(0,sin(u*6.4+ph))**3;rot=(f>0?.9:-.9)+f*(.16-.36*m);y-=6*m}else rot+=.06*sin(u*5+ph)}
   else{let am=16,fr=7.5;if(st&&alive){const v=(u*.55+ph)%1,o=v<.6?E(0,.6,v):v<.7?1-((v-.6)/.1)**2:0;x+=sd*32*o;y+=6*o*sin(ph*3);am=v<.6?14:v<.72?26:9;fr=v<.6?6:16;if(v>.7)rot+=.17*sin(u*26+ph)*(1-E(.88,1,v));if(v>.69&&v<.8)for(let m=0;m<5;m++)spr('foam',x-sd*30+(rnd(m+z.i)-.5)*20,y+(rnd(m+z.i+4)-.5)*20-20*(v-.69),.03+.05*(v-.69)*9,.7*(1-(v-.69)/.11),m)}fn=v=>am*(v**1.5)*sin(u*fr+ph-v*2.4)-am*.22*(1-v)*sin(u*fr+ph)}}
  else if(k=='p'){const q=(u*3+ph)%1;nm=q<.46?'pe0':'pe1';if(alive){sy=.84+.2*abs(cos(q*PI*1.02));y+=5*cos(q*TAU);rot=.1*sin(u*1.7+ph);if(st){const v=u*1.5+ph;x+=24*sin(v);y-=15*(1-cos(v*2));f=cos(v)>0?-1:1;rot+=.25*sin(v*2)*f}}}
@@ -109,7 +109,7 @@ const foe1=(z,s,u,S)=>{if(u<z.born)return;const d=u-z.die;if(d>DUR1)return;const
  if(a<=0)return;const ay=k=='u'?(alive?.1:.5):nm.startsWith('cl')?.55:k=='r'?.9:k=='B'?1:k=='j'?.72:k=='t'?.6:.5,S1=k=='s'?sc*1.05:sc;
  if(k=='B'){const sw=u*2.1+ph;if(alive)spr('rbase',x,y+1,.24,a,rot,.5,.55,f);const D=(n,A)=>bendY(n,x,y-7,sc*1.12,A,rot,.5,1,f,8,v=>(1-v)*20*sin(sw),1+.03*sin(sw*2));D((I[P+'fat']?P:'')+'fat',a);if(hit)D('Wfat',hit*.8);return}
  const D=(n,A)=>{if(!I[n])return;fn?(Yb?bendY(n,x,y,S1,A,rot,.5,ay,f,9,fn):bendX(n,x,y,S1,A,rot,.5,ay,f,NB,fn)):sy!=1?bendY(n,x,y,S1,A,rot,.5,ay,f,1,()=>0,sy):spr(n,x,y,S1,A,rot,.5,ay,f)};
- D(I[P+nm]?P+nm:nm,a);if(ice)D('I'+nm,.75*ice);if(hit)D('W'+nm,.85*hit);
+ D(I[P+nm]?P+nm:nm,a);if(nk>.03&&nx)D(I[P+nx]?P+nx:nx,a*nk);if(ice)D('I'+nm,.75*ice);if(hit)D('W'+nm,.85*hit);
  if(burn)for(let m=0;m<4;m++){const v=(u*2.4+m/4+ph)%1;spr('ex1',x+(m-1.5)*6,y-4-16*v,(.03+.04*(1-v)),burn*(1-v),u*3+m)}
  if(k=='d'&&alive&&floor(ph*9)%3==0)bubbles(x-f*8,y-8,u,4,z.i,34,7,.7);if(k=='U'&&alive){glow(x-sd*28,y-2,16,'#8dff5aff',.35+.2*sin(u*5));bubbles(x+sd*42,y,u,7,z.i,20,10,.7)}
  if(k=='j'&&alive)for(let i=0;i<8;i++){const v=(u*3+i/8)%1;spr('foam',x+sd*(20+44*v),lift(L,x+sd*(20+44*v),WL,u)+1-15*sin(v*PI),.03+.05*v,.85*(1-v),i)}

@@ -7,5 +7,9 @@ i=next(k for k,x in enumerate(f) if x.startswith('const glow='));j=next(k for k,
 helpers+=[L('const explode='),L('const bolt=')]
 i=next(k for k,x in enumerate(f) if x.startswith('const prop='));j=next(k for k,x in enumerate(f) if x.startswith('const evOf='));helpers+=f[i:j]
 i=next(k for k,x in enumerate(f) if x.startswith('const extinguisher='));j=next(k for k,x in enumerate(f) if x.startswith('const crew='));helpers+=f[i:j]
-H='\n'.join(helpers);assert H.count('const ball=')==1;H=H.replace('const ball=','const ballPlain=');s=open('head.js').read()+H+'\n'+''.join(open(n).read() for n in('story.js','life.js','draw.js','boss.js','frame.js'))
+H='\n'.join(helpers);assert H.count('const ball=')==1;H=H.replace('const ball=','const ballPlain=');
+g=L('const glow=');assert H.count(g)==1
+# A glow is one soft picture per colour, not a new gradient every time
+H=H.replace(g,"const GLOW=new Map(),glow=(x,y,r,col,a=1)=>{if(a<=.01||r<=0)return;let o=GLOW.get(col);if(!o){o=new OffscreenCanvas(128,128);const q=o.getContext('2d'),g=q.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');q.fillStyle=g;q.fillRect(0,0,128,128);GLOW.set(col,o)}const m=c.globalAlpha,k=c.globalCompositeOperation;c.globalAlpha=m*min(1,a);c.globalCompositeOperation='lighter';c.drawImage(o,x-r,y-r,2*r,2*r);c.globalAlpha=m;c.globalCompositeOperation=k};")
+s=open('head.js').read()+H+'\n'+''.join(open(n).read() for n in('story.js','life.js','draw.js','boss.js','frame.js'))
 open('film.js','w').write(s);print(len(s))

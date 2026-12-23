@@ -133,6 +133,7 @@ const sim=L=>{if(sims[L.n])return sims[L.n];const n=L.n,S=L.S,r=q=>rnd(n*1000+q)
  const D=Z.concat(FK??[]).filter(z=>z.die<1e8).map(z=>z.die).sort((a,b)=>a-b);
  const Q=[[.32,8],...(BX?.k=='king'?(BX.re?[6.6,8.8,23.4]:[8.5,10.6]).map(t=>[BX.t0+t,7]):BX?.k=='snake'?[7.5,9.9].map(t=>[BX.t0+t,6]):[]),...HIT.map(h=>[h[0],9]),...P.filter(p=>p.s>.45).map(p=>[p.t,2])];
  const by={};for(const q of SS)if(q.c)(by[q.c]??=[]).push(q);for(const k in by)by[k].sort((a,b)=>a.t-b.t);for(const z of Z)z.h?.sort((a,b)=>a-b);
+ Q.sort((a,b)=>a[0]-b[0]);let big=-9,small=-9;for(const q of Q){if(q[1]>=6){q[2]=q[1]*(q[0]-big<1.6?.22:q[0]-big<3?.5:.8);big=q[0]}else{q[2]=q[0]-small<.7?.3:.9;small=q[0]}}
  return sims[n]={L,Z,by,S:SS,P,pos,D,Q,HIT,HPt,sd,guns}};
 const bez=(a,c,b,u)=>c?[(1-u)*(1-u)*a[0]+2*u*(1-u)*c[0]+u*u*b[0],(1-u)*(1-u)*a[1]+2*u*(1-u)*c[1]+u*u*b[1]]:[mix(a[0],b[0],u),mix(a[1],b[1],u)];
 let base=0;for(const L of LV){const s=sim(L);L.k0=base;base+=s.D.filter(d=>d<L.sec).length}const TOTAL=base;

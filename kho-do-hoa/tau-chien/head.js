@@ -1,4 +1,4 @@
-window.makeShipFilm=async(O={})=>{const BASE=O.base??'',KS=O.scale??1;
+window.makeShipFilm=async(O={})=>{const BASE=O.base??'';let KS=O.scale??1;
 const {sin,cos,PI,max,min,hypot,atan2,exp,floor,abs,sqrt,round}=Math,TAU=2*PI,WL=379,CX=672;
 const rnd=n=>((sin(n*127.1+11.7)*43758.5453)%1+1)%1,cl=(v,a=0,b=1)=>min(b,max(a,v)),E=(a,b,t)=>{const u=cl((t-a)/(b-a));return u*u*(3-2*u)},mix=(a,b,u)=>a+(b-a)*u;
 const key=(t,k,j)=>{if(t<=k[0][0])return k[0][j];for(let i=1;i<k.length;i++)if(t<k[i][0])return mix(k[i-1][j],k[i][j],E(k[i-1][0],k[i][0],t));return k.at(-1)[j]};

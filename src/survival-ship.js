@@ -3,8 +3,8 @@
   const $ = (id) => document.getElementById(id);
   const view = $('film'), ctx = view.getContext('2d'), status = (m) => ($('status').textContent = m);
   const fmt = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
-  let film, position = 0, playing = false, busy = false, cancel = false, t0 = 0, p0 = 0;
-  const audio = new Audio('ship/am-thanh.m4a?v=3');
+  let film, position = 0, busy = false, cancel = false;
+  const audio = new Audio('ship/am-thanh.m4a?v=4');
   audio.preload = 'auto';
   try {
     film = await makeShipFilm({ base: 'ship/', scale: 2 / 3 });
@@ -36,25 +36,27 @@
   };
   const go = (t) => {
     position = Math.max(0, Math.min(film.DUR - 0.01, t));
-    if (playing) { t0 = performance.now(); p0 = position; if ($('sound').checked) audio.currentTime = position; }
+    if (player.playing) { player.seek(position); if ($('sound').checked) audio.currentTime = position; }
     paint();
   };
-  const tick = () => {
-    if (!playing) return;
-    position = $('sound').checked && !audio.paused ? audio.currentTime : p0 + (performance.now() - t0) / 1000;
-    if (position >= film.DUR - 0.02) { pause(); position = film.DUR - 0.02; }
-    paint();
-    requestAnimationFrame(tick);
-  };
+  const FULL = 2 / 3;
+  const player = smoothPlayer({
+    sound: () => ($('sound').checked && !audio.paused && !audio.seeking ? audio.currentTime : null),
+    paint: (t) => { position = t; paint(); }, end: film.DUR - 0.02,
+    steps: [{ fps: 60, k: FULL }, { fps: 60, k: .5 }, { fps: 60, k: .4 }, { fps: 30, k: FULL }, { fps: 30, k: .5 }, { fps: 30, k: .4 }],
+    apply: (q) => film.resize(q.k),
+    say: (q) => { $('summary').textContent = fmt(film.DUR) + ' · ' + film.TOTAL.toLocaleString('en-US') + ' zombie bị hạ · đang xem ' + Math.round(1080 * q.k) + 'p ' + q.fps + ' FPS'; },
+  });
   const play = () => {
-    playing = true; t0 = performance.now(); p0 = position; $('play').textContent = '❚❚ Dừng';
+    $('play').textContent = '❚❚ Dừng';
     if ($('sound').checked) { audio.currentTime = position; audio.play().catch(() => {}); }
-    requestAnimationFrame(tick);
+    player.start(position);
   };
-  const pause = () => { playing = false; audio.pause(); $('play').textContent = '▶ Phát'; };
-  $('play').onclick = () => (playing ? pause() : play());
+  const pause = () => { player.stop(); audio.pause(); film.resize(FULL); paint(); $('play').textContent = '▶ Phát'; };
+  player.onend = pause;
+  $('play').onclick = () => (player.playing ? pause() : play());
   seek.oninput = () => go(+seek.value);
-  $('sound').onchange = () => { if (!$('sound').checked) audio.pause(); else if (playing) { audio.currentTime = position; audio.play().catch(() => {}); } };
+  $('sound').onchange = () => { if (!$('sound').checked) audio.pause(); else if (player.playing) { audio.currentTime = position; audio.play().catch(() => {}); } };
   $('full').onclick = () => view.requestFullscreen?.();
   $('play').disabled = $('export').disabled = false;
   paint();
@@ -65,7 +67,7 @@
     if (!pcm) {
       status('Đang chuẩn bị âm thanh…');
       const ac = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 48000, 48000);
-      pcm = await ac.decodeAudioData(await (await fetch('ship/am-thanh.m4a?v=3')).arrayBuffer());
+      pcm = await ac.decodeAudioData(await (await fetch('ship/am-thanh.m4a?v=4')).arrayBuffer());
     }
     const sr = pcm.sampleRate, off = Math.round(start * sr), L = pcm.getChannelData(0), R = pcm.getChannelData(1);
     return {
@@ -135,6 +137,7 @@
         },
       ],
       frame16(w) {
+        pause();
         if (w <= film.cv.width) return { cv: film.cv, draw: plain(film) };
         let big = null;
         const ready = makeShipFilm({ base: 'ship/', scale: Math.min(1, w / 1920) }).then((f) => (big = f));

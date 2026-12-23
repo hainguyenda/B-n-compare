@@ -22,8 +22,9 @@ aside{padding:7px;display:flex;flex-direction:column;gap:2px;max-height:78vh;ove
 <section id="shorts" style="margin-top:16px;padding:0 15px 15px"></section>
 <script src="survival-worlds.js?v=moon5"></script>
 <script src="survival-export.js?v=6.5"></script>
-<script src="moon/film.js?v=2"></script>
+<script src="moon/film.js?v=3"></script>
 <script src="survival-short.js?v=2"></script>
+<script src="survival-smooth.js?v=1"></script>
 <script>
 const $=s=>document.getElementById(s),cv=$('screen')
 const times=[0, 12, 34, 59, 93, 119, 146, 182, 210, 237, 275, 304, 335, 377, 412, 492, 627, 642]
@@ -47,15 +48,15 @@ function paint(t,ui=true){
   if(row.offsetTop-list.offsetTop<list.scrollTop||row.offsetTop-list.offsetTop+row.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=row.offsetTop-list.offsetTop-100
  }
 }
-function pause(){sound.pause();cancelAnimationFrame(raf);$('go').textContent='▶ Phát'}
-function tick(){paint(sound.currentTime);if(sound.ended||at>=641.983){pause();return}raf=requestAnimationFrame(tick)}
+function pause(){sound.pause();player.stop();$('go').textContent='▶ Phát'}
+const player=smoothPlayer({sound:()=>sound.paused||sound.seeking?null:sound.currentTime,paint,end:641.98,steps:[{fps:60},{fps:30}]});player.onend=pause
 function toggle(){
  if(busy||$('go').disabled)return
  if(!sound.paused){pause();return}
  if(at>641.96)jump(0)
- sound.play().then(()=>{$('go').textContent='Ⅱ Dừng';tick()}).catch(e=>label(e.message))
+ sound.play().then(()=>{$('go').textContent='Ⅱ Dừng';player.start(at)}).catch(e=>label(e.message))
 }
-function jump(t){if(busy||$('go').disabled)return;paint(t);sound.currentTime=at}
+function jump(t){if(busy||$('go').disabled)return;paint(t);sound.currentTime=at;player.seek(at)}
 async function load(){
  const track=Promise.all([0,1,2,3].map(async i=>{
   const r=await fetch('moon/score-0'+i)
