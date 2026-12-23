@@ -8,7 +8,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         except ConnectionError:pass
 def server(d='/home/claude/kho/src'):
     s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=d));threading.Thread(target=s.serve_forever,daemon=True).start();return f'http://127.0.0.1:{s.server_port}/'
-TIMES=[0,12,34,59,93,119,146,182,210,237,275,304,335,377,412,492,627,642]
+TIMES=[0,12,39.1,71.5,112.9,146.3,178.4,224.1,259.5,291.6,339.3,373.4,409.5,461.2,505.9,585.9,720.9,735.9]
 def page(p,url=None):
     b=p.chromium.launch();pg=b.new_page();pg.on('pageerror',lambda e:print('ERR',str(e)[:600]));u=url or server()
     pg.goto(u+'survival-worlds.html');pg.set_content(f'<base href="{u}"><style>@font-face{{font-family:Heavy;src:url(moon/OpenSans-ExtraBold.ttf)}}</style><canvas id=screen width=1920 height=1080></canvas>')

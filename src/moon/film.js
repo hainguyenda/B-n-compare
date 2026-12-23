@@ -131,7 +131,7 @@ function world(){
  let b=bank[L]||={},l=late()
  if(!b.far){
   b.far=cache(2440,1480,()=>{
-   box(-260,-230,2440,1480,grad(-30,-90,960,1307,...(l?['#0e113c','#402e88','#a94d9d','#ff9788','#ffe9b7']:['#292e8a','#8066d7','#e392bd','#ffbc9f','#fff7d9'])))
+   box(-260,-230,2440,1480,grad(-30,-90,960,1307,...(l?['#0e113c','#402e88','#a94d9d','#ff9788','#ffe9b7']:L<14&&SKY[L]?SKY[L][0]:['#292e8a','#8066d7','#e392bd','#ffbc9f','#fff7d9'])))
    for(let i=0;i<95;i++)lit(rand(i)*2246-152,rand(117+i)*961,100+rand(i+3)*370,i%2?'#ff8995':'#7165ff',.076)
    for(let i=0;i<1300;i++){
     let x=rand(157+i)*2359-195,y=rand(90+i)*1121-135,r=.38+rand(i+25)**6*2.1
@@ -154,9 +154,9 @@ function world(){
      paint(null,i%9===0?'#fff4c4c4':i<12?'#fff7d43a':i<55?'#ffbdb59b':i<82?'#ffdfba96':i<122?'#fff3cbcb':'#ffbda77a',2.4)
     }
    }
-   rings(true)
+   const hoop=!(L<14&&SKY[L]&&!SKY[L][2]);if(hoop)rings(true)
    lit(2,0,R*1.38,'#f4b9fb',.72)
-   dot(0,0,R,vert(-R,2*R,...(l?['#a3dfff','#6483ec','#5141bf','#8b60c3','#ed8dd7']:['#5e53a9','#947bee','#7170da','#9674f4','#57489d'])),'#ebcbff',3);c.save();c.clip()
+   dot(0,0,R,vert(-R,2*R,...(l?['#a3dfff','#6483ec','#5141bf','#8b60c3','#ed8dd7']:L<14&&SKY[L]?SKY[L][1]:['#5e53a9','#947bee','#7170da','#9674f4','#57489d'])),'#ebcbff',3);c.save();c.clip()
    for(let j=0;j<92;j++){
     let y=j*R/43-R-33,h=rand(605+j)**1.6*29+2
     let p=[];for(let x=-R;x<=R+10;x+=11)p.push(x,y+cos(x*.005)*55+sin(.017*x+y*.05)*9+5*sin(x*.032+j*.3))
@@ -167,7 +167,8 @@ function world(){
    for(let [n,col] of [[0,'#fff8ffa5'],[.45,'#ffd7ef18'],[.8,'#1e145f5a'],[.92,'#39226c75'],[1,'#ffc4f0ab']])g.addColorStop(n,col)
    box(-R,-R,2*R,2*R,g);pop()
    c.beginPath();c.arc(0,0,R-3,PI*.8,PI*1.89);paint(null,'#fff0ff82',6)
-   rings(false);pop()
+   if(hoop)rings(false);pop()
+   if(L<14&&SKY[L]&&!SKY[L][2])for(let i=0;i<22;i++){const a=rand(i*5+L)*TAU,q=R*.86*sqrt(rand(i*9+L)),z=8+38*rand(i*3+L)**2,x=q*cos(a),y=q*sin(a);dot(x,y,z,'#1a103a2e',null,0,z*.86);dot(x+z*.12,y+z*.14,z*.8,'#ffffff24',null,0,z*.68)}
   },-1120,-615)
   b.hills=cache(2490,591,()=>{
    for(let j=0;j<3;j++)for(let i=0;i<35;i++){
@@ -177,6 +178,7 @@ function world(){
     poly([x-w,Y,x-.37*w,y+.39*h,x-.31*w,y+.43*h,x-.12*w,y+.06*h,x,y,x-.15*w,y+.4*h,x+.02*w,y+.36*h,x-.48*w,Y],['#ffd2ce','#c7b2d2','#a19ec5'][j])
     poly([x,y,x+.13*w,y+.17*h,x+.27*w,y+.33*h,x+.4*w,y+.59*h,x+.51*w,y+.57*h,x+w,Y,x+.48*w,Y,x+.34*w,y+.76*h,x+.16*w,y+.59*h,x+.18*w,y+.74*h],'#362b6159')
    }
+   if(L<14&&SKY[L]){c.globalCompositeOperation='source-atop';box(-300,590,2490,591,SKY[L][3])}
   },-300,590)
   b.ground=cache(2490,591,()=>{
    box(-300,Y,2490,330,vert(Y,315,'#ded5e7','#b7b3cc','#9b99b8','#555c85'))
@@ -190,6 +192,7 @@ function world(){
    }
    for(let i=0;i<4;i++){let d=i%2?1:-1,x=[37,1794,186,1965][i];push(x,Y,-.07*d)
     poly([-74,0,-59,-72,28,-107,83,0],'#b1b6d1','#404161',3);poly([28,-106,83,0,8,0],'#596080');stripe(-44,-42,40,13);line(-34,-82,-34,-132,K,4);lampLED(-34,-132,hot);pop()}
+   if(L<14&&SKY[L]){c.globalCompositeOperation='source-atop';box(-300,590,2490,591,SKY[L][3])}
   },-300,590)
  }
  c.drawImage(b.far,-260,-230)
@@ -214,7 +217,7 @@ function surface(){
  let tracking=0
  push(tracking,0);c.drawImage(bank[L].hills,-300+(cam.x-960)*.3+handX()*.6,590);c.drawImage(bank[L].ground,-300,590)
  for(let d of (slot===0||slot===14||slot===15?[-1,1]:[])){let x=927+d*317;metal(x-53,870,106,49,'#64728e');stripe(x-43,879,86,16);pipe(x-77,909,153)}
- if(slot===0||slot>13)dot(pose.x-tracking,912,406*pose.s,'#16204563',null,0,49);else if(L===1)dot(pose.x,Y+8,breadth*1.2,'#1a1d4478',null,0,13);else dot(pose.x,1012,(330+min(4,L)*93)*.55,'#1a1d4478',null,0,19)
+ if(slot===0||slot>13)dot(pose.x-tracking,912,406*pose.s,'#16204563',null,0,49);else if(L===1)dot(pose.x,Y+8,breadth*1.2,'#1a1d4478',null,0,13);
  pop()
  if(night>0){push();alpha(night*.79);box(-400,-820,2890,2380,vert(late()?-448*move(.2,10.4):0,1008,'#060927ee','#0c115eaa','#10103b99'));pop()}
 }
@@ -300,7 +303,7 @@ function railRoad(){
 function legs(){
  let b=late()?1:move(.17,6.32)
  for(let i of [-2,-1,0,1,2]){
-  let x=i*226,h=31*b+(i===0||abs(i)===1?111:0)
+  let x=i*226,h=(i===0||abs(i)===1?31+200*(late()?1:move(1.2,5.4)):31*b)
   let q=T*25+i*8,force=jetForce*(1-(late()?pulse(79,81,94,96):pulse(29.2,29.8,40.4,41.2))*(i===2?1:.18))*(1-.084*sin(q))
   metal(x-51,-17,102,h+16,'#7f8da3','#bcdcee','#38364f',3,9)
   push(x,h-4)
@@ -342,7 +345,7 @@ function spire(){
   let f=move(54,60),g=move(59.6,65.4),rr=move(65.8,67),fold=move(67,70)
   let X=-237*(1-f)+7*sin(4*T)*(1-f),h=-566+g*(a+542)
   let by=-672+343*fold,bx=X-261*fold
-  push();alpha(move(51,52));truss(-266,-189,-266,by,31);truss(-366,by,70-288*fold,by,27)
+  push();alpha(move(51,52));truss(-266,-70,-266,by,31);truss(-366,by,70-288*fold,by,27)
   metal(-367,by-12,69,63,gold);stripe(-363,by+27,61,11)
   plate(-304,by-19,75,66,gold);glass(-300,by-14,67,52)
   body('jp',-266,by+36,21,1,1);ensign('jp',-328,by+24,44)
@@ -471,15 +474,13 @@ function dome(){
 function station(){
  push(pose.x,pose.y,pose.a,pose.s)
  dome()
- legs();railRoad()
- for(let x of [-475,477]){metal(x-24,-2,48,39,'#616688');stripe(x-18,21,36,12)}
- plate(-637,-14,1274,23);stripe(-622,-10,1244,10)
- for(let x=-580;x<=580;x+=116)lampLED(x,5,jetForce>.5?teal:gold,4)
+ legs();flyHull();railRoad()
+ plate(-660,-14,1320,23);stripe(-645,-10,1290,10)
+ for(let x=-600;x<=600;x+=120)lampLED(x,5,jetForce>.5?teal:gold,4)
  let mast=-488-48*(move(.26,3.43))
  line(-3,-238,-3,mast,edge,7);line(-3,-238,-3,mast,ice,3);lampLED(-3,mast,hot,5.7)
- outpost(-1);outpost(1)
- spire()
- ensign('th',153,-106,39);body('th',160+24*sin(T*1.64),-16,21,-1,1,.35)
+ for(const d of [-1,1]){line(d*574,-130,d*574,-298,K,6);line(d*574,-130,d*574,-298,ice,2.2);lampLED(d*574,-299,hot,6)}
+ fortSolid();spire();fortKeep();riders()
  if(!late()&&T<5||late()&&T<5.22)sparks(78,-183,T,15,.58,true)
  extraKit();pop();let points=batteries();push(pose.x,pose.y,pose.a,pose.s);wingCable();pop();return points
 }
@@ -799,7 +800,7 @@ function squad(front){
 }
 function extraKit(){
  // segmented side battery and retractable charge coils
- for(let d of [-1]){
+ for(let d of []){
   push(d*362,-103,0,d,1)
   if(d<0){
     for(let j=0;j<5;j++)metal(-20+j*10,-39-7*sin(T*4+j),7,39,'#3f7cde')
@@ -981,7 +982,7 @@ function draw(l,f,hide=false){
  squad(true);workshop();assistShot()
  if(!late())act14();else act15()
  pop()
- if(!hide)hud()
+ if(!hide){hud();levelCard(l,T,l===14?'ECLIPSE REAPER':'MOON DEVOURER',[]);if(l===14&&T>79.7)wipe(move(79.7,79.98))}
 }
 module.exports={cv,ready:load,high:f=>draw(14,f),finale:f=>draw(15,f),hook:f=>intro(f),movie}
 
@@ -1090,33 +1091,13 @@ function prologue(t,n){
  let h=big?749-36*shift:805
  let v=cache(1920,1080,()=>{
   if(n===1){
-    push(960,800,0,1.37)
-    for(let d of [-1,1]){truss(d*115,-12,d*95,-135,24);metal(d*108-18,-25,36,24,'#5a79a2')}
-    block(-89,-128,178,125,0)
-    wall(-153,-155,306,25);stripe(-145,-151,290,16)
-    plate(-159,-16,318,23);metal(-75,-173,166,23,'#8294b7')
-    pole('us',-112,-159,131,92)
-    lunarPilot('us',0,-167,1,51)
-    push(46,-207,-.16+.12*sin(t*6))
-    metal(11,-18,134,36,'#455374');for(let j=-1;j<=1;j++)metal(66,13*j-6,107,12,'#929fb9')
-    for(let x of [59,142])metal(x,-25,17,50,gold)
-    metal(-16,-28,81,56,steel);dot(13,0,19,navy,K,3);bolt(13,0,8)
-    pop();pop()
+    push(960,800,0,1.6);stamp('keepS',290,170,keep1Art(230));pole('us',-104,-112,80,50);turret(0,0,-112,132,t%.62,-.16+.12*sin(t*6));pop()
   }else if(n===9){
-    push(960,799)
-    for(let j=-3;j<=3;j++)block(112*j-54,-127,108,119,abs(j)%3)
-    wall(-431,-143,862,19)
-    for(let d of [-1,1]){
-     push(0,0,0,d,1)
-     truss(352,-130,352,-356,38)
-     wall(260,-367,183,21);lunarPilot('jp',338,-370,1,35)
-     push(386,-391,-.61+.21*sin(T*2));rail(0,0,0);pop()
-     metal(96,-229,159,47,'#ababce');solar(179,-117,-1)
-     pop()
-    }
-    spire()
-    wall(-484,-18,968,27)
-    pop()
+    push(960,800,0,.98);const l9=L;L=9;fortSolid(530,false);fortKeep();push(-66,-216);truss(0,0,0,-122,20);dish(0,-138,1);pop()
+    for(const [q,x,y,,g] of SLOTS)if(q!=='E+'){push(x,-(q==='A'?216:y),0,x<0?-1:1,1);turret(g,0,0,q==='A'?126:104,9,.1*sin(t*2+x));pop()}
+    line(0,-216,0,-400,K,6);for(const d of [-1,1]){line(d*600,0,d*600,-250,K,6);wire(0,-400,d*600,-250,26,K,3)}
+    for(let i=-8;i<=8;i++){const u=abs(i/8.5);box(i*70-20,mix(-400,-250,u)+26*2*u*(1-u)+4,40,26,K)}
+    L=l9;pop()
   }else{
     pose={x:946,y:h-106*shift,a:.41*shift-.036,s:1.03-.11*shift};jetForce=0
     station();jetForce=1
@@ -1133,12 +1114,12 @@ function prologue(t,n){
    let x=960+d*(401+i*99-71*age)
    push(x,809,0,d,1);dot(6,3,74,'#241d4650',null,0,14);walker(i,212,71*age);pop()
   }
-  {let a=-.16+.12*sin(t*6),p=(t*6)%1;if(F%5<3)flash(1023+238*cos(a),516+238*sin(a),a,2.04);trail(1023+(247+282*p)*cos(a),516+(247+282*p)*sin(a),1023+(312+282*p)*cos(a),516+(312+282*p)*sin(a),6,gold)}
+  {let a=-.16+.12*sin(t*6),p=(t*6)%1;if(F%5<3)flash(905+165*cos(a),520+165*sin(a),a,1.6);trail(905+(190+282*p)*cos(a),520+(190+282*p)*sin(a),905+(255+282*p)*cos(a),520+(255+282*p)*sin(a),6,gold)}
  }else if(n===9){
    for(let j=0;j<5;j++)jet([0,1,3,4,7][j],119+j*384+48*age,218+sin(j+t*2)*40,184,-.12)
  }else{
    for(let j of [-2,-1,0,1,2]){
-    let [x,y]=project(226*j,abs(j)===2?58:164)
+    let [x,y]=project(226*j,abs(j)===2?58:258)
     push(x,y,pose.a);lite(0,20,84,teal,.7,170);thruster(0,-104,PI/2,350+rand(j+F)*70,104);pop()
    }
  }
@@ -1162,6 +1143,7 @@ function intro(f){
   }
   label('LEVEL MAX ?',960,845,118,gold,edge,14)
  }
+ if(t>11.68)wipe(E(11.68,11.98,t))
  for(let a of [2.03,4.2,6.22,8.21,10.55]){
   let q=t-a
   if(q>=0&&q<.143){push();alpha((1-q/.143)*.48);box(0,0,W,H,white);pop()}
@@ -1204,7 +1186,7 @@ function events(){
 // Mounts use local hull coordinates. Project the muzzle every frame so that
 // lasers and bursts stay attached throughout lift-off and the banking turn.
 const racks={14:[6,3,0,4,1,15],15:[12,8,11,9,13,2]}
-const hardpoints=[[-157,-230],[-302,-196],[-461,-165],[157,-230],[302,-196],[461,-165]]
+const hardpoints=[[-262,-82],[-385,-174],[-575,-137],[262,-82],[385,-174],[575,-137]]
 const hitPlan={
  14:[{id:11,tug:6,hit:18.2,hook:19.92,land:22.55,go:25.91,home:29.1}],
  15:[{id:2,tug:6,hit:30.1,hook:32.16,land:35.02,go:38.05,home:41.13},
@@ -1248,21 +1230,21 @@ function batteries(){
   let age=e&&T>=e.t?T-e.t:9
   push(x,y,0,d,1)
   let tall=-147-y
-  if(tall>23){
+  if(false){
    truss(-46,7,-46,tall,22,'#a4bed4');truss(46,7,46,tall,22,'#a4bed4')
    glass(-33,7,66,tall-6)
    if(tall>52){for(let z=-2;z<=2;z++)box(z*10-3,37,6,22+10*sin(T*4+z),age<.4?gold:teal,K,1)}
   }
   let shots=B.aim[i]??=B.deck.filter(b=>b.ix===i).map(b=>({...b,a:b.t,end:b.t+b.dur})),[gx,gy]=project(x+d*h*.2,y-h*.45)
   let [u,v]=turret(g,0,0,h,age,swing(shots,gx,gy,d,b=>[b.x+(follows(g)&&!b.whichBoss?d*max(0,b.hit-T)*238:0),b.y],pose.a))
-  wall(-77,11,154,13);for(let a of [-67,67])lampLED(a,17,age<.22?gold:charge>.1?teal:hot,3.2)
+  for(let a of [-60,60])lampLED(a,9,age<.22?gold:charge>.1?teal:hot,3.2)
   muzzle.push(project(x+d*(u-7*exp(-age*11)),y+v))
   pop()
  }
  pop()
  return muzzle
 }
-function service(t){return hitPlan[L].find(m=>t>=m.hook-.6&&t<m.go+1.46)}
+function service(t){return(hitPlan[L]||[]).find(m=>t>=m.hook-.6&&t<m.go+1.46)}
 function padHeight(t){
  let m=service(t)
  return m?E(m.land-.55,m.land+.18,t)-E(m.go-.5,m.go+.03,t):0
@@ -1560,31 +1542,23 @@ const mounts=[[],[0],[2,0,1],[2,0,1,16],[6,2,4,5],[6,4,5,7],[8,6,1,10,9],[12,6,9
 const pilots=[[],[],[1,2],[1,2,4],[4,1,3],[7,1,4,3],[4,7,1,8,9],[11,12,7,10],[7,1,11,13],[1,4,16,15,11,8],[17,1,11,7,16],[18,1,7,12,13,17],[19,16,13,1,21,20,3],[1,3,2,4,6,7,8,11,12]]
 const bosses=[3,6,9,12],isBoss=()=>bosses.includes(L),top=Y-136
 function setup(l){
- L=l;total=secs[L];prime=strength[L];old=strength[L-1]||1;buildtime=wake[L];early=L<4
- centre=[0,909,910,806,910,893,779,902,913,766,876,879,763,940][L]
- prev=mounts[L-1];roofs=mounts[L].map((g,i,a)=>{
-  let d=i<Math.floor(a.length/2)?-1:1
-  let n=a.length,x=centre+(i-(n-1)*.5)*(n===6?166:179)
-  let h=n===1?138:n<4?120:105
-  let rise=n===1?0:n<4?(i===1?66:0):n<6?(i===0||i===n-1?0:n===5&&i===2?120:62):[0,61,110,110,61,0][i]
-  let idx=fleet.indexOf(seats[g][0]);let at=L===1?-10:buildtime+1.98+i*.47
-  if(prev.includes(g)&&idx<old)at=-10
-  return {g,d,x,y:top-rise,h,at,idx}
- })
- breadth=(roofs.length===1?147:roofs.at(-1).x-centre+96)
+ L=l;total=secs[L];prime=strength[L];old=strength[L-1]||1;buildtime=-PRE[L]+2.9;early=L<4
+ centre=[0,900,960,640,960,960,640,960,960,640,930,930,640,960][L]
+ prev=[];roofs=SLOTS.filter(q=>q[3]<=L).map(([slot,x,y,lv,g,id])=>({g,slot,lv,d:x<0?-1:1,x:centre+x*fortS(),y:Y-(slot==='A'?(L<5?112:216):slot==='E+'&&L>10?157:y)*fortS(),h:(slot==='A'?126:slot[0]==='E'?104:slot[0]==='B'?112:104)*(L<3?1.05:fortS()+.06),at:-10,idx:fleet.indexOf(id)}))
+ breadth=fortLine()*fortS()
  vehicles=pilots[L];eventsList=[]
  for(let j=0;j<roofs.length+vehicles.length;j++){
   let plane=j>=roofs.length,i=plane?vehicles[j-roofs.length]:j,r=roofs[i],g=plane?pilotGun(i):r.g,d=plane?1:r.d
-  let period=(plane?2.19:g===0?.58:1.45)+rand(j+9)*.42
+  let period=(plane?2.19:g===0?.62:1.5+.09*max(0,roofs.length-5))+rand(j+9)*.42
   let a=plane?(i<old?.33:buildtime+1.24)+(j-roofs.length)*.32:max(.04+j*.18,r.at+.14)
   for(let k=0;a<total-.6;k++,a+=period*(.69+rand(k*73+j*9)*.55)){
    let id=j*1101+k*65+L*93
-   if(L===1&&a>15.55||L===2&&a>21.4||L===4&&a>22||L===7&&a>24||L===8&&!plane&&a<6.6||L===9&&a>34||L===10&&!plane&&i===5&&a>8&&a<16||L===11&&plane&&i===7&&a>7&&a<19||L===12&&a>36.7||L===13&&a>31)continue
+   if(L===1&&a>15.55||L===2&&a>21.4||L===4&&a>22||L===7&&a>24||L===8&&!plane&&a<6.6||L===9&&a>34||L===10&&!plane&&r.slot==='C+'&&a>8&&a<16||L===11&&plane&&i===7&&a>7&&a<19||L===12&&a>36.7||L===13&&a>31)continue
    if(isBoss()&&a>=total-5.85)continue
    let b=isBoss()&&d>0&&a>3.6&&(rand(id+73)<.49||a>total-9||g===16),air=plane||g===15||(L>1&&g!==16&&rand(id+9)<(L===5||L===11?.76:.36))
    let w=air?74+rand(id+8)*41:81+rand(id+4)*30
    let x=centre+d*(breadth+54+rand(id+25)*(early?258:235))
-   x=clamp(x,51,1843)
+   x=clamp(x,-60,1985)
    if(air)x=plane?1450+rand(id+5)*382:mix(x,centre+d*(breadth+40),.4)
    let y=air?182+rand(id+33)*371:Y-w*.45
    if(L===1)y=Y-w*.46
@@ -1594,7 +1568,7 @@ function setup(l){
   }
  }
  if(isBoss())for(let i of [roofs.length-2,roofs.length-1])eventsList.push({a:total-5.75+.28*(i-roofs.length+1),dur:.78,end:total-4.97,j:i,i,g:roofs[i].g,d:1,b:true,id:54,w:50})
- aims=roofs.map((_,j)=>eventsList.filter(e=>e.j===j).sort((p,q)=>p.a-q.a))
+ aims=roofs.map((_,j)=>eventsList.filter(e=>e.j===j).sort((p,q)=>p.a-q.a));setupHorde()
 }
 function room(x,y,w,h,i){
  let id=fleet[i%count],col=charge<.15?hot:teal
@@ -1637,60 +1611,8 @@ function belly(){
  pop()
 }
 function foundation(){
- let more=count>old,was=L===1?1:max(1,prev.length)
- let n=roofs.length,f=E(buildtime,buildtime+2.4)
- if(L>1)belly()
- let half=L===1?breadth:mix(min(breadth,was*89+7),breadth,f)
- if(L>1&&T<buildtime+2.4&&was!==n)for(let d of [-1,1]){truss(centre+d*100,854,centre+d*half,766,20);sparks(centre+d*half,833,T)}
- if(L>=7){push(centre,Y,0,(half+103)/658,(445+L*12)/552);dome();pop()}
- for(let d of [-1,1]){
-  let u=centre+d*(half-24)
-  truss(u,868,u-d*31,top+11,26);metal(u-19,847,38,26);stripe(u-15,852,30,10)
- }
- plate(centre-half,858,2*half,19);stripe(centre-half,864,half*2,9)
- if(L===1)block(centre-84,751,168,106,0)
- else for(let j=0;j<n;j++){
-  let x=roofs[j].x
-  if(abs(x-centre)>half+12)continue
-  let v=E(buildtime+.1,buildtime+1.92)
-  if(n>was&&(j===n-1||j===0)&&v<1){push(x,857,0,1,max(.03,v));room(-71,-105,142,105,j);pop()}
-  else room(x-71,752,142,105,j)
- }
- metal(centre-half,top,half*2,19,'#7d92ae');stripe(centre-half+5,top+4,half*2-10,9)
- if(L===1){pole('us',centre-115,top,182,89)}
- else{
-  let peak=min(...roofs.map(o=>o.y))-185
-  let span=max(198,half+26)
-  if(L>4){truss(centre,top,centre,peak-16,30);lampLED(centre,peak-22,hot)}
-  for(let d of [-1,1]){
-   let u=centre+d*span;line(u,top+82,u,peak+124,K,7);line(u-1,top+82,u-1,peak+124,ice,3);lampLED(u,peak+122,sun)
-   wire(centre,peak,u,peak+124,8,K,3)
-  }
-  for(let j=0;j<count;j++){
-    let a=count===1?0:j*2/(count-1)-1
-    let x=centre+a*span,y=peak+124*abs(a)+16*abs(a)*(1-abs(a))
-    let w=min(62,1.89*span/count)
-    push(x,y+12,.041*sin(T*5+j));ensign((L===13&&count===25?roster:fleet)[j],0,0,w);pop()
-  }
-  for(let i=0;i<min(4,count-1);i++){
-   let a=T*1.8+i*4.2,u=centre+(i%2?1:-1)*(half*.52+sin(a)*half*.32)
-   body(fleet[(count-1-i)%count],u,858,25,cos(a)*(i%2?1:-1)>0?1:-1,1,.62)
-  }
- }
- let muzzles=[]
- for(let [j,r] of roofs.entries()){
-  let {x,y,g,h,d,at,idx}=r,age=T-at
-  if(L===10&&j===5)y+=107*(move(8,8.71)-move(13.2,16))
-  if(y<top){truss(x,top,x,y,47);metal(x-54,y,108,top-y,'#465071');glass(x-44,y+11,88,top-y-19);metal(x-79,y,158,15)}
-  if(age< -2||idx>=count){if(isBoss()&&j<prev.length){gunSide=d;push(x,y,0,d,1);turret(prev[j],0,0,h,7);pop()}muzzles.push([x,y]);continue}
-  let v=y-381*(1-E(-2,0,age))
-  tug(x,v,age,d,fleet[idx])
-  if(age>=0&&age<1.13)for(let k of [-1,1])sparks(x+k*49,y,T,16,.74,true)
-  let q=10;for(let e of aims[j])if(T>=e.a)q=min(q,T-e.a)
-  gunSide=d;push(x,v,0,d,1);let [a,b]=turret(g,0,0,h,q,age<0?0:swing(aims[j],x+d*h*.2,v-h*.45,d,e=>e.b?target(e.end,e.id):[e.x+(follows(g)&&T<e.end?e.d*(e.end-max(T,e.a))*(e.air?222:164):0),e.y]));pop()
-  muzzles.push([x+d*a,v+b])
- }
- return muzzles
+ if(L>=7){push(centre,Y,0,(breadth+103)/658,(445+L*12)/552);const o=shield;shield*=L===7?1:1;dome();shield=o;pop()}
+ return fortress()
 }
 
 
@@ -1700,23 +1622,11 @@ function planeAt(i,t){
  let x=254+(j%3)*377+120*sin(z)+32*sin(z*1.72),y=(early?333:185)+((j*71)%143)+floor(j/3)*101+44*cos(z*1.34)+15*sin(t*1.07+j)
  if(i>=old){x=mix(-209,x,E(buildtime-.75,buildtime+1.64,t));y-=126*(1-E(buildtime-.4,buildtime+1.27,t))}
  let a=-.19*sin(z*1.34),bad=false
- if(L===11&&i===7){let k=E(7,12,t)-E(16.7,19,t);x=mix(x,centre+356,k);y=mix(y,818,k);a+=.41*(E(6.88,7.35,t)-E(10,11.94,t));bad=t>=7&&t<14.5}
+ if(L===11&&i===7){let k=E(7,12,t)-E(16.7,19,t);x=mix(x,centre+402,k);y=mix(y,818,k);a+=.41*(E(6.88,7.35,t)-E(10,11.94,t));bad=t>=7&&t<14.5}
  return [x,y,w,a,bad]
 }
 function frameHUD(){
- push(25,20)
- box(0,0,482,88,vert(0,88,'#29345b','#101633'),ice,3,14)
- box(0,0,94,88,vert(0,88,'#ffe976','#ffad17'),K,3,14)
- label('LEVEL',47,19,19,K,null);label(String(L),47,56,46,white,K,6)
- label(titles[L],115,28,30,white,K,3,'left')
- label(count+' / 25 COUNTRIES',116,63,22,cyan,null,0,'left')
- for(let j=0;j<min(count,3);j++)flagsign(fleet[count-1-j],429-j*48,48,38,26)
- pop()
- push(1606,21);box(0,0,291,88,'#0d1739ee',ice,3,14)
- label('FLEET',19,23,22,teal,null,0,'left');label((vehicles.filter(i=>i<count).length-(L===11&&T>=7&&T<16.7?1:0))+' / 25',270,23,25,white,K,3,'right')
- label('POWER',19,64,21,gold,null,0,'left')
- for(let i=0;i<10;i++)box(120+i*15,52,12,24,i<round(charge*10)?(charge<.32?hot:teal):'#434a6b',null,0,2)
- pop()
+ if(T>-PRE[L]+2.5)scoreBoard(L,titles[L],count,killsNow(),charge)
  if(isBoss()&&T>2&&T<=total-3.9){
   let hp=.94-.13*move(3,7)-.33*move(12,total-11)-.28*move(total-10,total-6)-.2*move(total-5.1,total-4.66)
   box(691,28,538,47,'#121730e9',ice,2,12);label('BOSS',740,51,20,white,null)
@@ -1731,42 +1641,45 @@ function frameHUD(){
    box(-w/2,-32,w,64,vert(-30,65,white,'#fff9cb','#ffdd81'),K,4,19)
    body(id,37-w/2,22,22);label(t,72-w/2,0,33,edge,null,0,'left');pop();pop()
  }
- if(L>1&&T>=buildtime-.5&&T<buildtime+2.65){
-   let q=T-buildtime
-   push(960,146);alpha(E(-.5,-.19,q)*(1-E(2.35,2.65,q)))
-   let w=270+80*(prime-old);box(-w*.5,-36,w,72,'#11274dee',teal,3,19)
-   label('INBOUND',-w*.5+123,0,34,white,K,4)
-   for(let i=old;i<prime;i++)ensign(fleet[i],-w*.5+279+(i-old)*79,0,63)
-   pop()
- }
+
 }
 function sequence(l,f){
- if(now!==l){now=l;setup(l)}
- F=f;T=f/60;c=ctx
- count=L===1?1:old+min(prime-old,max(0,floor((T-buildtime)*2.3)+1))
+ if(now!==l){now=l;setup(l);for(const k in bank)if(+k!==l&&+k<14&&abs(+k-l)>1)delete bank[k]}
+ F=f;T=f/60-PRE[l];c=ctx
+ count=old;if(L===1)count=1;else for(let k=0;k<NEWS[L].length;k++)if(T>newAt(k)+.6)count++
  active=eventsList.filter(e=>e.end>T-1.45&&e.end<T+6.3)
  charge=clamp(.97-.08*(.5+.5*sin(T*1.13))-.74*([1,2,4,7,10,11].includes(L)?move(total-6,total-3):0)-.85*(L===8?1-move(5,7):L===12?pulse(2,5,26,31):0),.04,1)
- let zz=early?(L===1?1.46:L===2?1.18:1.025):1.01
- let foc=early&&L!==3?pulse(2,6,8,12):pulse(buildtime,buildtime+2,buildtime+4,buildtime+6)
+ const zz=FARZ();let foc=[3,6,9,12].includes(L)?0:pulse(2,6,8,12)*.5
  if(L===11)foc+=1.48*pulse(9,12,16,18)
  if(L===13)foc+=pulse(21,23,25,28)
- let z=zz+(isBoss()?.046:.17)*foc+.025*sin(.43*T)+.04*move(total-5,total)
- cam={x:960+(isBoss()?0:(centre-960)*foc)+(L===11&&T>8?237*foc:0),y:540+249*(z-1),z}
- pose={x:centre,y:Y,s:breadth/370,a:0};jetForce=0;shield=charge*(L===7?move(6,8):L===12?move(27,32):.86)
- night=[0,.03,.13,.29,.09,.07,.38,.09,.74,.28,.16,.29,.13,.28][L]-(L===8?.58*move(6,8):0)+(L===12?.8*pulse(2.7,6,26,31):0)
+ let z=zz+.17*foc+.02*sin(.43*T)+.03*move(total-5,total)
+ cam={x:960+(isBoss()?0:(centre-960)*min(1,foc))+(L===11&&T>8?237*min(1,foc):0)+(L===1?-20:0),y:540+249*(z-1),z}
+ // the camera leans in on every part as it lands
+ for(const [k,n] of NEWS[L].entries()){const t0=newAt(k),w=E(t0,t0+.55)*(1-E(t0+1.95,t0+2.45)),b=n[3],s=fortS(),bx=centre+(b[0]+b[2]/2)*s,by=Y+(b[1]+b[3]/2)*s,zm=min(1.75,L<3?1.62:760/max(260,b[2]*s*1.6+140));if(w>0&&zm>z){const lo=n[4];cam.z=mix(cam.z,lo?2.05:zm,w*(lo?1:.8));cam.x=mix(cam.x,bx,w*(lo?.9:.72));cam.y=min(mix(cam.y,by-(lo?0:70/zm),w*(lo?.9:.72)),1168-540/cam.z)}}
+ z=cam.z
+ pose={x:centre,y:Y,s:breadth/370,a:0};jetForce=0;shield=L===7?charge*E(newAt(0)+1,newAt(1)+1.6)*(1-.0):charge*(L===12?move(27,32):.86)
+ night=[0,.03,.08,.2,.09,.07,.24,.05,.5,.22,.12,.18,.13,.2][L]-(L===8?.3*move(6,8):0)+(L===12?.8*pulse(2.7,6,26,31):0)
  world()
  let qu=shake(total-4.93,14)+shake(total-3.2,7)+(L===13?sin(F)*5*move(13,23):0)+thud()
+ for(let k=0;k<NEWS[L].length;k++)qu+=shake(newAt(k)+.72,L===13?3:9)
  push(960+sin(F*3.9)*qu+handX(),540+cos(F*4.7)*qu+handY(),handA(),z*1.008);c.translate(-cam.x,-cam.y)
  surface()
  if(isBoss())drawBoss()
+ drawHorde(false)
  let sus=suspension();push(0,sus);let muzzles=foundation();pop();muzzles=muzzles.map(([x,y])=>[x,y+sus])
+ mz=g=>muzzles[roofs.findIndex(r=>r.g===g)]||muzzles.at(-1)
+ drawHorde(true);hordeShots()
  if(L===11)dockside()
- for(let i of vehicles)jet(i,...planeAt(i,T))
+ if(T>-PRE[l]+2)for(let i of vehicles)jet(i,...planeAt(i,T))
  fight(muzzles)
+ const dig=()=>{push(centre,Y+sus,0,fortS());underground();pop()},late2=[5,6,7,9,10,11].includes(L)
+ if(L>2&&!late2)dig()
  situation(muzzles)
- pop();frameHUD()
- if(T>total-.26){push();alpha(move(total-.26,total)*.68);box(0,0,W,H,indigo);pop()}
+ if(late2)dig()
+ pop();frameHUD();newsBanner();levelCard(l,T+PRE[l],titles[L],NEWS[L].map(n=>n[0]))
+ if(T>total-.3)wipe(move(total-.3,total-.02))
 }
+let mz=()=>[0,0]
 for(let i=1;i<=13;i++)module.exports['l'+i]=f=>sequence(i,f)
 module.exports.secs=secs
 
@@ -1799,7 +1712,7 @@ function situation(m){
  }else if(L===2){
    if(T<3.6){breach(T+5.8);let [x,y]=planeAt(1,T);pattern(1,x+73,y,centre+278,632,(T-.51)/1.5,1.12)}
    for(let j=0;j<5;j++){
-    let a=T-18.28-j*.57,x=centre+233*cos(4.8*j),y=Y+min(a,0)*369
+    let a=T-18.28-j*.57,x=centre+(j%2?1:-1)*(452+46*(j%3)),y=Y+min(a,0)*369
     if(y< -120)continue
     push(x,y);if(a<0)flash(0,-127,-1.57,1.6)
     poly([-64,0,-52,-78,-28,-123,32,-123,52,-78,64,0],vert(-124,120,'#e7eeff','#8d84ae','#302b5a'),K,5);stripe(-43,-76,86,19);lampLED(0,-94,hot,11)
@@ -1913,7 +1826,7 @@ function magnet(t,m){
 }
 function further(m){
  if(L===3){
-  if(T>10.8&&T<14.5)for(let i=0;i<4;i++){let q=T-11.23-i*.64;if(q>=0&&q<.6)pattern(16,m.at(-1)[0],Y,1442,Y,q/.6,1.17)}
+  if(T>10.8&&T<14.5)for(let i=0;i<4;i++){let q=T-11.23-i*.64;if(q>=0&&q<.6)pattern(16,mz(16)[0]+40,Y,1500,Y,q/.6,1.17)}
   if(T>29) {blast(centre,951,T-29.1,92);sparks(centre,972,T,22,.83)}
  }else if(L===4){
    let v=E(3,7);push(centre,962,-.25*(1-v));metal(-118,-18,236,35);stripe(-110,-6,220,15);pop()
@@ -1924,11 +1837,11 @@ function further(m){
     let [x,y]=planeAt(7,T);x-=153+66*j;y+=86*sin(T*2+j)
     enemy([9,8,15][j%3],x,y,77,T-10-j*.31,15,-1)
     blast(x,y,T-10-j*.31,56)
-    if(T-10-j*.31>-.36&&T-10-j*.31<.18)pattern(15,...m[0],x,y,(T-9.64-j*.31)/.54,.77)
+    if(T-10-j*.31>-.36&&T-10-j*.31<.18)pattern(0,...mz(0),x,y,(T-9.64-j*.31)/.54,.77)
    }
-   magnet(15.7,m);magnet(19.35,m);magnet(23.31,m)
+   magnet(15.7,[mz(5)]);magnet(19.35,[mz(5)]);magnet(23.31,[mz(5)])
  }else if(L===6){
-   for(let a of [1.87,4.67,7.66,13.7])magnet(a,[m[2]])
+   for(let a of [1.87,4.67,7.66,13.7])magnet(a,[mz(5)])
    rain(29.1,34.4,.52,12)
  }else if(L===7){
    rain(-1.1,23,.53,49)
@@ -1948,10 +1861,9 @@ lines.push(
 )
 hitPlan[11]=[{id:7,tug:13,hit:7,hook:8.4,land:12,go:16.72,home:19}]
 function dockside(){
- pose.x=centre-81;pose.s=1
- push(pose.x,Y,0,1,.93);bayBack();pop()
+ pose.x=centre;pose.s=fortS()
  if(T>=7.6&&T<12.25){
-   let [x,y]=planeAt(7,T),u=centre+356,v=Y-81,q=move(7.6,8.48)
+   let [x,y]=planeAt(7,T),u=centre+402,v=Y-81,q=move(7.6,8.48)
    let px=mix(u,x+32,q),py=mix(v,y+21,q)
    wire(u,v,px,py,28,K,8);wire(u,v,px,py,28,gold,3)
    ring(px,py,10,K,8);ring(px,py,10,gold,4)
@@ -1969,7 +1881,7 @@ function moreAction(m){
    shock(centre+190,935,T-6.32,410)
   }
   if(T>13){
-   let q=move(13,15);push(centre-286,729,0,q||.001)
+   let q=move(13,15);push(centre-470,520,0,.8*q||.001)
    dot(0,0,82,'#04272d',ice,5)
    for(let j=1;j<4;j++)ring(0,0,25*j,'#307962',1)
    for(let j=0;j<min(44,(T-14)*5);j++)dot(61*rand(j*3)*cos(7*j),67*rand(j+99)*sin(7*j),3.6,hot)
@@ -1987,16 +1899,16 @@ function moreAction(m){
    let q=((T-17)%2.5)/.77
    if(q<1){let [x,y]=planeAt(i,T),[u,v]=target(T,i);pattern(pilotGun(i),x+55,y,u,v,q,.86)}
   }
-  if(T>32.5){enemy(14,1720-414*move(32.5,34),812,237,-1);blast(1261,787,T-34,123);if(T>34)sparks(1250,819,T,22,1)}
+  if(T>32.5){enemy(14,1720-470*move(32.5,34),812,237,-1);blast(1130,787,T-34,123);if(T>34)sparks(1120,819,T,22,1)}
  }else if(L===10){
-  let x=1834-426*move(1.27,8)
+  let x=2050-440*move(1.27,8)
   if(T<21){
    push(x,866,.67*move(17,19));alpha(1-move(18.4,20.22));spr('az14',0,-87,302)
    for(let j=0;j<5;j++){push(-73+j*37,-17,-T*4);dot(0,0,16,steel,K,2);line(-10,0,10,0,K,4);pop()}pop()
-   blast(1304,744,T-8,128)
-   if(T>8&&T<17.6)for(let j=0;j<8;j++)chunk(1338+sin(j*23)*55,845-j*13,37,j,.2*j)
-   if(T>13.5&&T<16.2)sparks(1299,823,T,18,.83,true)
-   if(T>16.47&&T<17.3)pattern(5,...m.at(-1),1443,778,(T-16.47)/.83,1.36)
+   blast(centre+385*fortS(),716,T-8,128)
+   if(T>8&&T<17.6)for(let j=0;j<8;j++)chunk(1478+sin(j*23)*48,845-j*13,37,j,.2*j)
+   if(T>13.5&&T<16.2)sparks(centre+385*fortS(),823,T,18,.83,true)
+   if(T>16.47&&T<17.3)pattern(5,...mz(5),1640,778,(T-16.47)/.83,1.36)
    for(let j=0;j<4;j++)blast(x-92+j*42,785,T-17.27-.21*j,96)
   }
   repel(19,46)
@@ -2010,7 +1922,7 @@ function moreAction(m){
   workshop();repel(18,18)
  }else if(L===12){
   if(T>9&&T<33)for(let j=0;j<2;j++){
-   let x=centre+(j===0?-1:1)*427;push(x,814,.32*(1-move(23,28)));solar(0,0,j===0?-1:1);pop()
+   let x=centre+(j===0?-1:1)*427*fortS();push(x,Y-96,.32*(1-move(23,28)));solar(0,0,j===0?-1:1);pop()
    if(T>=23){let q=move(23,29);push();alpha(q*(1-move(30,33)));line(x,731,1320,162,'#ffe6856c',37);line(x,731,1320,162,'#fff5bd',6);glow(x,731,95,gold);pop()}
   }
   if(T>36)fissure(36.8)
@@ -2031,17 +1943,18 @@ function fissure(start){
 function assemble(){
  if(T>12)fissure(12.23)
  for(let d of [-1,1]){
-  let x=centre+d*574
+  const tk=T-newAt(d<0?0:1)-.1;if(tk<0)continue
+  push(0,-900*(1-sat(tk/.62))**1.6);let x=centre+d*640
   truss(x,867,x,516,32);truss(x+d*26,515,x-d*185,515,24)
-  metal(x-34,507,68,39,tangerine);if(count>=24)ensign(d===1?'th':'za',x,526,40)
-  wire(x,480,x-d*161,506,6,K,3);lampLED(x,491,hot)
+  metal(x-34,507,68,39,tangerine);ensign(d===1?'th':'za',x,526,40)
+  wire(x,480,x-d*161,506,6,K,3);lampLED(x,491,hot);pop();if(tk>.62&&tk<1.4)for(let i=0;i<10;i++){const e=1-exp(-4*(tk-.62));puff(x+(i%2?1:-1)*(20+90*rand(i))*e,870-20*rand(i+3)*e,30+60*e,i,.7*(1.4-tk)/.78)}
  }
  for(let j=0;j<5;j++){
   let t=[10,14,21.38,17,24.13][j],q=E(t-4,t),d=j>=2?1:-1,x=centre+219*(j-2)
   if(T<t-4)continue
   push(mix(centre+610*d,x,q),mix(542,953,q))
   if(T<t+.55){
-   let w=centre+d*574-158*d-mix(centre+610*d,x,q)
+   let w=centre+d*640-158*d-mix(centre+610*d,x,q)
    for(let k of [-1,1])line(w,520-mix(542,953,q),k*39,-41,K,3)
   }
   metal(-56,-58,112,65,'#7786a4');stripe(-49,-48,98,11)
@@ -2519,6 +2432,411 @@ const bossHurt=()=>{let k=0;for(const e of active)if(e.b&&T>=e.end)k+=.42*exp(-(
 function suspension(){let y=1.5*sin(T*1.7)*(L>1?1:.4);for(const e of active){const q=T-e.a;if(e.plane||q<0||q>.8)continue;y+=([5,6,17,4].includes(e.g)?5.5:e.g===0||e.g===15?.6:2)*exp(-7*q)*sin(24*q)}return y}
 const handX=()=>4.2*sin(T*.83)+2.1*sin(T*2.07+1),handY=()=>3*sin(T*.67+2)+1.6*sin(T*1.87),handA=()=>.0016*sin(T*.59)+.0007*sin(T*1.73+1)
 const thud=()=>{let k=0;for(const e of active)if(T>=e.end&&fate(e.g)==='boom')k+=3.4*exp(-8.5*(T-e.end));return min(8,k)}
+
+// ===================== The fortress =====================
+// One fort that grows from a single bunker to 25 crews. Every structure stays once it is built.
+// Local units: ground line y=0, up is negative, x=0 is the keep.
+const FORTFLOORS=[0,112,104], fortS=()=>L===1?1:L===2?1.02:[3,6,9,12].includes(L)?.84:.92
+const inkGrad=(y0,h,a=['#ffffff','#dfe7f2','#aebcd2','#7d8cab'])=>vert(y0,h,...a)
+function rivets(x0,x1,y,step=17){for(let x=x0;x<=x1;x+=step)bolt(x,y,1.9)}
+function grime(x,y,w,h,sd,n=9){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();for(let i=0;i<n;i++){const u=x+rand(sd+i*3)*w,v=y+rand(sd+i*7)*h*.6,l=10+rand(sd+i)*h*.5;box(u,v,1.4+rand(sd+i*5)*3,l,'#3b456322')}for(let i=0;i<n/2;i++){const u=x+rand(sd+i*13)*w,v=y+rand(sd+i*17)*h;pathL([u,v,u+5,v+4,u+3,v+10,u+9,v+14],'#3b456355',1.2)}c.restore()}
+function sandbags(x,y,n,sd=0){for(let r=0;r<2;r++)for(let i=0;i<n-r;i++){const u=x+(i-(n-r-1)/2)*21+(rand(sd+i+r*9)-.5)*4,v=y-7-r*11;box(u-11,v-7,22,13,vert(v-7,13,'#d8c08c','#9a7c4c'),K,2,6);line(u-6,v-2,u+5,v-3,'#7d6238',1.2)}}
+function slit(x,y,w,h=13){box(x-w/2-4,y-4,w+8,h+8,'#6c7994',K,2.4,3);box(x-w/2,y,w,h,'#140f1c',K,2,2);box(x-w/2+3,y+h-5,w-6,3,'#ff9a35');glow(x,y+h/2,w*.62,'#ffa13a',.4,15)}
+function litWin(x,y,w,h,col='#ffd77a'){box(x-3,y-3,w+6,h+6,'#5d6a86',K,2,3);box(x,y,w,h,vert(y,h,'#fff2c4',col,'#d98a34'),K,1.6,2);line(x+w/2,y,x+w/2,y+h,K,2);poly([x+2,y+2,x+w*.4,y+2,x+w*.16,y+h-2,x+2,y+h-2],'#ffffff55')}
+function roundel(x,y,r=13){dot(x,y,r,'#46536f',K,2.6);dot(x,y,r*.68,'#0d2036',K,1.8);dot(x,y,r*.4,teal);line(x-r*.6,y,x+r*.6,y,K,1.6);line(x,y-r*.6,x,y+r*.6,K,1.6)}
+function parapet(x0,x1,y,step=26){box(x0,y,x1-x0,9,vert(y,9,'#f4f7fd','#8796b3'),K,2.6);for(let x=x0;x<x1-6;x+=step)box(x,y-13,Math.min(step*.6,x1-x),15,vert(y-13,15,'#ffffff','#9fb0cb'),K,2.4,2)}
+// ---------- Painted once, then stamped ----------
+const FORTART={}
+function art(key,w,h,fn){let a=FORTART[key];if(!a){a=FORTART[key]=cache(w,h,fn,-w/2,-h+30,1.5);a.w=w;a.h=h}return a}
+function stamp(key,w,h,fn,x=0,flip=1){const a=art(key,w,h,fn);if(flip<0){push(x,0,0,-1,1);c.drawImage(a,-w/2,-h+30,w,h);pop()}else c.drawImage(a,x-w/2,-h+30,w,h)}
+function pillboxArt(){
+ const w=150,h=84
+ poly([-w/2-16,0,-w/2-2,-h+16,w/2+2,-h+16,w/2+16,0],inkGrad(-h,h),K,4)
+ poly([-w/2-16,0,-w/2-10,-22,w/2+10,-22,w/2+16,0],'#566480',K,2.6);rivets(-w/2-2,w/2,-11)
+ line(-w/2+2,-46,w/2-2,-46,'#7f8eab',2);for(const x of [-34,34])line(x,-46,x,-22,'#7f8eab',2)
+ grime(-w/2,-h+16,w,h-20,3)
+ slit(0,-60,w-64);box(-15,-44,30,44,vert(-44,44,'#7a879f','#3f4b66'),K,3,3);box(-10,-39,20,12,'#1a2740',K,1.6,2);dot(9,-18,2.4,gold,K,1)
+ for(const d of [-1,1]){box(d*54-11,-40,22,14,'#2a3550',K,2,2);for(let i=0;i<3;i++)line(d*54-8,-36+i*4,d*54+8,-36+i*4,'#8b9ab8',1.4)}
+ box(-w/2-14,-h,w+28,18,inkGrad(-h,18),K,3.6,4);stripe(-w/2-7,-h+7,w+14,8)
+ sandbags(-w/2-10,2,3,1);sandbags(w/2+12,2,3,5)
+}
+function towerArt(){
+ const h=176
+ poly([-52,0,-38,-h+18,38,-h+18,52,0],hor(-52,104,'#7c8aa8','#eef3fb','#ffffff','#c2cfe2','#7383a2'),K,4)
+ for(let i=1;i<4;i++){const y=-i*40;line(-51+i*3.5,y,51-i*3.5,y,'#7f8eab',2.4);rivets(-40+i*3,40-i*3,y+7,19)}
+ grime(-44,-h+20,88,h-20,31,12)
+ poly([-52,0,-49,-26,49,-26,52,0],'#4d5a77',K,2.6)
+ roundel(0,-136,14);litWin(-23,-104,18,20);litWin(6,-104,18,20);litWin(-9,-68,18,16,'#8cf2ff')
+ box(-14,-44,28,44,vert(-44,44,'#7a879f','#3f4b66'),K,3,3);stripe(-11,-40,22,7)
+ for(const s of [-1,1])poly([s*36,-h+34,s*62,-h+14,s*36,-h+14],'#6d7b98',K,2.6)
+ box(-66,-h,132,17,inkGrad(-h,17),K,3.6,4);stripe(-60,-h+7,120,8)
+ box(56,-h+18,14,h-18,null,K,2.4);for(let y=-h+26;y<-4;y+=12)line(57,y,69,y,'#cdd8ea',3)
+}
+function bastionArt(){
+ const h=140
+ poly([-64,0,-48,-h+20,48,-h+20,64,0],hor(-64,128,'#6d7b99','#e6edf7','#ffffff','#b8c6dc','#66759a'),K,4.4)
+ poly([-64,0,-60,-34,60,-34,64,0],'#46536f',K,3);rivets(-48,48,-17,16)
+ for(const y of [-70,-104])line(-58-y*.1-10,y,58+y*.1+10,y,'#7f8eab',2.4)
+ grime(-54,-h+20,108,h-20,77,12)
+ slit(0,-94,46,12);roundel(0,-58,12)
+ for(const s of [-1,1]){poly([s*30,-34,s*44,-34,s*50,0,s*34,0],'#94a4c1',K,2.4)}
+ for(const s of [-1,1])poly([s*46,-h+38,s*72,-h+18,s*46,-h+18],'#5f6d8b',K,2.6)
+ box(-76,-h+10,152,13,inkGrad(-h+10,13),K,3.4,3);stripe(-70,-h+13,140,7);parapet(-76,76,-h+2,27)
+}
+function wallArt(){ // between two towers, 150 wide
+ box(-78,-62,156,62,inkGrad(-62,62),K,3.6)
+ for(let x=-52;x<=52;x+=52){line(x,-62,x,0,'#7f8eab',2.4);rivets(x-18,x+20,-54,19)}
+ box(-78,-18,156,18,'#4d5a77',K,2.6);grime(-76,-60,152,44,19,14)
+ box(-34,-46,68,20,'#24304c',K,2.4,3);stripe(-30,-42,60,12)
+ pipe(-78,-24,156,8);parapet(-78,78,-70,26)
+ for(const s of [-1,1])lampLED(s*64,-38,'#ffb347',3)
+}
+function keep1Art(w){return()=>{
+ const h=112
+ poly([-w/2-14,0,-w/2,-h+18,w/2,-h+18,w/2+14,0],inkGrad(-h,h,['#ffffff','#e6ecf6','#b6c4d9','#8494b3']),K,4.4)
+ poly([-w/2-14,0,-w/2-9,-26,w/2+9,-26,w/2+14,0],'#4d5a77',K,3);rivets(-w/2+4,w/2-4,-13,18)
+ line(-w/2,-62,w/2,-62,'#7f8eab',2.4);grime(-w/2,-h+18,w,h-20,53,20)
+ // blast door
+ box(-44,-76,88,76,'#36425e',K,4,4);for(const s of [-1,1]){box(s*20-19,-71,38,69,vert(-71,69,'#c9d5e8','#7e8dab'),K,2.8,2);stripe(s*20-15,-18,30,9);box(s*20-9,-60,18,10,'#122338',K,1.6,2);dot(s*5,-34,3,gold,K,1)}
+ stripe(-46,-84,92,9)
+ for(let x=66;x<w/2-22;x+=52)for(const s of [-1,1]){litWin(s*x+(s<0?-30:0),-54,30,21);box(s*x+(s<0?-30:0),-92,30,12,'#2a3550',K,2,2);for(let i=0;i<3;i++)line(s*x+(s<0?-27:3),-89+i*3,s*x+(s<0?-3:27),-89+i*3,'#8b9ab8',1.2)}
+ box(-w/2-14,-h,w+28,19,inkGrad(-h,19),K,3.8,4);stripe(-w/2-7,-h+8,w+14,8)
+}}
+function keep2Art(){
+ const h=104
+ poly([-84,0,-76,-h+16,76,-h+16,84,0],hor(-84,168,'#8494b3','#f3f7fd','#ffffff','#c8d4e6','#7a8aaa'),K,4)
+ box(-66,-76,132,34,'#0c2138',K,3.4,4);clip(-66,-76,132,34);for(let x=-66;x<80;x+=33){poly([x,-76,x+12,-76,x-10,-42,x-22,-42],'#9fe8ff33')}pop();box(-60,-49,120,4,teal)
+ line(-82,-34,82,-34,'#7f8eab',2.4);rivets(-68,68,-26,17);grime(-76,-40,152,38,91,8);slit(-40,-22,40,9);slit(40,-22,40,9)
+ for(const s of [-1,1])poly([s*74,-h+32,s*92,-h+14,s*74,-h+14],'#6d7b98',K,2.6)
+ box(-94,-h,188,17,inkGrad(-h,17),K,3.6,4);stripe(-88,-h+7,176,8)
+}
+function crateStack(x,sd=0){for(const [u,v] of [[-15,0],[15,0],[0,-24]]){box(x+u-14,v-25,28,24,vert(v-25,24,'#8aa05e','#53663a'),K,2.4,2);line(x+u-14,v-25,x+u+14,v-1,'#3c4a2a',2);line(x+u+14,v-25,x+u-14,v-1,'#3c4a2a',2)}}
+// ---------- Rooms under the ground ----------
+const ROOMW=122,ROOMH=88
+// col, row, level, crew, what it is
+const ROOMS=[[-1,0,1,'us','COMMAND'],[0,0,1,'us','AMMO'],[-2,0,2,'id','SUPPLIES'],[1,0,2,'vn','DRUM SHOP'],[2,0,3,'jp','ARMORY'],[-3,0,3,'kr','BARRACKS'],[0,1,4,'de','LIFT'],[-1,1,4,'gb','WORKSHOP'],[1,1,5,'br','GARDEN'],[-2,1,6,'mx','KITCHEN'],[2,1,7,'ca','SHIELD'],[-3,1,8,'in','REACTOR']]
+// Rooms change hands when a later crew needs the space.
+const TAKEOVER=[[-2,0,6,'fr','CLINIC'],[1,0,9,'tr','RADAR'],[-3,0,9,'ph','HOSPITAL'],[2,0,10,'ar','FORGE'],[1,1,11,'co','GARDEN'],[0,0,12,'pl','AMMO'],[2,1,12,'ng','BATTERIES'],[-2,0,13,'sa','FUEL']]
+function roomAt(q){let r=q;for(const t of TAKEOVER)if(t[0]===q[0]&&t[1]===q[1]&&t[2]<=L)r=[q[0],q[1],q[2],t[3],t[4],t[2]];return r}
+function roomInside(kind,id,n){
+ const dark=charge<.12,co=dark?hot:teal,u=T+n*1.7,W2=ROOMW/2-9
+ const crew=(x,y,d,run=0,hat=1)=>body(id,x,y,14.5,d,hat,run)
+ const table=(x,w)=>{box(x-w/2,-24,w,6,'#8a98b4',K,2);line(x-w/2+5,-18,x-w/2+5,-4,K,3);line(x+w/2-5,-18,x+w/2-5,-4,K,3)}
+ if(kind==='COMMAND'){box(-W2,-66,60,30,'#0a2138',K,2.4,3);for(let i=0;i<9;i++)line(-W2+4+i*6,-41,-W2+4+i*6,-44-14*abs(sin(u*2+i)),co,3);table(-22,58);box(-34,-34,20,10,'#24304c',K,1.6,2);crew(12+4*sin(u),-4,-1);dot(38,-48,13,'#0a2a3a',K,2);line(38,-48,38+11*cos(u*2),-48+11*sin(u*2),co,2)}
+ else if(kind==='AMMO'){for(let r=0;r<2;r++)for(let i=0;i<5;i++){const x=-44+i*13,y=-10-r*26;poly([x-4,y,x-4,y-15,x,y-22,x+4,y-15,x+4,y],'#e0a63c',K,1.6)}for(let r=0;r<2;r++)box(-52,-8-r*26,68,4,'#6c7994',K,1.4);const q=(u*.32)%1,x=-4+44*abs(q*2-1);crew(x,-4,q<.5?1:-1,1);box(x-9,-46,18,10,'#53663a',K,1.8,2)}
+ else if(kind==='SUPPLIES'){crateStack(-30);crateStack(22);crew(46-6*abs(sin(u*2)),-4,-1,.5)}
+ else if(kind==='DRUM SHOP'){for(const x of [-34,-4]){dot(x,-26,19,'#b8862c',K,2.6);for(const r of [13,8,3])ring(x,-26,r,'#ffe08a',1.4)}crew(32,-4,-1);line(22,-22,8-7*abs(sin(u*7)),-28,'#7a4a24',4)}
+ else if(kind==='ARMORY'){for(let i=0;i<6;i++){const x=-46+i*12;line(x,-14,x+6,-52,'#2b3044',5);line(x,-14,x+6,-52,'#8fa0be',2)}box(-54,-12,76,6,'#6c7994',K,1.6);crew(38,-4,-1,.4)}
+ else if(kind==='BARRACKS'){for(let r=0;r<2;r++){box(-54,-22-r*28,64,8,'#8a98b4',K,2);box(-52,-28-r*28,58,7,r?'#c94b5b':'#4f7fd0',K,1.6,3);box(-52,-33-r*28,14,8,'#fff',K,1.4,3)}push(-20,-28);body(id,0,0,11,1,0);pop();const z=(u*.6)%1;push();alpha(1-z);label('Z',-2+9*z,-52-16*z,12,white,K,2);pop();crew(36,-4,-1)}
+ else if(kind==='WORKSHOP'){table(-20,66);for(let i=0;i<4;i++){line(-46+i*13,-66,-46+i*13,-54,'#ffb347',3)}crew(28,-4,-1);if(sin(u*3)>-.2)sparks(-2,-28,T+n,6,.32);push(-22,-32,u*2);for(let i=0;i<6;i++){c.rotate(PI/3);box(-3,-13,6,7,'#8fa0be',K,1)}dot(0,0,9,'#8fa0be',K,1.8);pop()}
+ else if(kind==='GARDEN'){for(let i=0;i<6;i++){const x=-46+i*17,s=2*sin(u*1.6+i);line(x,-14,x+s,-34-6*(i%2),'#3f9a3a',4);dot(x+s-4,-34-6*(i%2),6,'#58c24a',K,1.4,4);dot(x+s+4,-38-6*(i%2),6,'#7bdc5a',K,1.4,4);if(i%2)dot(x+s,-30,3.4,'#ff5945',K,1)}box(-54,-15,104,11,'#7a4f2c',K,2,2);glow(0,-60,60,'#ff8af0',.35,16);box(-46,-68,92,4,'#ff8af0');crew(52-6,-4,-1)}
+ else if(kind==='KITCHEN'){box(-54,-30,66,26,'#a9b6cc',K,2.4,2);box(-50,-24,16,14,'#ff8a2a',K,1.6,2);dot(-14,-34,13,'#3a4358',K,2.4,9);for(let i=0;i<3;i++){const e=(u*.8+i/3)%1;puff(-14+5*sin(e*6+i),-42-20*e,8+12*e,i,.5*(1-e))}crew(34,-4,-1);poly([24,-32,26,-44,42,-44,44,-32],white,K,2);line(24,-20,-4+5*sin(u*6),-36,'#8a98b4',3)}
+ else if(kind==='CLINIC'||kind==='HOSPITAL'){box(-52,-20,60,9,'#e8eef8',K,2,3);box(-52,-27,16,9,white,K,1.4,3);push(-30,-20);body('gb',0,0,12,1,0);pop();box(-48,-64,26,26,white,K,2.2,3);box(-38,-60,6,18,hot);box(-44,-54,18,6,hot);line(20,-60,20,-22,'#8a98b4',3);box(15,-64,10,14,'#9be8ff',K,1.4,3);crew(38,-4,-1)}
+ else if(kind==='LIFT'){for(const s of [-1,1]){box(s*24-3,-ROOMH+12,6,ROOMH-14,'#6c7994',K,1.6)}const v=-26-22*sin(u*1.4);line(0,-ROOMH+10,0,v-22,K,3);box(-26,v,52,7,gold,K,2);for(let i=0;i<3;i++)box(-21+i*15,v-15,13,15,'#d2622a',K,1.6,2);crew(42,-4,-1);crew(-42,-4,1,.6)}
+ else if(kind==='SHIELD'){dot(-14,-34,23,'#0d2c44',K,3);for(let i=0;i<3;i++)ring(-14,-34,7+i*6+2*sin(u*4+i),dark?hot:'#7ff4ff',2);lite(-14,-34,34,co,.7);crew(34,-4,-1)}
+ else if(kind==='REACTOR'){box(-46,-62,56,58,'#24304c',K,3,6);const g=.6+.4*sin(u*5);box(-36,-54,36,42,vert(-54,42,dark?'#6a1020':'#d8ffe0',dark?hot:'#46ff8a',dark?'#3a0810':'#0f7a48'),K,2,4);if(!dark)lite(-18,-33,40,'#46ff8a',.7*g);for(let i=0;i<3;i++)line(-28+i*10,-52,-28+i*10,-14,'#0b3a2a',2.4);crew(34,-4,-1)}
+ else if(kind==='RADAR'){dot(-14,-36,25,'#04272d',ice,3);for(let j=1;j<3;j++)ring(-14,-36,8*j,'#307962',1);line(-14,-36,-14+23*cos(u*2.4),-36+23*sin(u*2.4),teal,3);dot(-14+12*cos(u),-36+9*sin(u*1.7),2.6,hot);crew(34,-4,-1)}
+ else if(kind==='FORGE'){box(-52,-44,40,40,'#4a3a44',K,3,4);box(-44,-28,24,18,'#ff7a1c',K,2,3);lite(-32,-20,40,'#ff7a1c',.9);box(0,-20,24,8,'#3a4358',K,2);box(8,-12,8,10,'#3a4358',K,1.6);const hit=abs(sin(u*5));crew(40,-4,-1);line(32,-20,16,-24-16*hit,'#8fa0be',5);if(hit<.25)sparks(12,-22,T+n,7,.34)}
+ else if(kind==='FUEL'){for(let i=0;i<3;i++){const x=-42+i*22,l=.35+.6*abs(sin(u*.7+i));box(x-9,-62,18,58,'#dfe7f2',K,2.4,8);box(x-4,-54,8,42,'#1b2640',K,1.4,3);box(x-3,-13-40*l,6,40*l,'#ff9a35');poly([x-8,-60,x,-70,x+8,-60],hot,K,1.8)}pipe(-52,-8,74);crew(38,-4,-1)}
+ else if(kind==='BATTERIES'){for(let i=0;i<4;i++){const x=-44+i*20;box(x-8,-46,16,42,'#24304c',K,2.2,3);box(x-3,-50,6,5,'#8fa0be',K,1.4);for(let j=0;j<5;j++)box(x-5,-12-j*7,10,5,j<round(charge*5)?(dark?hot:'#46ff8a'):'#3a4358')}crew(40,-4,-1)}
+}
+function rockCut(x0,x1,bot){
+ const p=[x0-34,2];for(let i=0;i<5;i++)p.push(x0-40+22*rand(i+3)-6*(i%2),20+i*(bot-10)/4)
+ for(let i=0;i<=16;i++)p.push(mix(x0-26,x1+26,i/16),bot+20+20*rand(i*7+2))
+ for(let i=4;i>=0;i--)p.push(x1+22+22*rand(i+31),20+i*(bot-10)/4)
+ p.push(x1+34,2);poly(p,vert(0,bot+30,'#5b4f7c','#3a3159','#2a2244'),'#1d1636',5)
+ for(let i=0;i<26;i++){const e=i%3,u=e?(e===1?x0-22+9*rand(i):x1+10+9*rand(i)):mix(x0,x1,rand(i*3)),v=e?16+rand(i*5)*bot:bot+16+9*rand(i);dot(u,v,3+4*rand(i*9),'#7a6c9e','#241b3e',1.6)}
+}
+function emptyCell(x,y,n){
+ box(x-ROOMW/2+5,y-ROOMH+8,ROOMW-10,ROOMH-10,vert(y-ROOMH,ROOMH,'#2c2547','#453a66'),K,3.4,5)
+ for(let i=0;i<7;i++)dot(x-46+92*rand(n*7+i),y-68+62*rand(n*11+i),5+7*rand(n+i),'#5b4f7c','#241b3e',1.6)
+ for(const d of [-1,1]){line(x-d*50,y-6,x+d*50,y-ROOMH+14,K,9);line(x-d*50,y-6,x+d*50,y-ROOMH+14,'#c98f3a',5)}
+}
+function basement(){
+ const list=ROOMS.filter(q=>q[2]<=L),cols=list.map(q=>q[0]),lo=min(...cols),hi=max(...cols),rows=list.some(q=>q[1]&&buildOf(q[2],q[3])>.02)?2:1
+ const grow=E(-pre()+2,-pre()+3.2),was=ROOMS.filter(q=>q[2]<L).map(q=>q[0]),lo0=was.length?min(...was):0,hi0=was.length?max(...was):-1
+ const x0=mix(L>1?lo0:lo,lo,grow)*ROOMW-14,x1=(mix(L>1?hi0:hi,hi,grow)+1)*ROOMW+14,dy=6
+ const bot=dy+ROOMH*(rows>1?mix(L===4?1:2,2,grow):1)+22
+ if(L<14)rockCut(x0-8,x1+8,bot)
+ box(x0-8,dy-6,x1-x0+16,bot+6,'#1b2340',K,6,20);box(x0,dy,x1-x0,bot-6,vert(dy,bot,'#93a3c0','#5d6b88','#3f4b68'),K,3.4,14)
+ rivets(x0+16,x1-14,bot-1,30)
+ for(let j=0;j<rows;j++)for(const i of new Set(cols))if(!ROOMS.some(q=>q[0]===i&&q[1]===j&&(q[2]<L||q[2]===L&&buildOf(q[2],q[3])>.01)))emptyCell((i+.5)*ROOMW,dy+8+(j+1)*ROOMH-4,i*3+j)
+ for(const q0 of list){
+  const q=roomAt(q0),b=buildOf(q[5]??q[2],q[3]),x=(q[0]+.5)*ROOMW,y=dy+8+(q[1]+1)*ROOMH-4,n=q[0]*3+q[1]*7+9
+  if((q[5]??q[2])===L&&q[5]===undefined&&b<.01)continue
+  c.save();c.beginPath();c.roundRect(x-ROOMW/2+5,y-ROOMH+8,ROOMW-10,(ROOMH-10)*(q[5]===undefined?b:1),5);c.clip()
+  box(x-ROOMW/2,y-ROOMH,ROOMW,ROOMH+8,vert(y-ROOMH,ROOMH,'#22324f','#3d5478','#26395a'))
+  for(let i=0;i<4;i++)line(x-ROOMW/2,y-ROOMH+26+i*18,x+ROOMW/2,y-ROOMH+26+i*18,'#ffffff12',1.4)
+  if(charge>.12)glow(x,y-ROOMH+10,66,'#ffe3a0',.5,58);else glow(x,y-ROOMH+16,54,hot,.35+.25*sin(T*8),40)
+  box(x-ROOMW/2,y-5,ROOMW,14,'#566480',K,2)
+  push(x,y);roomInside(q[4],q[3],n);pop()
+  c.restore()
+  c.beginPath();c.roundRect(x-ROOMW/2+5,y-ROOMH+8,ROOMW-10,(ROOMH-10)*(q[5]===undefined?b:1),5);paint(null,K,3.4)
+  box(x-17,y-ROOMH+9,34,5,charge>.12?'#fff6cf':'#6a2030',K,1.2,2)
+  if((q[5]??q[2])===L&&b<1)for(const s of [-1,1])sparks(x+s*30,y-ROOMH+8+(ROOMH-10)*b,T+n+s,10,.55)
+ }
+}
+// ---------- What each crew brings ----------
+const pre=()=>PRE[L],PRE=[0]
+const NEWS={
+ 1:[['us','COMMAND BUNKER','the last wall between them and Earth',[-140,-250,280,256]]],
+ 2:[['vn','EAST BUNKER','bronze drum cannon',[176,-196,172,204]],['id','WEST BUNKER','wavy blade laser',[-348,-196,172,204]]],
+ 3:[['jp','OUTER WALL','and the ground hammer',[330,-150,290,158]],['kr','ROCKET TOWER','turtle shell launcher',[-460,-300,150,308]]],
+ 4:[['de','AMMO LIFT','plus a tank gun on the east tower',[310,-300,150,308]],['gb','CORNER FORT','heavy mortar',[-612,-262,164,270]]],
+ 5:[['br','UPPER DECK','jungle cannon and a garden',[-220,-246,440,140]]],
+ 6:[['mx','KITCHEN','nobody fights hungry',[-244,96,122,92],1],['fr','CLINIC','patch them up, send them back',[-244,8,122,92],1],['it','GIANT CROSSBOW','one bolt, one hole',[70,-246,136,140]]],
+ 7:[['ca','SHIELD GENERATOR','an energy dome',[-600,-420,600,430]],['au','SHIELD GENERATOR','the other half of the dome',[0,-420,600,430]]],
+ 8:[['in','REACTOR','and a ring of beams',[-530,-170,150,178]]],
+ 9:[['eg','SUN PRISM','burns whatever it looks at',[452,-262,164,270]],['tr','RADAR MAST','no more surprises',[-116,-430,100,200]],['ph','HOSPITAL','ten new beds',[-366,8,122,92],1]],
+ 10:[['ar','STEEL PLATING','double thick walls',[-600,-150,1200,158]]],
+ 11:[['co','REPAIR BAY','fix planes under fire',[270,-176,300,184]]],
+ 12:[['se','SOLAR MIRRORS','light is a weapon',[-560,-240,1120,170]],['pl','SHELL FACTORY','ammo that never ends',[0,8,122,92],1],['ng','BATTERY HALL','power for one last hit',[244,96,122,92],1]],
+ 13:[['za','WEST CRANE','time to lift this whole thing',[-775,-440,250,450]],['th','EAST CRANE','five engines to hang',[525,-440,250,450]],['sa','ROCKET FUEL','next stop: the sky',[-244,8,122,92],1]]
+}
+for(let l=1;l<=13;l++)PRE[l]=2.5+2.3*NEWS[l].length+.3
+const newAt=k=>-PRE[L]+2.5+2.3*k
+// 0 = not there, 1 = standing. Older structures are always 1.
+function buildOf(lv,id){if(lv<L)return 1;if(lv>L)return 0;const k=NEWS[L].findIndex(n=>n[0]===id);return E(newAt(max(0,k))+.15,newAt(max(0,k))+1)}
+// A structure arrives by cargo rocket: it falls, brakes, lands hard and throws dust.
+function deliver(lv,id,x,w,fn){
+ if(lv<L){push(x,0);fn(1);pop();return}
+ if(lv>L)return
+ const k=max(0,NEWS[L].findIndex(n=>n[0]===id)),t=T-newAt(k)-.1,fall=.62
+ if(t<0)return
+ const q=sat(t/fall),y=-900*(1-q)**1.6,land=t-fall,sq=land>0?.085*exp(-9*land)*cos(land*30):0
+ push(x,y,0,1+sq*.7,1-sq)
+ if(land<0)for(const s of [-1,1])flash(s*w*.32,4,PI/2,1.2+rand(F+s)*.6)
+ fn(land>0?1:.99);pop()
+ if(land>0&&land<1.1){for(let i=0;i<14;i++){const s=i%2?1:-1,e=1-exp(-4*land);puff(x+s*(w*.3+(40+90*rand(i))*e),-6-26*rand(i+3)*e,34+70*e,i,.75*(1-land/1.1))}if(land<.5)for(const s of [-1,1])sparks(x+s*w*.34,-8,T+s,12,.8)}
+}
+// ---------- Slots for the big guns ----------
+// name: x, roof height, level, gun, crew
+const LATE={'E+':[458,157]}
+const SLOTS=[['D-',-530,138,4,6,'gb'],['E-',-458,70,8,13,'in'],['C-',-385,176,3,4,'kr'],['B-',-262,84,2,2,'id'],['U-',-134,112,5,7,'br'],['A',0,112,1,0,'us'],['U+',134,112,6,10,'it'],['B+',262,84,2,1,'vn'],['C+',385,176,4,5,'de'],['E+',458,0,3,16,'jp'],['D+',530,138,9,14,'eg']]
+const keepTop=()=>L<5?112:L>5?216:mix(112,216,E(newAt(0)+.5,newAt(0)+1.2))
+const towerDrop=()=>L===10?107*(move(8,8.71)-move(13.2,16)):0
+function fortLine(){return L===1?150:L===2?350:612}
+function flagPole(n,x,y,h,d){pole(n,x,y,h,44)}
+function gunner(n,x,y,d,k){ // rifle crew on the wall: ducks, aims, fires
+ const list=shooters[k]||[];let hit=null;for(const z of list)if(z.tk>T-.12){hit=z;break}
+ const soon=hit&&hit.tk-T<.5,[tx,ty]=hit?hordeAt(hit,min(T,hit.tk)):[x+d*400,Y-40],p=fortXY(x,y-16),a=clamp(atan2(ty-p[1],(tx-p[0])*d)||0,-.5,.7),kick=hit&&T>hit.tk-.16?rand(F)*3:0,hop=soon?0:abs(sin(T*3+x*.7))*5
+ body(n,x-kick*d,y-hop,17,d,2);push(x+d*7-kick*d,y-17-hop,0,d,1);c.rotate(a);box(-10,-4,16,7,'#6b4a2c',K,1.8,2);box(4,-3,26,5,'#46506a',K,1.8,1);line(28,-1,37,-1,K,4);if(hit&&T>hit.tk-.16&&T<hit.tk&&F%4<2)flash(38,-1,0,.42);pop()
+}
+function nest(x,y,d,k,id){ // twin machine gun behind a shield
+ const list=shooters[k]||[];let hit=null;for(const z of list)if(z.tk>T-.1){hit=z;break}
+ const fireOn=hit&&hit.tk-T<.42&&T>-.4,[tx,ty]=hit?hordeAt(hit,min(T,hit.tk)):[x+d*500,Y],p=fortXY(x+d*14,y-22),a=clamp(atan2(ty-p[1],(tx-p[0])*d)||0,-.35,.8)
+ body(id,x-d*14,y+2,17,d,2);push(x+d*14,y-22,0,d,1);poly([-9,22,0,0,9,22],'#4d5a77',K,2.4);c.rotate(a);const kick=fireOn?3*rand(F):0;box(-18-kick,-8,26,16,'#5d6a86',K,2.4,3);for(const s of [-1,1]){box(6-kick,s*4-2.5,38,5,'#c6d2e6',K,1.8,1)}poly([0,-18,9,-20,11,18,1,16],vert(-20,38,'#dfe7f2','#7d8cab'),K,2.6);if(fireOn&&F%4<2)for(const s of [-1,1])flash(45,s*4,0,.5);pop()
+}
+const fortXY=(x,y)=>[centre+x*fortS(),Y+y*fortS()]
+// ---------- The whole fort ----------
+function underground(){basement();const edgeX=fortLine();box(-edgeX,-3,edgeX*2,12,vert(-3,12,'#e9eff8','#7b8aa8'),K,3.4,3);stripe(-edgeX+6,1,edgeX*2-12,6)}
+function fortress(){
+ const muz=[],s=fortS(),mast=keepTop()
+ push(centre,Y,0,s)
+ if(L<3)underground()
+ const edgeX=fortLine()
+ // outer wall and corner forts
+ for(const d of [-1,1]){
+  deliver(3,'jp',d*458,156,()=>{stamp('wall',170,130,wallArt)});deliver(3,'jp',d*324,130,()=>{c.save();c.beginPath();c.rect(-46,-120,92,130);c.clip();stamp('wall',170,130,wallArt);c.restore()})
+ }
+ // walls thicken when Argentina brings steel
+ if(L>=10)for(const d of [-1,1])deliver(10,'ar',d*458,156,()=>{for(let i=-1;i<2;i++){box(i*50-23,-50,46,48,vert(-50,48,'#c08a4a','#7a4d28'),K,3,3);line(i*50-19,-46,i*50+19,-6,'#5a361c',2.4);rivets(i*50-16,i*50+18,-44,16);rivets(i*50-16,i*50+18,-9,16)}})
+ for(const d of [-1,1]){
+  if(d<0)deliver(3,'kr',-385,132,()=>stamp('tower',170,240,towerArt))
+  else if(L===10){const v=towerDrop();push(385,0);c.save();c.beginPath();c.rect(-120,-400,240,400);c.clip();push(v>2&&v<100?3*sin(F*2):0,v,v>2?.05*sin(v*.05):0);stamp('tower',170,240,towerArt);pop();c.restore();if(v>4){for(let i=0;i<9;i++)chunk(-60+i*15,-6-12*rand(i),12+9*rand(i+4),i,i);if(T<10)for(let i=0;i<8;i++)puff(-70+i*20,-20-60*((T-8)*.5),60+60*(T-8),i,.7*(1-sat((T-8)/2)),1)}pop()}
+  else deliver(4,'de',385,132,()=>stamp('tower',170,240,towerArt))
+  deliver(3,'jp',d*530,160,()=>stamp('bastion',190,200,bastionArt,0,d));if(L>=11&&d>0)c.globalAlpha=1
+  deliver(2,d<0?'id':'vn',d*262,170,()=>stamp('pillbox',230,140,pillboxArt))
+ }
+ if(L>=11)deliver(11,'co',0,300,()=>{push(deckX,0);c.translate(-deckX,0);bayBack();pop()})
+ // keep
+ if(L===1)deliver(1,'us',0,260,()=>stamp('keepS',290,170,keep1Art(230)));else stamp(L<5?'keepS':'keepL',L<5?290:440,170,keep1Art(L<5?230:380))
+ if(L===5){}
+ deliver(5,'br',0,190,()=>{push(0,-112);stamp('keep2',210,150,keep2Art);pop()})
+ // galleries that tie keep and towers together
+ if(L>=5){const g=buildOf(5,'br');for(const d of [-1,1]){push();alpha(g);truss(d*318,-150,d*196,-118,17,'#cfdcf0');pop()}}
+ // radar mast
+ deliver(9,'tr',-66,60,()=>{push(0,-216);truss(0,0,0,-122,20,'#cfdcf0');dish(0,-138,sin(T*1.3)>0?1:-1);lampLED(0,-184,hot,4+2*sin(T*6));pop()})
+ // shield pylons
+ for(const d of [-1,1])deliver(7,d<0?'ca':'au',d*324,60,()=>{poly([-20,-62,-9,-118,9,-118,20,-62],vert(-118,56,'#e6fbff','#5d8fb0'),K,3);const g=charge>.12?teal:hot;dot(0,-132,15,'#0d2c44',K,3);dot(0,-132,9+1.5*sin(T*7),g);lite(0,-132,46,g,.8);ring(0,-132,21+3*sin(T*4),g,2)})
+ // crews on the wall
+ const guests=wallCrew();guests.forEach((n,i)=>{const d=i%2?1:-1,q=floor(i/2),x=d*(q<2?436+q*42:q<4?300+(q-2)*34:q===4?-170*d:0);if(L>=3&&q<4&&buildOf(3,'jp')>.9){const g=L>=11&&d>0&&q<2;gunner(n,g?486+q*46:x,g?-2:-70,d,'w'+(d<0?'L':'R')+q)}})
+ if(L>=3&&buildOf(3,'jp')>.9)for(const d of [-1,1])if(!(d<0&&L>=4)&&!(d>0&&L>=9))nest(d*530,-138,d,d<0?'nL':'nR',d<0?'kr':'jp');else nest(d*588,-20,d,d<0?'nL':'nR',d<0?'gb':'eg')
+ if(L===2)for(const d of [-1,1])if(buildOf(2,d<0?'id':'vn')>.9)gunner(d<0?'id':'vn',d*326,0,d,'w'+(d<0?'L':'R')+'0')
+ // flags
+ if(L===1){if(buildOf(1,'us')>.9)pole('us',-104,-112,92,56)}
+ else{const top=mast+170,ends=L===2?[326,150]:[596,250];const n=strength[L]
+  if(L>2||buildOf(2,'vn')>.9){for(const d of [-1,1]){line(d*ends[0],-20,d*ends[0],-ends[1],K,6);line(d*ends[0]-1,-20,d*ends[0]-1,-ends[1],ice,2.4);lampLED(d*ends[0],-ends[1],sun);wire(0,-top,d*ends[0],-ends[1],26,K,2.6)}
+  line(-24,-mast-20,-24,-top,K,6);line(-25,-mast-20,-25,-top,ice,2.4)
+  for(let j=0;j<n;j++){const a=n===1?0:j*2/(n-1)-1,k=NEWS[L].findIndex(q=>q[0]===fleet[j]);if(k>=0&&T<newAt(k)+.8)continue;const x=a*ends[0]*.97,t=abs(a),yy=mix(-top,-ends[1],t)+26*2*t*(1-t)+4,w=min(44,1.6*ends[0]/n);push(x,yy+w*.36,.05*sin(T*4.4+j));ensign(fleet[j],0,0,w,1,true);pop()}}}
+ pop()
+ // big guns
+ for(const [j,r] of roofs.entries()){
+  let {x,y,g,h,d,lv,idx}=r,k=lv<L?-1:NEWS[L].findIndex(n=>n[0]===fleet[idx])
+  if(r.slot==='A')y=Y-keepTop()*s
+  if(r.slot==='E+'&&L===11&&T<newAt(0)+.75)y=Y
+  if(r.slot==='C+')y+=towerDrop()*s
+  const at=k<0?-99:newAt(k)+.75,age=T-at
+  if(age<-.45){muz.push([x,y]);continue}
+  const v=y-420*(1-sat((age+.45)/.45))**1.7
+  let q=10;for(const e of aims[j])if(T>=e.a)q=min(q,T-e.a)
+  gunSide=d;push(x,v,0,d,1);const [a,b]=turret(g,0,0,h,q,age<0?0:swing(aims[j],x+d*h*.2,v-h*.45,d,e=>e.b?target(e.end,e.id):[e.x+(follows(g)&&T<e.end?e.d*(e.end-max(T,e.a))*(e.air?222:164):0),e.y]));pop()
+  if(age>0&&age<.6)for(const z of [-1,1])sparks(x+z*40,y,T+z,12,.7)
+  muz.push([x+d*a,v+b])
+ }
+ return muz
+}
+const WALLMEN=['mx','fr','it','ca','au','in','tr','ph','ar','co','se','pl','ng','za','th','sa']
+function wallCrew(){const o=[];if(L<3)return o;o.push('vn','id');for(const n of WALLMEN)if(fleet.indexOf(n)<count)o.push(n);return o.slice(-8)}
+
+PRE[14]=PRE[15]=PRE[16]=1000
+// The same fort seen from the flying levels and the opening: everything is standing.
+function fortSolid(bx=575,hangar=true){
+ for(const d of [-1,1]){
+  push(d*468,0,0,1.12,1);stamp('wall',170,130,wallArt);pop();push(d*324,0);c.save();c.beginPath();c.rect(-46,-120,92,130);c.clip();stamp('wall',170,130,wallArt);c.restore();pop()
+  push(d*385,0);stamp('tower',170,240,towerArt);pop();push(d*bx,0);stamp('bastion',190,200,bastionArt,0,d);pop();push(d*262,0);stamp('pillbox',230,140,pillboxArt);pop()
+ }
+ if(hangar)bayBack()
+ for(const d of [-1,1])truss(d*318,-150,d*196,-118,17,'#cfdcf0')
+}
+function fortKeep(){
+ stamp('keepL',440,170,keep1Art(380));push(0,-112);stamp('keep2',210,150,keep2Art);pop()
+ for(const d of [-1,1]){push(d*324,0);poly([-20,-62,-9,-118,9,-118,20,-62],vert(-118,56,'#e6fbff','#5d8fb0'),K,3);const g=charge>.12?teal:hot;dot(0,-132,15,'#0d2c44',K,3);dot(0,-132,9+1.5*sin(T*7),g);lite(0,-132,46,g,.8);ring(0,-132,21+3*sin(T*4),g,2);pop()}
+}
+function flyHull(){ // the buried hull comes along: rail tunnel on top, living rooms below
+ const dy=150
+ box(-392,-8,784,dy+ROOMH+24,'#1b2340',K,6,20);box(-384,-2,768,dy+ROOMH+12,vert(0,dy+ROOMH,'#93a3c0','#5d6b88','#3f4b68'),K,3.4,14);rivets(-368,370,dy+ROOMH+3,30)
+ const l0=L;L=13
+ for(const q0 of ROOMS)if(q0[1]===1){const q=roomAt(q0),x=(q[0]+.5)*ROOMW,y=dy+ROOMH-6,n=q[0]*3+16
+  c.save();c.beginPath();c.roundRect(x-ROOMW/2+5,y-ROOMH+8,ROOMW-10,ROOMH-10,5);c.clip();box(x-ROOMW/2,y-ROOMH,ROOMW,ROOMH+8,vert(y-ROOMH,ROOMH,'#22324f','#3d5478','#26395a'))
+  if(charge>.12)glow(x,y-ROOMH+10,66,'#ffe3a0',.5,58);else glow(x,y-ROOMH+16,54,hot,.35+.25*sin(T*8),40)
+  box(x-ROOMW/2,y-5,ROOMW,14,'#566480',K,2);push(x,y);roomInside(q[4],q[3],n);pop();c.restore()
+  c.beginPath();c.roundRect(x-ROOMW/2+5,y-ROOMH+8,ROOMW-10,ROOMH-10,5);paint(null,K,3.4);box(x-17,y-ROOMH+9,34,5,charge>.12?'#fff6cf':'#6a2030',K,1.2,2)}
+ L=l0
+}
+const RIDERS=[['br',-470,-1],['de',-430,-1],['it',-324,-1],['tr',-182,-1],['eg',182,1],['mx',324,1],['ar',-505,-1],['sa',505,1]]
+function riders(){shooters={};for(const [i,[n,x,d]] of RIDERS.entries())if(!(x>340&&x<540))gunner(n,x,abs(x)<200?-112:abs(x)<400?-62:-70,d,'z'+i);for(const d of [-1,1])nest(d*640,-20,d,'z',d<0?'za':'se')}
+
+// ===================== The horde =====================
+let horde=[],shooters={},killTimes=[]
+const HGAP=[0,.62,.62,.5,.5,.46,.44,.42,.4,.4,.36,.36,.36,.34],KILLBASE=[0, 0, 33, 193, 399, 656, 957, 1254, 1571, 1871, 2221, 2628, 3056, 3470]
+const FARZ=()=>L===1?1.34:L===2?1.22:[3,6,9,12].includes(L)?.9:.95
+function wallAt(d){return centre+d*((L===1?122:L===2?346:606)*fortS()+16)}
+function setupHorde(){
+ horde=[];shooters={};killTimes=[]
+ for(const d of L===1?[1]:[-1,1]){
+  const boss=isBoss()&&d>0,gap=HGAP[L]*(boss?2.1:1),R=wallAt(d),far=d>0?max(1990,R+520):min(-70,R-520),mine=[]
+  let i=0
+  for(let t=L===1?-2.5:-pre()+1.6;t<total-1;t+=gap*(.35+1.3*rand(i*7+L*31+d)),i++){
+   if(rand(i*3+L+d*5)<.3)t-=gap*.6
+   const big=L>3&&rand(i*11+L*7+d)<.09,v=(big?50:66)+34*rand(i*5+L*3+d*9)
+   mine.push({t0:t,d,v,x0:far+d*70*rand(i+5),i:i*2+(d>0?1:0)+L*40,h:big?128:92+22*rand(i*13+d),m:big?[14,12,13][i%3]:i%3,tk:1e9,how:'shot',R:R+d*(6+44*rand(i*17+d)),lane:floor(rand(i*19+d)*5)})
+  }
+  // Every kill belongs to one shooter; the nearest are shot first most of the time.
+  const men=L===1?['A']:d<0?(L<3?['wL0']:['nL','wL0','wL1','nL','wL2']):(L<3?['wR0']:['nR','wR0','wR1','nR','wR2'])
+  const lull=t=>L===1?(t>9.5?9:1):t<2.5?.8:t>total-5&&!isBoss()?1.7:1
+  let k=0
+  for(let t=L===1?.6:-.2;t<total+.5;t+=gap*lull(t)*(.55+.9*rand(k*23+L*5+d)),k++){
+   const alive=mine.filter(z=>z.tk>t&&z.t0<t-1).map(z=>[abs(hordeAt(z,t)[0]-z.R),z]).filter(q=>q[0]<620).sort((a,b)=>a[0]-b[0]);if(!alive.length)continue
+   const z=alive[rand(k*29+d)<.6?0:floor(rand(k*31+d)*min(9,alive.length))][1];z.tk=t;z.who=men[k%men.length];(shooters[z.who]??=[]).push(z)
+  }
+  // Shells and blasts of the big guns take everyone standing close.
+  for(const e of eventsList)if(!e.b&&!e.air&&fate(e.g)==='boom'&&e.d===d){let n=0;for(const z of mine)if(z.tk>e.end&&z.t0<e.end&&n<5){const x=hordeAt(z,e.end)[0];if(abs(x-e.x)<95){z.tk=e.end+.02;z.how='boom';z.who=null;n++}}}
+  horde.push(...mine)
+ }
+ for(const k in shooters)shooters[k]=shooters[k].filter(z=>z.who===k).sort((a,b)=>a.tk-b.tk)
+ horde.sort((a,b)=>a.lane-b.lane)
+ for(const z of horde)if(z.tk<total)killTimes.push(z.tk)
+ for(const e of eventsList)if(!e.b&&e.end<total)killTimes.push(e.end)
+ killTimes.sort((a,b)=>a-b)
+}
+// Feet of a walker at time t: the walk, then the climb hand over hand, then the parapet.
+function hordeAt(z,t){
+ const reach=abs(z.x0-z.R)/z.v,w=(t-z.t0),x=z.x0-z.d*z.v*min(w,reach)
+ if(w<reach)return[x,Y+z.lane*2.4-4,0,z.v*w]
+ const c0=w-reach-.25-.5*rand(z.i),top=(L===1?112:L===2?84:140)*fortS(),q=clamp(c0/2.6,0,1),pull=(min(5,floor(q*6))+(q>=1?1:E(0,.6,(q*6)%1)))/6
+ return[z.R-z.d*(z.R-wallAt(z.d))*z.d*.75*q-z.d*26*E(.8,1,q),Y+z.lane*2.4-4-(top+(z.lane%3)*15)*pull,q>0?(q<1?1:2):0,z.v*reach+q*150+(q>=1?22*sin(t*6+z.i):0)]
+}
+function drawHorde(front){
+ for(const z of horde){
+  const a=T-z.tk;if(T<z.t0||a>1.45)continue
+  const t=min(T,z.tk),[x,y,st,dist]=hordeAt(z,t);if((st>0)!==front||x<-160||x>2090)continue
+  const dir=z.d,big=z.m>2,w=big?z.h:0,draw=o=>big?brute(z.m,z.i,z.h,dist,o):walker(z.i,z.h,dist,o),h=big?z.h*.66:z.h
+  const lean=st===1?-.28:st===2?.07*sin(T*6+z.i):0
+  push(x,y,0,dir,1)
+  if(a<0){
+   if(!st)dot(6,3,h*.34,'#241d4648',null,0,h*.065)
+   push(0,0,lean);const u=a>-.16&&z.how==='shot';draw({lean:st===2?.05*sin(T*7+z.i):0,shake:u?1.4:st===1?.8:0});if(u&&F%6<1)adding(()=>{alpha(.3);draw({tint:['#ffffff',1],bare:1})});pop()
+  }else if(st>0&&z.how==='shot'){ // shot off the wall: tumbles down and lies there
+   const g0=Y+z.lane*2.4-4,fy=-60*a+520*a*a,land=y+fy>=g0,yy=land?g0-y:fy;push(70*min(a,.6),yy,land?1.5:2.6*a);alpha(1-E(1,1.42,a));draw({still:1,bare:1});pop();if(a<.6)goo(0,-h*.5,a,PI*.1,z.i%50,7)
+  }else{if(a<1.2&&!st){push();alpha(1-E(.7,1.2,a));dot(8,3,h*.34,'#241d4659',null,0,h*.065);pop()}perish(z.how,a,h,draw,abs(z.i)%50)}
+  pop()
+  if(a>=0&&a<.95&&z.how==='shot'){burst(x,y-h*.55,a,dir>0?0:PI,'#ffb02e',6,240,z.i);if(!st)goo(x+dir*8,y-h*.55,a,dir>0?0:PI,z.i%50,7)}
+ }
+}
+// Rounds on their way from the walls.
+function hordeShots(){
+ for(const k in shooters){
+  if(k==='A')continue
+  const d=k[1]==='L'?-1:1,mg=k[0]==='n',p=mg?(L>=4&&d<0||L>=9&&d>0?fortXY(d*634,-42):fortXY(d*584,-162)):L===2?fortXY(d*360,-20):L>=11&&d>0&&+k[2]<2?fortXY(524+46*(+k[2]),-20):fortXY(d*((+k[2]<2?436+42*(+k[2]):300+34*(k[2]-2))+38),-90)
+  for(const z of shooters[k]){const q=T-z.tk;if(q<-.5||q>.1)continue
+   for(let i=0;i<(mg?5:2);i++){const t1=z.tk-(mg?.085:.17)*i,b=(T-t1+.085)/.085;if(b<0||b>1)continue;const [x,y]=hordeAt(z,t1),mx=x+(i?(rand(z.i+i)-.5)*46:0),my=y-z.h*.55+(i?(rand(z.i+i*3)-.5)*40:0),a=atan2(my-p[1],mx-p[0]),l=hypot(mx-p[0],my-p[1])*b;tracer(p[0]+cos(a)*l,p[1]+sin(a)*l,min(74,l),mg?9:7,a,'#ffa72e')}}
+ }
+}
+// ===================== Level cards, build banners, score =====================
+const headFont="'Heavy'"
+function wipe(k){ // 0 open, 1 closed: two slanted steel doors
+ if(k<=0)return
+ const x=mix(-420,1180,k);push();poly([-420,-20,x,-20,x-240,1100,-420,1100],hor(-420,x+420,'#0b1230','#1a2654'),null);poly([x,-20,x+26,-20,x-214,1100,x-240,1100],gold)
+ const u=1920-x+20;poly([2340,-20,u+220,-20,u-20,1100,2340,1100],hor(u,2340-u,'#1a2654','#0b1230'),null);poly([u+220,-20,u+194,-20,u-46,1100,u-20,1100],gold)
+ c.globalAlpha*=.08;for(let i=-8;i<40;i++)if(i*70<x-160||i*70>u+160)line(i*70,-20,i*70-240,1100,white,16);pop()
+}
+function levelCard(l,t,name,ids){ // t = seconds since the level began
+ if(t<.62)wipe(1-E(.3,.62,t))
+ if(t>2.75)return
+ const q=sat((t-.34)/.22),f=1-E(2.4,2.75,t);if(q<=0)return
+ push();alpha(q*f);box(0,370,1920,330,'#0a1030cc');box(0,370,1920,6,gold);box(0,694,1920,6,gold)
+ push(960,ids.length?486:512,0,1+1.2*(1-q)**2);label('LEVEL '+l,0,0,158,gold,K,22);pop()
+ const r=E(.62,.86,t);alpha(r);label(name,960,ids.length?600:628,64,white,K,12)
+ pop()
+ if(ids.length&&t>.7){push();alpha(f);const w=ids.length*132;ids.forEach((n,i)=>{const s=sat((t-.8-i*.13)/.2);if(s<=0)return;push(960-w/2+66+i*132,712,0,s*(1+.35*sin(s*PI)));dot(0,0,52,'#0a1030',gold,5);body(n,0,40,40,1,1);pop()});pop()}
+}
+function newsBanner(){
+ if(L>13)return
+ for(const [k,n] of NEWS[L].entries()){
+  const t=T-newAt(k);if(t<.22||t>2.3)continue
+  const [id,name,sub,b,low]=n,q=sat((t-.22)/.18),f=1-E(2.08,2.3,t),y=132
+  push(960,y+(1-q)*-60);alpha(q*f);c.font='54px Heavy';let w=c.measureText(name).width;c.font='27px Heavy';w=max(560,w+250,sub?c.measureText(sub).width+230:0)
+  box(-w/2,-58,w,116,vert(-58,116,'#2a3870','#121a40'),K,5,16);box(-w/2+6,-52,w-12,104,null,gold,3,12)
+  body(id,-w/2+74,40,44,1,1);label(name,-w/2+140,sub?-15:2,54,white,K,8,'left');if(sub)label(sub,-w/2+142,30,27,'#9fdcff',K,4,'left');pop()
+  // corner marks around the new part
+  const s=fortS()*cam.z*1.008,sx=960+(centre-cam.x)*s/fortS()+handX(),sy=540+(Y-cam.y)*cam.z*1.008+handY(),B=[sx+b[0]*s,sy+b[1]*s,b[2]*s,b[3]*s],r=1+.6*(1-sat((t-.62)/.22))**2,g=sat((t-.62)/.15)*f
+  if(g>0){push(B[0]+B[2]/2,B[1]+B[3]/2,0,r);alpha(g*(.75+.25*sin(T*14)));const X=B[2]/2,Z=B[3]/2,m=min(44,X*.5);for(const e of [-1,1])for(const u of [-1,1]){pathL([e*X,u*(Z-m),e*X,u*Z,e*(X-m),u*Z],K,14);pathL([e*X,u*(Z-m),e*X,u*Z,e*(X-m),u*Z],gold,7)}pop()}
+ }
+}
+function killsNow(){let n=KILLBASE[L]||0;for(const t of killTimes){if(t>T)break;n++}return n}
+const commas=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')
+function scoreBoard(l,name,n,kills,pw){
+ push(25,20);box(0,0,500,96,vert(0,96,'#29345b','#101633'),ice,3,14);box(0,0,104,96,vert(0,96,'#ffe976','#ffad17'),K,3,14)
+ label('LEVEL',52,20,20,K,null);label(String(l),52,61,50,white,K,7);label(name,122,30,31,white,K,3,'left');label(n+' / 25 COUNTRIES',123,67,24,cyan,null,0,'left');pop()
+ push(1590,20);box(0,0,305,96,'#0d1739ee',ice,3,14);label('ZOMBIES DOWN',18,26,20,'#9dff8a',null,0,'left');label(commas(kills),288,28,32,'#b8ff9c',K,5,'right');label('POWER',18,70,20,gold,null,0,'left')
+ for(let i=0;i<11;i++)box(118+i*15.4,57,12,26,i<round(pw*11)?(pw<.32?hot:teal):'#434a6b',null,0,2);pop()
+}
+// Skies: every level is another evening on the Moon.
+const SKY=[0,
+ [['#1c2a86','#6f5fd4','#c98be0','#ffb9c8','#fff0d4'],['#5e53a9','#947bee','#7170da','#9674f4','#57489d'],1,'#0000'],
+ [['#12306e','#3f7fcb','#8fb9ee','#ffd0b8','#fff3d6'],['#b0654a','#e8a071','#c97a55','#f0b98a','#8a4a3a'],0,'#5f8fd433'],
+ [['#3a0f2e','#8f2f55','#de6a5a','#ffab6e','#ffe6b0'],['#7a2a3a','#c84f4a','#a83c48','#e87a5a','#5c2038'],0,'#d8483a2e'],
+ [['#08233f','#155b7f','#2fa7a7','#9fe3c0','#f3ffe0'],['#1d6f7f','#5fd0c4','#2f96a0','#8ff0d8','#1a4f6a'],1,'#2fb8a82e'],
+ [['#2a1a6e','#7a4fd0','#e07ad8','#ff9fb0','#ffe0c0'],['#d9553a','#ff9a5a','#e86a44','#ffb97a','#a8382e'],0,'#ff7ab02a'],
+ [['#0a1238','#2a2f7a','#6a4fb8','#c86fc0','#ffb6a0'],['#3a4fb0','#7f9cf4','#5a74d8','#a9c0ff','#2c3a88'],1,'#4048c038'],
+ [['#1f3f9a','#4f8ff0','#a6ccff','#ffe0ea','#fff8ec'],['#8fb8d8','#e6f6ff','#b4d6ee','#f6fdff','#6f98bc'],0,'#9fd0ff30'],
+ [['#050a24','#101c52','#2b2f86','#5a4fae','#a88ad0'],['#4a4478','#8a80c0','#6a60a0','#a79ce0','#383260'],1,'#0a103a66'],
+ [['#2c0a3c','#6a1f7a','#b845a0','#f07a90','#ffc89a'],['#8a3aa8','#d880f0','#b058d0','#f0a8ff','#64287c'],0,'#b040c030'],
+ [['#3c1a10','#8f4a22','#d8893a','#ffc56a','#fff0b8'],['#b07a30','#f0c468','#d09a44','#ffe09a','#7c5220'],1,'#d8902a2e'],
+ [['#0c2c30','#1f6a62','#4fae88','#b4dc9a','#fbffd8'],['#3f8a5a','#8fdc90','#5fb070','#b8f4a8','#2a6040'],0,'#3fb07a2c'],
+ [['#170a24','#4a1c4a','#a03c40','#f08034','#ffd070'],['#5a4a9a','#947bee','#6a5fd0','#a884f4','#40327a'],1,'#a0402a30'],
+ [['#240a4a','#5a2ab0','#a04ae0','#ff70c0','#ffc0a0'],['#3a2a90','#7a68e8','#5a48c8','#a08cff','#2a1c6c'],1,'#8040e030']]
 
 return {ready:module.exports.ready,paint(i,f,linesOn){
  showLines=linesOn

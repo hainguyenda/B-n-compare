@@ -15,32 +15,32 @@ aside{padding:7px;display:flex;flex-direction:column;gap:2px;max-height:78vh;ove
 @media(max-width:950px){main{display:flex;flex-direction:column}aside,section{width:100%}aside{max-height:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(224px,1fr))}button,select{padding:8px;font-size:12px}nav{padding:8px}h1{font-size:22px}#save{margin-left:0}}
 </style>
 <div class="survival-worlds" role="navigation" aria-label="Bản đồ Country Survival" data-world-nav="moon"></div>
-<header><div><strong>COUNTRIES BY KAI &nbsp; / &nbsp; 25 QUỐC GIA &nbsp; / &nbsp; 15 LEVEL &nbsp; / &nbsp; 10:42</strong><h1>Căn cứ Mặt Trăng</h1></div>
+<header><div><strong>COUNTRIES BY KAI &nbsp; / &nbsp; 25 QUỐC GIA &nbsp; / &nbsp; 15 LEVEL &nbsp; / &nbsp; 12:15</strong><h1>Căn cứ Mặt Trăng</h1></div>
 <div><select id="scope"><option value="level">Chương đang xem</option><option value="clip">30 giây từ đây</option><option value="all">Toàn bộ phim</option></select> <select id="fps"><option>60 fps</option><option>30 fps</option></select> <button disabled id="save">Xuất MP4</button></div></header>
-<main><section><canvas width="1920" height="1080" id="screen"></canvas><nav><input aria-label="Tua" id="seek" type="range" min="0" max="642" value="0" step=".001"><button id="go" disabled>▶ Phát</button><time id="time"></time><button id="dialog">Lời thoại bật</button><button id="audio">Âm thanh bật</button><button id="full">Toàn màn hình</button></nav></section><aside id="list"></aside></main>
+<main><section><canvas width="1920" height="1080" id="screen"></canvas><nav><input aria-label="Tua" id="seek" type="range" min="0" max="735.9" value="0" step=".001"><button id="go" disabled>▶ Phát</button><time id="time"></time><button id="dialog">Lời thoại bật</button><button id="audio">Âm thanh bật</button><button id="full">Toàn màn hình</button></nav></section><aside id="list"></aside></main>
 <article id="highlights"><span>Xem nhanh</span></article><footer><progress hidden max="1" id="bar"></progress><button hidden id="cancel">Hủy xuất</button><span id="status">Đang chuẩn bị hình và âm thanh…</span></footer>
 <section id="shorts" style="margin-top:16px;padding:0 15px 15px"></section>
-<script src="survival-worlds.js?v=moon5"></script>
+<script src="survival-worlds.js?v=moon6"></script>
 <script src="survival-export.js?v=6.5"></script>
-<script src="moon/film.js?v=3"></script>
+<script src="moon/film.js?v=4"></script>
 <script src="survival-short.js?v=2"></script>
 <script src="survival-smooth.js?v=1"></script>
 <script>
 const $=s=>document.getElementById(s),cv=$('screen')
-const times=[0, 12, 34, 59, 93, 119, 146, 182, 210, 237, 275, 304, 335, 377, 412, 492, 627, 642]
+const times=[0, 12, 39.1, 71.5, 112.9, 146.3, 178.4, 224.1, 259.5, 291.6, 339.3, 373.4, 409.5, 461.2, 505.9, 585.9, 720.9, 735.9],END=times.at(-1)
 const chapters=['Mở đầu','Tiền đồn cuối cùng','Giải cứu nóc trạm','Crater Maw','Thang tiếp đạn','Tuần tra trên không','Magnet Ray','Mưa thiên thạch','Mất điện','Brood Carrier','Vỡ tháp phía đông','Phá vòng vây','Sun Eater','Nứt nền','Eclipse Reaper','Moon Devourer','25 chiến cơ']
 const stamp=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':')
 const sound=new Audio(),label=s=>$('status').textContent=s
 let dialogActive=true
 let active=-1,cached=-1,render,at=0,busy=false,cancelled=false,raf
 function paint(t,ui=true){
- t=Math.max(0,Math.min(642-1/60,t))
+ t=Math.max(0,Math.min(END-1/60,t))
  let i=times.findLastIndex(s=>s<=t)
- const f=Math.min((times[i+1]-times[i])*60-1,Math.max(0,Math.round((t-times[i])*60)))
+ const f=Math.min(Math.round((times[i+1]-times[i])*60)-1,Math.max(0,Math.round((t-times[i])*60)))
  MoonFortress.paint(i,f,dialogActive)
  if(!ui)return
  at=t
- $('time').textContent=stamp(t)+' / 10:42';$('seek').value=t
+ $('time').textContent=stamp(t)+' / '+stamp(END);$('seek').value=t
  if(i!==active){
   active=i
   const list=$('list'),row=list.children[i]
@@ -49,17 +49,17 @@ function paint(t,ui=true){
  }
 }
 function pause(){sound.pause();player.stop();$('go').textContent='▶ Phát'}
-const player=smoothPlayer({sound:()=>sound.paused||sound.seeking?null:sound.currentTime,paint,end:641.98,steps:[{fps:60},{fps:30}]});player.onend=pause
+const player=smoothPlayer({sound:()=>sound.paused||sound.seeking?null:sound.currentTime,paint,end:END-.02,steps:[{fps:60},{fps:30}]});player.onend=pause
 function toggle(){
  if(busy||$('go').disabled)return
  if(!sound.paused){pause();return}
- if(at>641.96)jump(0)
+ if(at>END-.04)jump(0)
  sound.play().then(()=>{$('go').textContent='Ⅱ Dừng';player.start(at)}).catch(e=>label(e.message))
 }
 function jump(t){if(busy||$('go').disabled)return;paint(t);sound.currentTime=at;player.seek(at)}
 async function load(){
  const track=Promise.all([0,1,2,3].map(async i=>{
-  const r=await fetch('moon/score-0'+i)
+  const r=await fetch('moon/score-0'+i+'?v=2')
   if(!r.ok)throw Error('Không tải được nhạc và hiệu ứng.')
   return r.blob()
  })).then(parts=>new Promise((ok,fail)=>{
@@ -71,7 +71,7 @@ async function load(){
    const b=document.createElement('button'),s=document.createElement('span')
    s.textContent=stamp(times[i]);b.append((i&&i!==16?String(i).padStart(2,'0')+' · ':'')+title,s);b.onclick=()=>jump(times[i]);$('list').append(b)
  })
- for(const [mark,text]of [[0,'Mở đầu'],[34,'Giải vây'],[59,'Crater Maw'],[146,'Magnet Ray'],[237,'Brood Carrier'],[311,'Kéo về trạm'],[335,'Sun Eater'],[398,'Lắp động cơ'],[420.6,'Cất cánh'],[561,'Pháo Eclipse'],[613,'Lộ lõi'],[627,'Điểm danh']]){
+ for(const [mark,text]of [[0,'Mở đầu'],[39.1,'Giải vây'],[71.5,'Crater Maw'],[178.4,'Magnet Ray'],[291.6,'Brood Carrier'],[385.5,'Kéo về trạm'],[409.5,'Sun Eater'],[491.9,'Lắp động cơ'],[514.5,'Cất cánh'],[654.9,'Pháo Eclipse'],[706.9,'Lộ lõi'],[720.9,'Điểm danh']]){
    let b=document.createElement('button');b.textContent=stamp(mark)+' · '+text;b.onclick=()=>jump(mark);$('highlights').append(b)
  }
  $('go').disabled=$('save').disabled=false;const param=new URLSearchParams(location.search);const target=Number(param.get('t'));jump(Number.isFinite(target)?target:0)
@@ -91,7 +91,7 @@ $('save').onclick=async()=>{
  pause();busy=true;cancelled=false
  let sink,closed=false
  const fps=parseInt($('fps').value),scope=$('scope').value,start=scope==='level'?times[active]:scope==='all'?0:at
- const end=scope==='level'?times[active+1]:scope==='all'?642:Math.min(642,start+30)
+ const end=scope==='level'?times[active+1]:scope==='all'?END:Math.min(END,start+30)
  const name='Moon-Fortress-'+(scope==='level'?(active===16?'Outro':active?'Level'+active:'Intro'):scope)+'-'+fps+'fps.mp4'
  const chk=()=>{if(cancelled)throw Error('Đã hủy xuất.')}
  $('bar').hidden=$('cancel').hidden=false;$('bar').value=0;$('save').disabled=true
@@ -122,8 +122,8 @@ const shortReady=setInterval(()=>{
  clearInterval(shortReady)
  let pcm=null
  SurvivalShort.mount({host:$('shorts'),vol:100,
-  presets:[{label:'Cứu phi cơ và phá vòng vây',sub:'COUNTRY SURVIVAL · MOON FORTRESS',title:'SAVE THE FIGHTER',from:304,to:332,file:'Short-Moon-Rescue',aspect:1.35,cam:[[0,640,360,1],[7,560,360,1],[12,836,445,1.22],[17,836,445,1.22],[21,660,360,1]]},
-    {label:'25 nước khai hỏa vào lõi Mặt Trăng',sub:'COUNTRY SURVIVAL · MOON FORTRESS',title:'ONE LAST SHOT',from:587,to:627,file:'Short-Moon-Core',aspect:1.66,cam:[[0,640,360,1],[39,640,360,1]]}],
+  presets:[{label:'Cứu phi cơ và phá vòng vây',sub:'COUNTRY SURVIVAL · MOON FORTRESS',title:'SAVE THE FIGHTER',from:378.5,to:406.5,file:'Short-Moon-Rescue',aspect:1.35,cam:[[0,640,360,1],[7,560,360,1],[12,768,500,1.22],[17,768,500,1.22],[21,660,360,1]]},
+    {label:'25 nước khai hỏa vào lõi Mặt Trăng',sub:'COUNTRY SURVIVAL · MOON FORTRESS',title:'ONE LAST SHOT',from:680.9,to:720.9,file:'Short-Moon-Core',aspect:1.66,cam:[[0,640,360,1],[39,640,360,1]]}],
   frame16:()=>({cv,draw:t=>paint(t,false),done:()=>paint(at)}),
   async track(from,dur,pace){
    pcm??=await new OfflineAudioContext(2,1,48000).decodeAudioData(await(await fetch(sound.src)).arrayBuffer())
@@ -133,6 +133,7 @@ const shortReady=setInterval(()=>{
      d[i]=(L[j]+f*((L[j+1]??L[j])-L[j]))*v;d[n+i]=(R[j]+f*((R[j+1]??R[j])-R[j]))*v}
    }}
   }})
+ setTimeout(()=>{if(sound.paused&&!busy)paint(at)},700)
 },400)
 </script></html>
 

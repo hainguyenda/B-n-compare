@@ -12,7 +12,7 @@ const worlds=Object.freeze([
  {id:'plane',season:1,tag:'02 · BẦU TRỜI',name:'Zombie Plane',link:'survival-plane.html',short:'Máy bay',detail:'Cùng 25 nước nâng cấp máy bay qua 14 đợt tấn công, từ cánh quạt đến pháo đài bay.',badge:'14:20',art:'plane'},
  {id:'bunker',season:1,tag:'03 · DƯỚI ĐẤT',name:'Bunker · Part 1',link:'survival-bunker.html',short:'Hầm ngầm · Part 1',detail:'25 nước đào một căn hầm 4 tầng, chạy lên chạy xuống giữ nó qua 12 cấp và 4 boss.',badge:'11:35',art:'bunker',cover:'bunker-cover.webp?v=1'},
  {id:'bunker2',season:1,tag:'03 · DƯỚI ĐẤT',name:'Bunker · Part 2',link:'survival-bunker-part2.html',short:'Hầm ngầm · Part 2',detail:'25 nước giữ hai đường hầm, tiếp đạn và lắp pháo điện từ để chặn đợt tấn công ở cấp 15.',badge:'10:57',art:'bunker',cover:'bunker/part2-cover.webp'},
- {id:'moon',season:1,tag:'05 · VŨ TRỤ',name:'Moon Fortress',link:'survival-moon.html',short:'Mặt Trăng',detail:'25 quốc gia dựng pháo đài, kéo chiến cơ bị thương về trạm và cất cánh khi mặt trăng nứt vỡ.',badge:'10:42',art:'moon',cover:'moon/cover.webp'},
+ {id:'moon',season:1,tag:'05 · VŨ TRỤ',name:'Moon Fortress',link:'survival-moon.html',short:'Mặt Trăng',detail:'25 quốc gia xây một pháo đài từ một lô cốt: tường, tháp súng, hầm ngầm, rồi nhấc cả pháo đài bay lên đánh mặt trăng.',badge:'12:15',art:'moon',cover:'moon/cover.webp?v=2'},
  {id:'ship',season:1,tag:'06 · MẶT BIỂN',name:'The Warship',link:'survival-ship.html',short:'Tàu chiến',detail:'25 nước đóng 6 đời tàu, mất 5 con cho cá mập, tàu ma, rắn biển và vua thuỷ quái, rồi dồn sức vào phát đại bác cuối.',badge:'12:40',art:'sea',cover:'ship/cover.webp'}
 ]);
 const nav=document.querySelector('[data-world-nav]');
