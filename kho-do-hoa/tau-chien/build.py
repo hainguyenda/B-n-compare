@@ -7,5 +7,5 @@ i=next(k for k,x in enumerate(f) if x.startswith('const glow='));j=next(k for k,
 helpers+=[L('const explode='),L('const bolt=')]
 i=next(k for k,x in enumerate(f) if x.startswith('const prop='));j=next(k for k,x in enumerate(f) if x.startswith('const evOf='));helpers+=f[i:j]
 i=next(k for k,x in enumerate(f) if x.startswith('const extinguisher='));j=next(k for k,x in enumerate(f) if x.startswith('const crew='));helpers+=f[i:j]
-s=open('head.js').read()+'\n'.join(helpers)+'\n'+''.join(open(n).read() for n in('story.js','draw.js','frame.js'))
+H='\n'.join(helpers);assert H.count('const ball=')==1;H=H.replace('const ball=','const ballPlain=');s=open('head.js').read()+H+'\n'+''.join(open(n).read() for n in('story.js','life.js','draw.js','frame.js'))
 open('film.js','w').write(s);print(len(s))

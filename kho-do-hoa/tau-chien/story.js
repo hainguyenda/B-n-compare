@@ -31,6 +31,12 @@ LV.forEach((L,i)=>{L.n=i+1;L.S=SH[L.ship];L.b=3+2*L.add.length+.6;L.have=LV.slic
 const AIR='pu',SURF='wrjBxt',DEEP='dsmU';
 const GUN={vn:{k:'rifle',cd:.6,d:1,r:330,on:SURF+AIR+'m'},id:{k:'mg',cd:.11,d:.34,r:330,on:SURF+AIR},br:{k:'mg',cd:.115,d:.34,r:330,on:SURF+AIR},se:{k:'depth',cd:1.5,d:3,r:420,on:DEEP,sp:62},kr:{k:'tesla',cd:1.05,d:1.3,r:300,on:SURF+AIR},gb:{k:'cannon',cd:1.25,d:3,r:560,on:SURF+'U',sp:52},tr:{k:'flame',cd:.1,d:.16,r:240,on:SURF},us:{k:'quad',cd:2.3,d:2.4,r:600,on:SURF+AIR,sp:46},ca:{k:'freeze',cd:.12,d:.2,r:260,on:SURF+AIR},ng:{k:'torp',cd:2.2,d:5,r:600,on:DEEP+'rBj',sp:56},au:{k:'drone',cd:.12,d:.34,r:620,on:SURF+AIR}};
 const HP={w:1.6,d:1.8,s:3,r:2.4,B:11,j:2,p:.9,u:1,m:1.5,U:12,t:1},V={w:[34,48],d:[34,46],s:[88,115],r:[26,34],B:[20,26],j:[105,130],p:[70,95],u:[34,44],m:[17,22],U:[30,36],t:[18,26]};
+// Alone on the boat: he leaps off the wheelhouse and runs from bow to stern and back.
+const SOLO=[[0,'A'],[9.6,'C'],[16.4,'D'],[23.2,'A'],[29.4,'C'],[34.6,'D']],SOLOSAY=[[6.4,'NOT ON MY BOAT!'],[11.9,'GET BACK!'],[18.9,'BEHIND ME TOO?!'],[25.2,'SO MANY...'],[31.6,'STOP CLIMBING!'],[37,'I NEED HELP!']];
+const solo=L=>{const S=L.S,W={A:[388,196],J:[530],C:[1112],D:[160]},pt=k=>W[k].length>1?[S.X(W[k][0]),S.Y(W[k][1])]:[S.X(W[k][0]),S.Y(S.dy(W[k][0]))],VX=128,deck=(a,b)=>{const v=S.deck.map(p=>p[0]).filter(x=>x>min(a,b)&&x<max(a,b));if(b<a)v.reverse();return v.map(x=>[S.X(x),S.Y(S.dy(x))])};
+ const legs=SOLO.map(([t,k],i)=>{if(!i)return{t,k,P:[],T:0};const f=SOLO[i-1][1],P=[];let T=0;const leap=(a,b)=>{P.push({t0:T,t1:T+.62,a,b,air:1});T+=.62},run=p=>{for(let m=1;m<p.length;m++){const d=hypot(p[m][0]-p[m-1][0],p[m][1]-p[m-1][1])/VX;P.push({t0:T,t1:T+d,a:p[m-1],b:p[m],air:0});T+=d}};
+  if(f=='A'){leap(pt('A'),pt('J'));run([pt('J'),...deck(W.J[0],W[k][0]),pt(k)])}else if(k=='A'){run([pt(f),...deck(W[f][0],W.J[0]),pt('J')]);leap(pt('J'),pt('A'))}else run([pt(f),...deck(W[f][0],W[k][0]),pt(k)]);return{t,k,P,T}});
+ return t=>{let l=legs[0];for(const q of legs)if(t>=q.t)l=q;const d=t-l.t;for(const s of l.P)if(d>=s.t0&&d<s.t1){const v=(d-s.t0)/(s.t1-s.t0),dir=s.b[0]>s.a[0]?1:-1;return[mix(s.a[0],s.b[0],v),mix(s.a[1],s.b[1],v)-(s.air?(s.b[1]<s.a[1]?26:34)*4*v*(1-v):0),s.air?2:1,dir,v]}const e=pt(l.k);return[e[0],e[1],0,0,0]}};
 // ---------- The battle is simulated once, then every frame just reads it ----------
 const DK={rifle:.1,mg:.09,tesla:.02,cannon:.2,flame:.28,freeze:.28,drone:.12,quad:.85,torp:1,depth:1.2};
 const sims=[];
@@ -52,13 +58,13 @@ const sim=L=>{if(sims[L.n])return sims[L.n];const n=L.n,S=L.S,r=q=>rnd(n*1000+q)
  const pos=(z,t)=>{const e=t-z.born,u=e/z.T;if(u<1){const p=bez(z.a,z.c,z.b,max(0,u));if(z.k=='d'||z.k=='s'||z.k=='m'||z.k=='U')p[1]+=4*sin(t*2+z.ph)*(1-u);if(z.k=='p')p[1]+=7*sin(t*2.4+z.ph)*(1-u);return[p[0],p[1],0,e]}
   const d=e-z.T;if(z.climb&&d>.6){const g=E(.6,3.1,d),T=z.side>0?S.RT:S.LT,top=[z.side>0?S.RT[0]-16*z.sp*S.s*4:S.LT[0]+16*z.sp*S.s*4,S.Y(S.dy(z.side>0?S.deck.at(-1)[0]-40*z.sp:S.deck[0][0]+40*z.sp))-8];return[mix(z.b[0],top[0],g**.7),mix(z.b[1],top[1],g),g<1?1:2,d]}
   return[z.b[0],z.b[1]+('ds'.includes(z.k)?2*sin(t*3+z.ph):z.k=='U'?4*sin(t+z.ph):z.k=='p'?4*sin(t*4+z.ph):0),2,d]};
- const guns=L.have.filter(c=>GUN[c]&&S.slot[c]).map((c,i)=>{const[x,y]=S.slot[c];return{c,...GUN[c],x:S.X(x),y:S.Y(y),next:(L.add.some(a=>a[0]==c)?3.9+2*L.add.findIndex(a=>a[0]==c):L.b-3)+i*.13,b:0}});
+ const guns=L.have.filter(c=>GUN[c]&&S.slot[c]).map((c,i)=>{const[x,y]=S.slot[c];return{c,...GUN[c],at:c=='vn'&&n==1?solo(L):null,x:S.X(x),y:S.Y(y),next:(L.add.some(a=>a[0]==c)?3.9+2*L.add.findIndex(a=>a[0]==c):L.b-3)+i*.13,b:0}});
  let hp=100;const HPt=[];
  for(let t=0;t<L.sec+10;t+=1/15){const live=Z.filter(z=>z.born<t&&z.die>t),Q=new Map(live.map(z=>[z,pos(z,t)]));
   for(const z of live){const p=Q.get(z);if(p[2]!=2)continue;if(z.k=='j'||z.k=='m'||z.k=='t'){z.die=t;z.how='boom';P.push({t,x:p[0],y:p[1],s:z.k=='j'?.4:.5,w:z.k=='m'?1:0});HIT.push([t,z.side,p[0]])}if(z.k=='U'){const m=floor((t-z.born-z.T-.6)/3.4);if(m>=0&&m!=(z.fm??-1)){z.fm=m;const x=z.side>0?S.RR:S.L,h=t+abs(x-p[0]+z.side*34)/95;SS.push({t,h,k:'etorp',x,y:p[1]*.4+(WL+26)*.6,x0:p[0]-z.side*34,y0:p[1]});if(h<L.sec-1){P.push({t:h,x,y:WL+26,s:.5,w:1});HIT.push([h,z.side,x])}}}}
-  for(const g of guns){if(t<g.next||t>L.sec+5)continue;const c2=[];for(const z of live){if(z.hp<=0||!g.on.includes(z.k)&&!(z.k=='d'&&0))continue;const p=Q.get(z);if(p[2]>0&&z.k=='w'&&g.k=='cannon')continue;const d=hypot(p[0]-g.x,p[1]-g.y);if(d<g.r&&p[0]>CX-sd-20&&p[0]<CX+sd+20&&p[1]>10)c2.push([d,z,p])}
+  for(const g of guns){if(g.at){const p=g.at(t);g.x=p[0];g.y=p[1];if(p[2]==2)continue}if(t<g.next||t>L.sec+5)continue;const c2=[];for(const z of live){if(z.hp<=0||!g.on.includes(z.k)&&!(z.k=='d'&&0))continue;const p=Q.get(z);if(p[2]>0&&z.k=='w'&&g.k=='cannon')continue;const d=hypot(p[0]-g.x,p[1]-g.y);if(d<g.r&&p[0]>CX-sd-20&&p[0]<CX+sd+20&&p[1]>10)c2.push([d,z,p])}
    if(!c2.length){g.next=t+.1;continue}c2.sort((a,b)=>a[0]-b[0]);g.b++;g.next=t+g.cd*(.9+.2*r(g.b+g.x))+(g.k=='mg'||g.k=='drone'?(g.b%7==0?.45:0):0);
-   const h0=t+DK[g.k],hit=(z,d,how,h)=>{z.hp-=d;if(z.hp<=0&&z.die>1e8){z.die=h;z.how=how;if('jmtU'.includes(z.k)){const q=pos(z,h);P.push({t:h,x:q[0],y:q[1],s:z.k=='U'?.75:.42,w:'mU'.includes(z.k)?1:0})}}};
+   const h0=t+DK[g.k],hit=(z,d,how,h)=>{z.hp-=d;if(how=='burn'||how=='ice')(z.st??=[]).push([h,how]);else (z.h??=[]).push(h);if(z.hp<=0&&z.die>1e8){z.die=h;z.how=how;if('jmtU'.includes(z.k)){const q=pos(z,h);P.push({t:h,x:q[0],y:q[1],s:z.k=='U'?.75:.42,w:'mU'.includes(z.k)?1:0})}}};
    const z=c2[g.k=='cannon'||g.k=='quad'||g.k=='depth'?floor(r(g.b+3)*min(6,c2.length)):g.k=='drone'?floor(r(g.b+3)*min(4,c2.length)):0][1];
    const area=(x,y,h,how)=>{for(const o of live){const q=pos(o,h);if(hypot(q[0]-x,(q[1]-y)*1.2)<g.sp)hit(o,g.d,how,h)}};
    if(g.k=='depth'){const y=pos(z,t+1.4),fall=.75,h=t+fall+max(.25,(y[1]-WL)/95),q=pos(z,h);SS.push({t,h,c:g.c,k:g.k,x:q[0],y:q[1]+4,fall});P.push({t:h,x:q[0],y:q[1]+4,s:.6,w:1});area(q[0],q[1]+4,h,'boom')}
@@ -70,6 +76,7 @@ const sim=L=>{if(sims[L.n])return sims[L.n];const n=L.n,S=L.S,r=q=>rnd(n*1000+q)
  for(let i=0;i<HIT.length;i++)if(i&&HIT[i][0]-HIT[i-1][0]<.1)HIT[i][3]=1;HIT.sort((a,b)=>a[0]-b[0]);
  const D=Z.filter(z=>z.die<1e8).map(z=>z.die).sort((a,b)=>a-b);
  const Q=[[.32,8],...HIT.map(h=>[h[0],9]),...P.filter(p=>p.s>.45).map(p=>[p.t,2])];
- return sims[n]={L,Z,S:SS,P,pos,D,Q,HIT,HPt,sd,guns}};
+ const by={};for(const q of SS)if(q.c)(by[q.c]??=[]).push(q);for(const k in by)by[k].sort((a,b)=>a.t-b.t);for(const z of Z)z.h?.sort((a,b)=>a-b);
+ return sims[n]={L,Z,by,S:SS,P,pos,D,Q,HIT,HPt,sd,guns}};
 const bez=(a,c,b,u)=>c?[(1-u)*(1-u)*a[0]+2*u*(1-u)*c[0]+u*u*b[0],(1-u)*(1-u)*a[1]+2*u*(1-u)*c[1]+u*u*b[1]]:[mix(a[0],b[0],u),mix(a[1],b[1],u)];
 let base=0;for(const L of LV){const s=sim(L);L.k0=base;base+=s.D.filter(d=>d<L.sec).length}const TOTAL=base;
