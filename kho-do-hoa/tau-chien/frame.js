@@ -71,6 +71,9 @@ const seaFront=(L,u,s,cx,vw,bot)=>{const S=L.S,[col,li]=TONE[L.sky],x0=cx-vw/2-1
  const pp=onHull(L,u,s,S.X([0,205,205,160,160,150,150][L.ship]),S.Y([0,610,610,595,612,604,604][L.ship]));bubbles(pp[0]-6,pp[1],u*1.9,22,3,30,46*S.s+18,.7);for(let i=0;i<10;i++){const v=(u*1.3+i/10)%1;spr('sea',pp[0]-8-95*v*S.s-20*v,pp[1]+(rnd(i)-.5)*22*v-6*v,(.02+.07*v)*(S.s+.4),.4*(1-v),i+v*3)}};
 const drift=(sky,u,cx,cy,vw,vh)=>{c.save();c.fillStyle=TONE[sky][1];for(let i=0;i<70;i++){const p=.4+rnd(i+9),x=cx-vw/2+(((rnd(i)*vw*1.2-u*62*p)%(vw*1.2))+vw*1.2)%(vw*1.2)-vw*.1,y=WL+12+rnd(i+40)*300+5*sin(u*.8+i);if(y>cy+vh/2)continue;c.globalAlpha=.1+.2*rnd(i+3);const r=.4+.7*p;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}c.restore()};
 // ---------- One frame of one level ----------
+// Paints whatever fn draws as a dark shape with a glowing rim (o.a = how dark), for the opening.
+let SILC=null;const sil=(o,fn)=>{const M=c,P=SILC??=new OffscreenCanvas(cv.width,cv.height),x=P.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,P.width,P.height);x.imageSmoothingQuality='high';x.save();x.setTransform(M.getTransform());c=x;let m;try{m=fn()}finally{c=M}x.restore();x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=o.a;x.fillStyle='#04060d';x.fillRect(0,0,P.width,P.height);x.restore();
+ c.save();c.setTransform(1,0,0,1,0,0);if(o.a>0){c.shadowColor=o.col;c.shadowBlur=26*KS;c.globalAlpha=o.a;c.drawImage(P,0,0);c.shadowBlur=9*KS;c.drawImage(P,0,0);c.shadowBlur=0;c.globalAlpha=1}c.drawImage(P,0,0);c.restore();if(o.a>.5){m.fr=null;m.say=null}return m};
 const frame=(L,u,o={})=>{NOW=L.at+u;const n=L.n,s=sim(L),S=L.S,k=camOf(L);let cx=o.cam?o.cam[0]:key(u,k,1),cy=o.cam?o.cam[1]:key(u,k,2),z=o.cam?o.cam[2]:key(u,k,3),sx=0,sy=0;
  if(!o.cam)for(const e of evOf(L))if(e.big&&u>e.a-.5&&u<e.a+10){const en=min((e.done??e.a+7)+.3,e.a+5.6),g=E(e.a+.15,e.a+.95,u)*(1-E(en,en+1,u));cx=mix(cx,S.X((e.r[0]+e.r[1])/2),g);cy=mix(cy,S.Y(S.fl[e.r[2]])-30,g);z=mix(z,[0,3.5,3.4,3.35,3.3,3.2,3.2][L.ship],g)}
 if(!o.cam&&n==1){const G=s.guns[0];if(G?.at){let ax=0;for(let i=0;i<12;i++)ax+=G.at(u-1+i*.14)[0]/12;const W=E(L.warnAt-.2,L.warnAt+.7,u)-E(L.warnAt+3.6,L.warnAt+4.8,u),g=E(L.b+.4,L.b+1.6,u)*(1-W);cx=mix(cx,CX+(ax-CX)*.8,g);cy=mix(cy,WL-24,g);z=mix(z,2.05+.12*sin(u*.35),g)}}
@@ -92,13 +95,13 @@ if(!o.cam&&n==1){const G=s.guns[0];if(G?.at){let ax=0;for(let i=0;i<12;i++)ax+=G
  else if(wr&&L.boss){wreckShip(L,u,s);mz={}}
  else if(wr){if(wr<7){EMPTY=1;c.save();c.translate(CX,WL);c.rotate(-.75*E(0,3.2,wr));c.translate(-CX+20*wr,-WL+210*E(.2,5,wr));mz=shipAll(L,u,s,have);c.restore();EMPTY=0}mz={};for(let i=0;i<14;i++){const v=(u*1.1+i/14)%1;spr('foam',CX+(rnd(i)-.5)*230,WL-16*v,(.05+.08*v),.8*(1-v)*(1-E(3,6,wr)),i)}bubbles(CX,WL+130,u,40,4,130,220,.9*(1-E(4,7,wr)))}
  else if(pw){c.save();c.translate(-1050*(1-E(.1,2.8,u)),0);mz=shipAll(L,u,s,have);c.restore()}
- else mz=shipAll(L,u,s,have);
- if(L.flock)drawBirds(L,u,s,mz);if(!wr&&!pv)drawCannon(L,u,s);if(bk=='snake')drawSnake(L,u,s,1);if(L.ship>4&&!wr)drawSaws(L,u);if(bk=='king'){drawKing(L,u,s,1);drawBeam(L,u,s,0)}if(bd){const b=drawBuild(L,u);if(b&&u-L.build>=BDONE)mz=b}if(bk=='shark'&&u-L.boss.t0>=3.7)drawShark(L,u);
+ else mz=o.sil?sil(o.sil,()=>{const m=shipAll(L,u,s,have);drawCannon(L,u,s);return m}):shipAll(L,u,s,have);
+ if(L.flock)drawBirds(L,u,s,mz);if(!wr&&!pv&&!o.sil)drawCannon(L,u,s);if(bk=='snake')drawSnake(L,u,s,1);if(L.ship>4&&!wr)drawSaws(L,u);if(bk=='king'){drawKing(L,u,s,1);drawBeam(L,u,s,0)}if(bd){const b=drawBuild(L,u);if(b&&u-L.build>=BDONE)mz=b}if(bk=='shark'&&u-L.boss.t0>=3.7)drawShark(L,u);
  if(have.includes('au')&&S.slot.au){let l=null;for(const q of s.S){if(q.t>u)break;if(q.c=='au')l=q}for(let i=0;i<4;i++){const a=u*.5+i*PI/2,x=CX+[-250,250,-110,130][i]+60*sin(a),y=150+26*sin(a*1.7+i);{const vx=cos(a+.1);spr('drone',x,y+1.4*sin(u*5+i),.15,1,.24*vx+(l&&u-l.t<.15&&abs(x-l.x)<200?.05*sin(u*80):0),.5,.5,x>CX?1:-1);c.save();c.globalAlpha=.28;c.fillStyle='#dfe8ea';for(const[X,Y]of[[-19,-3],[-4,-9],[8,-1],[19,-8]]){c.beginPath();c.ellipse(x+(x>CX?1:-1)*X,y+Y+1.4*sin(u*5+i),7*abs(sin(u*41+X)),1.1,0,0,TAU);c.fill()}c.restore()}glow(x,y+8,9,'#ff4a3aff',sin(u*8+i)>0?.9:.2);if(!mz.au||(l&&abs(x-l.x)<abs(mz.au[0]-l.x)))mz.au=[x+8,y+11]}}
  shots(L,u,s,mz,true);
  for(const q of vis)if('sd'.includes(q.k)&&q.sp<=.35)foe(q,s,u,S);
  for(const q of vis)if('rBjt'.includes(q.k)||q.k=='w')foe(q,s,u,S);
- seaFront(L,u,s,cx,vw,cy+vh/2);
+ o.crowd?.(L,u,s);seaFront(L,u,s,cx,vw,cy+vh/2);
  for(const q of vis)if('pu'.includes(q.k)&&(q.k=='u'||q.sp<=.35)&&!fell(q))foe(q,s,u,S);
  if(mz.fr)beam(mz.fr,u);if(bk=='ghost')drawGhostShots(L,u);
  shots(L,u,s,mz,false);
@@ -123,13 +126,32 @@ const hud=(L,u,s,have,o={})=>{if(L.outro)return outro(L,u);const bossK=L.boss?.k
  bigHud(L,u,o);
  const d=u-L.warnAt;if(d>0&&d<3){const g=E(0,.25,d)*(1-E(2.6,3,d)),y=250;c.save();c.globalAlpha=g;c.fillStyle='#2a0705f2';c.fillRect(0,y-100,1920,170);c.save();c.beginPath();c.rect(0,y-114,1920,16);c.rect(0,y+68,1920,16);c.clip();for(let i=-2;i<64;i++){c.beginPath();const X=i*34+(u*60)%68;c.moveTo(X,y+90);c.lineTo(X+17,y+90);c.lineTo(X+60,y-120);c.lineTo(X+43,y-120);c.fillStyle=i%2?'#ffc83d':'#17100e';c.fill()}c.restore();text(L.warn,960,y+26,104,sin(u*16)>-.3?'#ff5040':'#ffe0a0',{o:14,max:1640});c.restore()}
  const fade=max(1-E(0,.25,u),E(L.sec-.3,L.sec,u));if(fade>0){c.fillStyle=`rgba(3,8,14,${fade})`;c.fillRect(0,0,1920,1080)}};
-// The opening: four ships lost in four real scenes, then the last cannon charging, cut just before the shot.
-const HOOK=[[5,54.2,2.3],[9,52.75,2.3],[11,45.85,2.4],[13,43.7,3.2],[14,29.05,2.25]],HT=HOOK.reduce((a,h)=>a+h[2],0),HSAY=[['25 COUNTRIES. 6 SHIPS.',.2,4.4],['THE SEA TOOK 5 OF THEM.',4.7,10],['CAN THE LAST ONE HOLD?',10.3,HT]];
+// The opening: the king at the end of the story, then back to the smallest boat and three dark shapes that ask what comes next.
+const HOOK=[[14,14.25,2.1],[13,43.3,2.15],[1,33.35,2.05],[10,7.7,2],[14,1.5,2.3],[13,29.35,1.85]],HT=12.45;
 let at=HT;for(const L of LV){L.at=at;at+=L.sec}const DUR=at;
-const hook=t=>{let a=0,cut=9;for(const[n,u0,d]of HOOK){if(t<a+d){frame(LV[n-1],u0+t-a,{hud:0});if(a)cut=t-a;break}a+=d}
- const g0=c.createLinearGradient(0,760,0,1080);g0.addColorStop(0,'#02080e00');g0.addColorStop(1,'#02080ecc');c.fillStyle=g0;c.fillRect(0,760,1920,320);
- for(const[s,a,b]of HSAY)if(t>a&&t<b){const g=cl((t-a)/.18);c.save();c.globalAlpha=g*(b<HT?1-E(b-.2,b,t):1);c.translate(960,985);c.scale(1+.5*(1-g)**2,1+.5*(1-g)**2);text(s,0,0,112,'#ffd24a',{o:18,max:1700});c.restore()}
- if(cut<.1){c.fillStyle=`rgba(255,244,214,${.7*(1-cut/.1)})`;c.fillRect(0,0,1920,1080)}const f=E(HT-.12,HT,t);if(f>0){c.fillStyle=`rgba(3,8,14,${f})`;c.fillRect(0,0,1920,1080)}};
+const badge=(s,q,x=960)=>{const g=cl(q/.16),z=1+.5*(1-g)**2;c.save();c.globalAlpha=g;c.translate(x,118);c.rotate(-.022+.006*sin(q*9));c.scale(z,z);c.font='76px anton,antonx';const w=c.measureText(s).width+84;c.beginPath();c.roundRect(-w/2,-62,w,118,16);c.fillStyle='#120b09';c.fill();c.beginPath();c.roundRect(-w/2+8,-54,w-16,102,10);const G=c.createLinearGradient(0,-54,0,48);G.addColorStop(0,'#e8362a');G.addColorStop(1,'#a5141a');c.fillStyle=G;c.fill();c.strokeStyle='#ff9a80';c.lineWidth=2.5;c.stroke();text(s,0,25,76,'#fff',{o:9});c.restore()};
+const title=(s,q,y=150)=>{const g=cl(q/.17),z=1+.7*(1-g)**2;c.save();c.globalAlpha=g;c.translate(960,y);c.scale(z,z);text(s,5,8,136,'#120b09',{o:26,oc:'#120b09'});text(s,0,0,136,'#ffd24a',{o:20});c.restore()};
+const ask=(q,y,col)=>{if(q<=0)return;const z=1+.45*sin(cl(q/.3)*PI)*(1-cl(q/.3))+.05*sin(q*7);c.save();c.globalAlpha=cl(q/.12);c.translate(960,y);c.scale(z,z);glow(0,-70,190,col+'ff',.5);text('?',0,0,210,col,{o:20});c.restore()};
+const HCAM=[null,null,q=>[CX,WL-56,1.82+.07*q],q=>[CX+6*q,WL-84,1.36+.035*q],q=>[CX+10-10*q,WL-92+6*q,1.3-.055*q],q=>[KX(LV[12])-4,HEY,1.95+.16*q]];
+const HEY=WL-215;
+// The first level's sea, full of swimmers closing in from both sides
+const crowd=q=>(L,u,s)=>{for(const sd of[-1,1]){for(let i=5;i>=0;i--){const x=CX+sd*(220+i*33+8*rnd(i+sd*3+5)-(17+4*rnd(i))*q),ph=rnd(i+sd+4)*6,b=sin(u*5.2+ph),y=lift(L,x,WL,u)+3-3.4*b,k=.37+.05*rnd(i*3+sd),im=I.raft,cut=im.height*.6,w=im.width*k,h=cut*k;c.save();c.translate(x,y+4);c.scale(sd,1);c.rotate(-.08-.07*sin(u*5.2+ph+.8));const n=6;for(let m=0;m<n;m++){const v=1-(m+.5)/n;c.drawImage(im,0,cut*m/n,im.width,cut/n+1,-w*.44-5*v*v*sin(u*5.2+ph)*1.2,-h+h*m/n,w,h/n+.4)}c.restore();for(let m=0;m<3;m++)spr('foam',x-sd*(11-9*m)+2*sin(u*4+m+i),lift(L,x,WL,u)+1,.03+.012*max(0,b),.8,m+i)}
+ for(let i=0;i<5;i++){const x=CX+sd*(224+i*38+9*rnd(i+sd*3+5)-(20+5*rnd(i))*q);foe1({i:900+i+(sd>0?20:0),k:'w',side:sd,born:0,die:1e9,v:13+5*rnd(i),ph:rnd(i+sd+4)*6,s:.15+.03*rnd(i*3+sd),hp:1,sp:.5},{L,pos:()=>[x,WL+7,0,0]},u,L.S)}}};
+const hook=t=>{let a=0,k=0;while(k<HOOK.length-1&&t>=a+HOOK[k][2])a+=HOOK[k++][2];const[n,u0]=HOOK[k],L=LV[n-1],q=t-a,o={hud:0};if(HCAM[k])o.cam=HCAM[k](q);
+ if(k==2)o.crowd=crowd(q);if(k==2)o.sil={a:E(1.12,1.42,q),col:'#ffd76a'};if(k==3)o.sil={a:1,col:'#3fefff'};if(k==4)o.sil={a:1,col:'#ff9a2e'};if(o.sil&&!o.sil.a)delete o.sil;frame(L,u0+q,o);ST(1,0,0,1,0,0);
+ if(k<2)badge(['HOLD THE DOME!','HE IS LIFTING THE SHIP!'][k],q+(k?.05:.2),[690,560][k]);
+ if(k==2){title('LEVEL 1',q);ask(q-1.2,640,'#ffd24a')}
+ if(k==3){title('LEVEL 10 ?',q);ask(q-.3,650,'#4ff2ff')}
+ if(k==4){// the muzzle of something huge starts to burn
+  const s=sim(L),m=cannonAt(L,u0+q,s),[cx,cy,z]=o.cam,S=1920/1344*z,g=E(.5,2.2,q),x=960+(m.X+92-cx)*S,y=540+(m.Y-96-cy)*S;glow(x,y,170+190*g,'#ff9a1aff',.75*g);glow(x,y,46+60*g,'#fff2b0ff',g);for(let i=0;i<14;i++){const e=(q*1.5+i/14)%1,b=rnd(i)*TAU,R=(230+90*rnd(i+3))*(1-e);stroke([x+R*cos(b),y+R*sin(b),x+(R+34)*cos(b),y+(R+34)*sin(b)],'#ffd87a',3,g*sin(e*PI))}
+  title('LEVEL 14 ?',q);ask(q-.3,690,'#ffb02e')}
+ if(k==5){// only the eyes, until lightning shows who is there
+  const fl=[.62,1.28].reduce((m,z)=>{const d=q-z;return d>0&&d<.34?max(m,d<.07||d>.13?1-d/.34:.15):m},0);c.fillStyle=`rgba(3,4,10,${.955-.62*fl})`;c.fillRect(0,0,1920,1080);if(fl>.35)bolt(q<1?330:1590,-30,q<1?420:1480,620,floor(q*14),3.4,'#cfe2ff');
+  const op=E(.16,.42,q)*(1-.92*E(.98,1.03,q)*(1-E(1.05,1.12,q))),ro=E(.8,1.1,q);
+  for(const[x,y,r,z,sd]of KEYE){glow(x,y,(92+34*ro)*z,'#ff6a12ff',(.45+.25*ro)*op);c.save();c.translate(x,y);c.rotate(sd*.24);c.beginPath();c.ellipse(0,0,42*z,max(.4,25*z*op),0,0,TAU);c.save();c.clip();const G=c.createRadialGradient(0,0,2,0,0,42*z);G.addColorStop(0,'#ffffff');G.addColorStop(.3,'#fff2a0');G.addColorStop(.7,'#ff9a1c');G.addColorStop(1,'#d8360e');c.fillStyle=G;c.fillRect(-50*z,-40*z,100*z,80*z);c.restore();
+   c.beginPath();c.moveTo(-58*z,(-10-26*op)*z);c.lineTo(58*z,(-10-26*op)*z);c.lineTo(58*z,(-3-16*op)*z);c.lineTo(-58*z,(-3-16*op)*z);c.fillStyle='#05060c';c.fill();c.restore();glow(x,y,46*z,'#fff4c0ff',.6*op)}
+  title('LEVEL MAX ?',q-.12,940)}
+ const w=1-q/.14;if(k&&w>0){c.fillStyle=`rgba(255,250,238,${.95*w})`;c.fillRect(0,0,1920,1080)}const f=E(HT-.1,HT,t);if(f>0){c.fillStyle=`rgba(3,8,14,${f})`;c.fillRect(0,0,1920,1080)}};
 const draw=(t,o)=>{t=max(0,min(t,DUR-1/60));if(t<HT)return hook(t);for(const L of LV)if(t<L.at+L.sec)return frame(L,t-L.at,o)};
 const ev=(n,u0,u1)=>{const L=LV[n-1],s=sim(L),o=[],pan=x=>cl((x-CX)/620,-.7,.7),ok=t=>t>=u0&&t<u1,T=t=>t-u0;for(const q of s.S)if(ok(q.t))o.push([T(q.t),q.k=='etorp'?'torp':q.k,pan(q.x)]);for(const p of s.P)if(ok(p.t))o.push([T(p.t),p.w?'uboom':p.s>.35?'boom':'sboom',pan(p.x)]);for(const h of s.HIT)if(ok(h[0])&&!h[3])o.push([T(h[0]),'thud',pan(h[2])]);for(const z of s.Z)if(z.how=='shot'&&ok(z.die+.5)&&'wpu'.includes(z.k)&&z.i%3==0)o.push([T(z.die+.5),'splash',pan(z.b[0])]);
  frame(L,min(L.b+30,L.warnAt-1),{hud:0});if(L.build)for(let k=0;k<5;k++)if(ok(L.build+1.5+.9*k)){o.push([T(L.build+1.5+.9*k),'thud',0]);for(let m=0;m<4;m++)o.push([T(L.build+1.75+.9*k+m*.17),'hammer',0])}if(L.build&&ok(L.build+6.5))o.push([T(L.build+6.5),'card',0]);if(L.flock?.re)for(let z=L.flock.t0+5.4;z<L.flock.t0+15;z+=1.35)if(ok(z))for(const q of[0,.08])o.push([T(z+q),'tesla',0]);if(L.boss){const re=L.boss.re,q=(k,...t)=>t.forEach(m=>{if(ok(L.boss.t0+m))o.push([T(L.boss.t0+m),k,0])});({shark:()=>q('roar',4.5,12.4,...(re?[18.2,22.6]:[19.8])),ghost:()=>q('roar',5.7),snake:()=>{q('roar',4.6,7.1,...(re?[18.1]:[9.5,20.9]));if(re)q('saw',15.9)},king:()=>{q('thud',...(re?[6.6,6.68,8.8,8.88]:[8.5,8.58,10.6,10.68]));q('boom',...(re?[6.62,8.82]:[8.52,10.62]));q('roar',4.8,...(re?[8,24.3]:[7.6,12,22.6]));if(re){q('charge',16.9);q('beam',23.4)}}})[L.boss.k]()}
