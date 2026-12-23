@@ -16,9 +16,11 @@ aside{padding:7px;display:flex;flex-direction:column;gap:2px;max-height:78vh;ove
 <div><select id="scope"><option value="level">Chương đang xem</option><option value="clip">30 giây từ đây</option><option value="all">Toàn bộ phim</option></select> <select id="fps"><option>60 fps</option><option>30 fps</option></select> <button disabled id="save">Xuất MP4</button></div></header>
 <main><section><canvas width="1920" height="1080" id="screen"></canvas><nav><input aria-label="Tua" id="seek" type="range" min="0" max="657" value="0" step=".001"><button id="go" disabled>▶ Phát</button><time id="time"></time><button id="dialog">Lời thoại bật</button><button id="audio">Âm thanh bật</button><button id="full">Toàn màn hình</button></nav></section><aside id="list"></aside></main>
 <article id="highlights"><span>Xem nhanh</span></article><footer><progress hidden max="1" id="bar"></progress><button hidden id="cancel">Hủy xuất</button><span id="status">Đang chuẩn bị hình và âm thanh…</span></footer>
+<section id="shorts" style="margin-top:16px;padding:0 15px 15px"></section>
 <script src="survival-worlds.js?v=bunker2"></script>
 <script src="survival-export.js?v=6.5"></script>
 <script src="bunker/part2.js?v=1"></script>
+<script src="survival-short.js?v=2"></script>
 <script>
 const $=s=>document.getElementById(s),cv=$('screen')
 const times=[0,12,42,76,112,152,190,230,272,314,360,406,452,502,550,602,632,657]
@@ -116,4 +118,24 @@ $('save').onclick=async()=>{
  }catch(e){label(e.message)}
  finally{if(sink&&!closed)await sink.abort().catch(()=>{});busy=false;$('save').disabled=false;$('bar').hidden=$('cancel').hidden=true;paint(at)}
 }
+
+// Vertical Shorts: the Part 2 preset runs from the Bunker King's return to "BASE SECURED" after the railgun goes up.
+const shortReady=setInterval(()=>{
+ if($('go').disabled||!window.SurvivalShort)return
+ clearInterval(shortReady)
+ let pcm=null
+ SurvivalShort.mount({host:$('shorts'),vol:100,
+  presets:[{label:'Part 2 · Vua Hầm Ngầm quay lại → dựng pháo điện từ',sub:'COUNTRY SURVIVAL · THE BUNKER PART 2',title:'25 COUNTRIES BUILD A RAILGUN',
+   from:583.5,to:632,file:'Short-Ham-ngam-Part2-railgun',aspect:1.35,
+   cam:[[0,700,360,1],[18,700,360,1],[18.5,560,360,1],[24,560,360,1],[27,660,360,1],[37,740,360,1],[45,740,360,1],[48,660,360,1]]}],
+  frame16:()=>({cv,draw:t=>paint(t,false),done:()=>paint(at)}),
+  async track(from,dur,pace){
+   pcm??=await new OfflineAudioContext(2,1,48000).decodeAudioData(await(await fetch(sound.src)).arrayBuffer())
+   const L=pcm.getChannelData(0),R=pcm.getChannelData(pcm.numberOfChannels>1?1:0)
+   return{sampleRate:48000,length:Math.round(dur*48000),read(o,n,d,v){
+    for(let i=0;i<n;i++){const q=(from+(o+i)/48000*pace)*48000,j=Math.floor(q),f=q-j
+     d[i]=(L[j]+f*((L[j+1]??L[j])-L[j]))*v;d[n+i]=(R[j]+f*((R[j+1]??R[j])-R[j]))*v}
+   }}
+  }})
+},400)
 </script></html>
