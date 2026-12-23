@@ -24,10 +24,10 @@ LV.push({num:'?',title:'',L:12,dur:9,pal:t=>t>5?'dark':'ember',nohud:1,nocard:1,
  guns:[['snow','us','r-1',-1,-250],['candy','kr','r1',1,260],['heat','de','r2',1,470],['mortar','in','r-2',-1,-460],['bell','ph','r1',1,320]].map(q=>({k:q[0],n:q[1],y:q[2],d:q[3],x:q[4]})),
  horde:[{d:1,wall:880,from:-12,to:5,gap:.16,mix:[0,1,2,3,7,0,5,1],h:170,far:900,rate:[[0,3.4],[4,3.4],[5,0]]},{d:-1,wall:-880,from:-12,to:5,gap:.2,mix:[0,2,1,7,4,3,0],h:170,rate:[[0,3],[4.4,3],[5,0]]}],
  shake:[[3.9,22],[5,8]],lights:t=>1-E(3.9,5.3,t),power:(x,y)=>1-E(3.9,5.4,T-(y+1000)*-.0*T)*1*sat((T-3.9-(y+980)/980*1.25)*5),
- behind(t){const s=1.42,x=1020-150*E(0,4,t);if(t<5.2){silhouette('#140c34',()=>{push(x,40,0,s);frostKing({arm:E(2.6,3.6,t)-.9*E(3.75,3.95,t),hand:.5,mouth:.6});pop()},.93)}else silhouette('#070a24',()=>{push(x,40,0,s);frostKing({arm:.2,hand:.5+.4*E(5.6,8,t),mouth:.7});pop()},1);const y0=40+(-419)*s;for(const [u,r] of [[-80,17],[-14,21]]){const X=x+u*s,Y=y0+3*s*sin(T*1.5);dot(X,Y,r*.62*s,'#8ff6ff');lite(X,Y,r*(4+2*E(5,7,t))*s,'#4fe0ff',.95)}if(t>3.7&&t<5.2){const q=t-3.85;if(q>0)shock(x+150,-60,q*.6,900,'#8ff0ff')}},
+ behind(t){const s=1.42,x=1020-150*E(0,4,t);if(t<5.2){silhouette('#140c34',()=>{push(x,40,0,s);frostKing({arm:E(2.6,3.6,t)-.9*E(3.75,3.95,t),hand:.5,mouth:.6});pop()},.93)}else{const g=E(5.2,6,t);lite(x+30,-620,1050,'#3f8fe8',.95*g);lite(x+30,-700,560,'#8fe6ff',.6*g);silhouette('#0a0f33',()=>{push(x,40,0,s);frostKing({arm:.2+.75*E(6.2,8,t),hand:.5+.4*E(5.6,8,t),mouth:.7});pop()},1)}const y0=40+(-419)*s;for(const [u,r] of [[-80,17],[-14,21]]){const X=x+u*s,Y=y0+3*s*sin(T*1.5);dot(X,Y,r*.62*s,'#8ff6ff');lite(X,Y,r*(4+2*E(5,7,t))*s,'#4fe0ff',.95)}if(t>3.7&&t<5.2){const q=t-3.85;if(q>0)shock(x+150,-60,q*.6,900,'#8ff0ff')}},
  back(t){bigTree(0,treeAt(),500,{lit:1-E(4,5.2,t),star:t<4?2:1})},
  mid(t){outworks()},walls(){wallsAt(810,170)},
- dark:t=>.8*E(4.6,5.6,t),lamps:t=>[[-460,-300,130,.5],[0,-60,150,.6]],
+ dark:t=>.52*E(4.6,5.6,t),lamps:t=>[[-460,-300,130,.5],[0,-60,150,.6],[860,-470,980*E(5,5.8,t)+1,1,'']],
  over(t){const a=E(.3,.7,t)*(1-E(3.3,3.7,t));if(a>0){push(960,130,0,1);alpha(a);label('THE NIGHT BEFORE CHRISTMAS',0,0,70,'#fff',K,16,'center',F1);pop()}const b=E(6,6.5,t);if(b>0){push(960,880,0,1+.03*t*.3);alpha(b);label('CAN 25 COUNTRIES',0,-46,86,'#fff',K,18,'center',F1);label('SAVE CHRISTMAS?',0,58,112,'#ffd24a',K,22,'center',F1);pop()}},
  sfx:[[3.75,'staff'],[4,'poweroff'],[5.6,'growl'],[6,'hit']]})
 // ---------- 1 ----------
