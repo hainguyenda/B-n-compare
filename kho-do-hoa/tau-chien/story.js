@@ -26,7 +26,10 @@ const SH=[0,
   rooms:{en:[205,362,0],ws:[388,535,0],am:[560,690,0],ga:[712,845,0],si:[872,996,0],ma:[1020,1172,0]},R:{it:'ws',jp:'ma',de:'en',eg:'ga',co:'si',pl:'am',mx:'ga'},slot:{vn:[790,304],id:[1205,412],br:[112,436],se:[205,440],tr:[300,443],gb:[1040,430],kr:[960,436],us:[500,388],fr:[757,262],ca:[866,384],ng:[600,452]},top:92,w:[50,1293]},
  {s:.62,wl:503,deck:[[70,416],[390,428],[700,436],[1000,428],[1250,396]],lad:677,fl:[529,619],hull:[[52,412],[62,500],[130,560],[220,645],[700,660],[1200,648],[1270,610],[1255,500],[1292,390]],
   rooms:{ws:[200,370,0],am:[392,540,0],ga:[556,690,0],si:[712,850,0],ma:[866,1005,0],cr:[1022,1165,0],en:[245,410,1],bo:[430,588,1],sh:[604,762,1],pu:[775,950,1],ge:[972,1125,1]},R:{it:'ws',jp:'ma',de:'en',eg:'ga',co:'si',pl:'am',mx:'cr',in:'ma'},slot:{vn:[735,313],id:[1215,402],br:[105,417],se:[170,420],tr:[240,422],gb:[827,362],kr:[1090,418],us:[951,388],fr:[655,190],ca:[1150,410],ng:[560,434],au:[331,388],za:[425,430],ar:[1018,428]},top:61,w:[50,1293]}];
-for(const n of[5,6]){const a=SH[4];SH.push({...a,s:.68,slot:{...a.slot,ph:[492,432]},R:{...a.R,th:'pu',sa:'ge'},w:[50,1335]})}
+{const five={s:.68,wl:506,deck:[[66,414],[390,426],[700,430],[1000,422],[1250,395]],lad:690,fl:[519,607],hull:[[52,420],[58,490],[95,535],[190,585],[250,628],[420,634],[950,634],[1205,632],[1296,588],[1236,500],[1292,390]],
+  rooms:{ws:[200,370,0],am:[384,540,0],ga:[554,684,0],si:[698,778,0],ma:[790,908,0],cr:[922,1003,0],cp:[1016,1158,0],en:[262,370,1],bo:[384,540,1],sh:[554,684,1],pu:[712,850,1],ge:[862,1003,1],mp:[1018,1160,1]},R:{it:'ws',jp:'ma',de:'en',eg:'ga',co:'si',pl:'am',mx:'cr',in:'cp',th:'pu',sa:'ge'},top:92,w:[48,1298]};
+ SH.push({...five,slot:{br:[92,417],se:[180,421],tr:[268,424],au:[336,428],us:[412,381],ng:[492,430],za:[572,431],ph:[655,432],vn:[782,296],fr:[713,163],gb:[863,379],ca:[963,413],kr:[1050,420],ar:[1135,413],id:[1222,399]}},
+  {...five,slot:{br:[88,417],se:[160,420],tr:[236,423],au:[290,426],us:[330,428],gb:[412,381],ca:[492,430],za:[566,431],ph:[640,432],ng:[714,432],kr:[786,431],vn:[782,296],fr:[713,163],ar:[863,379],id:[1232,398]}})}
 const LEN=S=>S.w[1]-S.w[0];
 for(const S of SH.slice(1)){S.X=x=>CX+(x-CX)*S.s;S.Y=y=>WL+(y-S.wl)*S.s;S.pl=(P,x)=>{if(x<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(x<P[i][0])return mix(P[i-1][1],P[i][1],(x-P[i-1][0])/(P[i][0]-P[i-1][0]));return P.at(-1)[1]};S.dy=x=>S.pl(S.deck,x);
  // Hull sides at the water line, and its underside.
@@ -128,7 +131,7 @@ const sim=L=>{if(sims[L.n])return sims[L.n];const n=L.n,S=L.S,r=q=>rnd(n*1000+q)
  for(let i=0;i<HIT.length;i++)if(i&&HIT[i][0]-HIT[i-1][0]<.1)HIT[i][3]=1;HIT.sort((a,b)=>a[0]-b[0]);
  if(BX?.re)for(const z of Z)if(z.die>1e8&&z.born<BX.t0+5)z.die=BX.t0+9+9*r(z.i+70),z.how='shot';
  const D=Z.concat(FK??[]).filter(z=>z.die<1e8).map(z=>z.die).sort((a,b)=>a-b);
- const Q=[[.32,8],...HIT.map(h=>[h[0],9]),...P.filter(p=>p.s>.45).map(p=>[p.t,2])];
+ const Q=[[.32,8],...(BX?.k=='king'?(BX.re?[6.6,8.8,23.4]:[8.5,10.6]).map(t=>[BX.t0+t,7]):BX?.k=='snake'?[7.5,9.9].map(t=>[BX.t0+t,6]):[]),...HIT.map(h=>[h[0],9]),...P.filter(p=>p.s>.45).map(p=>[p.t,2])];
  const by={};for(const q of SS)if(q.c)(by[q.c]??=[]).push(q);for(const k in by)by[k].sort((a,b)=>a.t-b.t);for(const z of Z)z.h?.sort((a,b)=>a-b);
  return sims[n]={L,Z,by,S:SS,P,pos,D,Q,HIT,HPt,sd,guns}};
 const bez=(a,c,b,u)=>c?[(1-u)*(1-u)*a[0]+2*u*(1-u)*c[0]+u*u*b[0],(1-u)*(1-u)*a[1]+2*u*(1-u)*c[1]+u*u*b[1]]:[mix(a[0],b[0],u),mix(a[1],b[1],u)];

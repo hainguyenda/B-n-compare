@@ -5,7 +5,8 @@ const key=(t,k,j)=>{if(t<=k[0][0])return k[0][j];for(let i=1;i<k.length;i++)if(t
 const load=async s=>{const i=new Image();i.src=BASE+s;await i.decode();return i};
 await Promise.all(['anton','antonx','barlow'].map(async f=>document.fonts.add(await new FontFace(f,`url(${BASE}${f}.woff2)`).load())));
 const M=await(await fetch(BASE+'p/meta.json')).json(),I={},K={};
-for(const n of['ghost','sail0','sail1','sail2','sail3','sail4','sail5','gz0','gz1','boss_shark','snake','shead','sjaw','tent','karm','khand','kbody','khead']){M[n]=M[n]??1}
+for(const n of['ghost','sail0','sail1','sail2','sail3','sail4','sail5','gz0','gz1','boss_shark']){M[n]=M[n]??1}
+const GEM=await(await fetch(BASE+'p/gem.json')).json();await Promise.all(Object.keys(GEM).filter(n=>GEM[n].w).map(async n=>{I[n]=await createImageBitmap(await load('p/'+n+'.webp'));K[n]=1}));
 const SMALL=/^(sw|dv|cl|raft|rbase|sh|pe|jet|fat|sub|mine|tox|para|drone)/;
 for(const n of Object.keys(M)){const i=await load('p/'+n+'.png'),k=SMALL.test(n)?1:1;I[n]=await createImageBitmap(i);K[n]=k}
 const tint=(n,col,a)=>{const i=I[n],o=new OffscreenCanvas(i.width,i.height),x=o.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=a;x.fillStyle=col;x.fillRect(0,0,o.width,o.height);return o};

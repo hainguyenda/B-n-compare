@@ -2,9 +2,9 @@
 const SEAC={day:['#64a1b7','#4f97b2','#41afb6'],dusk:['#82554e','#6d4f50','#53786f'],night:['#2d5473','#214a69','#22647b'],storm:['#516a68','#405c5b','#47746a'],red:['#61303c','#4d2a38','#4a3b4e'],fog:['#a9c3c9','#93b5bd','#7bb2b4']};
 const CLD={day:['#ffffff',.2],dusk:['#ffb489',.2],night:['#6f8fb8',.16],storm:['#2a3230',.34],red:['#2a0a12',.34],fog:['#dfe9ec',.16]};
 for(const k in CLD){const t=tint('sm0',CLD[k][0],1),q=new OffscreenCanvas(34,24),x=q.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(t,3,3,28,18);const o=new OffscreenCanvas(340,240),y=o.getContext('2d');y.imageSmoothingQuality='high';for(const[m,n]of[[0,0],[7,4],[-7,4],[5,-6],[-5,-6]]){y.globalAlpha=.3;y.drawImage(q,m,n,340,240)}y.globalAlpha=1;y.globalCompositeOperation='destination-in';y.translate(170,120);y.scale(1,.68);const g=y.createRadialGradient(0,0,20,0,0,168);g.addColorStop(0,'#000');g.addColorStop(.55,'#000000b0');g.addColorStop(1,'#0000');y.fillStyle=g;y.fillRect(-170,-200,340,400);I['cl_'+k]=o}
-const back=(sky,u,cx,cy,z,SC)=>{const zb=1.06+(z-1)*.5,s=1920/1344*zb,wy=540+(WL-cy)*SC,ox=(cx-CX)*.35+16*sin(u*.035),b=BGT[sky],P=b.width/2,x0=960-(CX+ox)*s;let y=wy-WL*s;if(y>0)y=0;if(y+756*s<1080)y=1080-756*s;ST(1,0,0,1,0,0);
+const back=(sky,u,cx,cy,z,SC)=>{const zb=1.06+(z-1)*.5,s=1920/1344*zb,wy=540+(WL-cy)*SC,ox=(cx-CX)*.35+16*sin(u*.035),b=BGT[sky],P=b.width/2,x0=960-(CX+ox)*s;let y=wy-WL*s;const hi=max(0,y);if(y+756*s<1080)y=1080-756*s;ST(1,0,0,1,0,0);
  // The ship sails right, so sky, far sea and sea floor slide left, each at its own speed.
- const row=(off,a,e)=>{let x=x0-((off%P)*s);while(x>0)x-=P*s;for(;x<1920;x+=P*s)c.drawImage(b,0,a*2,b.width,(e-a)*2,x,y+a*s,P*s+1,(e-a)*s+1)};{const q=BG[sky];c.drawImage(q,0,0,q.width,758,cl(x0-u*1.2*s,1920-1344*s,0),y,1344*s,379*s+1)}
+ const row=(off,a,e)=>{let x=x0-((off%P)*s);while(x>0)x-=P*s;for(;x<1920;x+=P*s)c.drawImage(b,0,a*2,b.width,(e-a)*2,x,y+a*s,P*s+1,(e-a)*s+1)};{const q=BG[sky];c.drawImage(q,0,0,q.width,758,cl(x0-u*1.2*s,1920-1344*s,0),y-hi,1344*s,379*s+1+hi)}
  const W=2700;for(let i=0;i<7;i++){const p=.6+.8*rnd(i+61),x=((rnd(i+70)*W-u*24*p)%W+W)%W-380,yy=y+(24+190*rnd(i+80))*s;spr('cl_'+sky,x,yy,1.5+1.2*p,CLD[sky][1]*(.7+.3*sin(u*.3+i)),rnd(i)*6+u*.03*(i%2?1:-1),.5,.5)}
  row(u*13,379,756);return zb/z};
 // Rows of waves between the horizon and the ship, then the water edge itself.

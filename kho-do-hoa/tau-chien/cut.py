@@ -23,7 +23,7 @@ S=dict(day='ar7c5q',dusk='9g240i',night='n0uq7y',storm='yn2lcb',red='4mvbdw',fog
 for n,k in S.items():
     K=G(k);o=((K-255*m)/(1-m)).clip(0,255).astype(np.uint8);ring=((cv2.dilate((m[...,0]>.02).astype(np.uint8),np.ones((5,5)))-cv2.erode((m[...,0]>.02).astype(np.uint8),np.ones((7,7))))>0).astype(np.uint8);o=cv2.inpaint(o.copy(),ring,4,cv2.INPAINT_TELEA);u=cv2.resize(o[...,::-1],None,fx=2,fy=2,interpolation=cv2.INTER_LANCZOS4);u=cv2.addWeighted(u,1.5,cv2.GaussianBlur(u,(0,0),1.6),-.5,0);cv2.imwrite(f'p/bg_{n}.webp',u,[cv2.IMWRITE_WEBP_QUALITY,88])
 F=json.load(open('../film/p/meta.json'))
-for n in 'rifle light tesla flame bow quad sonic freeze drone nest1 nest2 dome barrel rocket ex0 ex1 ex2 ex3 sm0 sm1'.split():
+for n in 'rifle light tesla drone nest1 ex0 ex1 ex2 ex3 sm0 sm1'.split():
     shutil.copy(f'../film/p/{n}.png',f'p/{n}.png');im=Image.open(f'p/{n}.png');meta[n]=[0,0,*im.size]
 json.dump(meta,open('p/meta.json','w'),cls=_E);print({k:[int(q) for q in v[2:]] for k,v in meta.items()})
 ns=[n for n in meta];W=Image.new('RGB',(1920,1000),'#2a7f9a');x=y=0;h=0
