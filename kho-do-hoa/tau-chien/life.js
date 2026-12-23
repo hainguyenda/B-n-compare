@@ -9,6 +9,7 @@ const pose=(L,u,s)=>{const S=L.S,k='p'+L.n;if(pose.k===k&&pose.u===u)return pose
  for(const[t,side]of s.HIT){const d=u-t;if(d>0&&d<1.8){const q=exp(-d*3.2);dy+=4.2*q*sin(d*12);dx-=side*5*q*sin(d*9);ro-=side*.011*q*sin(d*10)}}
  for(const q of s.by.gb??[]){const d=u-q.t;if(d<0)break;if(d<.9){const g=exp(-d*6)*sin(d*14)*(q.x>S.X(S.slot.gb[0])?-1:1);dx+=2.6*g;ro+=.0035*g}}
  if(L.flock){const q=flockLoad(L,u);dy+=30*q;ro+=.05*q*sin(u*2.3)+.03*q;dx+=2*q*sin(u*5)}
+ if(L.boss?.k=='ghost'){const T=u-L.boss.t0,q=E(14,14.6,T)*(1-E(16.4,16.8,T));dx+=q*(14+3*sin(u*21));ro+=q*.02;if(T>16.7&&T<18.4){const e=T-16.7;dx-=26*exp(-e*2)*sin(e*4);ro-=.045*exp(-e*2)*sin(e*5)}}
  pose.k=k;pose.u=u;return pose.v=[dx,dy,ro]};
 const onHull=(L,u,s,x,y)=>{const[dx,dy,ro]=pose(L,u,s);return[CX+dx+(x-CX)*cos(ro)-(y-WL)*sin(ro),WL+dy+(x-CX)*sin(ro)+(y-WL)*cos(ro)]};
 const lift=(L,x,y,u)=>abs(y-WL)<16?y+wave(x,u,L.sky)-WL:y;
