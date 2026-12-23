@@ -8,6 +8,7 @@ const swell=(x,u,sky)=>{const A=SWELL[sky];return A*(.6*sin(x*.0125+u*1.3)+.4*si
 const pose=(L,u,s)=>{const S=L.S,k='p'+L.n;if(pose.k===k&&pose.u===u)return pose.v;const a=S.L+12,b=S.RR-12,w=u-.16;let h=0;for(let i=0;i<5;i++)h+=swell(mix(a,b,i/4),w,L.sky)/5;let ro=(swell(b,w,L.sky)-swell(a,w,L.sky))/(b-a)*.95+.0016*SWELL[L.sky]*sin(u*.83+1)*[0,1.5,1.35,.8,.65][L.ship],dx=2.2*sin(u*.47),dy=h*.9+1.2*sin(u*1.7);
  for(const[t,side]of s.HIT){const d=u-t;if(d>0&&d<1.8){const q=exp(-d*3.2);dy+=4.2*q*sin(d*12);dx-=side*5*q*sin(d*9);ro-=side*.011*q*sin(d*10)}}
  for(const q of s.by.gb??[]){const d=u-q.t;if(d<0)break;if(d<.9){const g=exp(-d*6)*sin(d*14)*(q.x>S.X(S.slot.gb[0])?-1:1);dx+=2.6*g;ro+=.0035*g}}
+ if(L.flock){const q=flockLoad(L,u);dy+=30*q;ro+=.05*q*sin(u*2.3)+.03*q;dx+=2*q*sin(u*5)}
  pose.k=k;pose.u=u;return pose.v=[dx,dy,ro]};
 const onHull=(L,u,s,x,y)=>{const[dx,dy,ro]=pose(L,u,s);return[CX+dx+(x-CX)*cos(ro)-(y-WL)*sin(ro),WL+dy+(x-CX)*sin(ro)+(y-WL)*cos(ro)]};
 const lift=(L,x,y,u)=>abs(y-WL)<16?y+wave(x,u,L.sky)-WL:y;
