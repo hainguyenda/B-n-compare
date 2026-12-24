@@ -520,31 +520,42 @@ const drawSnake=(L,u,s,front)=>{const w=snakeAt(L,u),T=w.T,S=L.S,re=L.boss.re;if
 const drawSaws=(L,u)=>{if(!L.have.includes('th')||!L.boss)return;const T=u-L.boss.t0,S=L.S,a=L.boss.k=='snake'?E(15.8,16.4,T)*(1-E(19.6,20.2,T)):L.boss.re?E(9.6,10,T)*(1-E(12.6,13.2,T)):0;if(a<=0)return;for(let i=0;i<8;i++){const x=mix(S.L+70,S.RR-70,i/7),[X,Y]=onHull(L,u,sim(L),x,S.Y(S.dy(CX+(x-CX)/S.s))+4);saw(X,Y,24,u,a);if(L.boss.k!='snake'||T<18.3){sparks(X+8,Y-22,u*1.3,i);sparks(X-8,Y+18,u*1.2,i+5)}}};
 // ---------- The king of the drowned ----------
 const KZ=.36,HY=-60,AK=.294,DH=266;
-const bone=(n,p,q,mir,a=1)=>{const g=GEM[n],dx=g.b[0]-g.a[0],dy=g.b[1]-g.a[1],l=hypot(dx,dy),st=cl(hypot(q[0]-p[0],q[1]-p[1])/(l*AK),.62,1.12);c.save();c.globalAlpha*=a;c.translate(p[0],p[1]);c.rotate(atan2(q[1]-p[1],q[0]-p[0])-PI/2);c.scale(mir*AK,AK*st);c.rotate(PI/2-atan2(dy,dx));c.translate(-g.a[0],-g.a[1]);c.drawImage(I[n],0,0);c.restore()};
+// One whole arm (kg_arm_o: open hand, kg_arm_f: fist) laid along shoulder p, elbow e, wrist w. Both bones keep their length; only the skin round the elbow bends.
+const AZ=.32,AS=184,AE=745,AWR=1360,UPA=(AE-AS)*AZ,FOA=(AWR-AE)*AZ;
+const skinArm=(n,p,e,w,mir,al=1)=>{const i=I[n],W=i.width,H=i.height,a1=atan2(e[1]-p[1],e[0]-p[0]),a2=atan2(w[1]-e[1],w[0]-e[0]);let th=a2-a1;th=atan2(sin(th),cos(th));const f=abs(th),tn=Math.tan(min(f,2.9)/2),t=f<.02?0:min(54*tn,.55*UPA,.55*FOA),R=t?t/tn:0,g=t/AZ,sd=th<0?-1:1;
+ const put=(x,y,a,y0,y1,k,h)=>{c.save();c.translate(x,y);c.rotate(a-PI/2);c.scale(mir*AZ,1);c.drawImage(i,0,y0,W,y1-y0,-W/2,k,W,h);c.restore()};
+ c.save();c.globalAlpha*=al;
+ put(p[0],p[1],a1,0,AE-g+2,-AS*AZ,(AE-g+2)*AZ);
+ if(t){const x=e[0]-t*cos(a1),y=e[1]-t*sin(a1),ox=x-sd*R*sin(a1),oy=y+sd*R*cos(a1),N=max(4,Math.ceil(f*(R+50)/3)),st=2*g/N,ss=st*1.9,dh=max(2*t/N,f*(R+50)/N)*1.9;for(let k=0;k<N;k++){const b=a1+th*(k+.5)/N,m=AE-g+st*(k+.5);put(ox+sd*R*sin(b),oy-sd*R*cos(b),b,m-ss/2,m+ss/2,-dh/2,dh)}}
+ put(e[0],e[1],a2,AE+g-2,H,(g-2)*AZ,(H-AE-g+2)*AZ);c.restore()};
 const domeY=(L,x)=>WL-40-sqrt(max(0,1-((x-CX)/(L.S.RR-CX+70))**2))*DH;
 // Where both wrists are, which way the elbows point (1 down and out, -1 up) and whether the hand is a fist.
-const SLAMS=re=>re?[[6.6,0,716,26],[8.8,0,776,20]]:[[8.5,1,1066],[10.6,1,1026],[12.4,0,690],[13.5,1,1050]];
-const kingHands=(L,T,u)=>{const S=L.S,K=KX(L),re=L.boss.re,H=(x,y)=>onHull(L,u,sim(L),x,y),dk=x=>S.Y(S.dy(CX+(x-CX)/S.s)),dome=re||T<12.4,yH=x=>(dome?domeY(L,x)+4:dk(x)+4)-88;
- const h=[{p:[K-352+14*sin(u*1.1),WL-152+12*sin(u*1.7)],s:1,fist:0},{p:[K+352+14*sin(u*1.3+1),WL-142+12*sin(u*1.5+2)],s:1,fist:0}];
- for(const[t,q,x,Y]of SLAMS(re)){if(T<t-1.15||T>t+1.25)continue;const R=[...h[q].p],a=E(t-1.15,t-.38,T),b=cl((T-t+.3)/.3)**2,o=E(t+.4,t+1.25,T),y=Y??yH(x),up=[mix(x,K+(q?230:-230),.35),max(-168,y-170)];h[q].p=o>0?[mix(x,R[0],o),mix(y,R[1],o)]:b>0?[mix(up[0],x,b),mix(up[1],y,b)]:[mix(R[0],up[0],a),mix(R[1],up[1],a)];h[q].fist=max(h[q].fist,cl(a*4)*(1-cl((o-.5)*4)));if(!dome)h[q].s=mix(1,-.8,b*(1-o));else if(Y!=null)h[q].s=mix(1,-1,a*(1-o))}
- const g0=re?12:14.6,g1=re?16.2:22;let g=0;if(T>g0&&T<g1+.5){g=E(g0,g0+.9,T)*(1-E(g1,g1+.5,T));[[0,re?948:560],[1,re?1088:985]].forEach(([q,x])=>{const a=H(x,WL-64);h[q].p=[mix(h[q].p[0],a[0],g),mix(h[q].p[1],a[1],g)];h[q].s=mix(1,-1,g);h[q].fist=max(h[q].fist,cl((g-.55)*5))})}
- const to=(t0,t1,pl,pr,f,sd=1)=>{const q=E(t0,t1,T);if(q>0)[pl,pr].forEach((p,i)=>{h[i].p=[mix(h[i].p[0],p[0],q),mix(h[i].p[1],p[1],q)];h[i].s=mix(h[i].s,sd,q);h[i].fist=mix(h[i].fist,f,q)})};
- if(!re&&T>22.4&&T<27)to(22.4,23.2,[K-262,52+10*sin(u*21)],[K+262,52+10*sin(u*21+1)],1);if(re&&T>17)to(17,18,[K+58+2*sin(u*23),WL-128+3*sin(u*3)],[K-58+2*sin(u*23),WL-88+3*sin(u*3+1)],1,-1);if(re&&T>23.45){to(23.45,23.85,[K-318,WL-262],[K+318,WL-250],0);to(24.9,26.6,[K-262,WL+10],[K+262,WL+24],0)}
- return{h,g}};
+const SLAMS=re=>re?[[6.6,0,716,26],[8.8,0,776,20]]:[[8.5,0,628],[10.6,1,950],[12.4,0,498],[13.5,1,912]];
+const kingX=(L,T)=>KX(L)+(L.boss.re&&T>24.2?70*(1-exp(-(T-24.2)*2)):0);
+// Each hand is a list of poses [from, until, where, elbow side, fist, blow?]. Between two poses the hand swings round the shoulder, it never cuts through the body.
+const kingHands=(L,T,u)=>{const S=L.S,K=kingX(L,T),re=L.boss.re,H=(x,y)=>onHull(L,u,sim(L),x,y),dk=x=>S.Y(S.dy(CX+(x-CX)/S.s)),yH=(x,t)=>mix(domeY(L,x)+4,dk(x)+4,re||t<12.4?0:t>13?1:E(12.42,12.98,T))-78,g0=re?12:14.6,g1=re?16.2:22;
+ const h=[0,1].map(q=>{const m=q?1:-1,rest=[K+m*404+14*sin(u*1.1+q),WL-168+12*sin(u*1.6+2*q)],P=[[-9,-8,rest,1,0]];
+  for(const[t,w,x,Y]of SLAMS(re)){if(w!=q)continue;const y=Y??yH(x,t),sd=q?1:-1;P.push([t-1.25,t-.36,[K+m*(q?235:300),-150],sd,1],[t-.3,t,[x,y],sd,1,1],[t+(t==12.4?.8:.4),t+(t==12.4?1.75:1.25),rest,1,0])}
+  P.push([g0,g0+.9,H(re?[828,1118][q]:[500,925][q],WL-64),-1,1,2]);
+  if(re)P.push([16.3,17.5,[K-m*(58+2*sin(u*23)),(q?WL-88:WL-128)+3*sin(u*3+q)],-1,1],[23.45,24.3,[K+m*330,WL-300],1,0,0,-m],[24.9,26.6,[K+m*300,WL+40],1,0]);else P.push([22,22.9,[K+m*262,52+10*sin(u*21+q)],1,1]);
+  return P.sort((a,b)=>a[0]-b[0])});
+ return{h,g:T>g0&&T<g1+.5?E(g0,g0+.9,T)*(1-E(g1,g1+.5,T)):0}};
 const kingY=(L,T)=>{const re=L.boss.re;return 520*(1-E(re?1.4:2.4,re?4.2:5.2,T))+(re?470*E(26,31,T)**1.5:470*E(24.2,27,T))};
 // The head: the skull is firm, the mouth opens for a roar, the beard sways, spreads and closes.
 let KEYE=[],NODOME=0;const kingHead=(u,roar,dead)=>{{const m=c.getTransform();KEYE=GEM.kg_head.eye.map(([x,y])=>[(m.a*x+m.c*y+m.e)/KS,(m.b*x+m.d*y+m.f)/KS,0,hypot(m.a,m.b)/KS,x<380?1:-1])}const i=I.kg_head,W=760,Y0=455,Y1=1020,n=48,h=(Y1-Y0)/n;let oy=0;c.drawImage(i,0,0,W,Y0+2,0,0,W,Y0+2);for(let j=0;j<n;j++){const y=Y0+j*h,t=(y-Y0)/(Y1-Y0),st=y>548&&y<624?1+.62*roar:1,dx=34*t**1.35*sin(u*1.7-t*3.4)+7*t*sin(u*3.7-t*7),sc=1+t*(.085*sin(u*1.15-t*2.2)+.12*roar);c.drawImage(i,0,y,W,min(h+2,Y1-y),380-380*sc+dx,y+oy,W*sc,(h+2)*st);oy+=h*(st-1)}
  for(const[x,y]of GEM.kg_head.eye)if(dead){c.save();c.globalAlpha*=.9*dead;c.fillStyle='#0b0708';c.beginPath();c.ellipse(x,y,38,19,x<380?.22:-.22,0,TAU);c.fill();c.restore()}else{glow(x,y,64+50*roar,'#ff7a1aff',.55+.25*sin(u*5)+.3*roar);glow(x,y,26,'#fff0a0ff',.5+.3*roar)}
  if(roar>.2&&!dead)for(let m=0;m<7;m++){const v=(u*1.9+m/7)%1;spr('gas',380+(rnd(m)-.5)*150*(1+2*v),590+190*v,.18+.5*v,.4*roar*(1-v),m+v)}};
 const roarOf=(L,T)=>{let r=0;for(const t of L.boss.re?[4.8,8,12.6,24.3]:[4.8,7.6,12,15.4,22.6])r=max(r,E(t-.15,t+.2,T)*(1-E(t+1.2,t+1.7,T)));return r};
-const kingX=(L,T)=>KX(L)+(L.boss.re&&T>24.2?70*(1-exp(-(T-24.2)*2)):0);
 const drawKing=(L,u,s,front)=>{const T=u-L.boss.t0,re=L.boss.re,K=kingX(L,T),y=kingY(L,T);if(T<(re?1.4:2.4)||T>(re?31:27))return;const br=5*sin(u*1.6),dead=re&&T>24.3?T-24.3:0,roar=roarOf(L,T),shake=re&&T>23.4&&T<25?6*sin(u*70):roar>.3?1.6*sin(u*47)*roar:0,tilt=.018*sin(u*1.1)+(dead?.2*E(.8,4,dead):0),bx=K+shake,by=WL+y+br+HY;
  // Everything on the king is painted in one picture's coordinates; this puts that picture into the sea.
  const B=(X,Y)=>{const p=(X-1360)*KZ,q=(Y-1071)*KZ-140;return[bx+p*cos(tilt)-q*sin(tilt),by+140+p*sin(tilt)+q*cos(tilt)]},on=f=>{c.save();c.translate(bx,by+140);c.rotate(tilt);c.translate(0,-140);c.scale(KZ,KZ);c.translate(-1360,-1071);f();c.restore()};
  const wound=()=>{const d=T-23.55,R0=62*(1-exp(-d*8)),h=B(1360,1071);c.save();c.translate(h[0],h[1]);c.beginPath();for(let i=0;i<16;i++){const a=i/16*TAU,q=R0*(.85+.3*rnd(i));c.lineTo(q*cos(a),q*sin(a))}c.closePath();const g=c.createRadialGradient(0,0,4,0,0,R0+6);g.addColorStop(0,'#fff8d0');g.addColorStop(.6,'#ffc23a');g.addColorStop(1,'#c2410c');c.fillStyle=g;c.fill();c.strokeStyle='#14100d';c.lineWidth=5;c.stroke();for(let i=0;i<11;i++){const a=i/11*TAU+.2,l=E(.2,1.8,d)*(90+130*rnd(i+4)),q=[];for(let m=0;m<6;m++)q.push((R0+l*m/5)*cos(a)+(m?(rnd(i*7+m)-.5)*26:0),(R0+l*m/5)*sin(a)*.95+(m?(rnd(i*9+m)-.5)*26:0));stroke(q,'#ffb02a',5);stroke(q,'#fff6c8',2)}glow(0,0,240,'#ffc23aff',.7);c.restore()};
  const kh=kingHands(L,T,u),sl=SLAMS(re),over=q=>T>min(sl.find(a=>a[1]==q)?.[0]??99,re?12.3:14.9)-.42;
- const arm=q=>{const o=kh.h[q],m=q?1:-1,a=B(1360+m*578,722),A=608*AK,F=696*AK,w0=[o.p[0],o.p[1]+y*.85],d0=hypot(w0[0]-a[0],w0[1]-a[1])+.01,d=min(A+F-3,d0),v=[(w0[0]-a[0])/d0,(w0[1]-a[1])/d0],x0=(A*A+d*d-F*F)/(2*d),hh=sqrt(max(0,A*A-x0*x0))*o.s,n=q?[v[1],-v[0]]:[-v[1],v[0]],w=[a[0]+v[0]*d,a[1]+v[1]*d],e=[a[0]+v[0]*x0-n[0]*hh,a[1]+v[1]*x0-n[1]*hh];
-  if(o.fist<1)bone('kg_open',e,w,q?1:-1);if(o.fist>0)bone('kg_fist',e,w,q?-1:1,o.fist);bone('kg_up',a,e,q?-1:1);on(()=>c.drawImage(q?I.kg_padr:I.kg_padl,q?1680:590,q?390:420));if(!dead)for(let i=0;i<3;i++)spr('foam',mix(e[0],w[0],rnd(i))+(rnd(i+5)-.5)*40,mix(e[1],w[1],rnd(i))+20+46*((u*1.3+i/3)%1),.028,.45*(1-(u*1.3+i/3)%1),i)};
+ const arm=q=>{const m=q?1:-1,a=B(1360+m*578,722),A=UPA,F=FOA,wrap=z=>atan2(sin(z),cos(z));let o=null;
+  for(const[t0,t1,p,sd,f,blow,dir]of kh.h[q]){if(T<t0)break;const x=p[0]-a[0],Y=p[1]+y*.85-a[1],k=blow==1?cl((T-t0)/(t1-t0))**2:E(t0,t1,T),n={r:cl(hypot(x,Y),.58*(A+F),.985*(A+F)),b:atan2(Y,x),s:sd,f,p:blow?p:null};if(!o){o=n;continue}let D=wrap(n.b-o.b);if(dir&&D*dir<0)D+=dir*TAU;o={r:mix(o.r,n.r,k),b:o.b+D*k,s:mix(o.s,n.s,k),f:mix(o.f,n.f,cl(k*5-.8)),p:k<1?null:n.p}}
+  // the elbow changes side only through a straight arm: the hand is pushed out instead of the bones getting shorter
+  const v=[cos(o.b),sin(o.b)],n=q?[v[1],-v[0]]:[-v[1],v[0]],z=(A*A+o.r*o.r-F*F)/(2*o.r),hh=sqrt(max(0,A*A-z*z))*o.s,x0=sqrt(A*A-hh*hh),d=x0+sqrt(F*F-hh*hh),w=[a[0]+v[0]*d,a[1]+v[1]*d],e=[a[0]+v[0]*x0-n[0]*hh,a[1]+v[1]*x0-n[1]*hh];globalThis.KINGLOG?.push([q,T,...a,...e,...w,o.p?o.p[0]:w[0],o.p?o.p[1]+y*.85:w[1],o.f,o.s]);
+  if(o.f<1)skinArm('kg_arm_o',a,e,w,q?-1:1,o.f<.5?1:2-2*o.f);if(o.f>0)skinArm('kg_arm_f',a,e,w,q?-1:1,min(1,2*o.f));on(()=>c.drawImage(q?I.kg_padr:I.kg_padl,q?1680:590,q?390:420));if(!dead)for(let i=0;i<3;i++)spr('foam',mix(e[0],w[0],rnd(i))+(rnd(i+5)-.5)*40,mix(e[1],w[1],rnd(i))+20+46*((u*1.3+i/3)%1),.028,.45*(1-(u*1.3+i/3)%1),i)};
  if(!front){drawBeam(L,u,s,1);glow(K,WL-170+y,540,'#ff3a2aff',.16+.05*sin(u*2));
   for(const[x,mx,ex,ey,p]of[[-330,-430,-372,-226,0],[345,440,386,-252,1],[-150,-262,-214,-352,2],[190,300,240,-366,3]]){const w=26*sin(u*1.3+p*2),X=K+x,V=K+mx+w,Z=K+ex+2.2*w,Yt=WL+ey+y+20*sin(u*1.7+p),m=x<0?1:-1;strand(spline([[X+30*m,WL+330+y],[X,WL+130+y],[mix(X,V,.6),WL+10+y*.8],[V,WL-110+y],[mix(V,Z,.5),mix(WL-110+y,Yt,.72)],[Z,Yt],[Z+40*m,Yt+14+8*sin(u*2.3+p)],[Z+46*m,Yt+46]],7),62,m)}
   on(()=>{const q=1+.006*sin(u*1.6);c.save();c.translate(1360,1530);c.scale(q,1+.012*sin(u*1.6));c.translate(-1360,-1530);c.drawImage(I.kg_body,604,364);c.restore();if(!dead){const b=max(0,sin(u*5.2))**4+.6*max(0,sin(u*5.2-.9))**4;glow(1360,1071,250+90*b,'#ff7a2aff',.5+.4*b);glow(1360,1071,80+40*b,'#fff0a0ff',.4+.5*b);for(let m=0;m<5;m++){const v=(u*1.5+m/5)%1;spr('ex1',1360+(rnd(m+floor(u*1.5+m/5)*7)-.5)*110,1071-20-120*v,.22*(1-v)+.05,.75*(1-v),u*2+m)}}});

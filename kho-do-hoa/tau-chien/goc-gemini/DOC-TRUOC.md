@@ -43,3 +43,9 @@ Vũ khí:
 ```text
 Paint a sprite sheet of four original deck weapons for an old patched-up warship, each one split into two separate parts for animation, in a tidy grid of 4 columns and 2 rows, strict side view, every gun pointing exactly horizontally to the RIGHT. TOP ROW, only the turning gun part without any stand: ... BOTTOM ROW, directly under each gun, only its empty stand: a sturdy low deck mount in rusty steel and brass with bolts, gears and a round pivot joint at the top centre...
 ```
+
+## Tay vua thuỷ quái (sửa 24/12/2026)
+
+- `python3 tay_lien.py ../p ../p` ghép `kg_up` với `kg_open` / `kg_fist` thành hai cánh tay liền da `kg_arm_o` (tay xoè) và `kg_arm_f` (nắm đấm), vai ở trên, bàn tay ở dưới. Phim chỉ dùng hai hình này.
+- `skinArm()` trong `boss.js` đặt cánh tay theo vai, khuỷu, cổ tay. Xương giữ nguyên độ dài, chỉ da quanh khuỷu cong. `kingHands()` là danh sách tư thế, tay vung quanh vai.
+- Sửa xong chạy `python3 khop_king.py` (30 lần mỗi giây, Level 13 và 14), phải ra `PROBLEMS 0`.
