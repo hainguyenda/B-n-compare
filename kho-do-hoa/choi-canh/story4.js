@@ -86,10 +86,13 @@ LV.push({num:'25',tag:'ALL',title:'MORNING WATCH',L:15,dur:24,pal:'gold',nohud:1
   const nm=E(1.2,1.8,t)*(1-E(O1-.4,O1,t));if(nm>0){push();alpha(nm);for(const [i,n] of ALL.entries()){const [x,y]=OUTPOS[i];label(NAME[n].toUpperCase().replace('UNITED STATES','USA').replace('UNITED KINGDOM','UK'),960+(x-cam.x)*cam.z,540+(y+(i<13?22:26)-cam.y)*cam.z,NAME[n].length>11?16.5:20,'#fff',K,5.5,'center',F1)}pop()}
   if(t<O1)return
   // thank-you board: the text stays high, both lower corners are free for end-screen videos
+  // the board and the button step aside for the QR card; the lower left corner stays free for an end-screen video
+  const as=E(O2-.1,O2+.5,t);push(mix(960,646,as),56,0,mix(1,.84,as));push(-960,-56)
   const g=E(O1,O1+.5,t),h=mix(236,330,E(O2-.1,O2+.4,t));push(960,56+h/2,0,.94+.06*g);push(-960,-56-h/2);alpha(g*.94);box(250,63,1420,h,'#0a061f66',null,0,30);box(250,56,1420,h,vert(56,h,'#23406ae0','#1a2848e8'),K,6,28);box(260,66,1400,h-20,null,'#ffd98a',2.6,20);pop();pop()
   const f1=1-E(O2-.4,O2-.05,t);runs([['Thank you for keeping ','#fff'],['watch with us.','#ffe08a']],960,132,82,E(O1+.2,O1+.6,t)*f1,18);runs([['It means more than you know.','#ffd9c0']],960,232,62,E(O1+1.1,O1+1.5,t)*f1,18)
   runs([["We're a small channel, and every subscriber",'#fff']],960,126,62,E(O2+.2,O2+.6,t),18);runs([['is ','#fff'],['one more light in our valley.','#ffe08a']],960,206,72,E(O2+.7,O2+1.1,t),18);runs([['Subscribe to ','#fff'],['Countries by Kai','#ffe08a'],[' and light yours?','#fff']],960,308,60,E(O3+.1,O3+.5,t),18)
   // the old lantern floats in, flares, and becomes the button
   if(t>O2-.6&&t<O3+.5){const e=E(O2-.6,O3-.4,t),X=mix(1500,960,e)+16*sin(t*2)*(1-e),Y=mix(1160,520,e);push();alpha(1-E(O3+.1,O3+.45,t));skyLantern(X,Y,1.5+.5*E(O3-.5,O3,t),.07*sin(t*2));pop()}
-  if(t>O3){const q=t-O3,k=sat(q/.5),z=k>=1?1:1+2.4*(k-1)**3+1.4*(k-1)**2,al=1-sat(q/.9);if(al>0){lite(960,520,520*(.4+q),'#ffe08a',.85*al);for(let i=0;i<26;i++){const u=i*TAU/26,d=(160+320*rand(i+4))*(1-exp(-4.2*q));dot(960+cos(u)*d*1.3,520+sin(u)*d*.5+110*q*q,7*al,i%2?'#ffe58a':'#fff')}}subButton(960,mix(520,476,E(0,.5,q)),max(.05,z),t);if(t>O4){push();alpha(E(O4,O4+.4,t)*.86);box(610,560,700,80,'#1a2848',K,4,22);pop();runs([['See you at the next tower!','#fff']],960,600,52,E(O4,O4+.4,t),14)}}},
+  if(t>O3){const q=t-O3,k=sat(q/.5),z=k>=1?1:1+2.4*(k-1)**3+1.4*(k-1)**2,al=1-sat(q/.9);if(al>0){lite(960,520,520*(.4+q),'#ffe08a',.85*al);for(let i=0;i<26;i++){const u=i*TAU/26,d=(160+320*rand(i+4))*(1-exp(-4.2*q));dot(960+cos(u)*d*1.3,520+sin(u)*d*.5+110*q*q,7*al,i%2?'#ffe58a':'#fff')}}subButton(960,mix(520,476,E(0,.5,q)),max(.05,z),t);if(t>O4){push();alpha(E(O4,O4+.4,t)*.86);box(610,560,700,80,'#1a2848',K,4,22);pop();runs([['See you at the next tower!','#fff']],960,600,52,E(O4,O4+.4,t),14)}}
+  pop();pop();qrCard(1385,56,E(O2,O2+.45,t))},
  sfx:[[.6,'win'],[8.3,'card'],[15.2,'bell'],[15.4,'win']]})

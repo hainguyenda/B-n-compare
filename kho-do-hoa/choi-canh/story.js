@@ -45,7 +45,7 @@ LV.push({num:'1',title:'THE LOOKOUT',L:1,dur:37,pal:'dusk',news:['vn'],
 // ---------- 2 ----------
 LV.push({num:'2',title:'BAMBOO TEETH',L:2,dur:36,pal:'night',news:['th','id'],join:{th:6.1,id:7.6},
  cam:[[0,-120,-250,1.6],[4,-120,-250,1.55],[5.8,-60,-260,1.3],[8.4,-40,-250,1.45],[12.2,0,-170,1.6],[16.4,0,-190,1.4],[26,0,-190,1.3],[28.6,0,-110,1.75],[36,0,-130,1.55]],
- parts:{collar:12.8},cta:[19.4,'EVERY LEVEL, A HIGHER TOWER','SUBSCRIBE & KEEP WATCH!'],
+ parts:{collar:12.8},qr:[16.6,28.3],
  crew:{vn:[[-3,'hut',-108,'hammer',2],[7,'hut',-60,'cheer'],[9.4,'hut',-30,0,3],[10.6,'hut',-40,'rope'],[14,'hut',-120,0,2]],th:[[6.3,'hut',-96,'cheer'],[8.8,'hut',40,'plank'],[12.6,'hut',60,'hammer'],[16,'hut',90,0,2]],id:[[7.7,'hut',60,'cheer'],[9.6,'hut',110,'plank'],[12.4,'hut',110,'hammer'],[14.2,'hut',120,0,2]]},
  hide:(n,t)=>(n==='th'&&t<6.3)||(n==='id'&&t<7.7),
  guns:[{k:'rifle',n:'vn',x:-142,y:'0',d:-1,from:14.6},{k:'rifle',n:'id',x:142,y:'0',d:1,from:15},{k:'rang',n:'th',x:100,y:'0',d:1,from:17}],
