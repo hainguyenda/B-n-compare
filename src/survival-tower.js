@@ -72,7 +72,7 @@
     host: $('stage'),
     presets: [
       { label: 'Giải cứu · một cái giỏ, sáu người bạn', sub: 'COUNTRY SURVIVAL · WATCHTOWER', title: 'ONE BASKET. SIX FRIENDS.', from: at('9') + 11.2, to: at('9') + 43.4, file: 'Short-Tower-Rescue', aspect: 1.4, cam: [[0, 690, 360, 1], [4, 690, 360, 1], [8, 650, 360, 1]] },
-      { label: 'Trận cuối · ngọn đèn cuối cùng đấu Hollow Tower', sub: 'COUNTRY SURVIVAL · WATCHTOWER', title: 'THE LAST LANTERN VS THE HOLLOW TOWER', from: at('MAX') + 27.6, to: at('MAX') + 61.4, file: 'Short-Tower-Hollow-Tower', aspect: 1.4, cam: [[0, 640, 360, 1], [6, 720, 360, 1], [9, 640, 360, 1]] },
+      { label: 'Trận cuối · ngọn đèn cuối cùng đấu Hollow Tower', sub: 'COUNTRY SURVIVAL · WATCHTOWER', title: 'THE LAST LANTERN VS THE HOLLOW TOWER', from: at('MAX') + 23.2, to: at('MAX') + 60.8, file: 'Short-Tower-Hollow-Tower', aspect: 1.4, cam: [[0, 720, 360, 1], [4.6, 700, 360, 1], [6.4, 640, 360, 1], [10, 700, 360, 1], [13, 640, 360, 1]] },
     ],
     frame16(w) { pause(); return screen(w, { clean: true }); },
     track: (from, seconds) => soundFrom(from, seconds),
