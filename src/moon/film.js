@@ -12,6 +12,9 @@ const cv=document.getElementById('screen'),ctx=cv.getContext('2d'),I={},flags={}
 let c=ctx,T=0,F=0
 function init(){c.lineCap='round';c.lineJoin='round';c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low'}
 function cache(w,h,fn,dx=0,dy=0,s=1){let prev=c,v=createCanvas(Math.ceil(w*s),Math.ceil(h*s));c=v.getContext('2d');init();c.scale(s,s);c.translate(-dx,-dy);fn();c=prev;return v}
+// One full-size sheet, wiped and drawn again: a new 1920x1080 canvas on every frame fills the memory of the graphics card.
+let page=null
+function sheet(fn){let prev=c;page||=createCanvas(1920,1080);c=page.getContext('2d');if(c.reset)c.reset();else page.width=1920;init();fn();c=prev;return page}
 function push(x=0,y=0,a=0,s=1,k=s){c.save();c.translate(x,y);if(a)c.rotate(a);if(s!==1||k!==1)c.scale(s,k)}
 function pop(){c.restore()}
 function alpha(v){c.globalAlpha*=sat(v)}
@@ -1089,7 +1092,7 @@ function prologue(t,n){
  world();push(0,-63);surface();pop()
  let shift=big?move(8.21,10.55):0
  let h=big?749-36*shift:805
- let v=cache(1920,1080,()=>{
+ let v=sheet(()=>{
   if(n===1){
     push(960,800,0,1.6);stamp('keepS',290,170,keep1Art(230));pole('us',-104,-112,80,50);turret(0,0,-112,132,t%.62,-.16+.12*sin(t*6));pop()
   }else if(n===9){
@@ -2840,7 +2843,7 @@ const SKY=[0,
 
 return {ready:module.exports.ready,paint(i,f,linesOn){
  showLines=linesOn
- if(slot!==i){slot=i;bank={};now=null}
+ if(slot!==i){for(const b of Object.values(bank))for(const v of Object.values(b||{}))if(v instanceof HTMLCanvasElement)v.width=v.height=0;slot=i;bank={};now=null}
  const fn=i===0?'hook':i===14?'high':i===15?'finale':'l'+i
  module.exports[fn](f)
 }}
