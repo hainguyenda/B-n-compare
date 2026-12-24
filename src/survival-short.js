@@ -67,6 +67,7 @@
         c.fillRect(0, 0, W, H);
         const dh = Math.round(W / aspect), TOP = Math.round(Math.max(380, 900 - dh / 2));
         c.drawImage(src, sx * S, sy * S, cw * S, ch * S, 0, TOP, W, dh);
+        p.over?.(c, t, TOP + dh); // optional: a preset's own caption on the picture
         c.fillStyle = '#ffd24a';
         c.fillRect(0, TOP - 6, W, 6);
         c.fillRect(0, TOP + dh, W, 6);
@@ -82,6 +83,10 @@
         c.restore();
         // Call to action under the picture; the last seconds ask for a subscription.
         const y = TOP + dh + 96, end = t > dur - 3.2, pulse = 1 + 0.05 * Math.sin(t * 7);
+        if (end && Array.isArray(p.end)) {
+          p.end.forEach(([line, size, fill], i) => outline(c, line, W / 2, TOP + dh + 104 + i * 86, size, fill, 820));
+          return;
+        }
         c.save();
         c.translate(W / 2, y);
         c.scale(pulse, pulse);

@@ -64,9 +64,9 @@ def page(e):
 # The short samples of Season 2 keep their own ids
 S2=[
  dict(file='city',nav='city',vi='Thành phố mất điện',en='City Blackout',cv='cityFilm',play='cityPlay',seek='citySeek',t='cityTime',dur=44,sound='citySound',export='cityExport',cancel='cityStopExport',prog='cityProgress',note='exportNote',mark='cue',info='0:44 · bản mẫu',
-  marks=[('4.4','Mất điện','0:04'),('12.5','Sửa sân ga','0:12'),('22.6','Lắp thang tời','0:22'),('29','Boss đổi pha','0:29')],js='survival-city.js?v=ui1',
+  marks=[('4.4','Mất điện','0:04'),('12.5','Sửa sân ga','0:12'),('22.6','Lắp thang tời','0:22'),('29','Boss đổi pha','0:29')],js='survival-city.js?v=ui2',
   extra='<button id="cityRestart">Xem từ đầu</button>',opts='<select id="cityVersion" aria-label="Đối chiếu mốc"><option value="51">V5.1 · Bản đồ &amp; biến cố</option><option value="52">V5.2 · Hỏng và sửa ga</option><option value="53">V5.3 · Nâng cấp thấy từng bước</option><option value="54" selected>V5.4 · Boss ba pha</option></select>',
-  about=['Từ ngã tư lên ga. Khôi phục điện và đưa cả đội lên tàu.','<span id="cityVersionInfo"></span>','<a href="survival-city-story.html">Thử rẽ nhánh: chuyến tàu cuối →</a>','<a href="city-blackout.html">Xem tập đầy đủ · City Blackout (8:00) →</a>']),
+  about=['Từ ngã tư lên ga. Khôi phục điện và đưa cả đội lên tàu.','<span id="cityVersionInfo"></span>','<a href="survival-city-story.html">Thử rẽ nhánh: chuyến tàu cuối →</a>','<a href="city-blackout.html">Xem tập đầy đủ · City Blackout (8:00) →</a>','<a href="city-blackout.html#shorts">Xuất Short dọc 9:16 của tập này →</a>']),
  dict(file='desert',nav='desert',vi='Sa mạc · Chuyến nước cuối',en='The Last Water Run',cv='desertFilm',play='desertPlay',seek='desertSeek',t='desertTime',dur=34,sound='desertSound',export='desertExport',cancel='desertCancel',prog='desertProgress',note='desertNote',mark='at',info='0:34 · bản mẫu',
   marks=[('3.2','Bão cát','0:03'),('15','Qua cầu gãy','0:15'),('25','Tới Oasis','0:25')],js='survival-desert.js?v=ui1',about=['Hộ tống cả ba bồn nước qua bão cát và cầu gãy tới trạm Oasis.']),
  dict(file='snow',nav='snow',vi='Núi tuyết · Cứu hộ',en='The Road to Snow Haven',cv='snowFilm',play='snowPlay',seek='snowSeek',t='snowTime',dur=36,sound='snowSound',export='snowExport',cancel='snowCancel',prog='snowProgress',note='snowNote',mark='at',info='0:36 · bản mẫu',

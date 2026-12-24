@@ -184,13 +184,14 @@ function trackSet(st,rescue){
  rain(ct,!rescue||id<8);
 }
 const art=[avenue,alley,platform,board,roof,giant,st=>trackSet(st,false),st=>trackSet(st,true)];
-function draw(t){
+function draw(t,clean){
  const st=story(t),pose=st.shot[2],camera=preset[st.ch][pose]??preset[st.ch][0],z=camera[2]+sin(st.age*.34)*.024;
  c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
  c.save();
  const dx=Math.min(0,Math.max(W-W*z,W*.50-camera[0]*z)),dy=Math.min(0,Math.max(H-H*z,H*.62-camera[1]*z));
  c.translate(dx,dy);c.scale(z,z);art[st.ch](st);c.restore();
  if(st.age<.19&&st.number)rect(0,0,W,H,'rgba(12,22,39,'+(.38*(1-st.age/.19))+')');
+ if(clean)return st;
  const caption=st.shot[1],who=st.shot[0],pm=st.ch===7?aqua:st.ch===6?pink:gold;
  edged(25,21,543,74,'#14263b',12,4);rect(27,28,6,59,pm,3);label(rooms[st.ch],49,53,26);label(st.chapter.objective.toUpperCase(),49,78,14,'#b8d4e0');
  edged(996,21,259,72,'#14263b',12,4);

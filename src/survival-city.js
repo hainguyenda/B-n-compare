@@ -622,7 +622,7 @@ if(branchMode==='story')window.SurvivalStoryStage=Object.freeze({canvas,draw:for
 if(branchMode==='rescue'||branchMode==='depart')window.SurvivalStage=Object.freeze({canvas,draw:t=>forkDraw(t,branchMode),audio:()=>forkAudio(branchMode)});
 
 if(new URLSearchParams(location.search).get('feature')==='1'){
- const module=new Promise((resolve,reject)=>{const js=document.createElement('script');js.src='city-blackout-feature.js?v=66';js.onload=resolve;js.onerror=()=>reject(Error('Không tải được bộ dựng City Blackout.'));document.head.append(js)});
+ const module=new Promise((resolve,reject)=>{const js=document.createElement('script');js.src='city-blackout-feature.js?v=67';js.onload=resolve;js.onerror=()=>reject(Error('Không tải được bộ dựng City Blackout.'));document.head.append(js)});
  window.CityFeatureReady=Promise.all([module,fetch('city-blackout-episode.json?v=66').then(r=>{if(!r.ok)throw Error('Không tải được kịch bản City Blackout.');return r.json()})]).then(([,show])=>window.makeCityBlackoutFeature({c,canvas,W,H,ink,steel,aqua,gold,yellow,pink,paper,clamp,smooth,lerp,between,rng,rect,edged,ellipse,circ,line,poly,label,grad,glow,star,edgeLine,tile,bolts,caution,skyline,rain,street,station,stationRoof,rails,train,floorDeck,ball,zombie,gap,gantry,boss,sparks,bolt},show));
 }
 })();
