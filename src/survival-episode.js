@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id),cv=$('episodeFilm'),c=cv.getContext('2d',{alpha:false});
-const FPS=30,SR=48000,LIMIT=900,PART=90,KEY='country-survival:studio:episode:v1';
+const FPS=60,SR=48000,LIMIT=900,PART=90,KEY='country-survival:studio:episode:v1';
 const worlds={city:'survival-city.html',desert:'survival-desert.html',snow:'survival-snow.html',rescue:'survival-city.html',depart:'survival-city.html'};
 const scenes=[
  ['city-road','city','Ngã tư mất điện',0,10],['city-platform','city','Sửa sàn ga',10,11.8],['city-lift','city','Dựng thang tời',21.8,7.1],['city-boss','city','Boss và chuyến tàu cuối',28.9,15.1],

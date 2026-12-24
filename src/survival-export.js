@@ -128,7 +128,7 @@ try {
     }
     let vp = null;
     for (const preference of ["prefer-hardware","no-preference"]) {
-    for (const codec of ["avc1.64002a", "avc1.4d002a"]) { const c = { hardwareAcceleration:preference, codec, width: W, height: H, bitrate: W>1280?14e6:7e6, latencyMode:"realtime", framerate: FPS, avc: { format: "avc" } }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { vp = c; break; } } catch (e) {} }
+    for (const codec of ["avc1.64002a", "avc1.4d002a"]) { const c = { hardwareAcceleration:preference, codec, width: W, height: H, bitrate: W*H>1e6?14e6:7e6, latencyMode:"realtime", framerate: FPS, avc: { format: "avc" } }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { vp = c; break; } } catch (e) {} }
     if(vp)break
     }
     if (!vp) throw new Error("Trình duyệt không mã hoá được video H.264. Hãy dùng Chrome hoặc Edge bản mới.");

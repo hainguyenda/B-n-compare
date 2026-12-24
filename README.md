@@ -119,3 +119,8 @@ Mở đầu (khi `intro` dài hơn 5 giây) cắt **cảnh thật trong phim**: 
 - `src/plane-crew.js`: 25 trạm, động tác của bóng, khoang máy bay, railgun
 - `src/plane-assault.js`: zombie, hư hại, xe tải, vũ khí, cá mập
 - `src/plane-bosses.js`: zeppelin, twister, ptero và mốc giờ của mọi boss
+
+### Quy tắc chung cho mọi video
+
+- Mọi video, cả tập dài lẫn Short dọc, xuất **60 FPS**. Trang mới phải để 60 FPS làm mặc định.
+- Codec H.264 level 4.2 (`avc1.64002a`), vì level 4.0 không chạy được 1080p 60 FPS.

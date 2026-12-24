@@ -3912,7 +3912,7 @@ shortcut.onclick=()=>{stop();$('scope').closest('.card').scrollIntoView({block:'
 $('playerActions').prepend(shortcut)
 const desk=document.createElement('div')
 desk.style.cssText='margin:0 0 14px;padding:14px;background:#10151d;border:1px solid #34444f;border-radius:10px'
-desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">Thiết lập xuất</b><div class="flex"><button id="draft30">720p · 30 FPS</button><button id="hd30">1080p · 30 FPS</button></div></div>
+desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">Thiết lập xuất</b><div class="flex"><button id="draft30">720p · 60 FPS</button><button id="hd30">1080p · 60 FPS</button></div></div>
 <div id="span30" hidden><div class="flex" style="margin-top:10px"><label>Từ cấp<select id="from30"></select></label><label>Đến cấp<select id="to30"></select></label></div></div>
 <p id="length30" style="color:#91e1ce;font-weight:650;margin:12px 0 5px"></p>
 <small id="report30" style="line-height:1.7;overflow-wrap:anywhere"></small> <button id="retry30" hidden>Thử tải lại cờ</button>
@@ -3970,7 +3970,7 @@ for(const id of ['scope','fps','size','exportRate','withHook','music','fx','from
  inspect30()
 })
 $('vol').addEventListener('input',inspect30)
-for(const id of ['draft30','hd30'])$(id).onclick=()=>{$('size').value=id==='hd30'?1920:1280;$('fps').value=30;inspect30()}
+for(const id of ['draft30','hd30'])$(id).onclick=()=>{$('size').value=id==='hd30'?1920:1280;$('fps').value=60;inspect30()}
 
 $('cancel').onclick=()=>{cancelled=true}
 window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}})

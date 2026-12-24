@@ -1,6 +1,6 @@
 # Tập Noel: 25 Countries Build a CHRISTMAS FORTRESS
 
-Bản xem trước ở nhánh `noel-preview`, chưa nối vào trang chủ app. Trang: `src/survival-noel.html`, phim: `src/noel/film.js`.
+Đã nối vào trang chủ app (Mùa 1, thẻ Noel). Trang: `src/survival-noel.html`, phim: `src/noel/film.js`.
 
 - 11:33, mở đầu 9 giây + 15 level + màn kết. Toàn bộ hình vẽ bằng code, sprite zombie dùng lại bộ Gemini của các tập trước, phủ băng và đội mũ Santa.
 - Lời thoại, tên level, bảng chữ: sửa bằng JSON ngay trên trang (`getScript`/`setScript`).
@@ -20,3 +20,8 @@ Bản xem trước ở nhánh `noel-preview`, chưa nối vào trang chủ app. 
 - `sheet.py out.jpg cột rộng L4:24 ...` ảnh nhiều khung · `board.py` concept board · `page.py` thử trang, JSON, xuất MP4
 
 Nhạc là các bài Giáng sinh đã hết bản quyền, tự phối bằng code.
+
+## Màn kết
+Lời xin đăng ký bắt đầu ở 11:21 (hàm `thankYou` trong `story3.js`), không có tiếng riêng, dựa vào nhạc sẵn có. Mốc `THANKS=16` khớp tiếng `win`. `same.py` so phim mới với bản đã đẩy để chắc phần trước màn kết không đổi.
+
+Xuất 60 FPS như mọi video của kênh.

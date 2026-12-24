@@ -244,7 +244,7 @@ $('desertExport').onclick=async()=>{
  const ui=[$('desertPlay'),$('desertSeek'),$('desertExport'),$('desertSound'),...document.querySelectorAll('[data-at]')],p=$('desertProgress'),note=$('desertNote');
  ui.forEach(n=>n.disabled=true);$('desertCancel').hidden=false;p.hidden=false;p.value=0;note.textContent='Đang chuẩn bị…';
  try{
-  const {blob,warn}=await window.renderSurvival({cv,draw,FPS:30,N:D*30,track:$('desertSound').checked?soundtrack():null,vol:70,chk:()=>{if(cancel)throw Error('Đã hủy xuất.')},prog:(u,m)=>{p.value=u;note.textContent=m+' · '+round(u*100)+'%'}});
+  const {blob,warn}=await window.renderSurvival({cv,draw,FPS:60,N:D*60,track:$('desertSound').checked?soundtrack():null,vol:70,chk:()=>{if(cancel)throw Error('Đã hủy xuất.')},prog:(u,m)=>{p.value=u;note.textContent=m+' · '+round(u*100)+'%'}});
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Country-Survival-The-Last-Water-Run.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
   p.value=1;note.textContent='Đã tạo MP4 '+(blob.size/1048576).toFixed(1)+' MB'+warn;
  }catch(e){note.textContent=e?.message||'Không xuất được MP4.'}

@@ -1714,7 +1714,7 @@ async function exportVideo() {
   if ($("music").value !== "off" && !track) { say(xm, "Nhạc chưa tạo xong, đợi vài giây rồi bấm lại.", true); return; }
   exporting = true; cancelFlag = false; playing = false; stopAudio(); $("play").textContent = "Phát";
   ENC_BTNS.forEach(id => $(id).disabled = true); $("xcancel").style.display = ""; $("xprog").value = 0; $("xprog").style.display = "block";
-  const FPS = 30, t0 = performance.now(), N = Math.ceil(S.total * FPS);
+  const FPS = 60, t0 = performance.now(), N = Math.ceil(S.total * FPS);
   let ph0 = t0;
   const prog = (f, label, pf) => { // pf = progress inside the current phase (used for the time estimate)
     const k = pf ?? f, el = (performance.now() - ph0) / 1000, left = k > .02 ? el * (1 - k) / k + (pf === undefined ? 0 : 3) : null;
@@ -1760,7 +1760,7 @@ async function exportVideo() {
     }
     // 2) video
     let vp = null;
-    for (const codec of ["avc1.640028", "avc1.4d0028"]) { const c = { codec, width: W, height: H, bitrate: 8e6, framerate: FPS, avc: { format: "avc" } }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { vp = c; break; } } catch (e) {} }
+    for (const codec of ["avc1.64002a", "avc1.4d002a"]) { const c = { codec, width: W, height: H, bitrate: 14e6, framerate: FPS, avc: { format: "avc" } }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { vp = c; break; } } catch (e) {} }
     if (!vp) throw new Error("Trình duyệt không mã hoá được video H.264. Hãy dùng Chrome hoặc Edge bản mới.");
     const vch = []; let vdesc = null, verr = null;
     venc = new VideoEncoder({ output: (ch, meta) => {

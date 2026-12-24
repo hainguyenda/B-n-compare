@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id),cv=$('fullFilm'),c=cv.getContext('2d',{alpha:false});
-const FPS=30,voiceRate=24000,exportRate=48000;
+const FPS=60,voiceRate=24000,exportRate=48000;
 let stage,t=0,clock=0,playing=false,prepare=false,raf,ac,nodeToken=0,nodes=[],decoded=null,busy=false,cancel=false,current=-1;
 const status=s=>$('fullStatus').textContent=s;
 const controls=['fullPlay','fullSeek','fullSound','fullResolution','fullMP4','fullCaptions','fullChapterMP4'];

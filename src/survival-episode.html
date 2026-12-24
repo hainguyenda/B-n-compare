@@ -12,8 +12,8 @@
 <section class="box"><h2>Danh sách cảnh</h2><div class="row"><label for="epTitle">Tên tập</label><input id="epTitle" class="fit" maxlength="80" value=""></div><div class="row"><select id="epPreset" class="fit" aria-label="Cảnh mẫu"></select><button id="epAdd">＋ Thêm cảnh</button></div>
 <div id="epRows" class="rows"></div><div class="row"><button id="epSave">Tải JSON</button><button id="epLoad">Mở JSON</button><input id="epFile" hidden type="file" accept=".json,application/json"><button id="epReset">Nạp tập mẫu</button><output id="epSaved" role="status"></output></div><p class="hint">Thời lượng mới thay đổi nhịp cảnh gốc, không tự tạo thêm cảnh. Bộ dựng hỗ trợ các cảnh mẫu Thành phố, Sa mạc và Núi tuyết.</p>
 </section></div>
-<section class="box" id="epExportBox"><h2>Xuất tập</h2><small>Chrome hoặc Edge · 30 FPS. Mỗi phần tối đa 90 giây để tránh dồn cả tập vào bộ nhớ. Xuất một file dùng bộ mã hóa liên tục. Nếu không lưu trực tiếp được, vẫn có thể xuất từng phần.</small>
+<section class="box" id="epExportBox"><h2>Xuất tập</h2><small>Chrome hoặc Edge · 60 FPS. Mỗi phần tối đa 90 giây để tránh dồn cả tập vào bộ nhớ. Xuất một file dùng bộ mã hóa liên tục. Nếu không lưu trực tiếp được, vẫn có thể xuất từng phần.</small>
 <div class="row"><label for="epSize">Độ phân giải</label><select id="epSize"><option value="1280">720p</option><option value="960">540p · nhẹ hơn</option></select><button id="epFull" class="primary">Xuất cả tập · 1 MP4</button><button id="epCancel" hidden>Hủy xuất</button><progress id="epProgress" max="1" value="0" hidden></progress></div>
 <details id="epSplit"><summary>Xuất từng phần</summary><div id="epParts" class="parts"></div></details><p id="epStatus" class="status" role="status"></p></section>
 <div id="mounts" aria-hidden="true"></div>
-</main><script src="survival-worlds.js?v=bunker1"></script><script src="survival-export.js?v=6.5"></script><script src="survival-episode.js?v=65en"></script></body></html>
+</main><script src="survival-worlds.js?v=noel7"></script><script src="survival-export.js?v=6.6"></script><script src="survival-episode.js?v=65en-60"></script></body></html>

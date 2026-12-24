@@ -26,4 +26,4 @@ V('Đêm Bắc Cực xanh lạnh bên ngoài, vàng ấm bên trong. Đỏ trắ
 return v.toDataURL('image/webp',.9)}"""
 with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page();pg.on('pageerror',lambda e:print('ERR',str(e)[:500]));pg.goto(u+'fl/');pg.set_content(f'<base href="{u}">');pg.add_script_tag(url=u+'film.js')
-    d=pg.evaluate(JS);open('/home/claude/kho/src/noel/concept-board.webp','wb').write(base64.b64decode(d.split(',')[1]));b.close()
+    d=pg.evaluate(JS);open('concept-board.webp','wb').write(base64.b64decode(d.split(',')[1]));b.close()

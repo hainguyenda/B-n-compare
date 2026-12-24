@@ -113,7 +113,7 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button data-k="play">▶ Xem trước</button><button data-k="export" class="primary">Xuất Short MP4</button><button data-k="cancel" hidden>Hủy</button></div>
           <progress data-k="bar" max="1" value="0" hidden style="width:100%"></progress>
           <small data-k="status" role="status"></small>
-          <small style="opacity:.65">Xem trước không có tiếng. File xuất 1080 × 1920, 30 FPS, có tiếng, mất khoảng 3–6 phút.</small>
+          <small style="opacity:.65">Xem trước không có tiếng. File xuất 1080 × 1920, 60 FPS, có tiếng, mất khoảng 6–12 phút.</small>
         </div>
       </div>`;
     o.host.append(box);
@@ -171,7 +171,7 @@
         small = null;
         const track = await o.track(p.from, dur, p.pace);
         const result = await window.renderSurvival({
-          cv: comp.out, FPS: 30, N: Math.round(dur * 30), vol: o.vol ?? 85, track,
+          cv: comp.out, FPS: 60, N: Math.round(dur * 60), vol: o.vol ?? 85, track,
           chk: () => { if (cancel) throw Error('Đã hủy xuất.'); },
           draw: (t) => { big.draw(p.from + t * p.pace); comp.draw(big.cv, t, dur, { ...p, title }); },
           prog: (v, m) => { bar.value = v; say(m + ' · ' + Math.round(v * 100) + '%'); },

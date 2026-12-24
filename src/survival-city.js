@@ -517,7 +517,7 @@ $('cityExport').onclick=async()=>{
  controls.forEach(e=>e.disabled=true);const p=$('cityProgress');p.value=0;p.hidden=false;$('cityStopExport').hidden=false;
  const note=$('exportNote');note.textContent='Đang chuẩn bị xuất…';
  try{
-  const FPS=30,N=D*FPS, track=$('citySound').checked?soundData(v):null;
+  const FPS=60,N=D*FPS, track=$('citySound').checked?soundData(v):null;
   const {blob,warn}=await window.renderSurvival({cv:canvas,FPS,N,draw:t=>draw(t,v),track,vol:72,chk:()=>{if(stopExport)throw new Error('Đã hủy xuất.')},prog:(fraction,msg)=>{p.value=fraction;note.textContent=msg+' · '+round(fraction*100)+'%'}});
   const file=URL.createObjectURL(blob),a=document.createElement('a');a.href=file;a.download='Country-Survival-City-Blackout-v5.'+(v-50)+'.mp4';a.click();setTimeout(()=>URL.revokeObjectURL(file),30000);
   p.value=1;note.textContent='Đã tạo MP4 '+(blob.size/1048576).toFixed(1)+' MB'+warn;
