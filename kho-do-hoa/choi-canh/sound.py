@@ -54,11 +54,13 @@ def level(L,a,lo=-9,hi=1e9,hook=0):
 for i,L in enumerate(EV):
     if L.get('hook'):
         t=L['start']
-        for j,u0,d in L['hook']:level(EV[j],t,u0,u0+d,1);t+=d
+        for j,u0,d,quiet in L['hook']:
+            if not quiet:level(EV[j],t,u0,u0+d,1)
+            t+=d
         for q,k in L['sfx']:add(L['start']+q,MAP[k])
     else:level(L,L['start'])
 at={L['num']:L['start'] for L in EV};end={L['num']:L['start']+L['dur'] for L in EV}
-P=[(0,9.2,132,9,1)]
+P=[(0,3.95,132,9,1),(4.05,10.2,120,5,1)] # action, then a tense march for the black shapes; LEVEL MAX gets only a heartbeat
 def m(n,a,b,bpm,lv,boss=0,calm=0):P.append((at[n]+a,at[n]+b,bpm,lv,boss,calm))
 m('1',.2,5.2,84,1,0,99);m('1',5.2,23.6,104,1);m('1',23.6,32,124,6,1);m('1',32.2,36.6,84,1,0,99)
 m('2',.2,5.9,116,4);m('2',6.4,28.2,108,3);m('2',28.4,35.7,126,7,1)

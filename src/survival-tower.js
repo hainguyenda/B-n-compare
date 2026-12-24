@@ -2,7 +2,7 @@
 (async () => {
   const $ = (id) => document.getElementById(id), view = $('film'), ctx = view.getContext('2d', { alpha: false });
   const fmt = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'), status = (m) => ($('status').textContent = m), note = (m) => ($('note').textContent = m);
-  const SOUND = 'tower/am-thanh.m4a?v=1', KEY = 'zombie-watchtower-script', audio = new Audio(SOUND);
+  const SOUND = 'tower/am-thanh.m4a?v=2', KEY = 'zombie-watchtower-script', audio = new Audio(SOUND);
   audio.preload = 'auto';
   let film, position = Math.max(0, +new URLSearchParams(location.search).get('t') || 0), busy = false, cancel = false, pcm;
   try { film = await makeTowerFilm({ base: 'tower/' }); } catch (e) { $('summary').textContent = 'Không tải được hình: ' + e.message; return; }
@@ -58,7 +58,7 @@
       if (!window.VideoEncoder) throw Error('Cần Chrome hoặc Edge có hỗ trợ H.264.');
       if (seconds > 120 && window.showSaveFilePicker) { const h = await showSaveFilePicker({ suggestedName: name, types: [{ description: 'MP4', accept: { 'video/mp4': ['.mp4'] } }] }); chk(); sink = await h.createWritable(); }
       const track = $('sound').checked ? await soundFrom(start, seconds) : null, out = screen(w);
-      const r = await window.renderSurvival({ cv: out.cv, FPS: fps, N: Math.round(seconds * fps), sink, chk, vol: 100, track, draw: (t) => out.draw(start + t), prog: (v, m) => { bar.value = v; status(m + ' · ' + Math.round(v * 100) + '%'); } });
+      const r = await window.renderSurvival({ cv: out.cv, FPS: fps, N: Math.round(seconds * fps), sink, chk, vol: 100, track, draw: (t) => out.draw(start + t), rescue: async () => { const f = await makeTowerFilm({ base: 'tower/', cpu: 1 }); f.setScript(film.getScript()); const cv = Object.assign(document.createElement('canvas'), { width: out.cv.width, height: out.cv.height }), x = cv.getContext('2d', { alpha: false, willReadFrequently: true }); return { cv, draw: (t) => f.draw(x, start + t) }; }, prog: (v, m) => { bar.value = v; status(m + ' · ' + Math.round(v * 100) + '%'); } });
       chk();
       if (sink) { await sink.close(); closed = true; } else { const a = document.createElement('a'); a.href = URL.createObjectURL(r.blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
       status('Đã xuất ' + name + ' · ' + ((r.size ?? r.blob.size) / 1048576).toFixed(1) + ' MB' + (r.warn || ''));
