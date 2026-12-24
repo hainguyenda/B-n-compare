@@ -71,7 +71,7 @@
   window.SurvivalShort?.mount({
     host: $('stage'),
     presets: [
-      { label: 'Giải cứu · sáu người bạn nhảy qua hồ nham thạch', sub: 'COUNTRY SURVIVAL · VOLCANO', title: 'SIX FRIENDS. ONE LAKE OF LAVA.', from: at('9') + 12.8, to: at('9') + 40, file: 'Short-Volcano-Rescue', aspect: 1.4, cam: [[0, 640, 360, 1]] },
+      { label: 'Giải cứu · sáu người bạn nhảy qua hồ nham thạch', sub: 'COUNTRY SURVIVAL · VOLCANO', title: 'SIX FRIENDS VS A LAVA LAKE', from: at('9') + 12.8, to: at('9') + 40, file: 'Short-Volcano-Rescue', aspect: 1.4, cam: [[0, 640, 360, 1]] },
       { label: 'Trận cuối · hết nước, làm sao thắng vua nham thạch', sub: 'COUNTRY SURVIVAL · VOLCANO', title: 'NO WATER LEFT. ONE LAVA KING.', from: at('MAX') + 28.3, to: at('MAX') + 65, file: 'Short-Volcano-Lava-King', aspect: 1.4, cam: [[0, 700, 360, 1]] },
     ],
     frame16(w) { pause(); return screen(w, { clean: true }); },
