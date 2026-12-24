@@ -477,7 +477,7 @@ async function soundAt(){
 }
 function sync(){
  $('citySeek').value=T;
- const whole=floor(T);$('cityTime').textContent='00:'+String(whole).padStart(2,'0')+' / 00:44';
+ const whole=floor(T);$('cityTime').textContent='0:'+String(whole).padStart(2,'0')+' / 0:44';
 }
 function jump(t,seekSound=true){
  T=max(0,min(D,Number(t)||0)); if(playing){start=performance.now()-T*1000;if(seekSound)soundAt()}
@@ -487,7 +487,7 @@ function pause(){playing=false;cancelAnimationFrame(handle);silence();$('cityPla
 function play(){
  if(busy||playing)return;
  if(T>=D)T=0;
- playing=true;start=performance.now()-T*1000;lastPaint=0;$('cityPlay').textContent='Ⅱ Dừng';soundAt();handle=requestAnimationFrame(step);
+ playing=true;start=performance.now()-T*1000;lastPaint=0;$('cityPlay').textContent='❚❚ Dừng';soundAt();handle=requestAnimationFrame(step);
 }
 function step(now){
  if(!playing)return;

@@ -3151,7 +3151,7 @@ function install(data,which=0){
  current=-1;cache.clear()
  if(offThread)return
  crew.forEach(loadFlag)
- $('levels').replaceChildren(...next.map(l=>{let b=document.createElement('button');b.textContent=l.i+1;b.className=l.boss?'boss':'';if(l.sim?.failed)b.classList.add('retryLevel');b.title=l.name+' • '+clock(l.start)+(l.sim?.guest?' • Cứu viện '+l.sim.guest:'');b.onclick=()=>jump(l.start);return b}))
+ $('levels').replaceChildren(...next.map(l=>{let b=document.createElement('button');b.textContent=(l.i+1)+' · '+l.name;b.append(Object.assign(document.createElement('small'),{textContent:clock(l.start)}));b.className=l.boss?'boss':'';if(l.sim?.failed)b.classList.add('retryLevel');b.title=l.name+' • '+clock(l.start)+(l.sim?.guest?' • Cứu viện '+l.sim.guest:'');b.onclick=()=>jump(l.start);return b}))
  $('seek').max=total;$('code').value=JSON.stringify(project,null,2)
  $('notice').style.color=mint;$('notice').textContent=next.length+' cấp • '+roster.length+' nước • '+clock(total)
  try{localStorage.setItem(key,$('code').value)}catch{$('notice').textContent+=' • Hãy tải JSON để lưu.'}
@@ -3911,7 +3911,7 @@ shortcut.textContent='Xuất MP4 ↓'
 shortcut.onclick=()=>{stop();$('scope').closest('.card').scrollIntoView({block:'center'});$('scope').focus({preventScroll:true})}
 $('playerActions').prepend(shortcut)
 const desk=document.createElement('div')
-desk.style.cssText='margin:0 0 14px;padding:14px;background:#10151d;border:1px solid #34444f;border-radius:10px'
+desk.style.cssText='margin:0 0 14px;padding:14px;background:var(--deep);border:1px solid var(--edge);border-radius:10px'
 desk.innerHTML=`<div class="flex spread"><b style="color:#ffce75">Thiết lập xuất</b><div class="flex"><button id="draft30">720p · 60 FPS</button><button id="hd30">1080p · 60 FPS</button></div></div>
 <div id="span30" hidden><div class="flex" style="margin-top:10px"><label>Từ cấp<select id="from30"></select></label><label>Đến cấp<select id="to30"></select></label></div></div>
 <p id="length30" style="color:#91e1ce;font-weight:650;margin:12px 0 5px"></p>

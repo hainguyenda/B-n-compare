@@ -183,7 +183,7 @@ function play() {
   }
   nextAudio = position;
   started = performance.now() - position * 1000;
-  $('play').textContent = 'Dừng';
+  $('play').textContent = '❚❚ Dừng';
   playing = true;
   tick();
 }
@@ -208,6 +208,9 @@ function steps() {
     b.textContent = text;
     b.dataset.index = index;
     b.title = clock(at) + ' · ' + description;
+    const when = document.createElement('small');
+    when.textContent = clock(at);
+    b.append(when);
     if (boss) b.className = 'boss';
     b.onclick = () => {
       pause();
@@ -215,9 +218,9 @@ function steps() {
     };
     nav.append(b);
   }
-  if (film.intro) add(0, 'Đầu', 0, 'Mở đầu');
-  film.levels.forEach((l) => add(l.number, l.number, l.at, l.upgrade, l.boss));
-  if (film.outro) add(film.levels.length + 1, 'Kết', film.duration - film.outro, 'Tổng kết');
+  if (film.intro) add(0, 'Mở đầu', 0, 'Mở đầu');
+  film.levels.forEach((l) => add(l.number, l.number + ' · ' + l.upgrade, l.at, l.upgrade, l.boss));
+  if (film.outro) add(film.levels.length + 1, 'Màn kết', film.duration - film.outro, 'Tổng kết');
 }
 function lock(value) {
   busy = value;
@@ -266,7 +269,7 @@ async function load(text, { persist = true } = {}) {
     $('source').hidden = true;
     $('animation').hidden = false;
     $('summary').textContent =
-      film.levels.length + ' cấp · ' + film.crew.length + ' nước · ' + clock(film.duration);
+      clock(film.duration) + ' · ' + film.levels.length + ' level · ' + film.crew.length + ' quốc gia · ' + film.levels.filter((l) => l.boss).length + ' boss';
     seek.max = film.duration;
     mountShort();
     steps();
@@ -275,7 +278,7 @@ async function load(text, { persist = true } = {}) {
       try {
         localStorage.setItem(script.version === 2 ? storageV2 : storageKey, code.value);
         localStorage.setItem(activeStorage, String(script.version));
-        notice('Đã nạp và lưu cảnh Máy bay trên trình duyệt.');
+        notice('');
       } catch {
         notice('Đã nạp. Hãy tải JSON để lưu lại.');
       }

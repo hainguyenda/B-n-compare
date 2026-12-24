@@ -229,7 +229,7 @@ async function soundNow(){
 function pause(){playing=false;cancelAnimationFrame(frame);silence();$('desertPlay').textContent='▶ Phát'}
 function play(){
  if(playing||busy)return;
- if(time>=D)time=0;playing=true;clockStart=performance.now()-time*1000;$('desertPlay').textContent='Ⅱ Dừng';soundNow();
+ if(time>=D)time=0;playing=true;clockStart=performance.now()-time*1000;$('desertPlay').textContent='❚❚ Dừng';soundNow();
  function tick(now){if(!playing)return;time=min(D,max(0,(now-clockStart)/1000));draw(time);sync();if(time>=D)pause();else frame=requestAnimationFrame(tick)}
  frame=requestAnimationFrame(tick);
 }

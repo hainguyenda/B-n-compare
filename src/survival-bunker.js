@@ -14,12 +14,13 @@
   }
   const seek = $('seek');
   seek.max = film.DUR;
-  $('summary').textContent = fmt(film.DUR) + ' · ' + film.TOTAL.toLocaleString('en-US') + ' zombie bị hạ';
+  $('summary').textContent = fmt(film.DUR) + ' · 12 level · 25 quốc gia · 4 boss';
   const levelAt = (t) => [...film.LV].reverse().find((L) => t >= L.at) ?? film.LV[0];
   const steps = $('steps');
   film.LV.forEach((L) => {
     const b = document.createElement('button');
     b.textContent = L.n + ' · ' + L.t;
+    const when = document.createElement('small'); when.textContent = fmt(L.at); b.append(when);
     if (L.boss) b.className = 'boss';
     b.onclick = () => go(L.at + 3.2);
     steps.append(b);

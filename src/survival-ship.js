@@ -14,7 +14,7 @@
   }
   const seek = $('seek');
   seek.max = film.DUR;
-  $('summary').textContent = fmt(film.DUR) + ' · ' + film.TOTAL.toLocaleString('en-US') + ' zombie bị hạ';
+  $('summary').textContent = fmt(film.DUR) + ' · 14 level · 25 quốc gia · 4 boss';
   const intro = { n: 0, at: 0, sec: film.HT, t: 'Mở đầu' };
   const parts = [intro, ...film.LV];
   const levelAt = (t) => [...parts].reverse().find((L) => t >= L.at) ?? intro;
@@ -22,6 +22,7 @@
   parts.forEach((L) => {
     const b = document.createElement('button');
     b.textContent = L === intro ? L.t : L.outro ? 'Màn kết' : L.n + ' · ' + L.t;
+    const when = document.createElement('small'); when.textContent = fmt(L.at); b.append(when);
     if (L.boss) b.className = 'boss';
     b.onclick = () => go(L === intro || L.outro ? L.at : L.at + 3.2);
     steps.append(b);
@@ -45,7 +46,6 @@
     paint: (t) => { position = t; paint(); }, end: film.DUR - 0.02,
     steps: [{ fps: 60, k: FULL }, { fps: 60, k: .5 }, { fps: 60, k: .4 }, { fps: 30, k: FULL }, { fps: 30, k: .5 }, { fps: 30, k: .4 }],
     apply: (q) => film.resize(q.k),
-    say: (q) => { $('summary').textContent = fmt(film.DUR) + ' · ' + film.TOTAL.toLocaleString('en-US') + ' zombie bị hạ · đang xem ' + Math.round(1080 * q.k) + 'p ' + q.fps + ' FPS'; },
   });
   const play = () => {
     $('play').textContent = '❚❚ Dừng';

@@ -1,77 +1,42 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bản Đồ Studio – Country Survival</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Country Survival · Biển · Vua Biển</title>
+<link rel="stylesheet" href="survival-worlds.css?v=season1"><link rel="stylesheet" href="survival-studio.css?v=1">
 <style>
-  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#e8e6e1; --muted:#9a9ca3; --accent:#e0a64b; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
-  main { max-width:1080px; margin:0 auto; padding:28px 18px 60px; }
-  h1 { font-size:26px; margin:0 0 4px; }
-  .sub { color:var(--muted); margin:0 0 22px; font-size:14px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; }
-  h2 { font-size:15px; margin:0 0 12px; color:var(--accent); text-transform:uppercase; letter-spacing:.06em; }
-  textarea { width:100%; height:300px; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:12px; font:13px/1.5 ui-monospace, Consolas, monospace; resize:vertical; }
-  button { background:var(--accent); color:#111; border:0; border-radius:8px; padding:10px 16px; font-weight:600; font-size:14px; cursor:pointer; }
-  button.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
-  button:disabled { opacity:.5; cursor:not-allowed; }
-  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px; }
-  canvas { display:block; margin:0 auto; max-width:100%; border-radius:8px; border:1px solid var(--line); background:#000; }
-  select { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; }
-  input[type=range] { flex:1; min-width:160px; accent-color:var(--accent); }
-  .msg { font-size:13px; color:var(--muted); }
-  .err { color:#ff8a80; }
-  table { width:100%; border-collapse:collapse; font-size:13px; }
-  td { border-top:1px solid var(--line); padding:7px 8px; vertical-align:top; }
-  td:first-child { color:var(--accent); font-family:ui-monospace, Consolas, monospace; white-space:nowrap; }
-  pre { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:12px; font-size:13px; white-space:pre-wrap; margin:10px 0 0; }
-  a { color:var(--accent); }
-  .tabs { display:flex; gap:8px; margin:0 0 16px; flex-wrap:wrap; }
-  .tab { display:inline-block; border-radius:8px; padding:10px 16px; font-weight:600; font-size:14px; text-decoration:none; color:var(--text); border:1px solid var(--line); }
-  .tab.on { background:var(--accent); color:#111; border-color:var(--accent); }
-  @media (max-width:600px) { td:first-child { white-space:normal; } }
+/* the Sea episode has a full editor; its extra boxes wear the same clothes */
+.flex{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.spread{justify-content:space-between}.tab{display:inline-block;font-weight:650;font-size:13.5px;text-decoration:none;padding:9px 12px;border:1px solid var(--btn-edge);border-radius:8px;background:var(--btn);color:#eef6ff}
+#stage>.card{padding:15px;border-top:1px solid var(--edge)}#stage>.card:first-child{border-top:0}#stage .screen{margin:-15px -15px 13px}.now{display:block;margin-bottom:9px}
+aside{display:grid;gap:16px;min-width:0}aside .card{padding:15px;background:var(--panel);border:1px solid var(--edge);border-radius:14px;min-width:0}
+label{display:grid;gap:6px}aside label{margin:12px 0}aside label input:not([type=checkbox]),aside label select{width:100%}aside .flex label{flex:1;min-width:74px}label.flex,label:has(>input[type=checkbox]){display:flex}aside label:has(>input[type=checkbox]){flex:none}.card p{margin:10px 0}
+#levels{margin:12px 0}#levels .retryLevel small:before{content:"↻ "}summary{cursor:pointer;padding:9px 0;color:var(--soft)}#playerAdvanced[open]{flex:1 1 100%}#vol{width:110px}
+#crew{display:grid;gap:10px;margin:0 0 14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));font:13px/1.7 ui-monospace,monospace;color:var(--main);overflow-wrap:anywhere}#crew label{align-content:start;color:var(--gold);font:600 13px system-ui}#crew select{display:block;width:100%;margin:4px 0}#roleMsg{flex:1;min-width:160px}textarea{height:300px}
 </style>
-<link rel="stylesheet" href="survival-worlds.css?v=season1"></head>
-<body>
-<main>
-  <h1>Bản Đồ Studio</h1>
-<p class="sub">Dựng video countryball theo từng đợt sinh tồn • 16:9</p>
-<div class="tabs"><a class="tab" href="./">Compare</a><a class="tab" href="./#showdown">Countryball Showdown</a><a class="tab" href="ban-can.html">Bàn cân</a><a class="tab" href="gop-bong.html">Gộp bóng</a><a class="tab" href="keo-co.html">Kéo co</a><span class="tab on" aria-current="page">Country Survival</span></div>
-<nav class="survival-worlds" aria-label="Bản đồ Country Survival" data-world-nav="sea"><span class="survival-worlds__label">Bản đồ</span><a href="survival.html?episode=71" aria-current="page">Biển · Vua Biển</a><a href="survival-city.html">Thành phố mất điện</a></nav>
-<style>
-main{max-width:1390px} .grid{display:grid;grid-template-columns:minmax(0,1fr) 334px;gap:18px}
-.card{min-width:0;padding:16px} .flex{display:flex;align-items:center;gap:9px;flex-wrap:wrap} .spread{justify-content:space-between}
-#film{display:block;width:100%;height:auto;border-radius:9px;margin:12px 0;background:#111}
-#seek{flex:1;min-width:70px}input,progress{accent-color:var(--accent)}button,select,input[type=number],input[type=text]{font:600 13px system-ui;color:var(--text);background:#252932;padding:9px 11px;border:1px solid #3b414e;border-radius:7px;min-width:0}
-button{cursor:pointer}button:hover{border-color:var(--accent)}.primary,.pick{color:#101216;background:var(--accent)}button:disabled{opacity:.5;cursor:wait}
-h2{margin:0;font-size:16px}small,label,summary,#msg{font-size:13px;color:#bbc0cb} label{display:grid;gap:6px}aside label{margin:12px 0}
-#levels{display:flex;gap:5px;overflow:auto;padding:12px 0}#levels button{flex:1;min-width:38px;padding:10px 3px}
-#levels .boss{box-shadow:inset 0 -3px #ff705c}#out{font-variant-numeric:tabular-nums;font-size:13px}#msg{margin:10px 0;line-height:1.5;overflow-wrap:anywhere}
-summary{cursor:pointer;padding:12px 0}#playerAdvanced{min-width:0}#playerAdvanced summary{padding:9px 5px;color:var(--muted,#a5b7ca)}#playerAdvanced[open]{flex:1 1 100%}#playerAdvanced .flex{gap:9px}textarea{background:#101216;color:#f3debb;width:100%;height:290px;font:13px monospace;padding:10px}
-progress{width:100%}#vol{width:92px}#crew{font:13px/1.7 monospace;color:#9ae6d4;overflow-wrap:anywhere}#levelInfo{color:var(--accent)}
-@media(max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}.grid>*{min-width:0}main{padding:14px 9px}.card{padding:11px}.tab{padding:8px}}
-#crew{display:grid;gap:10px;margin:0 0 14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}#crew label{align-content:start;color:#efbf75;font:600 13px system-ui}#crew select{display:block;width:100%;margin:4px 0}#roleMsg{flex:1;min-width:160px}
-#levels .retryLevel:after{content:"↻";display:block;font-size:15px;line-height:15px;color:#70e6c8}#levels .pick.retryLevel:after{color:#163449}#levels{align-items:stretch}
-</style>
-<div class="card flex"><button id="heartCut" class="primary">Tập 71 · Vua Biển</button><button id="jumpHeart">▶ Tim thứ hai</button><button id="campaign">Chiến dịch 15 nước</button><button hidden id="restore">Khôi phục</button><small>V5.0 · Tập 71 được lưu riêng</small></div><div class="grid"><section>
+</head>
+<body><main>
+<header class="top"><a href="./">← Bản Đồ Studio</a><h1>Country Survival · Biển · Vua Biển</h1><span class="mut">Tập 71 · 15 level</span></header>
+<nav class="survival-worlds" aria-label="Bản đồ Country Survival" data-world-nav="sea"></nav>
+<div class="grid"><section class="panel" id="stage">
 <div class="card">
-<div class="flex spread"><h2>Country Survival</h2><small id="levelInfo"></small></div>
-<canvas id="film" width="1280" height="720" aria-label="Xem thử trận đấu tại hải đăng"></canvas>
-<div class="flex"><button id="play" class="primary">▶ Phát</button><button id="back" title="Về đầu cấp" aria-label="Về đầu cấp">↺</button><input aria-label="Vị trí video" type="range" id="seek" step=".01" min="0" value="0"><span id="out"></span><select id="speed" title="Tốc độ xem thử, không ảnh hưởng file MP4" aria-label="Tốc độ xem thử"><option value="0.5">0.5×</option><option value="1">1×</option><option selected value="1.5">1.5×</option><option value="2">2×</option></select><button id="full">Toàn màn hình</button></div>
+<div class="screen"><canvas id="film" width="1280" height="720" aria-label="Xem thử trận đấu tại hải đăng"></canvas></div>
+<small id="levelInfo" class="now"></small><div class="flex"><button id="play" class="primary play">▶ Phát</button><button id="back" title="Về đầu cấp" aria-label="Về đầu cấp">↺</button><input aria-label="Vị trí video" type="range" id="seek" class="bar" step=".01" min="0" value="0"><span id="out" class="clock"></span><select id="speed" title="Tốc độ xem thử, không ảnh hưởng file MP4" aria-label="Tốc độ xem thử"><option value="0.5">0.5×</option><option value="1">1×</option><option selected value="1.5">1.5×</option><option value="2">2×</option></select><button id="full">Toàn màn hình</button></div>
 <div class="flex" id="playerActions" style="margin-top:10px;align-items:flex-start">
   <details id="playerAdvanced"><summary>Tùy chọn xem trước</summary></details>
 </div>
 </div>
-<div class="card"><div class="flex spread"><h2>Dòng thời gian</h2><small>Gạch đỏ • Boss　 ↻ • Đánh lại</small></div><button id="allRush" style="margin:8px 0">Thua lượt đầu ở tất cả các cấp</button><div id="levels"></div><div class="flex" style="margin:0 0 14px"><b id="outcome" style="color:#8ce8ce;font-size:14px"></b><button id="watchLoss" hidden>▶ Xem căn cứ sập</button><button id="watchRescue" hidden>▶ Xem cứu viện</button></div><div class="flex" style="margin-bottom:12px"><button id="buildJump">▶ Xem xây dựng</button><small id="scriptInfo" style="flex:1;min-width:190px"></small></div><div id="events" class="flex" style="margin-bottom:12px"></div>
+<div class="card flex tools"><button id="heartCut" class="primary">Tập 71 · Vua Biển</button><button id="jumpHeart">▶ Tim thứ hai</button><button id="campaign">Chiến dịch 15 nước</button><button hidden id="restore">Khôi phục</button><small>V5.0 · Tập 71 được lưu riêng</small></div>
+<div class="card"><div class="flex spread"><h2>Các level <span class="mut">· vạch đỏ là level có boss · ↻ là đánh lại</span></h2></div><button id="allRush" style="margin:8px 0">Thua lượt đầu ở tất cả các cấp</button><div id="levels" class="steps"></div><div class="flex" style="margin:0 0 14px"><b id="outcome" style="color:#8ce8ce;font-size:14px"></b><button id="watchLoss" hidden>▶ Xem căn cứ sập</button><button id="watchRescue" hidden>▶ Xem cứu viện</button></div><div class="flex" style="margin-bottom:12px"><button id="buildJump">▶ Xem xây dựng</button><small id="scriptInfo" style="flex:1;min-width:190px"></small></div><div id="events" class="flex" style="margin-bottom:12px"></div>
 <div class="flex spread"><small id="join"></small><button id="slow">Xem chậm phát đầu</button><button id="climax">Đến cao trào →</button></div><p><small>Toàn đội • <b id="shift" style="color:#9ae6d4"></b></small></p><details open><summary>Phân công theo quốc gia</summary><div id="crew"></div><div class="flex"><button id="assign" class="primary">Lưu phân công</button><button id="auto">Tự động</button><small id="roleMsg" role="status"></small></div></details></div>
-<div class="card"><div class="flex spread"><h2>Xuất video MP4</h2><small>Chrome / Edge • H.264</small></div><br>
+<div class="card"><div class="flex spread"><h2>Xuất MP4</h2></div>
 <div class="flex"><select id="scope" aria-label="Phạm vi"><option value="level">Cấp hiện tại</option><option value="all">Toàn bộ phim</option></select>
 <label>Tốc độ MP4<select id="exportRate"><option value="1.5">1.5×</option><option value="1">1×</option></select></label><select id="size" aria-label="Độ phân giải"><option value="1280">720p</option><option value="1920">1080p</option></select><select id="fps" aria-label="FPS"><option value="60">60 FPS</option><option value="30">30 FPS</option></select>
 <button id="export" class="primary">Xuất MP4</button><button id="cancel" hidden>Hủy xuất</button></div>
-<p id="msg" role="status"></p><progress id="progress" hidden max="1"></progress></div></section>
-<aside><div class="card"><div class="flex spread"><h2>Thiết lập cấp</h2><small id="idx"></small></div>
+<p id="msg" class="say" role="status"></p><progress id="progress" hidden max="1"></progress></div></section>
+<aside><div class="card"><h2>Kịch bản JSON</h2><p class="flex"><button id="open">Mở JSON</button><button id="save">Tải JSON</button><button id="sample">Mẫu 30 nước</button></p>
+<input id="file" hidden type="file" accept=".json,application/json"><small id="notice" role="status"></small>
+<details open><summary>Dán hoặc chỉnh JSON</summary><textarea id="code" spellcheck="false" aria-label="Mã JSON"></textarea><button id="run" class="primary wide">Nạp JSON</button></details>
+<details><summary>Hướng dẫn</summary><small>V4.6 • Chế độ liên tục giữ nguyên trận đánh. Cứu viện có thể chặn đàn hoặc sửa từng khu vực. Tập 71 có vùng lưu riêng. Với chế độ thua trước, mỗi lần cứu viện tăng một bậc. Chọn riêng tốc độ xem thử và tốc độ MP4. Chế độ tự động tính độ bền theo số phòng, số nước và nhiệm vụ. Zombie chạm căn cứ càng lâu càng gây nhiều thiệt hại. Nếu căn cứ sập, đội khách giúp xây lại và tái đấu trong cùng thời lượng. Bấm mốc sự cố dưới dòng thời gian để xem từ cảnh báo. Đội có người đúng chuyên môn sửa nhanh hơn. Tự động mở hướng trên không ở cấp 2 và dưới biển từ cấp 3. Cả đội xuất hiện cùng lúc. Vị trí trống có tháp tự động. Chọn cấp trên dòng thời gian, sửa rồi bấm Áp dụng. Mỗi nước chỉ thêm một lần, tối đa 50 nước. Nhập thêm phần tử trong levels để thêm cấp. Mỗi cấp dài 4–90 giây, tổng tối đa 15 phút. Thay đổi đã áp dụng được lưu trên trình duyệt. Tải JSON để sao lưu. Phim dài 1080p60 cần nhiều RAM, có thể xuất từng cấp.</small></details></div><div class="card"><div class="flex spread"><h2>Thiết lập cấp</h2><small id="idx"></small></div>
 <label>Tên hiển thị<input type="text" id="name" maxlength="24"></label>
 <label>Nước tham gia thêm • mã hai chữ<input type="text" id="add"></label>
 <div class="flex"><label>Giây<input id="sec" type="number" min="4" max="90"></label><label>Zombie<input id="count" type="number" min="3" max="60"></label><label>Phòng<input id="rooms" type="number" min="0" max="9"></label></div>
@@ -85,8 +50,5 @@ progress{width:100%}#vol{width:92px}#crew{font:13px/1.7 monospace;color:#9ae6d4;
 <hr style="border:1px solid #303442;margin:17px 0">
 <div class="flex spread"><h2>Âm thanh</h2><input type="range" id="vol" aria-label="Âm lượng" min="0" max="100" value="70"></div>
 <div class="flex"><label class="flex"><input type="checkbox" id="music" checked> Nhạc nền</label><label class="flex"><input type="checkbox" id="fx" checked> Hiệu ứng</label></div>
-</div><div class="card"><h2>Kịch bản JSON</h2><p class="flex"><button id="open">Nhập tệp</button><button id="save">Tải JSON</button><button id="sample">Mẫu 30 nước</button></p>
-<input id="file" hidden type="file" accept=".json,application/json"><small id="notice" role="status"></small>
-<details><summary>Dán hoặc chỉnh JSON</summary><textarea id="code" spellcheck="false" aria-label="Mã JSON"></textarea><button id="run">Nạp JSON</button></details>
-<details><summary>Hướng dẫn</summary><small>V4.6 • Chế độ liên tục giữ nguyên trận đánh. Cứu viện có thể chặn đàn hoặc sửa từng khu vực. Tập 71 có vùng lưu riêng. Với chế độ thua trước, mỗi lần cứu viện tăng một bậc. Chọn riêng tốc độ xem thử và tốc độ MP4. Chế độ tự động tính độ bền theo số phòng, số nước và nhiệm vụ. Zombie chạm căn cứ càng lâu càng gây nhiều thiệt hại. Nếu căn cứ sập, đội khách giúp xây lại và tái đấu trong cùng thời lượng. Bấm mốc sự cố dưới dòng thời gian để xem từ cảnh báo. Đội có người đúng chuyên môn sửa nhanh hơn. Tự động mở hướng trên không ở cấp 2 và dưới biển từ cấp 3. Cả đội xuất hiện cùng lúc. Vị trí trống có tháp tự động. Chọn cấp trên dòng thời gian, sửa rồi bấm Áp dụng. Mỗi nước chỉ thêm một lần, tối đa 50 nước. Nhập thêm phần tử trong levels để thêm cấp. Mỗi cấp dài 4–90 giây, tổng tối đa 15 phút. Thay đổi đã áp dụng được lưu trên trình duyệt. Tải JSON để sao lưu. Phim dài 1080p60 cần nhiều RAM, có thể xuất từng cấp.</small></details></div></aside></div>
-</main><script src="ball.js"></script><script src="survival-export.js?v=6.6"></script><script src="survival-motion.js?v=4.6"></script><script src="survival-short.js?v=3"></script><script src="survival.js?v=5.1-short-60"></script><script src="survival-worlds.js?v=mua1d"></script></body></html>
+</div></aside></div>
+</main><script src="ball.js"></script><script src="survival-export.js?v=6.8"></script><script src="survival-motion.js?v=4.6"></script><script src="survival-short.js?v=3"></script><script src="survival.js?v=ui1"></script><script src="survival-worlds.js?v=mua1d"></script></body></html>

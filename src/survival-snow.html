@@ -1,12 +1,21 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bản Đồ Studio · Country Survival · The Road to Snow Haven</title><link rel="stylesheet" href="survival-worlds.css?v=season1">
-<style>
-:root{color-scheme:dark;font:16px system-ui;background:#080f1e;color:#f8eeeb}*{box-sizing:border-box}body{margin:0}main{width:min(1320px,100%);padding:clamp(12px,3vw,34px);margin:auto}a{color:#ffda9f}h1{margin:.2em 0;font-size:clamp(1.8rem,5vw,3.8rem);letter-spacing:-.05em}header p{color:#b0cbde;margin:.3em 0 1em}.eyebrow{letter-spacing:.12em;font-weight:850;font-size:.78rem;color:#ffd18d}.stage{padding:clamp(9px,2vw,18px);background:#172641;border:1px solid #365471;border-radius:16px}canvas{display:block;width:100%;height:auto;border-radius:9px}.row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:11px}button{cursor:pointer;border:1px solid #795c70;border-radius:8px;padding:.53rem .72rem;color:#faeeee;background:#382c41;font:inherit}button:hover{background:#544160}button.primary{background:#a4e9ef;color:#2d1c2c;border-color:#a4e9ef;font-weight:850}button:disabled{opacity:.5}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffdd9f;outline-offset:2px}input[type=range]{flex:1;min-width:140px;accent-color:#a4e9ef}output{font-variant-numeric:tabular-nums}details{margin-top:10px}summary{cursor:pointer;color:#b0cbde}[hidden]{display:none!important}small{color:#b0cbde}
-</style></head><body><main>
-<nav class="survival-worlds" data-world-nav="snow" aria-label="Bản đồ Country Survival"><a href="survival-worlds.html">Tất cả thế giới</a></nav>
-<header><div class="eyebrow">COUNTRY SURVIVAL · THẾ GIỚI 04</div><h1 lang="en">The Road to Snow Haven</h1><p>Mở lại đường núi, kéo đội bị kẹt lên và đưa cả sáu về trạm sưởi.</p></header>
-<section class="stage" aria-label="Xem phim"><canvas id="snowFilm" width="1280" height="720" aria-label="Đội Countryball cứu hộ ở núi tuyết"></canvas>
-<div class="row"><button id="snowPlay" class="primary">▶ Phát</button><input id="snowSeek" aria-label="Vị trí video" type="range" min="0" max="36" step=".02" value="0"><output id="snowTime">0:00 / 0:36</output><button id="snowExport">Xuất MP4</button><button id="snowCancel" hidden>Hủy xuất</button></div>
-<details><summary>Mốc xem nhanh và âm thanh</summary><div class="row"><button data-at="5.5">Tuyết lở</button><button data-at="15">Kéo cáng cứu hộ</button><button data-at="27">Về trạm sưởi</button><label><input type="checkbox" id="snowSound" checked> Âm thanh</label></div></details>
-<div class="row"><progress id="snowProgress" hidden value="0" max="1"></progress><small id="snowNote" role="status"></small></div>
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Country Survival · Núi tuyết · Cứu hộ</title>
+<link rel="stylesheet" href="survival-worlds.css?v=season1"><link rel="stylesheet" href="survival-studio.css?v=1">
+</head>
+<body><main>
+<header class="top"><a href="./">← Bản Đồ Studio</a><h1>Country Survival · Núi tuyết · Cứu hộ</h1><span class="mut" id="summary">0:36 · bản mẫu</span></header>
+<nav class="survival-worlds" aria-label="Bản đồ Country Survival" data-world-nav="snow"></nav>
+<div class="grid">
+<section class="panel" id="stage">
+ <div class="screen"><canvas id="snowFilm" width="1280" height="720" aria-label="Xem trước Núi tuyết · Cứu hộ"></canvas></div>
+ <div class="pad row"><button id="snowPlay" class="go play">▶ Phát</button><input id="snowSeek" class="bar" type="range" min="0" max="36" step=".02" value="0" aria-label="Tua phim"><output id="snowTime" class="clock">0:00 / 0:36</output><label><input type="checkbox" id="snowSound" checked> Âm thanh</label></div>
+ <div class="pad line"><h2>Các cảnh</h2><div class="steps"><button data-at="5.5">1 · Tuyết lở<small>0:05</small></button><button data-at="15">2 · Kéo cáng cứu hộ<small>0:15</small></button><button data-at="27">3 · Về trạm sưởi<small>0:27</small></button></div></div>
+ <div class="pad line"><h2>Xuất MP4</h2><div class="row"><button id="snowExport" class="go">Xuất MP4</button><button id="snowCancel" hidden>Hủy xuất</button></div><progress id="snowProgress" max="1" value="0" hidden></progress><p id="snowNote" class="say" role="status"></p><p class="mut hint">Xuất 720p 60 FPS. Dùng Chrome hoặc Edge, để tab mở.</p></div>
 </section>
-</main><script src="survival-export.js?v=6.6"></script><script src="survival-snow.js?v=65en-60"></script><script src="survival-worlds.js?v=mua1d"></script></body></html>
+<aside class="panel pad"><h2>The Road to Snow Haven</h2><div class="about"><p>Mở lại đường núi, kéo đội bị kẹt lên và đưa cả sáu về trạm sưởi.</p></div></aside></div>
+</main>
+<script src="survival-export.js?v=6.8"></script><script src="survival-snow.js?v=ui1"></script><script src="survival-worlds.js?v=mua1d"></script>
+</body></html>

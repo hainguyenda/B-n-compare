@@ -2,9 +2,12 @@ window.makeFilm=async(O={})=>{const BASE=O.base??'',KS=O.scale??1;
 const {sin,cos,PI,max,min,hypot,atan2,exp,floor,abs,sqrt,round}=Math,TAU=2*PI,G=318;
 const rnd=n=>((sin(n*127.1+11.7)*43758.5453)%1+1)%1,cl=(v,a=0,b=1)=>min(b,max(a,v)),E=(a,b,t)=>{const u=cl((t-a)/(b-a));return u*u*(3-2*u)},mix=(a,b,u)=>a+(b-a)*u;
 const key=(t,k,j)=>{if(t<=k[0][0])return k[0][j];for(let i=1;i<k.length;i++)if(t<k[i][0])return mix(k[i-1][j],k[i][j],E(k[i-1][0],k[i][0],t));return k.at(-1)[j]};
-const load=async s=>{const i=new Image();i.src=s;await i.decode();return i};
+// Ask for every picture at once; they are still decoded one by one, so memory stays low.
+const EARLY=new Map(),early=(...l)=>l.forEach(s=>{const i=new Image();i.src=BASE+s;EARLY.set(s,i)});
+const load=async s=>{s=s.slice(BASE.length);let i=EARLY.get(s);EARLY.delete(s);if(!i){i=new Image();i.src=BASE+s}await i.decode();return i};
 await Promise.all(['anton','antonx','barlow'].map(async f=>document.fonts.add(await new FontFace(f,`url(${BASE}${f}.woff2)`).load())));
 const M=await(await fetch(BASE+'p/meta.json')).json(),AX=M._ax;delete M._ax;
+early(...Object.keys(M).map(n=>'p/'+n+'.png'),...['plate','day','night','storm','silo'].map(n=>'p/bg_'+n+'.webp'),...'vn us it jp br de kr fr id gb in tr se ca mx co pl eg ng au za ar th ph sa'.split(' ').map(k=>'fl/'+k+'.svg'));
 const I={},K={},half=n=>/^(z\d|dig|br\d|cr\d|ba\d|bat|rat|sbaby|drone)/.test(n);
 for(const n of Object.keys(M)){const i=await load(BASE+'p/'+n+'.png'),k=half(n)?2:1;if(k>1){const o=new OffscreenCanvas(i.width/2,i.height/2),x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,o.width,o.height);I[n]=await createImageBitmap(o)}else I[n]=await createImageBitmap(i);K[n]=k}
 const tint=(n,col,a)=>{const i=I[n],o=new OffscreenCanvas(i.width,i.height),x=o.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=a;x.fillStyle=col;x.fillRect(0,0,o.width,o.height);return o};
