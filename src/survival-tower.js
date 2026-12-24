@@ -46,7 +46,7 @@
     const sr = pcm.sampleRate, off = Math.round(start * sr), L = pcm.getChannelData(0), R = pcm.getChannelData(1);
     return { sampleRate: sr, length: Math.min(Math.round(seconds * sr), pcm.length - off), read(o, n, data, vol) { for (let i = 0; i < n; i++) { data[i] = (L[off + o + i] ?? 0) * vol; data[n + i] = (R[off + o + i] ?? 0) * vol; } } };
   };
-  const screen = (w) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = w * 9 / 16; const x = cv.getContext('2d', { alpha: false }); return { cv, draw: (t) => film.draw(x, t) }; };
+  const screen = (w, o) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = w * 9 / 16; const x = cv.getContext('2d', { alpha: false }); return { cv, draw: (t) => film.draw(x, t, o) }; };
   $('cancel').onclick = () => (cancel = true);
   $('export').onclick = async () => {
     if (busy) return; pause(); busy = true; cancel = false;
@@ -71,10 +71,10 @@
   window.SurvivalShort?.mount({
     host: $('stage'),
     presets: [
-      { label: 'Giải cứu · một cái giỏ, sáu người bạn', sub: 'COUNTRY SURVIVAL · WATCHTOWER', title: 'ONE BASKET. SIX FRIENDS.', from: at('9') + 5, to: at('9') + 43, file: 'Short-Tower-Rescue', aspect: 1.4, cam: [[0, 640, 360, 1], [9, 660, 360, 1], [20, 690, 360, 1], [28, 640, 360, 1]] },
+      { label: 'Giải cứu · một cái giỏ, sáu người bạn', sub: 'COUNTRY SURVIVAL · WATCHTOWER', title: 'ONE BASKET. SIX FRIENDS.', from: at('9') + 11.2, to: at('9') + 43.4, file: 'Short-Tower-Rescue', aspect: 1.4, cam: [[0, 690, 360, 1], [4, 690, 360, 1], [8, 650, 360, 1]] },
       { label: 'Trận cuối · ngọn đèn cuối cùng đấu Hollow Tower', sub: 'COUNTRY SURVIVAL · WATCHTOWER', title: 'THE LAST LANTERN VS THE HOLLOW TOWER', from: at('MAX') + 27.6, to: at('MAX') + 61.4, file: 'Short-Tower-Hollow-Tower', aspect: 1.4, cam: [[0, 640, 360, 1], [6, 720, 360, 1], [9, 640, 360, 1]] },
     ],
-    frame16(w) { pause(); return screen(w); },
+    frame16(w) { pause(); return screen(w, { clean: true }); },
     track: (from, seconds) => soundFrom(from, seconds),
   });
   setTimeout(() => { if (!player.playing && !busy) paint(); }, 900);
