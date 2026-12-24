@@ -390,7 +390,7 @@ function blast(x,y,t,r,sd=0){if(t<0||t>1.6)return;const u=1-exp(-9*t);if(t<.35){
 function flush(t0,t1,x,y,o={}){const q=T-t0;if(q<0||T>t1+3)return;const S=VAL[pal],on=E(t0,t0+.35,T)*(1-E(t1-.3,t1+.2,T)),X1=o.to??600,Y1=o.gy??ROADY,k=o.k??1,al=(o.arc??1)
  if(on>.01){const U=min(1,q/.4),at=u=>[mix(x,X1,u),mix(y,Y1-30*k,u)-190*u*(1-u)*al*(1+.4*k)],A=[],B=[],n=18;for(let i=0;i<=n;i++){const u=i/n*U,[px,py]=at(u),w=on*k*(19+30*u**.8)*(1+.06*sin(T*31+i*1.7));A.push(px,py-w);B.unshift(px,py+w*(1+.25*u))}const R=[...A];for(let i=0;i<B.length;i+=2)R.push(B[i],B[i+1]);poly(R,vert(min(y,Y1)-150*k,260*k,S.w[0],blend(S.w[0],S.w[1],.55),S.w[1]),K,6);
   for(let j=0;j<7;j++){const u0=(T*2.3+j/7)%1,G=[];for(let i=0;i<5;i++){const u=min(1,u0+i*.055)*U,[px,py]=at(u);G.push(px,py+(j%5-2)*9*k*(.6+u))}curve(G,j%2?'#ffffff':S.w[0],5+2*k)}
-  if(q>.35){const fo=(i,r0)=>{const e=(T*1.7+i*.37)%1,a=PI*(1.02+.96*rand(i*3)),d=(14+58*rand(i*5))*k*(.5+e),r=r0*(1.15-.62*e)*k;return[X1+20*k+cos(a)*d*1.35,Y1-8+sin(a)*d*.95+50*e*e*k,r]};for(let i=0;i<20;i++){const [a,b,r]=fo(i,24);dot(a,b,r+4,K)}for(let i=0;i<20;i++){const [a,b,r]=fo(i,24);dot(a,b,r,i%3?'#ffffff':S.w[0])}}}
+  if(q>.35){const fo=(i,r0)=>{const e=(T*1.7+i*.37)%1,a=PI*(1.02+.96*rand(i*3)),d=(14+58*rand(i*5))*k*(.5+e),r=r0*(1.15-.62*e)*k;return[X1+20*k+cos(a)*d*1.35,Y1-8+sin(a)*d*.95+50*e*e*k,r]};const E1=at(1);for(const m of [4,0])for(let i=0;i<6;i++){const v=(i/5-.42)*96*k;dot(E1[0]+(6+7*sin(T*17+i*2)+12*(i%2))*k,E1[1]+v,(17+4*sin(T*13+i))*k+m,m?K:'#ffffff')}for(let i=0;i<20;i++){const [a,b,r]=fo(i,24);dot(a,b,r+4,K)}for(let i=0;i<20;i++){const [a,b,r]=fo(i,24);dot(a,b,r,i%3?'#ffffff':S.w[0])}}}
  roller(t0+.35,t1,X1-40,o.end??1090,Y1,o.h??96,o.v??430)}
 function roller(t0,t1,x0,x1,gy,h0,v){const q=T-t0;if(q<0)return;const S=VAL[pal],X=x0+v*q,al=1-E(t1+.8,t1+2.6,T);if(al<=.01)return;const hd=min(X,x1),tail=T>t1?x0+v*(T-t1)*.8:x0,h=h0*al*(X>x1?max(0,1-(X-x1)/500):1);if(hd-tail<20||h<3)return
  const P=[tail,gy+8],Q=[];const n=22;for(let i=0;i<=n;i++){const x=mix(tail,hd,i/n),e=i/n,y=gy-h*(.34+.18*sin(x*.02-T*7)+.62*E(.7,.96,e))*E(0,.12,e);P.push(x,y);Q.push(x,y)}
@@ -863,7 +863,7 @@ LV.push({num:'1',title:'THE FISHING HUT',L:1,dur:36,pal:'dew',news:['eg'],guns:[
 // ---------- 2 ----------
 const arrive=(t,t0,t1,x0,x1)=>x1+(x0-x1)*(1-E(t0,t1,t))
 LV.push({num:'2',title:'THE WATER GATE',L:2,dur:37,pal:'noon',news:['th','in'],join:{th:7,in:7.2},guns:guns(2),
- cam:[[0,-300,-40,1.1],[3.4,-330,-30,1.15],[7,-160,-50,1.3],[10.6,40,-50,1.35],[13.6,60,-50,1.4],[15,280,-30,1.0],[27,290,-40,.98],[29.4,20,-60,1.4],[33,10,-80,1.6],[37,20,-110,1.25]],
+ cam:[[0,-300,-40,1.1],[3.4,-330,-30,1.15],[7,-160,-50,1.3],[10.6,40,-50,1.35],[13.6,60,-50,1.4],[15,225,-30,.93],[27,225,-40,.93],[29.4,20,-60,1.4],[33,10,-80,1.6],[37,20,-110,1.25]],
  build:{gate:7.4},qr:[16.4,27.4,-1],
  crew:{eg:[[-3,'hut',40,'patch',1,0,0,-1],[8.4,'hut',60,'cheer',3],[10,'hut',172,'hold2',2,0,0,1],[28.4,'hut',120,'push',1,0,0,1],[33,'hut',100,0,1]],th:[[6.6,-376,62,0,3,0,1],[6.7,'gate',40,'cheer',3],[9,'gateW'],[22,'gate',44,'cheer',3],[24.5,'gateW'],[28.6,'hut',60,'hammer',1,0,0,1]],in:[[6.6,-320,62,0,3,0,1],[6.72,'hut',30,0,3],[9,'hut',60,'crate'],[12,'gate',26,'wrench',0,0,0,-1],[14.4,'hut',90,'point',3,0,0,1],[28,'hut',44,'plank',1,0,0,1],[31,'hut',80,'hold',1]]},
  hide:(n,t)=>n!=='eg'&&t<6.6,flood:t=>({hut:.2*(1-E(9,13,t))}),wl:t=>84-10*E(0,6,t)+24*E(15,21,t)-6*E(30,37,t),
