@@ -32,7 +32,12 @@ textarea{width:100%;height:430px;resize:vertical;background:var(--deep);color:#d
 progress{width:100%;margin-top:10px}.say:not(:empty){margin-top:10px;color:var(--gold);overflow-wrap:anywhere}.hint{margin-top:10px}
 [hidden]{display:none!important}
 canvas,iframe{display:block;width:100%;aspect-ratio:16/9;background:#070b2c;border:0;height:auto}
-canvas:fullscreen{object-fit:contain;width:100vw;height:100vh}
+/* Full screen takes the picture AND its controls, so the film can still be moved. They hide while nothing moves. */
+.player.big{position:fixed;inset:0;z-index:50;width:100vw;height:100vh;height:100dvh;background:#000;display:grid;place-items:center;overflow:hidden}
+.player.big .screen{width:min(100vw,177.78vh);margin:0!important;cursor:pointer}
+.player.big .ctl{position:absolute;left:0;right:0;bottom:0;padding:46px max(18px,2vw) 16px;border:0;background:linear-gradient(#0000,#060a1ce0 55%);transition:opacity .25s}
+.player.big .bar{height:26px;outline:0}.player.big .now{display:none}
+.player.big.idle{cursor:none}.player.big.idle .screen{cursor:none}.player.big.idle .ctl{opacity:0;pointer-events:none}
 /* The picture is still loading: show the cover of the episode instead of a black box. */
 .screen{position:relative;background:#070b2c center/cover no-repeat}
 .screen.loading canvas{visibility:hidden}

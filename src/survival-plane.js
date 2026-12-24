@@ -196,9 +196,14 @@ $('sound').onchange = () => {
 };
 $('full').onclick = () =>
   canvas.requestFullscreen().catch(() => status('Trình duyệt chưa hỗ trợ toàn màn hình.'));
+let carryOn = false;
 seek.oninput = () => {
+  if (playing) carryOn = true;
   pause();
   show(+seek.value);
+};
+seek.onchange = () => {
+  if (carryOn) { carryOn = false; play(); }
 };
 function steps() {
   const nav = $('steps');

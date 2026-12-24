@@ -10,12 +10,12 @@
 <nav class="survival-worlds" aria-label="Bản đồ Country Survival" data-world-nav="snow"></nav>
 <div class="grid">
 <section class="panel" id="stage">
- <div class="screen"><canvas id="snowFilm" width="1280" height="720" aria-label="Xem trước Núi tuyết · Cứu hộ"></canvas></div>
- <div class="pad row"><button id="snowPlay" class="go play">▶ Phát</button><input id="snowSeek" class="bar" type="range" min="0" max="36" step=".02" value="0" aria-label="Tua phim"><output id="snowTime" class="clock">0:00 / 0:36</output><label><input type="checkbox" id="snowSound" checked> Âm thanh</label></div>
+ <div class="player"><div class="screen"><canvas id="snowFilm" width="1280" height="720" aria-label="Xem trước Núi tuyết · Cứu hộ"></canvas></div>
+ <div class="pad row ctl"><button id="snowPlay" class="go play">▶ Phát</button><input id="snowSeek" class="bar" type="range" min="0" max="36" step=".02" value="0" aria-label="Tua phim"><output id="snowTime" class="clock">0:00 / 0:36</output><label><input type="checkbox" id="snowSound" checked> Âm thanh</label><button id="full">Toàn màn hình</button></div></div>
  <div class="pad line"><h2>Các cảnh</h2><div class="steps"><button data-at="5.5">1 · Tuyết lở<small>0:05</small></button><button data-at="15">2 · Kéo cáng cứu hộ<small>0:15</small></button><button data-at="27">3 · Về trạm sưởi<small>0:27</small></button></div></div>
  <div class="pad line"><h2>Xuất MP4</h2><div class="row"><button id="snowExport" class="go">Xuất MP4</button><button id="snowCancel" hidden>Hủy xuất</button></div><progress id="snowProgress" max="1" value="0" hidden></progress><p id="snowNote" class="say" role="status"></p><p class="mut hint">Xuất 720p 60 FPS. Dùng Chrome hoặc Edge, để tab mở.</p></div>
 </section>
 <aside class="panel pad"><h2>The Road to Snow Haven</h2><div class="about"><p>Mở lại đường núi, kéo đội bị kẹt lên và đưa cả sáu về trạm sưởi.</p></div></aside></div>
 </main>
-<script src="survival-export.js?v=6.8"></script><script src="survival-snow.js?v=ui1"></script><script src="survival-worlds.js?v=mua1d"></script>
+<script src="survival-export.js?v=6.8"></script><script src="survival-snow.js?v=ui1"></script><script src="survival-worlds.js?v=mua1d"></script><script src="survival-studio.js?v=1"></script>
 </body></html>

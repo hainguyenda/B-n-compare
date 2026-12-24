@@ -19,8 +19,8 @@ label{display:grid;gap:6px}aside label{margin:12px 0}aside label input:not([type
 <nav class="survival-worlds" aria-label="Bản đồ Country Survival" data-world-nav="sea"></nav>
 <div class="grid"><section class="panel" id="stage">
 <div class="card">
-<div class="screen"><canvas id="film" width="1280" height="720" aria-label="Xem thử trận đấu tại hải đăng"></canvas></div>
-<small id="levelInfo" class="now"></small><div class="flex"><button id="play" class="primary play">▶ Phát</button><button id="back" title="Về đầu cấp" aria-label="Về đầu cấp">↺</button><input aria-label="Vị trí video" type="range" id="seek" class="bar" step=".01" min="0" value="0"><span id="out" class="clock"></span><select id="speed" title="Tốc độ xem thử, không ảnh hưởng file MP4" aria-label="Tốc độ xem thử"><option value="0.5">0.5×</option><option value="1">1×</option><option selected value="1.5">1.5×</option><option value="2">2×</option></select><button id="full">Toàn màn hình</button></div>
+<div class="player"><div class="screen"><canvas id="film" width="1280" height="720" aria-label="Xem thử trận đấu tại hải đăng"></canvas></div>
+<small id="levelInfo" class="now"></small><div class="flex ctl"><button id="play" class="primary play">▶ Phát</button><button id="back" title="Về đầu cấp" aria-label="Về đầu cấp">↺</button><input aria-label="Vị trí video" type="range" id="seek" class="bar" step=".01" min="0" value="0"><span id="out" class="clock"></span><select id="speed" title="Tốc độ xem thử, không ảnh hưởng file MP4" aria-label="Tốc độ xem thử"><option value="0.5">0.5×</option><option value="1">1×</option><option selected value="1.5">1.5×</option><option value="2">2×</option></select><button id="full">Toàn màn hình</button></div></div>
 <div class="flex" id="playerActions" style="margin-top:10px;align-items:flex-start">
   <details id="playerAdvanced"><summary>Tùy chọn xem trước</summary></details>
 </div>
@@ -51,4 +51,4 @@ label{display:grid;gap:6px}aside label{margin:12px 0}aside label input:not([type
 <div class="flex spread"><h2>Âm thanh</h2><input type="range" id="vol" aria-label="Âm lượng" min="0" max="100" value="70"></div>
 <div class="flex"><label class="flex"><input type="checkbox" id="music" checked> Nhạc nền</label><label class="flex"><input type="checkbox" id="fx" checked> Hiệu ứng</label></div>
 </div></aside></div>
-</main><script src="ball.js"></script><script src="survival-export.js?v=6.8"></script><script src="survival-motion.js?v=4.6"></script><script src="survival-short.js?v=3"></script><script src="survival.js?v=ui1"></script><script src="survival-worlds.js?v=mua1d"></script></body></html>
+</main><script src="ball.js"></script><script src="survival-export.js?v=6.8"></script><script src="survival-motion.js?v=4.6"></script><script src="survival-short.js?v=3"></script><script src="survival.js?v=ui1"></script><script src="survival-worlds.js?v=mua1d"></script><script src="survival-studio.js?v=1"></script></body></html>

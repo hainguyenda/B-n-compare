@@ -46,8 +46,8 @@ def page(e):
     talk='<label><input type="checkbox" id="dialog" checked> Lời thoại</label>' if old else ''
     levels=f'<div class="pad line"><h2>Các level <span class="mut">· vạch đỏ là level có boss</span></h2><div id="{i["steps"]}" class="steps"></div>'+('<div id="highlights" class="quick"></div>' if old else '')+'</div>'
     res='<select id="res" aria-label="Độ phân giải"><option>1080p</option></select>' if old else f'<select id="res" aria-label="Độ phân giải">{e["res"]}</select>'
-    stage=f'''<div class="screen" style="background-image:url('{e['cover']}')"><canvas id="{i['cv']}" width="{w}" height="{h}" aria-label="Xem trước tập {e['vi']}"></canvas></div>
- <div class="pad row"><button id="{i['play']}" class="go play" disabled>▶ Phát</button><input id="seek" class="bar" type="range" min="0" max="{e.get('end',100)}" step="0.01" value="0" aria-label="Tua phim"><output id="{i['clock']}" class="clock">0:00</output>{talk}<label><input type="checkbox" id="{i['sound']}" checked> Âm thanh</label><button id="full">Toàn màn hình</button></div>
+    stage=f'''<div class="player"><div class="screen" style="background-image:url('{e['cover']}')"><canvas id="{i['cv']}" width="{w}" height="{h}" aria-label="Xem trước tập {e['vi']}"></canvas></div>
+ <div class="pad row ctl"><button id="{i['play']}" class="go play" disabled>▶ Phát</button><input id="seek" class="bar" type="range" min="0" max="{e.get('end',100)}" step="0.01" value="0" aria-label="Tua phim"><output id="{i['clock']}" class="clock">0:00</output>{talk}<label><input type="checkbox" id="{i['sound']}" checked> Âm thanh</label><button id="full">Toàn màn hình</button></div></div>
  {levels}
  <div class="pad line"><h2>Xuất MP4</h2><div class="row"><select id="scope" aria-label="Phạm vi">{scope(e['clip'])}</select>{res}<select id="fps" aria-label="Tốc độ khung hình">{FPS1}</select><button id="{i['export']}" class="go" disabled>Xuất MP4</button><button id="cancel" hidden>Hủy xuất</button></div><progress id="{i['progress']}" max="1" value="0" hidden></progress><p id="status" class="say" role="status"></p><p class="mut hint">{SLOW}</p></div>'''
     if e['file']=='plane':
@@ -77,14 +77,14 @@ def sample(e):
 <body><main>
 {top(e["vi"],e["nav"],e["info"])}<div class="grid">
 <section class="panel" id="stage">
- <div class="screen"><canvas id="{e['cv']}" width="1280" height="720" aria-label="Xem trước {e['vi']}"></canvas></div>
- <div class="pad row"><button id="{e['play']}" class="go play">▶ Phát</button><input id="{e['seek']}" class="bar" type="range" min="0" max="{e['dur']}" step=".02" value="0" aria-label="Tua phim"><output id="{e['t']}" class="clock">0:00 / 0:{e['dur']}</output><label><input type="checkbox" id="{e['sound']}" checked> Âm thanh</label>{e.get('extra','')}</div>
+ <div class="player"><div class="screen"><canvas id="{e['cv']}" width="1280" height="720" aria-label="Xem trước {e['vi']}"></canvas></div>
+ <div class="pad row ctl"><button id="{e['play']}" class="go play">▶ Phát</button><input id="{e['seek']}" class="bar" type="range" min="0" max="{e['dur']}" step=".02" value="0" aria-label="Tua phim"><output id="{e['t']}" class="clock">0:00 / 0:{e['dur']}</output><label><input type="checkbox" id="{e['sound']}" checked> Âm thanh</label>{e.get('extra','')}<button id="full">Toàn màn hình</button></div></div>
  <div class="pad line"><h2>Các cảnh</h2><div class="steps">{marks}</div></div>
  <div class="pad line"><h2>Xuất MP4</h2><div class="row">{e.get('opts','')}<button id="{e['export']}" class="go">Xuất MP4</button><button id="{e['cancel']}" hidden>Hủy xuất</button></div><progress id="{e['prog']}" max="1" value="0" hidden></progress><p id="{e['note']}" class="say" role="status"></p><p class="mut hint">Xuất 720p 60 FPS. Dùng Chrome hoặc Edge, để tab mở.</p></div>
 </section>
 <aside class="panel pad"><h2>{e['en']}</h2><div class="about">{''.join(f'<p>{x}</p>' for x in e['about'])}</div></aside></div>
 </main>
-<script src="{EXPORT}"></script><script src="{e['js']}"></script><script src="{WORLDS}"></script>
+<script src="{EXPORT}"></script><script src="{e['js']}"></script><script src="{WORLDS}"></script><script src="{UI}"></script>
 </body></html>
 '''
     open(os.path.join(SRC,f"survival-{e['file']}.html"),'w',encoding='utf-8').write(out);print(e['file'],len(out))

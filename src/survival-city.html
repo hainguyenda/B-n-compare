@@ -10,12 +10,12 @@
 <nav class="survival-worlds" aria-label="Bản đồ Country Survival" data-world-nav="city"></nav>
 <div class="grid">
 <section class="panel" id="stage">
- <div class="screen"><canvas id="cityFilm" width="1280" height="720" aria-label="Xem trước Thành phố mất điện"></canvas></div>
- <div class="pad row"><button id="cityPlay" class="go play">▶ Phát</button><input id="citySeek" class="bar" type="range" min="0" max="44" step=".02" value="0" aria-label="Tua phim"><output id="cityTime" class="clock">0:00 / 0:44</output><label><input type="checkbox" id="citySound" checked> Âm thanh</label><button id="cityRestart">Xem từ đầu</button></div>
+ <div class="player"><div class="screen"><canvas id="cityFilm" width="1280" height="720" aria-label="Xem trước Thành phố mất điện"></canvas></div>
+ <div class="pad row ctl"><button id="cityPlay" class="go play">▶ Phát</button><input id="citySeek" class="bar" type="range" min="0" max="44" step=".02" value="0" aria-label="Tua phim"><output id="cityTime" class="clock">0:00 / 0:44</output><label><input type="checkbox" id="citySound" checked> Âm thanh</label><button id="cityRestart">Xem từ đầu</button><button id="full">Toàn màn hình</button></div></div>
  <div class="pad line"><h2>Các cảnh</h2><div class="steps"><button data-cue="4.4">1 · Mất điện<small>0:04</small></button><button data-cue="12.5">2 · Sửa sân ga<small>0:12</small></button><button data-cue="22.6">3 · Lắp thang tời<small>0:22</small></button><button data-cue="29">4 · Boss đổi pha<small>0:29</small></button></div></div>
  <div class="pad line"><h2>Xuất MP4</h2><div class="row"><select id="cityVersion" aria-label="Đối chiếu mốc"><option value="51">V5.1 · Bản đồ &amp; biến cố</option><option value="52">V5.2 · Hỏng và sửa ga</option><option value="53">V5.3 · Nâng cấp thấy từng bước</option><option value="54" selected>V5.4 · Boss ba pha</option></select><button id="cityExport" class="go">Xuất MP4</button><button id="cityStopExport" hidden>Hủy xuất</button></div><progress id="cityProgress" max="1" value="0" hidden></progress><p id="exportNote" class="say" role="status"></p><p class="mut hint">Xuất 720p 60 FPS. Dùng Chrome hoặc Edge, để tab mở.</p></div>
 </section>
 <aside class="panel pad"><h2>City Blackout</h2><div class="about"><p>Từ ngã tư lên ga. Khôi phục điện và đưa cả đội lên tàu.</p><p><span id="cityVersionInfo"></span></p><p><a href="survival-city-story.html">Thử rẽ nhánh: chuyến tàu cuối →</a></p><p><a href="city-blackout.html">Xem tập đầy đủ · City Blackout (8:00) →</a></p></div></aside></div>
 </main>
-<script src="survival-export.js?v=6.8"></script><script src="survival-city.js?v=ui1"></script><script src="survival-worlds.js?v=mua1d"></script>
+<script src="survival-export.js?v=6.8"></script><script src="survival-city.js?v=ui1"></script><script src="survival-worlds.js?v=mua1d"></script><script src="survival-studio.js?v=1"></script>
 </body></html>

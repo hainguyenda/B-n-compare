@@ -3869,7 +3869,9 @@ $('watchLoss').onclick=()=>watchFailure(false)
 $('watchRescue').onclick=()=>watchFailure(true)
 $('back').onclick=()=>jump(L.start)
 $('climax').onclick=()=>jump(L.start+L.sec*.55)
-$('seek').oninput=()=>jump(+$('seek').value)
+let carryOn=false // moving the bar stops the film: go on after the move
+$('seek').oninput=()=>{if(playing)carryOn=true;jump(+$('seek').value)}
+$('seek').onchange=()=>{if(carryOn){carryOn=false;if(!playing)$('play').click()}}
 $('full').onclick=()=>film.requestFullscreen()
 $('apply').onclick=()=>{
  try{let data=structuredClone(project),l=data.levels[current]
