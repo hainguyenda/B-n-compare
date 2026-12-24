@@ -17,7 +17,8 @@ const worlds=Object.freeze([
  {id:'noel',season:1,tag:'ĐẶC BIỆT · GIÁNG SINH',name:'Christmas Fortress',link:'survival-noel.html',short:'Noel',detail:'25 nước xây pháo đài Giáng sinh ở Bắc Cực, mất hết đèn vì Frost King, rồi thắp lại bằng 25 ngọn nến.',badge:'11:33',art:'snow',cover:'noel/cover.webp'},
  {id:'tower',season:1,tag:'07 · TRÊN CAO',name:'Zombie Watchtower',link:'survival-tower.html',short:'Chòi canh',detail:'Một chòi tre của Việt Nam lớn thành ba tháp nối cầu treo, 25 nước giữ ngọn đèn cuối cùng trước tháp ma The Hollow Tower.',badge:'11:29',art:'plane',cover:'tower/cover.webp'},
  {id:'volcano',season:1,tag:'08 · NÚI LỬA',name:'Volcano Fortress',link:'survival-volcano.html',short:'Núi lửa',detail:'Một bếp mì trên miệng núi lửa thành pháo đài sáu chân giữa hồ nham thạch, 25 nước tạo mưa để hạ The Lava King.',badge:'11:08',art:'desert',cover:'volcano/cover.webp'},
- {id:'submarine',season:1,tag:'09 · DƯỚI NƯỚC',name:'Zombie Submarine',link:'survival-submarine.html',short:'Tàu ngầm',detail:'Một lon thiếc của Úc lớn thành tàu ngầm bốn tầng, 25 nước tắt hẳn một căn phòng để thoát khỏi bụng cá voi xương Moby Dread.',badge:'11:27',art:'sea',cover:'submarine/cover.webp'}
+ {id:'submarine',season:1,tag:'09 · DƯỚI NƯỚC',name:'Zombie Submarine',link:'survival-submarine.html',short:'Tàu ngầm',detail:'Một lon thiếc của Úc lớn thành tàu ngầm bốn tầng, 25 nước tắt hẳn một căn phòng để thoát khỏi bụng cá voi xương Moby Dread.',badge:'11:27',art:'sea',cover:'submarine/cover.webp'},
+ {id:'dam',season:1,tag:'10 · THUNG LŨNG',name:'Zombie Dam',link:'survival-dam.html',short:'Đập nước',detail:'Một chòi câu của Ai Cập lớn thành con đập hai tầng. Nước dâng tới cửa trên, 25 nước cứu lá cờ cuối cùng rồi thả chìm tầng dưới.',badge:'11:39',art:'sea',cover:'dam/cover.webp'}
 ]);
 const nav=document.querySelector('[data-world-nav]');
 if(nav){
