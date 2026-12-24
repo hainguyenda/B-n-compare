@@ -52,7 +52,7 @@
     if (busy) return; pause(); busy = true; cancel = false;
     const scope = $('scope').value, L = levelAt(position), start = scope === 'level' ? L.t : scope === 'clip' ? Math.min(position, DUR - 1) : 0, seconds = scope === 'level' ? L.dur : scope === 'clip' ? Math.min(15, DUR - start) : DUR;
     const fps = +$('fps').value, w = +$('res').value, bar = $('progress'), chk = () => { if (cancel) throw Error('Đã hủy xuất.'); };
-    const name = 'Christmas-Fortress-' + (scope === 'level' ? title(L).replace(/[^A-Za-z0-9]+/g, '-') : scope === 'clip' ? 'clip-' + Math.floor(start) + 's' : 'full') + '-' + w * 9 / 16 + 'p' + fps + '.mp4';
+    const name = 'Christmas-Fortress-' + (scope === 'level' ? title(L).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-') : scope === 'clip' ? 'clip-' + Math.floor(start) + 's' : 'full') + '-' + w * 9 / 16 + 'p' + fps + '.mp4';
     let sink, closed = false; $('export').disabled = $('jsonApply').disabled = true; $('cancel').hidden = false; bar.hidden = false; bar.value = 0;
     try {
       if (!window.VideoEncoder) throw Error('Cần Chrome hoặc Edge có hỗ trợ H.264.');

@@ -175,6 +175,44 @@ LV.push({num:'MAX',tag:'LEVEL',title:'THE FROST KING',L:15,dur:66,pal:t=>t>56.4?
  sfx:[[3,'kingroar'],[12.4,'staff'],[13,'crash'],[16.4,'creak'],[18,'neigh'],[19.4,'crash'],[20,'plane'],[27.4,'icecrack'],[31.8,'kingroar'],[32.6,'wind'],[34,'poweroff'],[41,'chime'],[44,'choir'],[44.2,'beam'],[47,'beam'],[50.4,'beam'],[49.4,'kingroar'],[52,'icecrack'],[53,'icecrack'],[54.2,'mega'],[54.4,'choir'],[57,'win'],[59.4,'pop']]})
 function snowmanSmall(t){ // the king was a lost little snowman
  const s=1+.03*sin(t*3);push(0,0,.05*sin(t*2),1,s);blob([-40,-2,-46,-30,-30,-58,0,-64,30,-58,46,-30,40,-2,0,5],radial(0,-30,54,'#fff','#e3effb','#9dbbe0'),K,5);blob([-27,-56,-34,-80,-22,-102,0,-108,22,-102,34,-80,27,-56,0,-50],radial(0,-80,38,'#fff','#eaf4fd','#a9c6e8'),K,5);dot(-12,-84,4.6,K);dot(9,-84,4.6,K);dot(-13.4,-86,1.6,'#fff');dot(7.6,-86,1.6,'#fff');poly([-3,-77,-30,-72,-3,-70],'#ff8a26',K,2.6);dot(-20,-72,5,'#ff9aa066');dot(17,-72,5,'#ff9aa066');c.beginPath();c.arc(-1,-68,8,.3,PI-.5);paint(null,K,3);dot(0,-30,4.4,'#3a3550');dot(0,-16,4.4,'#3a3550');twig(30,-44,30,-.5+.4*sin(t*7),2,5);twig(-30,-44,28,PI+.4,3,5);hat(0,-103,56,1,.4*sin(t*2),0,.05);pop()}
+// ---------- Thank-you card: a parachuted present opens into the SUBSCRIBE button (last 12 s, no new sound) ----------
+const CTA=8,CTA2=11.1,OPENS=13.5,THANKS=16;
+function runs(parts,x,y,s,a,rise=0){ // one centred line in several colours; '@' is a small present
+ if(a<=0)return;push(x,y+rise*(1-a));alpha(a);c.font=s+'px '+F1;c.textAlign='left';c.textBaseline='middle';c.lineJoin='round';
+ const w=parts.map(([t])=>t==='@'?s*1.25:c.measureText(t).width);let k=-w.reduce((p,q)=>p+q,0)/2;
+ for(const [i,[t,col]] of parts.entries()){if(t==='@')gift(k+s*.72,s*.36,s*.8,0,.07*sin(T*3),.8);else{c.font=s+'px '+F1;c.lineWidth=s*.2;c.strokeStyle='#0d1238';c.strokeText(t,k,3);c.fillStyle=col;c.fillText(t,k,0)}k+=w[i]}
+ pop()}
+function bow(x,y,s,rot=0){push(x,y,rot);for(const d of [-1,1]){poly([0,0,d*s*.62,s*.62,d*s*.3,s*.78],'#f2b52a',K,3);blob([0,0,d*s*.5,-s*.62,d*s*.95,-s*.3,d*s*.6,s*.16],vert(-s*.6,s*.8,'#fff0a8','#f7b92e'),K,3.4)}dot(0,-s*.04,s*.2,'#ffd94f',K,3.2);pop()}
+function heart(x,y,s,rot,col){push(x,y,rot,s);c.beginPath();c.moveTo(0,9);c.bezierCurveTo(-16,-3,-10,-14,0,-6);c.bezierCurveTo(10,-14,16,-3,0,9);paint(col,K,2);dot(-4.6,-5,1.9,'#ffffffaa');pop()}
+function subscribeButton(x,y,k,t){
+ push(x,y,0,k*(1+.018*sin(t*4)));const w=500,h=112;lite(0,0,360,'#ffb347',.4,150);box(-w/2,-h/2+9,w,h,'#5a0c26',K,6,h/2);box(-w/2,-h/2,w,h,vert(-h/2,h,'#ff4a55','#d5172c'),K,6,h/2);
+ c.save();c.beginPath();c.roundRect(-w/2+4,-h/2+4,w-8,h-8,h/2-4);c.clip();box(-w/2+30,-h/2+11,w-60,15,'#ffffff40',null,0,8);for(const at of [14.9,17.6]){const q=(t-at)/.8;if(q>0&&q<1){const X=mix(-w/2-90,w/2+90,q);poly([X-10,-60,X+44,-60,X+6,60,X-48,60],'#ffffff4d')}}c.restore();
+ c.font='68px '+F1;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=12;c.strokeStyle='#7a0f22';c.strokeText('SUBSCRIBE',0,5);c.fillStyle='#fff';c.fillText('SUBSCRIBE',0,2);bow(-w/2+30,-h/2+8,46,-.32+.04*sin(t*3));pop()}
+function thankYou(t){
+ if(t<CTA)return;const inA=E(CTA,CTA+.5,t),g=E(CTA2-.15,CTA2+.55,t),w=mix(1130,1400,g),y=mix(300,268,g),h=mix(282,508,g),x=960-w/2,slot=526;
+ // the card: night glass, so the tree keeps glowing behind it
+ push(960,y+h/2,0,.94+.06*inA);push(-960,-y-h/2);alpha(inA);box(x,y+7,w,h,'#0a061f66',null,0,30);box(x,y,w,h,vert(y,h,'#141d5ca3','#24134ac2'),K,6,30);box(x+9,y+9,w-18,h-18,null,'#ffd98a',2.6,23);
+ for(let i=0,n=round(w/58);i<n;i++){const a=x+18+(w-36)*i/n;if(rand(i*7+3)>.2)snowcap(a,a+(w-36)/n*(.75+.4*rand(i)),y+2,12+6*rand(i+9),i)}
+ for(let i=0,n=17;i<n;i++){const X=x+40+(w-80)*i/(n-1),on=.55+.45*sin(t*3+i*1.7);dot(X,y+h+1,7.5,BULB[i%5],K,2.6);lite(X,y+h+1,30,BULB[i%5],.55*on)}
+ pop();pop();
+ // first beat
+ const b1=1-E(CTA2-.35,CTA2,t);runs([['If you enjoyed our','#fff']],960,392,94,E(CTA+.2,CTA+.6,t)*b1,22);runs([['Christmas adventure…','#ffe08a']],960,496,94,E(CTA+.55,CTA+.95,t)*b1,22);
+ // second beat
+ runs([['Would you give our small channel','#fff']],960,328,76,E(CTA2+.3,CTA2+.65,t),20);runs([['a little ','#fff'],['Christmas gift? ','#ffe08a'],['@','']],960,408,76,E(CTA2+.65,CTA2+1,t),20);
+ runs([['Subscribe to ','#fff'],['Countries by Kai.','#ffe08a']],960,644,68,E(OPENS+.35,OPENS+.7,t),20);
+ {const q=E(THANKS,THANKS+.35,t);runs([['It means the world to us!','#ffd3d8']],960,722,68,q,20)}
+ // the present: dropped by the sleigh, waits beside the card, glides in under the words, shakes, opens
+ const land=CTA2+.85,by=742;
+ if(t>CTA-.6&&t<OPENS+.6){const f=sat((t-CTA+.6)/(CTA2-CTA+.6)),e=E(CTA2-.05,land,t),px=mix(mix(1716,1650,f)+22*sin(t*2.1),960,e),py=mix(mix(360,640,f),by,e)-46*sin(e*PI),sway=.13*sin(t*2.1)*(1-e),bump=t>land?.16*exp(-(t-land)*6)*cos((t-land)*20):0,sh=E(OPENS-.75,OPENS-.1,t)*(t<OPENS?1:0),o=sat((t-OPENS)/.5),s=mix(84,168,e),fade=1-.4*E(OPENS+.1,OPENS+.45,t);
+  push(px,py,sway+.07*sh*sin(t*46),(1+bump+.05*sh)*fade,(1-bump-.05*sh)*fade);alpha(sat((t-CTA+.6)*4)*(1-E(OPENS+.15,OPENS+.5,t)));
+  const ch=1-E(CTA2,CTA2+.3,t);if(ch>0){push(0,-s*.86);alpha(ch);const a=s*1.05;line(-a*.7,-a*.86,0,0,K,2.6);line(a*.7,-a*.86,0,0,K,2.6);blob([-a*.76,-a*.84,-a*.6,-a*1.45,0,-a*1.7,a*.6,-a*1.45,a*.76,-a*.84,0,-a*1.02],'#2fa866',K,4);blob([-a*.26,-a*.96,-a*.2,-a*1.5,0,-a*1.7,a*.2,-a*1.5,a*.26,-a*.96,0,-a*1.02],'#fff3d8',K,2.4);pop()}
+  if(e>0)lite(0,-s*.5,s*(1.3+1.8*o),'#ffd76a',max(.28*e,.7*sh,o?1-o:0));
+  box(-s/2,-s*.78,s,s*.78,vert(-s*.78,s*.78,'#ff4a55','#c9182c'),K,5.5,8);box(-s*.1,-s*.78+3,s*.2,s*.78-6,'#ffd24a');box(-s*.42,-s*.52,s*.08,s*.38,'#ffffff3d',null,0,4);
+  push(330*o,-s*.78-170*o+260*o*o,1.7*o);box(-s*.57,-s*.2,s*1.14,s*.24,vert(-s*.2,s*.24,'#ff5a62','#d5202f'),K,5.5,7);box(-s*.1,-s*.2+3,s*.2,s*.24-6,'#ffd24a');bow(0,-s*.22,s*.42);pop();pop()}
+ if(t>OPENS){const q=t-OPENS,a=1-sat(q/.9),k=sat((q-.08)/.5),z=k>=1?1:1+2.4*(k-1)**3+1.4*(k-1)**2,cy=mix(660,slot,1-(1-k)**3);if(a>0){lite(960,cy,560*(.4+q),'#ffe08a',.85*a);for(let i=0;i<30;i++){const u=i*TAU/30+rand(i),d=(170+360*rand(i+4))*(1-exp(-4.2*q));push(960+cos(u)*d*1.3,640+sin(u)*d*.4+110*q*q,q*6+i);alpha(a);if(i%3)poly([0,-10,3,-3,10,0,3,3,0,10,-3,3,-10,0,-3,-3],'#ffe58a');else box(-7,-4,14,8,BULB[i%5]);pop()}}
+  if(k>0){push();alpha(sat(k*4));subscribeButton(960,cy,max(.05,z),t);pop()}}
+ for(let i=0;i<10;i++){const q=(t-THANKS-.1-i*.26)/2.6;if(q>0&&q<1){const d=i%2?1:-1;heart(960+d*(590+44*rand(i)+16*sin(q*7+i)),742-400*q,1.5+.9*rand(i+5),.2*sin(q*8+i),['#ff5a68','#ffd24a','#ff8fa0'][i%3])}}
+}
 // ---------- The morning ----------
 LV.push({num:'25',tag:'ALL',title:'CHRISTMAS MORNING',L:15,dur:20,pal:'dawn',nohud:1,nocard:1,wrap:0,wind:.12,flakes:120,
  zoom:1,cam:[[0,0,-470,.78],[5,0,-505,.7],[20,0,-506,.68]],guns:[],
@@ -183,9 +221,9 @@ LV.push({num:'25',tag:'ALL',title:'CHRISTMAS MORNING',L:15,dur:20,pal:'dawn',noh
  back(t){pines([-1400,-1100,1100,1400]);bigTree(0,treeAt()+14,500,{star:2})},
  mid(t){outworks();gateDoor(740,1)},walls(){},look:(n,t)=>({r:50,mood:3}),
  front(t){for(const [i,x] of [-1090,1180,1290].entries())gifts(x,20,6,40,i*3);push(1060,40,0,1.02);snowmanSmall(t);pop();
-  {const X=mix(-1700,1900,sat((t-2.4)/9.4)),y=-640-120*sin(sat((t-2.4)/9.4)*PI);if(t>2.4&&t<12){push(X,y,-.12+.24*sat((t-2.4)/9.4));for(let i=0;i<30;i++){const e=(t*1.2+i/30)%1;dot(-130-620*e,30*sin(e*9+i)+40*e,6*(1-e),i%2?'#ffe08a':'#fff')}push(330,30,0,-1,1);stag(5,176,t*330,{gold:1});pop();for(const [q,w] of [[K,6],['#ffcf5a',3]])wire(80,-46,270,-70,14,q,w);sleigh(0,0,{n:13,s:1.3});pop();for(let i=0;i<9;i++){const q=t-3.4-i*.85;if(q<0||q>3.4)continue;const sx=mix(-1700,1900,(3.4+i*.85-2.4)/9.4),gy=-620+130*q+34*q*q;push(sx+30*sin(q*3),gy,.2*sin(q*4));blob([-34,-34,-26,-62,0,-72,26,-62,34,-34,0,-42],['#e8323c','#2fa866','#ffd23a'][i%3],K,3);line(-32,-36,-10,-10,K,2);line(32,-36,10,-10,K,2);gift(0,16,30,i);pop()}}}},
+  {const X=mix(-1700,1900,sat((t-1.4)/8)),y=-640-120*sin(sat((t-1.4)/8)*PI);if(t>1.4&&t<9.6){push(X,y,-.12+.24*sat((t-1.4)/8));for(let i=0;i<30;i++){const e=(t*1.2+i/30)%1;dot(-130-620*e,30*sin(e*9+i)+40*e,6*(1-e),i%2?'#ffe08a':'#fff')}push(330,30,0,-1,1);stag(5,176,t*330,{gold:1});pop();for(const [q,w] of [[K,6],['#ffcf5a',3]])wire(80,-46,270,-70,14,q,w);sleigh(0,0,{n:13,s:1.3});pop();for(let i=0;i<9;i++){const q=t-2.3-i*.72;if(q<0||q>3.4)continue;const sx=mix(-1700,1900,(2.3+i*.72-1.4)/8),gy=-620+130*q+34*q*q;push(sx+30*sin(q*3),gy,.2*sin(q*4));blob([-34,-34,-26,-62,0,-72,26,-62,34,-34,0,-42],['#e8323c','#2fa866','#ffd23a'][i%3],K,3);line(-32,-36,-10,-10,K,2);line(32,-36,10,-10,K,2);gift(0,16,30,i);pop()}}}},
  over(t){const a=sat((t-.7)/.35),k=1+.9*(1-a)**2;if(t>.7){push(960,140,-.02+.012*sin(t*1.4),k);alpha(a);const s='MERRY CHRISTMAS!';c.font='150px '+F1;let w=c.measureText(s).width,x=-w/2;for(const [i,ch] of [...s].entries()){const cw=c.measureText(ch).width,y=9*sin(t*2.6+i*.6);c.textAlign='left';c.textBaseline='middle';c.lineWidth=34;c.strokeStyle='#5a0c26';c.strokeText(ch,x,y+7);c.lineWidth=20;c.strokeStyle='#fff';c.strokeText(ch,x,y);c.fillStyle=i%2?'#23a05c':'#e8263a';c.fillText(ch,x,y);x+=cw}pop()}
-  const b=E(3,3.6,t)*(1-E(13.4,14,t));if(b>0){push(960,1036);alpha(b);label('25 COUNTRIES. ONE NIGHT. EVERY GIFT DELIVERED.',0,0,46,'#fff',K,11,'center',F1);pop()}
-  const d=E(14.2,14.9,t);if(d>0){push(960,1032);alpha(d);label('WHICH COUNTRY SAVED CHRISTMAS?',0,0,58,'#ffe08a',K,13,'center',F1);pop()}
-  for(let i=0;i<26;i++){const y=((t*120*(.6+.6*rand(i))+rand(i*3)*1100)%1150)-30;push(rand(i*7)*1920+30*sin(t+i),y,t*3+i);alpha(.9);box(-7,-4,14,8,BULB[i%5]);pop()}},
+  const b=E(2.4,2.9,t)*(1-E(CTA-.5,CTA-.1,t));if(b>0){push(960,1036);alpha(b);label('25 COUNTRIES. ONE NIGHT. EVERY GIFT DELIVERED.',0,0,46,'#fff',K,11,'center',F1);pop()}
+  for(let i=0;i<26;i++){const y=((t*120*(.6+.6*rand(i))+rand(i*3)*1100)%1150)-30;push(rand(i*7)*1920+30*sin(t+i),y,t*3+i);alpha(.9);box(-7,-4,14,8,BULB[i%5]);pop()}
+  thankYou(t)},
  sfx:[[.7,'bigbell'],[2,'choir'],[3,'bells'],[6,'bells'],[9,'bells'],[16,'win']]})
