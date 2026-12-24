@@ -1,6 +1,6 @@
 # Tập Tàu ngầm: 25 Countries Build a ZOMBIE SUBMARINE
 
-Trang: `src/survival-submarine.html`, phim: `src/submarine/film.js`. Đang ở nhánh `tau-ngam-preview`, CHƯA vào `main`, chưa có trong menu Mùa 1 (chờ anh Hải duyệt).
+Trang: `src/survival-submarine.html`, phim: `src/submarine/film.js`. Đã lên app chính (`main`) và menu Mùa 1 ngày 24/12/2026.
 
 - 11:27, mở đầu 12 giây + 15 level + màn kết. Hình vẽ bằng code, sprite zombie dùng lại kho cũ, phủ màu nước.
 - 4 trùm mới: Pincher (cua ở trong nồi hơi), Madame Glow (cá câu đèn), Old Brass (thợ lặn khổng lồ), Moby Dread (cá voi xương).
