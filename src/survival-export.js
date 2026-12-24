@@ -1,6 +1,7 @@
-window.renderSurvival=async function({parallel,cv,draw,track,FPS,N,prog,chk,vol:volume,sink}){
+window.renderSurvival=async function({parallel,cv,draw,track,FPS,N,prog,chk,vol:volume,sink,rescue}){
 const W=cv.width,H=cv.height;
-let ph0,venc,aenc,pool;
+let ph0,venc,aenc,pool,lost=false;
+const onLost=()=>{lost=true};cv.addEventListener?.('contextlost',onLost);
 let streamChain=Promise.resolve(),streamError=null;
 // ===================== MP4 writer (same as main page) =====================
 const cat = parts => { let n = 0; parts.forEach(p => n += p.length); const o = new Uint8Array(n); let k = 0; parts.forEach(p => { o.set(p, k); k += p.length; }); return o; };
@@ -126,25 +127,52 @@ try {
         A = out;
       }
     }
-    let vp = null;
-    for (const preference of ["prefer-hardware","no-preference"]) {
-    for (const codec of ["avc1.64002a", "avc1.4d002a"]) { const c = { hardwareAcceleration:preference, codec, width: W, height: H, bitrate: W*H>1e6?14e6:7e6, latencyMode:"realtime", framerate: FPS, avc: { format: "avc" } }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { vp = c; break; } } catch (e) {} }
-    if(vp)break
+    const choose=async preferences=>{
+    for (const preference of preferences) {
+    for (const codec of ["avc1.64002a", "avc1.4d002a", "avc1.42002a"]) { const c = { hardwareAcceleration:preference, codec, width: W, height: H, bitrate: W*H>1e6?14e6:7e6, latencyMode:"realtime", framerate: FPS, avc: { format: "avc" } }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) return c } catch (e) {} }
     }
+    return null
+    };
+    const vp=await choose(["prefer-hardware","no-preference"]);
     if (!vp) throw new Error("Trình duyệt không mã hoá được video H.264. Hãy dùng Chrome hoặc Edge bản mới.");
     if(sink){
       const ftyp=fileType();await sink.write(ftyp);await sink.write(cat([u32(0),str("mdat")]));
     }
-    const media=mediaWriter(A,FPS),vch=media.video; let vdesc = null, verr = null;
-    venc = new VideoEncoder({ output: (ch, meta) => {
-      const d = new Uint8Array(ch.byteLength); ch.copyTo(d); media.append(d,ch.type==="key");
-      if (meta && meta.decoderConfig && meta.decoderConfig.description && !vdesc) vdesc = toU8(meta.decoderConfig.description);
-    }, error: e => { verr = e; } });
-    venc.configure(vp);
+    const media=mediaWriter(A,FPS),vch=media.video; let vdesc = null, verr = null, inband = null, safe = false;
+    // The parameter sets of a second encoder travel inside its own key frames.
+    const units=q=>{const o=[];let k=6;for(let g=0;g<2;g++){let n=q[k-1]&(g?255:31);while(n-->0){const z=(q[k]<<8)|q[k+1];o.push(u32(z),q.slice(k+2,k+2+z));k+=2+z}k++}return cat(o)};
+    const open=conf=>{
+      verr=null;
+      const e = new VideoEncoder({ output: (ch, meta) => {
+        if(venc!==e)return;
+        let d = new Uint8Array(ch.byteLength); ch.copyTo(d);
+        const info=meta?.decoderConfig?.description;
+        if(info){const q=toU8(info);if(!vdesc)vdesc=q;else if(safe)inband=units(q)}
+        if(inband&&ch.type==="key")d=cat([inband,d]);
+        media.append(d,ch.type==="key");
+      }, error: x => { if(venc===e)verr = x; } });
+      venc=e;e.configure(conf);
+    };
+    // The graphics card gave up: go on from the last good frame, drawn and encoded by the processor.
+    const goSafe=async e=>{
+      if(safe)throw e;
+      const conf=await choose(["prefer-software","no-preference"]);if(!conf)throw e;
+      if(venc&&venc.state!=="closed")try{venc.close()}catch(x){}
+      venc=null;safe=true;pool?.close();pool=null;
+      prog(.05+.92*vch.length/N,"Card đồ hoạ bị lỗi, đang chuyển sang chế độ an toàn");
+      await new Promise(r=>setTimeout(r,300));chk();
+      if(rescue)({cv,draw}=await rescue());
+      else if(lost||cv.getContext("2d")?.isContextLost?.())throw new Error("Card đồ hoạ vừa khởi động lại nên mất hình. Tải lại trang rồi xuất lại.");
+      open(conf);return vch.length;
+    };
+    open(vp);
     if(parallel)pool=await parallelFrames(parallel,FPS,N,W,H,chk)
     ph0 = performance.now();
-    for (let i = 0; i < N; i++) {
+    let i=0,first=0;
+    for(;;)try{
+    for (; i < N; i++) {
       chk(); if (verr) throw verr;
+      if(lost&&!safe&&rescue)throw new DOMException("Mất card đồ hoạ","EncodingError");
       let vf=pool?.active?await pool.take(i):null
       if(!vf){
         draw(i / FPS)
@@ -153,7 +181,7 @@ try {
       try{
        chk()
        if(pool?.active&&i%Math.ceil(FPS/2)===0)cv.getContext('2d').drawImage(vf,0,0)
-       venc.encode(vf,{keyFrame:i%(FPS*2)===0})}finally{vf.close()}
+       venc.encode(vf,{keyFrame:i===first||i%(FPS*2)===0})}finally{vf.close()}
       while (venc.encodeQueueSize > 10) {
         await new Promise(resolve=>{
           const resume=()=>{clearTimeout(timer);venc.removeEventListener('dequeue',resume);resolve()}
@@ -162,16 +190,22 @@ try {
         })
         chk(); if (verr) throw verr
       }
-      if (!i||performance.now()-ph0>100) { ph0=performance.now();await drain();prog(.05 + .92 * i / N, pool?.active?"Dựng song song · "+parallel.count+" luồng":"Dựng tuần tự", i / N); await yieldNow(); }
+      if (!i||performance.now()-ph0>100) { ph0=performance.now();await drain();prog(.05 + .92 * i / N, safe?"Dựng chế độ an toàn":pool?.active?"Dựng song song · "+parallel.count+" luồng":"Dựng tuần tự", i / N); await yieldNow(); }
+    }
+    await venc.flush(); if (verr) throw verr;
+    break
+    }catch(e){
+      if(safe||e===streamError||!(verr||e instanceof DOMException))throw verr||e;
+      first=i=await goSafe(verr||e);
     }
     pool?.close();
-    await venc.flush(); venc.close(); venc = null; if (verr) throw verr;
+    venc.close(); venc = null;
     if(vch.length!==N)throw new Error("Bộ mã hóa bỏ khung hình. Hãy thử 30 FPS.");
     if (!vdesc) throw new Error("Không lấy được thông tin mã hoá video.");
     prog(.98, "Đang đóng gói file"); await yieldNow();
     const out = await muxMp4({ w: W, h: H, fps: FPS, desc: vdesc, chunks: vch }, A, media.finish());
 chk();return sink?{size:out.size,warn}:{blob:out,warn}
-} finally {pool?.close();for(const e of [aenc,venc])if(e&&e.state!=='closed')e.close();if(sink)await streamChain}
+} finally {cv.removeEventListener?.('contextlost',onLost);pool?.close();for(const e of [aenc,venc])if(e&&e.state!=='closed')e.close();if(sink)await streamChain}
 };
 // Only a small window of frames may run ahead of the single ordered encoder.
 async function parallelFrames(opts,FPS,N,width,height,chk){
