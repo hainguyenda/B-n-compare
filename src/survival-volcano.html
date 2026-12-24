@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Country Survival · Volcano Fortress</title>
+<link rel="stylesheet" href="survival-worlds.css?v=season1">
+<style>
+:root{color-scheme:dark;font:15px/1.45 system-ui,sans-serif;background:#190d12;color:#fff3e8;--red:#d9481c;--gold:#ffb42e;--green:#7a3a1c;--edge:#5a3436;--panel:#28161d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#c9401e55,transparent 60%),radial-gradient(ellipse at 10% 0%,#5a2a4a44,transparent 55%)}
+main{max-width:1480px;margin:auto;padding:20px clamp(12px,3vw,46px) 48px}
+header{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin-bottom:16px}h1{margin:0;font-size:clamp(21px,2.4vw,32px);letter-spacing:-.03em}h2{margin:0 0 10px;font-size:17px}p{margin:0 0 10px}
+.mut{color:#cdbcc8;font-size:13.5px}a{color:var(--gold)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,27%);gap:16px}.panel{background:var(--panel);border:1px solid var(--edge);border-radius:14px;overflow:hidden;min-width:0}.pad{padding:15px}.line{border-top:1px solid var(--edge)}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:#0e0a18}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+button,select{font:650 13.5px system-ui;color:#fbf4ea;background:#472630;border:1px solid #7a4a4a;border-radius:8px;padding:9px 12px;cursor:pointer}button:hover,select:hover{border-color:var(--gold)}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.go{background:var(--red);border-color:#ff6a70}button:disabled{opacity:.5;cursor:wait}#seek{flex:1;min-width:110px;accent-color:var(--gold)}#clock{font:600 13px ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(182px,1fr));gap:6px}#steps button{text-align:left;font-size:12.5px;display:flex;justify-content:space-between;gap:8px}#steps small{color:#cdbcc8;font-variant-numeric:tabular-nums}#steps .boss{box-shadow:inset 3px 0 var(--red)}#steps [aria-current=true]{background:var(--green);border-color:#ffb42e}
+textarea{width:100%;height:430px;resize:vertical;background:#1a0e14;color:#f4e8dc;border:1px solid var(--edge);border-radius:8px;padding:12px;font:12.5px/1.55 ui-monospace,monospace;tab-size:2}
+progress{width:100%;margin-top:10px;accent-color:var(--gold)}#status:not(:empty),#note:not(:empty){margin-top:10px;color:var(--gold)}[hidden]{display:none!important}
+@media(max-width:940px){.grid{grid-template-columns:1fr}textarea{height:300px}}
+</style>
+</head>
+<body><main>
+<header><a href="./">← Bản Đồ Studio</a><h1>Country Survival · Volcano Fortress</h1><span class="mut" id="summary">Đang tải hình…</span></header>
+<nav class="survival-worlds" aria-label="Bản đồ Country Survival" data-world-nav="volcano"></nav>
+<div class="grid">
+<section class="panel" id="stage">
+ <canvas id="film" width="1920" height="1080" aria-label="Xem trước tập Volcano Fortress"></canvas>
+ <div class="pad row"><button id="play" class="go" disabled>▶ Phát</button><input id="seek" type="range" min="0" step="0.01" value="0" aria-label="Tua phim"><output id="clock">0:00</output><label class="mut"><input type="checkbox" id="sound" checked> Âm thanh</label><button id="full">Toàn màn hình</button></div>
+ <div class="pad line"><h2>Các level <span class="mut">· vạch đỏ là level có boss</span></h2><div id="steps"></div></div>
+ <div class="pad line"><h2>Xuất MP4</h2><div class="row"><select id="scope" aria-label="Phạm vi"><option value="all">Cả tập</option><option value="level">Level đang chọn</option><option value="clip">25 giây từ đây</option></select><select id="res" aria-label="Độ phân giải"><option value="1920">1080p</option><option value="1280">720p</option></select><select id="fps" aria-label="Tốc độ khung hình"><option value="60">60 FPS</option><option value="30">30 FPS</option></select><button id="export" class="go" disabled>Xuất MP4</button><button id="cancel" hidden>Hủy xuất</button></div><progress id="progress" max="1" value="0" hidden></progress><p id="status" role="status"></p><p class="mut" style="margin:10px 0 0">Cả tập 1080p 60 FPS mất khoảng 60–90 phút trên máy tính. Dùng Chrome hoặc Edge, để tab mở.</p></div>
+</section>
+<aside class="panel pad">
+ <h2>Kịch bản JSON</h2><p class="mut">Sửa tên level, lời thoại và bảng chữ. “at” là giây tính từ đầu level.</p>
+ <div class="row" style="margin-bottom:10px"><button id="jsonOpen">Mở JSON</button><button id="jsonSave">Tải JSON</button><button id="jsonReset">Về bản gốc</button><input id="jsonFile" type="file" accept=".json,application/json" hidden></div>
+ <textarea id="code" spellcheck="false" aria-label="Kịch bản JSON"></textarea><button id="jsonApply" class="go" style="width:100%;margin-top:10px" disabled>Nạp JSON</button><p id="note" role="status"></p>
+</aside></div>
+</main>
+<script src="survival-worlds.js?v=noel7"></script><script src="survival-export.js?v=6.7"></script><script src="volcano/film.js?v=3"></script><script src="survival-smooth.js?v=1"></script><script src="survival-short.js?v=3"></script><script src="survival-volcano.js?v=3"></script>
+</body></html>
