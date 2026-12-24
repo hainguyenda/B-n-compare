@@ -404,7 +404,7 @@ function pushTower(t){const q=twOf(t),X=TW[t].x;push(X+(q.dx??0)+(q.px??0),(q.dy
 function onTower(x,y){for(const t of ['A','B','C']){const q=twist[t];if(!q||abs(x-TW[t].x)>TW[t].w/2+90||y>-6)continue;const p=q.px??0,u=x-TW[t].x-p,a=q.rot??0;return[TW[t].x+(q.dx??0)+p+u*cos(a)-y*sin(a),(q.dy??0)+u*sin(a)+y*cos(a),a]}return[x,y,0]}
 function roomAt(r){ // drawn with x=0 at the middle of its tower
  const w=TW[r[0]].w,s=S1(r),y=-r[1]*RH,g=lost[r[0]+r[1]]??0;if(s<=0)return
- const [sx,sy,sr]=slide(r,s);push(sx+(g?(r[1]%2?90:-60)*g*g:0),sy+(g?(r[1]*RH+300)*g*g:0),sr+(g?.7*g*(r[1]%2?1:-1):0));if(g)alpha(1-E(.75,1,g))
+ const [sx,sy,sr]=slide(r,s),low=r[1]===0&&g>0,B=r[0]==='B';push(sx+(g&&!low?(B?-(320+20*r[1]):r[1]%2?90:-60)*g:0),sy+(g&&!low?(r[1]*RH+420)*g*g:low?-(twOf(r[0]).dy||0):0),sr+(g&&!low?(B?-1.1:.7*(r[1]%2?1:-1))*g:0));if(low)c.scale(1+.1*g,1-.97*g);if(g)alpha(1-E(.75,1,g))
  c.beginPath();if(r[1]===0&&s<1)c.rect(-w/2-20,y-RH*s,w+40,RH*s+10);else c.rect(-w/2-20,y-RH-10,w+40,RH+20);c.clip()
  push(-w/2,y);c.save();c.beginPath();c.rect(0,-RH,w,RH);c.clip();c.drawImage(roomPic(r),0,-RH,w,RH);ROOMLIVE[r[2]]?.(w);const b=burnt[r[2]]??0;if(b>0){box(0,-RH,w,RH,`rgba(20,8,14,${.75*b})`)}c.restore()
  const p=power(TW[r[0]].x,y-RH/2);if(p<.98){push();alpha(.68*(1-p));box(0,-RH,w,RH,'#070a24');pop()}else lite(w/2,-RH*.6,w*.6,'#ffc06a',.16,RH*.8)
@@ -454,7 +454,7 @@ function structure(o={}){
  for(const t of ['C','B','A']){
   const R=PLAN.filter(r=>r[0]===t&&alive(r)&&S1(r)>0),w=TW[t].w;if(t==='A'||R.length||t==='B'&&L>=9&&L<13){pushTower(t)
    if(t==='A'&&L<4){const h=2*RH;push();if(R.length){c.beginPath();c.rect(-400,-900,800,900-RH*(R.find(r=>r[1]===0)?S1(R.find(r=>r[1]===0)):0)-RH*(R.find(r=>r[1]===1)&&S1(R.find(r=>r[1]===1))>=1?1:0));c.clip()}stilts(h,w*.86);if((lv0().lad?.(T)??0)<h-30)ladder(0,-2-(lv0().lad?.(T)??0),-h);pop()}
-   if(t==='B'&&L>=9&&L<13)ruin(o)
+   if(t==='B'&&L>=9&&L<13){push(0,-(twOf('B').dy||0));ruin(o);pop()}
    for(const r of R.sort((a,b)=>a[1]-b[1]))roomAt(r)
    if(t==='A')hut(hutY(),{dark:power(0,hutY())<.2,...(o.hut||{})})
    pop()}}
@@ -858,9 +858,9 @@ LV.push({num:'9',title:'THE STAIRS ARE GONE',L:9,dur:45,pal:'rain',news:['ph','c
  parts:{winch:9.8},noroof:()=>1,noTower:['B'],
  twist:t=>({B:{rot:.05+.03*E(20,21,t)+.004*sin(t*8),px:120,dy:136*E(19.8,20.5,t)},A:{rot:.045*E(34.6,35.6,t)*(1-E(37.5,37.8,t))*(1+.3*sin(t*7))-.02*exp(-4*max(0,t-37.5))*(t>37.5?sin((t-37.5)*12):0),px:150}}),
  lost:t=>({B0:E(19.8,20.6,t)*.98,B2:E(37.5,39.2,t),B1:E(37.7,39.5,t)}),
- crew:{fr:[[-3,900,-3*RH-7,'wave',1],[14.7,900,-3*RH-7],[18.9,250,-3*RH-7,0,3,0,1],[20.6,'kitchen',240,'cheer'],[27,'kitchen',250,0,1],[39.4,'kitchen',240,'cheer']],jp:[[-3,930,-3*RH-7,'cheer',1],[14.7,900,-3*RH-7],[18.9,220,-3*RH-7,0,3,0,1],[20.4,'kitchen',200,0,3],[33,'kitchen',282,'pull',1],[37.6,'kitchen',260,'cheer']],ng:[[-3,960,-3*RH-7,'wave',1],[14.7,900,-3*RH-7],[18.9,236,-3*RH-7,0,3,0,1],[20.6,'kitchen',160,0,3],[33,'kitchen',262,'pull',1],[37.6,'kitchen',230,'cheer']],
-  mx:[[-3,990,-3*RH-7,0,1],[24.8,900,-3*RH-7],[35.4,240,-3*RH-7,0,3,0,1],[36.4,'kitchen',210,0,1],[39.4,'kitchen',200,'cheer']],tr:[[-3,1020,-3*RH-7,0,1],[24.8,900,-3*RH-7],[35.4,220,-3*RH-7,0,3,0,1],[36.4,'kitchen',180,0,1],[39.4,'kitchen',170,'cheer']],br:[[-3,1050,-3*RH-7,0,2],[10.4,900,-3*RH-7,0,2],[39.2,240,-3*RH-7,0,3,0,1],[40,'kitchen',258,'cheer']],
-  ph:[[6.6,-250,0,0,2],[7,'gate',50,0,2],[9.4,'kitchen',285,'crank',2]],co:[[6.8,-290,0,'rope',2],[7.2,'gate',90,'rope',2],[9.8,'kitchen',255,'rope',2],[39.4,'kitchen',130,'cheer']],vn:[[-3,'hut',118,'cheer',1],[34.4,'hut',90,0,2],[35.2,250,-3*RH-7,'saw',2],[37.6,250,-3*RH-7,0,2],[40.4,'kitchen',290,'cheer']],kr:[[-3,'radio',285,0,1]],eg:[[-3,'radio',110,'phone',1]],it:[[-3,'kitchen',130,'pot'],[41,'kitchen',100,'cheer']],de:[[-3,'shop',240,'wrench',1]]},
+ crew:{fr:[[-3,900,-3*RH-7,'wave',1],[14.7,900,-3*RH-7],[18.9,236,-3*RH-7,0,3,0,1],[20.6,'kitchen',240,'cheer'],[27,'kitchen',250,0,1],[39.4,'kitchen',240,'cheer']],jp:[[-3,930,-3*RH-7,'cheer',1],[14.7,900,-3*RH-7],[18.9,214,-3*RH-7,0,3,0,1],[20.4,'kitchen',200,0,3],[33,'kitchen',282,'pull',1],[37.6,'kitchen',260,'cheer']],ng:[[-3,960,-3*RH-7,'wave',1],[14.7,900,-3*RH-7],[18.9,196,-3*RH-7,0,3,0,1],[20.6,'kitchen',160,0,3],[33,'kitchen',262,'pull',1],[37.6,'kitchen',230,'cheer']],
+  mx:[[-3,990,-3*RH-7,0,1],[24.8,900,-3*RH-7],[35.4,232,-3*RH-7,0,3,0,1],[36.4,'kitchen',210,0,1],[39.4,'kitchen',200,'cheer']],tr:[[-3,1020,-3*RH-7,0,1],[24.8,900,-3*RH-7],[35.4,200,-3*RH-7,0,3,0,1],[36.4,'kitchen',180,0,1],[39.4,'kitchen',170,'cheer']],br:[[-3,1050,-3*RH-7,0,2],[10.4,900,-3*RH-7,0,2],[39.2,230,-3*RH-7,0,3,0,1],[40,'kitchen',258,'cheer']],
+  ph:[[6.6,-250,0,0,2],[7,'gate',50,0,2],[9.4,'kitchen',285,'crank',2]],co:[[6.8,-290,0,'rope',2],[7.2,'gate',90,'rope',2],[9.8,'kitchen',255,'rope',2],[39.4,'kitchen',130,'cheer']],vn:[[-3,'hut',118,'cheer',1],[34.4,'hut',90,0,2],[35.2,238,-3*RH-7,'saw',2],[37.6,238,-3*RH-7,0,2],[40.4,'kitchen',290,'cheer']],kr:[[-3,'radio',285,0,1]],eg:[[-3,'radio',110,'phone',1]],it:[[-3,'kitchen',130,'pot'],[41,'kitchen',100,'cheer']],de:[[-3,'shop',240,'wrench',1]]},
  hide:(n,t)=>((n==='ph'||n==='co')&&t<6.6)||(['fr','jp','ng'].includes(n)&&t>14.7&&t<18.9)||(['mx','tr'].includes(n)&&t>24.8&&t<35.4)||(n==='br'&&t>36.2&&t<39.2),
  look:(n,t)=>BSIX.includes(n)&&t<36.2&&where(n)?.x>800?{}:{},
  guns:[{k:'mg',n:'id',x:196,y:-RH-7,d:1,ledge:1},{k:'rifle',n:'th',x:-142,y:'0',d:-1},{k:'gb',n:'gb',x:206,y:-2*RH-7,d:1},{k:'gb',x:-206,y:-2*RH-7,d:-1},{k:'us',n:'us',x:200,y:-4*RH-7,d:1}],
@@ -1062,7 +1062,7 @@ LV.push({ownLight:1,horn:[13.6,14.6,23.2,24.2,25.2,41.6,42.6],num:'MAX',title:'T
  show:[],warn:[[3.2,'HERE IT COMES!',0,930],[16.9,'IT WANTS THE BRIDGE!',0,930],[22.8,'EVERYTHING WE HAVE!',1,930],[35.6,'IT IS RIGHT HERE!',0,930],[44.4,'NOW!',1,930]],
  lines:[[5.6,'gb','That is a lot of tower.',2.1],[8.8,'vn','Ours is better.',1.8],[14,'za','LOUDER!',1.5],[19.2,'pl','Forty bolts, my friend!',1.9],[21.3,'pl','HA!',1.2],[23.4,'se','Ice cold!',1.5],[25.2,'us','All of it! ALL OF IT!',1.9],[28.9,'kr','It took our lights!',1.6],[30.8,'vn','Same lantern as night one.',2.3],[33.2,'vn','Somebody... please see this.',1.9],[37.7,'eg','They see us!',1.5],[39.3,'eg','We are NOT the last one!',2.1],[43,'ph','Bridge... AWAY!',1.6],[48.9,'vn','My turn.',1.2],[52.5,'vn','Lights out.',1.5],[54.2,'in','Got you!',1.5],[60.2,'gb','You lost your roof, mate.',1.9],[64.3,'vn','So... who wants tea?',2.4]],
  spots:{vn:t=>t>=48.7&&t<55.6?jumpV(max(49.1,t)):null,in:t=>t>50.6&&t<56.4?kiteP(t):null},
- shake:[[3.4,8],[4.7,9],[6,10],[7.3,11],[8.6,12],[12.8,10],[16.4,14],[18,8],[19.4,8],[21,20],[28.2,12],[31,9],[32.2,12],[33.4,14],[34.6,18],[36.5,20],[45,30],[47.5,34],[52.2,22],[53.2,14],[54,16],[54.8,18],[55.6,20],[56.4,22],[58,34],[64,9]],flashes:[45,47.5,58],air:t=>({ember:t<58?1:0,leaf:t>59?.4:0}),
+ shake:[[3.4,8],[4.7,9],[6,10],[7.3,11],[8.6,12],[12.8,10],[16.4,14],[18,8],[19.4,8],[21,20],[28.2,12],[31,9],[32.2,12],[33.4,14],[34.6,18],[36.5,20],[45,30],[47.5,34],[52.2,22],[53.2,14],[54,16],[54.8,18],[55.6,20],[56.4,22],[58,34],[64,9]],flashes:[58],air:t=>({ember:t<58?1:0,leaf:t>59?.4:0}),
  beacons:i=>T>58.4?1:T>37.2+i*.42?1:T>36.9+i*.42?(rand(floor(T*22))<.5?1:.2):0,
  power:()=>S&&T>28.8&&T<39.6?.02:1,
  dark:t=>.9*E(28.6,29,t)*(1-.62*E(35,35.6,t))*(1-E(39.4,40,t)),
@@ -1365,7 +1365,7 @@ function outside(lv,t){ // fittings that stay once they are built
  const has=(l,k)=>L>l||L===l&&(lv.parts?.[k]===undefined||t>=lv.parts[k]),grow=(l,k)=>L>l?1:L===l&&lv.parts?.[k]!==undefined?E(lv.parts[k],lv.parts[k]+.6,t):L===l?1:0
  if(has(2,'collar')&&L<3){pushTower('A');collar(-RH+16,258,grow(2,'collar'));pop()}else if(L>=3){pushTower('A');collar(-RH-4,300,L===3&&t<(lv.build?.armory??0)+.9?0:1);pop()}
  if(L>=5){pushTower('A');gallery(2,{k:grow(5,'gal')});if(L>=7){gallery(4,{D:440,k:grow(7,'gal4')});dish(212,-4*RH-34,.8,.3*sin(T*.4));antenna(-150,-5*RH+(L<11?0:-RH),90)}if(L>=6&&(L>6||S1(find('kitchen'))>=1))chimney(172,-3*RH-6,96);pop()}
- if(L>=9&&has(9,'winch')){pushTower('A');crane(150,-3*RH-4,1,{l:L>=14?200:120});pop()}
+ if(L>=9&&has(9,'winch')){pushTower('A');crane(150,-3*RH-4,1,{l:L>=14?200:120});ledge(206,-3*RH-7,1);pop()}
  if(L>=10&&has(10,'shaft')){pushTower('A');const h=4*RH*grow(10,'shaft');liftShaft(h,.5-.5*cos(liftA*.012+t*.55),lv.liftCrew?.(t));pop()}
  if(L>=8){pushTower('A');const y=hutY()-7;for(const d of [-1,1]){ledge(d*206,y,d,'#8a93a8');if(!lv.ownLight)searchlight(d*206,y,d>0?.35+.12*sin(t*.4):PI-.35+.12*sin(t*.5),({night:1,rain:1,violet:1,red:1,abyss:1,storm:1})[pal]?.3:0,900,.85)}
   if(L>12||L===12&&t>21.4){ledge(206,-5*RH-7,1);hornAt(206,-5*RH-7,lv.horn||[],L===12?E(21.4,21.8,t):1)}pop()}

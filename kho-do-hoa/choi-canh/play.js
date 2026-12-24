@@ -230,7 +230,7 @@ function outside(lv,t){ // fittings that stay once they are built
  const has=(l,k)=>L>l||L===l&&(lv.parts?.[k]===undefined||t>=lv.parts[k]),grow=(l,k)=>L>l?1:L===l&&lv.parts?.[k]!==undefined?E(lv.parts[k],lv.parts[k]+.6,t):L===l?1:0
  if(has(2,'collar')&&L<3){pushTower('A');collar(-RH+16,258,grow(2,'collar'));pop()}else if(L>=3){pushTower('A');collar(-RH-4,300,L===3&&t<(lv.build?.armory??0)+.9?0:1);pop()}
  if(L>=5){pushTower('A');gallery(2,{k:grow(5,'gal')});if(L>=7){gallery(4,{D:440,k:grow(7,'gal4')});dish(212,-4*RH-34,.8,.3*sin(T*.4));antenna(-150,-5*RH+(L<11?0:-RH),90)}if(L>=6&&(L>6||S1(find('kitchen'))>=1))chimney(172,-3*RH-6,96);pop()}
- if(L>=9&&has(9,'winch')){pushTower('A');crane(150,-3*RH-4,1,{l:L>=14?200:120});pop()}
+ if(L>=9&&has(9,'winch')){pushTower('A');crane(150,-3*RH-4,1,{l:L>=14?200:120});ledge(206,-3*RH-7,1);pop()}
  if(L>=10&&has(10,'shaft')){pushTower('A');const h=4*RH*grow(10,'shaft');liftShaft(h,.5-.5*cos(liftA*.012+t*.55),lv.liftCrew?.(t));pop()}
  if(L>=8){pushTower('A');const y=hutY()-7;for(const d of [-1,1]){ledge(d*206,y,d,'#8a93a8');if(!lv.ownLight)searchlight(d*206,y,d>0?.35+.12*sin(t*.4):PI-.35+.12*sin(t*.5),({night:1,rain:1,violet:1,red:1,abyss:1,storm:1})[pal]?.3:0,900,.85)}
   if(L>12||L===12&&t>21.4){ledge(206,-5*RH-7,1);hornAt(206,-5*RH-7,lv.horn||[],L===12?E(21.4,21.8,t):1)}pop()}

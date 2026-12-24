@@ -78,7 +78,7 @@ function pushTower(t){const q=twOf(t),X=TW[t].x;push(X+(q.dx??0)+(q.px??0),(q.dy
 function onTower(x,y){for(const t of ['A','B','C']){const q=twist[t];if(!q||abs(x-TW[t].x)>TW[t].w/2+90||y>-6)continue;const p=q.px??0,u=x-TW[t].x-p,a=q.rot??0;return[TW[t].x+(q.dx??0)+p+u*cos(a)-y*sin(a),(q.dy??0)+u*sin(a)+y*cos(a),a]}return[x,y,0]}
 function roomAt(r){ // drawn with x=0 at the middle of its tower
  const w=TW[r[0]].w,s=S1(r),y=-r[1]*RH,g=lost[r[0]+r[1]]??0;if(s<=0)return
- const [sx,sy,sr]=slide(r,s);push(sx+(g?(r[1]%2?90:-60)*g*g:0),sy+(g?(r[1]*RH+300)*g*g:0),sr+(g?.7*g*(r[1]%2?1:-1):0));if(g)alpha(1-E(.75,1,g))
+ const [sx,sy,sr]=slide(r,s),low=r[1]===0&&g>0,B=r[0]==='B';push(sx+(g&&!low?(B?-(320+20*r[1]):r[1]%2?90:-60)*g:0),sy+(g&&!low?(r[1]*RH+420)*g*g:low?-(twOf(r[0]).dy||0):0),sr+(g&&!low?(B?-1.1:.7*(r[1]%2?1:-1))*g:0));if(low)c.scale(1+.1*g,1-.97*g);if(g)alpha(1-E(.75,1,g))
  c.beginPath();if(r[1]===0&&s<1)c.rect(-w/2-20,y-RH*s,w+40,RH*s+10);else c.rect(-w/2-20,y-RH-10,w+40,RH+20);c.clip()
  push(-w/2,y);c.save();c.beginPath();c.rect(0,-RH,w,RH);c.clip();c.drawImage(roomPic(r),0,-RH,w,RH);ROOMLIVE[r[2]]?.(w);const b=burnt[r[2]]??0;if(b>0){box(0,-RH,w,RH,`rgba(20,8,14,${.75*b})`)}c.restore()
  const p=power(TW[r[0]].x,y-RH/2);if(p<.98){push();alpha(.68*(1-p));box(0,-RH,w,RH,'#070a24');pop()}else lite(w/2,-RH*.6,w*.6,'#ffc06a',.16,RH*.8)
@@ -128,7 +128,7 @@ function structure(o={}){
  for(const t of ['C','B','A']){
   const R=PLAN.filter(r=>r[0]===t&&alive(r)&&S1(r)>0),w=TW[t].w;if(t==='A'||R.length||t==='B'&&L>=9&&L<13){pushTower(t)
    if(t==='A'&&L<4){const h=2*RH;push();if(R.length){c.beginPath();c.rect(-400,-900,800,900-RH*(R.find(r=>r[1]===0)?S1(R.find(r=>r[1]===0)):0)-RH*(R.find(r=>r[1]===1)&&S1(R.find(r=>r[1]===1))>=1?1:0));c.clip()}stilts(h,w*.86);if((lv0().lad?.(T)??0)<h-30)ladder(0,-2-(lv0().lad?.(T)??0),-h);pop()}
-   if(t==='B'&&L>=9&&L<13)ruin(o)
+   if(t==='B'&&L>=9&&L<13){push(0,-(twOf('B').dy||0));ruin(o);pop()}
    for(const r of R.sort((a,b)=>a[1]-b[1]))roomAt(r)
    if(t==='A')hut(hutY(),{dark:power(0,hutY())<.2,...(o.hut||{})})
    pop()}}
