@@ -20,7 +20,7 @@ Hai khoang đuôi mất ở level 9 không quay lại; bức tường đỏ ở 
 Hai cảnh căng thật không có boss (4,1 giây) → LEVEL 1 ? → LEVEL 10 ? → LEVEL 14 ? bóng đen → LEVEL MAX ? chỉ mắt mở trong tối.
 
 ## Dựng lại
-1. Chép thư mục này ra ngoài repo, chép thêm `a/`, `f/`, `fl/` từ `src/submarine/` và `moonref.js` (là `src/moon/film.js`).
+1. Chép thư mục này ra ngoài repo, chép thêm `a/`, `f/`, `fl/` từ `src/submarine/`.
 2. `python3 build.py` ghép thành `film.js`. Đổi mốc thời gian, súng hay boss thì chạy `python3 sound.py`.
 
 ## File
