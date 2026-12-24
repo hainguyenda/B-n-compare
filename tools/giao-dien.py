@@ -30,7 +30,7 @@ EP=[
   aside=about('25 quốc gia xây một pháo đài từ một lô cốt: tường, tháp súng, hầm ngầm, rồi nhấc cả pháo đài bay lên đánh mặt trăng.','Các boss: Crater Maw (level 3), Brood Carrier (9), Sun Eater (12), Eclipse Reaper (14), Moon Devourer (15).')),
  dict(file='ship',nav='ship',vi='Tàu chiến',cover='ship/cover.webp',size=(1280,720),clip=15,res=R2,scripts=['ship/film.js?v=7',SHORT,SMOOTH,'survival-ship.js?v=6'],
   aside=about('Mở đầu 12 giây: rắn biển siết con tàu, cá mập phóng qua thuyền, rồi bốn bóng đen. Trùm cuối chỉ hiện đôi mắt và cái bóng. 25 nước đóng 6 đời tàu, từ thuyền cá đến pháo đài vàng, và mất 5 con.','Lần nào cũng thua thật, đóng tàu mới, đấu lại rồi mới thắng: bầy chim (level 2–3), cá mập BONEJAW (5–6), tàu ma THE HOLLOW WIDOW (9–10), rắn biển COILGRAVE (11–12), KING OF THE DROWNED (13–14).')),
- dict(file='noel',nav='noel',vi='Noel',cover='noel/cover.webp',clip=25,res=R1,aside=JSON,scripts=['noel/film.js?v=3',SMOOTH,SHORT,'survival-noel.js?v=3']),
+ dict(file='noel',nav='noel',vi='Noel',cover='noel/cover.webp',clip=15,res=R1,aside=JSON,scripts=['noel/film.js?v=3',SMOOTH,SHORT,'survival-noel.js?v=3']),
  dict(file='tower',nav='tower',vi='Chòi canh',cover='tower/cover.webp',clip=25,res=R1,aside=JSON,scripts=['tower/film.js?v=6',SMOOTH,SHORT,'survival-tower.js?v=5']),
  dict(file='volcano',nav='volcano',vi='Núi lửa',cover='volcano/cover.webp',clip=25,res=R1,aside=JSON,scripts=['volcano/film.js?v=4',SMOOTH,SHORT,'survival-volcano.js?v=4']),
  dict(file='submarine',nav='submarine',vi='Tàu ngầm',cover='submarine/cover.webp',clip=25,res=R1,aside=JSON,scripts=['submarine/film.js?v=2',SMOOTH,SHORT,'survival-submarine.js?v=2']),

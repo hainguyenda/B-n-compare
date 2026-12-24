@@ -1,47 +1,46 @@
-/* One look for every Country Survival page: same place, same buttons, same colours. Used together with survival-worlds.css (the menu). */
-:root{color-scheme:dark;font:15px/1.45 system-ui,sans-serif;background:#080f1c;color:#eef6ff;--main:#91f1d1;--ink:#0b2929;--gold:#ffcf6b;--red:#ff7a62;--edge:#2f4459;--panel:#101d30;--deep:#0a1524;--btn:#1a304a;--btn-edge:#405b73;--soft:#b3c7da}
+/* One look for every Country Survival page (the Noel page is the model): same place, same buttons, same colours. Used together with survival-worlds.css (the menu). */
+:root{color-scheme:dark;font:15px/1.45 system-ui,sans-serif;background:#0a0f26;color:#f2f6ff;--main:#d8283a;--main-edge:#ff6a70;--ink:#fff;--gold:#ffd24a;--red:#d8283a;--green:#1f6a4a;--edge:#33406e;--panel:#131b3c;--deep:#0a1030;--btn:#22305f;--btn-edge:#46568c;--soft:#b9c6e6}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 24% 0%,#192d49,transparent 62%) no-repeat;color:#eef6ff}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 70% -10%,#1d4a6a55,transparent 60%),radial-gradient(ellipse at 10% 0%,#5a2f9244,transparent 55%)}
 main{max-width:1480px;margin:auto;padding:20px clamp(12px,3vw,46px) 48px}
-a{color:var(--main)}h1,h2,p{margin:0}
+a{color:var(--gold)}h1,h2,p{margin:0}
 .top{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;min-height:44px;margin-bottom:14px}
-.top>a{font-weight:700;text-decoration:none}.top>a:hover{text-decoration:underline}
-.top h1{font-size:clamp(21px,2.1vw,29px);line-height:1.25;letter-spacing:-.025em}
+.top h1{font-size:clamp(21px,2.4vw,32px);line-height:1.25;letter-spacing:-.03em}
 h2{font-size:17px;letter-spacing:-.02em;margin-bottom:10px}
 .mut,small,label{color:var(--soft);font-size:13.5px}.mut{font-weight:400;letter-spacing:0}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,27%);gap:16px;align-items:start}
 .panel{background:var(--panel);border:1px solid var(--edge);border-radius:14px;overflow:hidden;min-width:0}
 .pad{padding:15px}.line{border-top:1px solid var(--edge)}
 .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row label{display:flex;gap:6px;align-items:center;cursor:pointer}
-button,select,.button,input[type=text],input[type=number]{font:650 13.5px system-ui;color:#eef6ff;background:var(--btn);border:1px solid var(--btn-edge);border-radius:8px;padding:9px 12px;min-width:0}
-button,select,.button{cursor:pointer;text-decoration:none}button:hover,select:hover,.button:hover{border-color:var(--main)}
+button,select,.button,input[type=text],input[type=number]{font:650 13.5px system-ui;color:#f2f6ff;background:var(--btn);border:1px solid var(--btn-edge);border-radius:8px;padding:9px 12px;min-width:0}
+button,select,.button{cursor:pointer;text-decoration:none}button:hover,select:hover,.button:hover{border-color:var(--gold)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.go,button.primary,.button.primary{background:var(--main);border-color:var(--main);color:var(--ink)}
+.go,button.primary,.button.primary{background:var(--main);border-color:var(--main-edge);color:var(--ink)}
 button:disabled,select:disabled,input:disabled{opacity:.5;cursor:wait}
-input,progress{accent-color:var(--main)}input[type=range]{cursor:pointer}
+input,progress{accent-color:var(--gold)}input[type=checkbox]{accent-color:#8fb8ff}input[type=range]{cursor:pointer}
 .bar{flex:1;min-width:110px}.clock{font:600 13px ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
-.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(182px,1fr));gap:6px}
 .steps button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;font-size:12.5px;line-height:1.35}
 .steps small,.steps span{color:var(--soft);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
 .steps .boss{box-shadow:inset 3px 0 var(--red)}
-.steps button.on,.steps button.pick,.steps button[aria-current=true]{background:var(--main);border-color:var(--main);color:var(--ink)}
-.steps .on span,.steps .on small,.steps .pick small,.steps [aria-current=true] small{color:#23504a}
+.steps button.on,.steps button.pick,.steps button[aria-current=true]{background:var(--green);border-color:#52e08a;color:#fff}
+.steps .on span,.steps .on small,.steps .pick small,.steps [aria-current=true] small{color:#d5f5e2}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.quick button{font-size:12.5px;font-weight:500;padding:7px 10px}
 .about p{color:var(--soft);font-size:13.5px;line-height:1.6;margin-bottom:10px}
-textarea{width:100%;height:430px;resize:vertical;background:var(--deep);color:#d7e9f9;border:1px solid var(--edge);border-radius:8px;padding:12px;font:12.5px/1.55 ui-monospace,Consolas,monospace;tab-size:2}
+textarea{width:100%;height:430px;resize:vertical;background:var(--deep);color:#dbe6ff;border:1px solid var(--edge);border-radius:8px;padding:12px;font:12.5px/1.55 ui-monospace,Consolas,monospace;tab-size:2}
 .wide{width:100%;margin-top:10px}
 progress{width:100%;margin-top:10px}.say:not(:empty){margin-top:10px;color:var(--gold);overflow-wrap:anywhere}.hint{margin-top:10px}
 [hidden]{display:none!important}
-canvas,iframe{display:block;width:100%;aspect-ratio:16/9;background:#050b14;border:0;height:auto}
+canvas,iframe{display:block;width:100%;aspect-ratio:16/9;background:#070b2c;border:0;height:auto}
 canvas:fullscreen{object-fit:contain;width:100vw;height:100vh}
 /* The picture is still loading: show the cover of the episode instead of a black box. */
-.screen{position:relative;background:#050b14 center/cover no-repeat}
+.screen{position:relative;background:#070b2c center/cover no-repeat}
 .screen.loading canvas{visibility:hidden}
-.wait{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;padding:20px;background:#050b14b8;font-weight:650}
+.wait{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;padding:20px;background:#070b2cb8;font-weight:650}
 .wait small{max-width:440px;color:#d7e6f5;font-weight:400}
-.wait i{width:34px;height:34px;border-radius:50%;border:4px solid #ffffff33;border-top-color:var(--main);animation:turn 1s linear infinite}.wait.bad i{display:none}
+.wait i{width:34px;height:34px;border-radius:50%;border:4px solid #ffffff33;border-top-color:var(--gold);animation:turn 1s linear infinite}.wait.bad i{display:none}
 @keyframes turn{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.wait i{animation-duration:4s}}
 /* The Shorts box is built by survival-short.js */
-input[data-k=title]{font:500 13.5px system-ui;color:#eef6ff;background:var(--deep);border:1px solid var(--edge);border-radius:8px;padding:9px 11px;margin-top:5px}
+input[data-k=title]{font:500 13.5px system-ui;color:#f2f6ff;background:var(--deep);border:1px solid var(--edge);border-radius:8px;padding:9px 11px;margin-top:5px}
 [data-k=pick]{max-width:100%}
 @media(max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}textarea{height:300px}.pad{padding:12px}main{padding-top:14px}}
