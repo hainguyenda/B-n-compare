@@ -639,7 +639,7 @@ LV.push({num:'1',title:'HOT KITCHEN',L:1,dur:36,pal:'dusk',news:['id'],
 // ---------- 2 ----------
 LV.push({num:'2',title:'THE FIRST WALL',L:2,dur:36,pal:'peach',news:['jp','ph'],join:{jp:5.6,ph:5.8},
  cam:[[0,-90,-182,1.55],[3.4,-120,-182,1.5],[4.4,-760,-140,1.05],[7,-360,-182,1.3],[10,-330,-152,1.55],[14.6,-330,-182,1.4],[18,-380,-182,1.3],[27,-330,-192,1.2],[29.6,-430,-172,1.5],[36,-430,-192,1.35]],
- parts:{wall:12.4},cta:[20,'MORE FORTRESSES COMING','SUBSCRIBE & STAY COOL!'],
+ parts:{wall:12.4},qr:[17.2,28.9],
  crew:{id:[[-3,'hut',-110,0,2],[7.6,'hut',-60,'cheer'],[9.2,-220,0,0,3],[10.4,-300,0,'crate'],[15,'hut',-110,0,2]],jp:[[6.6,-330,0,0,2],[8.4,-360,0,'hammer'],[13.6,-330,0,'cheer'],[15.2,-330,-RH+8,0,2]],ph:[[6.9,-270,0,0,3],[8.6,-420,0,'hammer'],[13.4,-290,0,'cheer'],[16,-250,0,'crate'],[18,-320,0,'hammer']]},
  hide:(n,t)=>(n==='jp'||n==='ph')&&t<6.6,
  guns:[{k:'rifle',n:'id',x:-124,y:'0',d:-1,from:-9,to:7},{k:'rifle',n:'id',x:-124,y:'0',d:-1,from:16.4},{k:'rang',n:'jp',x:-398,y:-RH+2,d:-1,from:16.8}],
@@ -1063,12 +1063,15 @@ LV.push({num:'25',tag:'ALL',title:'COOL MORNING',L:15,dur:24,pal:'clear',nohud:1
   const nm=E(1.2,1.8,t)*(1-E(O1-.4,O1,t));if(nm>0){push();alpha(nm);for(const [i,n] of ALL.entries()){const [x,y]=OUTPOS[i];label(NAME[n].toUpperCase().replace('UNITED STATES','USA').replace('UNITED KINGDOM','UK'),960+(x-cam.x)*cam.z,540+(y+(i<13?26:28)-cam.y)*cam.z,NAME[n].length>11?16.5:20,'#fff',K,5.5,'center',F1)}pop()}
   if(t<O1)return
   // thank-you board: the text stays high, both lower corners are free for end-screen videos
+  // the board and the button step aside for the QR card; the card sits on the left so the giant keeps his face
+  const as=E(O2-.1,O2+.5,t);push(mix(960,1120,as),56,0,mix(1,.84,as));push(-960,-56)
   const g=E(O1,O1+.5,t),h=mix(236,330,E(O2-.1,O2+.4,t));push(960,56+h/2,0,.94+.06*g);push(-960,-56-h/2);alpha(g*.94);box(250,63,1420,h,'#0a061f66',null,0,30);box(250,56,1420,h,vert(56,h,'#5a2c3ce8','#2f1626ee'),K,6,28);box(260,66,1400,h-20,null,'#ffd98a',2.6,20);pop();pop()
   const f1=1-E(O2-.4,O2-.05,t);runs([['Thank you for ','#fff'],['staying cool with us.','#ffe08a']],960,132,82,E(O1+.2,O1+.6,t)*f1,18);runs([['It means more than you know.','#ffd9c0']],960,232,62,E(O1+1.1,O1+1.5,t)*f1,18)
   runs([["We're a small channel, and every subscriber",'#fff']],960,126,62,E(O2+.2,O2+.6,t),18);runs([['is ','#fff'],['one more stone in our wall.','#ffe08a']],960,206,72,E(O2+.7,O2+1.1,t),18);runs([['Subscribe to ','#fff'],['Countries by Kai','#ffe08a'],[' and add yours?','#fff']],960,308,60,E(O3+.1,O3+.5,t),18)
   // one glowing stone floats in and becomes the button
   if(t>O2-.6&&t<O3+.5){const e=E(O2-.6,O3-.4,t),X=mix(1500,960,e)+16*sin(t*2)*(1-e),Y=mix(1160,520,e);push();alpha(1-E(O3+.1,O3+.45,t));lite(X,Y,190,'#ffb03a',.8);rock(X,Y,62+16*E(O3-.5,O3,t),.4*sin(t),['#c4b8d0','#8a7f98','#5a5070'],9,1);pop()}
-  if(t>O3){const q=t-O3,k=sat(q/.5),z=k>=1?1:1+2.4*(k-1)**3+1.4*(k-1)**2,al=1-sat(q/.9);if(al>0){lite(960,520,520*(.4+q),'#ffe08a',.85*al);for(let i=0;i<26;i++){const u=i*TAU/26,d=(160+320*rand(i+4))*(1-exp(-4.2*q));dot(960+cos(u)*d*1.3,520+sin(u)*d*.5+110*q*q,7*al,i%2?'#ffe58a':'#fff')}}subButton(960,mix(520,476,E(0,.5,q)),max(.05,z),t);if(t>O4){push();alpha(E(O4,O4+.4,t)*.86);box(610,560,700,80,'#2f1626',K,4,22);pop();runs([['See you at the next fortress!','#fff']],960,600,50,E(O4,O4+.4,t),14)}}},
+  if(t>O3){const q=t-O3,k=sat(q/.5),z=k>=1?1:1+2.4*(k-1)**3+1.4*(k-1)**2,al=1-sat(q/.9);if(al>0){lite(960,520,520*(.4+q),'#ffe08a',.85*al);for(let i=0;i<26;i++){const u=i*TAU/26,d=(160+320*rand(i+4))*(1-exp(-4.2*q));dot(960+cos(u)*d*1.3,520+sin(u)*d*.5+110*q*q,7*al,i%2?'#ffe58a':'#fff')}}subButton(960,mix(520,476,E(0,.5,q)),max(.05,z),t);if(t>O4){push();alpha(E(O4,O4+.4,t)*.86);box(610,560,700,80,'#2f1626',K,4,22);pop();runs([['See you at the next fortress!','#fff']],960,600,50,E(O4,O4+.4,t),14)}}
+  pop();pop();qrCard(26,40,E(O2,O2+.45,t),12,-1)},
  sfx:[[.6,'win'],[8.3,'card'],[15.2,'bell'],[15.4,'win']]})
 // ===================== The opening, same pattern in every episode =====================
 // about 4 s of real trouble (never a boss) > LEVEL 1 ? > LEVEL 10 ? > LEVEL 14 ? as black shapes > LEVEL MAX ? only eyes in the dark.
@@ -1240,6 +1243,13 @@ function boom(x,y,t,r,sd=0,sweet=1){ // flash, fire, then sweets and confetti
  if(t<1.2)for(let i=0;i<9;i++){const a=-PI*(.05+.9*rand(sd+i)),v=r*(4+5*rand(sd+i*3+1)),X=x+cos(a)*v*(1-exp(-2*t))/2,Yy=y+sin(a)*v*(1-exp(-2*t))/2+300*t*t;push(X,Yy,t*11*(i%2?1:-1)+i);alpha(1-E(.8,1.2,t));box(-5,-2.5,10,5,i%2?'#6a4028':'#3a2a30');pop()}
 }
 // ---------- Signs and lettering ----------
+// ---------- Subscribe card for people on a TV: a real QR code of https://www.youtube.com/@CountriesByKai (version 3, level M) ----------
+// 29 modules + 4 blank modules on every side, plain black on white, whole pixels (m = pixels of one module), nothing drawn over it
+const QR='11111110010111100111001111111|10000010111110011111101000001|10111010001100001001001011101|10111010000010101000001011101|10111010100100110111001011101|10000010001101010011101000001|11111110101010101010101111111|00000000011111100110000000000|10101010011011001000100010010|00010100001110011100101001001|01011010101010100010100000111|01100001010001100100100010010|10010010011100100001111001011|11101000000111001100011101001|10010011010000100110010101011|00000001110111011111101001010|01000111000000101100111101011|00011001110010001000101001101|10011011110111000100111100011|01100101011000010110000001010|10110010111010011100111110000|00000000110101001111100010111|11111110000010101001101011011|10000010001001100110100011001|10111010111100100100111110011|10111010001101101000000010111|10111010110100001101110111001|10000010010000011100100010010|11111110100111100101101111011'.split('|')
+function qrCard(x,y,k,m=13,from=1){if(k<=0)return;const q=13,S=(QR.length+8)*q,W=S+26,H=S+215,cx=W/2,z=m/q;push(round(x+(1-k)*(from>0?1960-x:-x-W*z-40)),round(y),0,z)
+ box(6,12,W,H,'#0006',null,0,14);plaque(0,0,W,H);label('Watching on TV?',cx,45,58,'#ffd24a',K,11,'center',F1);label('Scan to join our next survival!',cx,97,35.5,'#fff',K,8,'center',F1)
+ box(8,125,S+10,S+10,K,null,0,8);c.fillStyle='#fff';c.fillRect(q,10*q,S,S);c.fillStyle='#000';c.beginPath();QR.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='1'){let n=1;while(r[i+n]==='1')n++;c.rect((5+i)*q,(14+j)*q,n*q,q);i+=n}});c.fill()
+ label('Every subscriber helps',cx,640,30,'#fff',K,7,'center',F1);label('our little channel grow.',cx,671,30,'#fff',K,7,'center',F1);pop()}
 const F1='Lilita',BULB=['#ff4a4a','#ffd23a','#4affa0','#4ab8ff','#ff7ae0']
 function plaque(x,y,w,h,col=['#b8763c','#7a4726']){ // carved timber board with iron corners
  box(x,y+5,w,h,'#0a061f88',null,0,12);box(x,y,w,h,vert(y,h,...col),K,5,12);c.save();c.beginPath();c.roundRect(x+3,y+3,w-6,h-6,9);c.clip();for(let v=y+h/3;v<y+h-4;v+=h/3)line(x,v,x+w,v,'#2a141244',2.4);for(let i=0;i<w/70;i++){const u=x+20+rand(i*7+w)*w,v=y+8+rand(i*3+h)*(h-16);line(u,v,u+34,v,'#ffffff1f',2)}c.restore();box(x+6,y+6,w-12,h-12,null,'#ffe3a077',2,8)
@@ -1270,6 +1280,7 @@ function showNew(lv){
   if(b){const X=960+(b[0]+b[2]/2-cam.x)*cam.z,Y=540+(b[1]+b[3]/2-cam.y)*cam.z,g=sat((t-.25)/.15)*f,r=1+.5*(1-sat((t-.25)/.25))**2;if(g>0){push(X,Y,0,r);alpha(g*(.8+.2*sin(T*13)));const p=b[2]/2*cam.z+14,z=b[3]/2*cam.z+14,m=min(46,p*.5,z*.5);for(const e of [-1,1])for(const u of [-1,1]){const P=[e*p,u*(z-m),e*p,u*z,e*(p-m),u*z];pathL(P,K,15);pathL(P,'#ffcf3a',9);c.save();c.setLineDash([12,12]);c.lineCap='butt';pathL(P,'#2a2436',9);c.restore()}pop()}}
  }
  for(const [t0,text,good,wy] of lv.warn||[]){const t=T-t0;if(t<0||t>1.9)continue;const q=sat(t/.14),f=1-E(1.65,1.9,t);const under=(lv.show||[]).some(r=>r[0]<t0+1.9&&r[0]+2.6>t0);push(960,wy??(under?320:250)+(lv.boss?18:0),good?0:.012*sin(T*40)*(1-sat(t*2)),1+.7*(1-q)**2);alpha(q*f);c.font='66px '+F1;const w=c.measureText(text).width+120;poly([-w/2-34,-40,w/2+34,-46,w/2+14,42,-w/2-14,46],good?vert(-44,88,'#35a86a','#17603f'):vert(-44,88,'#ff5a40','#a5201e'),K,6);label(text,0,2,66,'#fff',K,12,'center',F1);pop()}
+ if(lv.qr){const [t0,t1]=lv.qr;if(T>t0&&T<t1){const k=E(t0,t0+.4,T)*(1-E(t1-.35,t1,T));qrCard(26,150,k,13,-1)}}
  if(lv.cta){const [t0,a,b]=lv.cta,t=T-t0,D=lv.cta[3]??4.6;if(t>0&&t<D){const q=E(0,.35,t)*(1-E(D-.35,D,t));push(1894,1052+190*(1-q),-.012);const w=560;line(-w+60,-150,-w+60,40,K,20);line(-w+60,-150,-w+60,40,'#8a5530',13);line(-70,-150,-70,40,K,20);line(-70,-150,-70,40,'#8a5530',13);plaque(-w,-142,w,112);label(a,-w/2,-107,32,'#fff',K,7,'center',F1);label(b,-w/2,-64,40,'#ffd24a',K,8,'center',F1);push(-w+34,-146,.3*sin(T*9)*exp(-((t-.6)%1.6)*2));bell(0,14,34);pop();pop()}}
 }
 function talk(lv){

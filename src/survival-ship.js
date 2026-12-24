@@ -54,7 +54,7 @@
   };
   const pause = () => { player.stop(); audio.pause(); film.resize(FULL); paint(); $('play').textContent = '▶ Phát'; };
   player.onend = pause;
-  $('play').onclick = () => (player.playing ? pause() : play());
+  $('play').onclick = () => (busy ? 0 : player.playing ? pause() : play());
   seek.oninput = () => go(+seek.value);
   $('sound').onchange = () => { if (!$('sound').checked) audio.pause(); else if (player.playing) { audio.currentTime = position; audio.play().catch(() => {}); } };
   $('full').onclick = () => view.requestFullscreen?.();
@@ -69,11 +69,13 @@
       const ac = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 48000, 48000);
       pcm = await ac.decodeAudioData(await (await fetch('ship/am-thanh.m4a?v=4')).arrayBuffer());
     }
-    const sr = pcm.sampleRate, off = Math.round(start * sr), L = pcm.getChannelData(0), R = pcm.getChannelData(1);
+    const sr = pcm.sampleRate, off = Math.round(start * sr);
+    let L = pcm.getChannelData(0), R = pcm.getChannelData(1);
     return {
       sampleRate: sr,
       length: Math.min(Math.round(seconds * sr), pcm.length - off),
       read(o, n, data, vol) { for (let i = 0; i < n; i++) { data[i] = (L[off + o + i] ?? 0) * vol; data[n + i] = (R[off + o + i] ?? 0) * vol; } },
+      release() { L = R = pcm = null; }, // the whole film's sound is about 290 MB once decoded
     };
   };
   $('cancel').onclick = () => (cancel = true);
@@ -94,12 +96,13 @@
         const handle = await showSaveFilePicker({ suggestedName: name, types: [{ description: 'MP4', accept: { 'video/mp4': ['.mp4'] } }] });
         chk(); sink = await handle.createWritable();
       }
-      status('Đang tải hình cỡ xuất…');
-      const out = scale === 2 / 3 || Math.abs(scale - 2 / 3) < 1e-3 ? film : await makeShipFilm({ base: 'ship/', scale });
+      // One set of pictures does both jobs: the preview film is only redrawn at the export size.
+      const out = film; film.resize(Math.abs(scale - FULL) < 1e-3 ? FULL : scale);
       const track = $('sound').checked ? await soundFrom(start, seconds) : null;
       const result = await window.renderSurvival({
         cv: out.cv, FPS: fps, N: Math.round(seconds * fps), sink, chk, vol: 100, track,
         draw: (t) => out.draw(start + t),
+        rescue: async () => { const f = await makeShipFilm({ base: 'ship/', scale: out.scale, cpu: 1 }); return { cv: f.cv, draw: (t) => f.draw(start + t) }; },
         prog: (v, m) => { progress.value = v; status(m + ' · ' + Math.round(v * 100) + '%'); },
       });
       chk();
@@ -110,7 +113,7 @@
       status(e.name === 'AbortError' ? 'Đã hủy xuất.' : e.message);
     } finally {
       if (sink && !closed) try { await sink.abort(); } catch {}
-      $('cancel').hidden = true; progress.hidden = true; $('export').disabled = false; busy = false; paint();
+      $('cancel').hidden = true; progress.hidden = true; $('export').disabled = false; busy = false; film.resize(FULL); paint();
     }
   };
 
@@ -138,10 +141,8 @@
       ],
       frame16(w) {
         pause();
-        if (w <= film.cv.width) return { cv: film.cv, draw: plain(film) };
-        let big = null;
-        const ready = makeShipFilm({ base: 'ship/', scale: Math.min(1, w / 1920) }).then((f) => (big = f));
-        return { get cv() { return big ? big.cv : film.cv; }, draw: (t) => plain(big ?? film)(t), ready };
+        film.resize(w <= 1280 ? FULL : Math.min(1, w / 1920));
+        return { cv: film.cv, draw: plain(film) };
       },
       track: (from, seconds) => soundFrom(from, seconds),
     });

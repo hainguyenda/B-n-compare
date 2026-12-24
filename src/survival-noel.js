@@ -43,8 +43,8 @@
   // Export
   const soundFrom = async (start, seconds) => {
     if (!pcm) { status('Đang chuẩn bị âm thanh…'); pcm = await new OfflineAudioContext(2, 48000, 48000).decodeAudioData(await (await fetch(SOUND)).arrayBuffer()); }
-    const sr = pcm.sampleRate, off = Math.round(start * sr), L = pcm.getChannelData(0), R = pcm.getChannelData(1);
-    return { sampleRate: sr, length: Math.min(Math.round(seconds * sr), pcm.length - off), read(o, n, data, vol) { for (let i = 0; i < n; i++) { data[i] = (L[off + o + i] ?? 0) * vol; data[n + i] = (R[off + o + i] ?? 0) * vol; } } };
+    const sr = pcm.sampleRate, off = Math.round(start * sr); let L = pcm.getChannelData(0), R = pcm.getChannelData(1);
+    return { sampleRate: sr, length: Math.min(Math.round(seconds * sr), pcm.length - off), read(o, n, data, vol) { for (let i = 0; i < n; i++) { data[i] = (L[off + o + i] ?? 0) * vol; data[n + i] = (R[off + o + i] ?? 0) * vol; } }, release() { L = R = pcm = null; } };
   };
   const screen = (w) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = w * 9 / 16; const x = cv.getContext('2d', { alpha: false }); return { cv, draw: (t) => film.draw(x, t) }; };
   $('cancel').onclick = () => (cancel = true);

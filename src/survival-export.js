@@ -124,7 +124,7 @@ try {
         }
         await aenc.flush(); aenc.close(); aenc = null; if (aerr) throw aerr;
         if (!out.desc && pick.kind === "aac") out.desc = Uint8Array.of(0x12, 0x10);
-        A = out;
+        A = out; track.release?.(); // the raw sound is no longer needed while the pictures are drawn
       }
     }
     const choose=async preferences=>{

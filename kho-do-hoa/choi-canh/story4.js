@@ -94,5 +94,5 @@ LV.push({num:'25',tag:'ALL',title:'MORNING WATCH',L:15,dur:24,pal:'gold',nohud:1
   // the old lantern floats in, flares, and becomes the button
   if(t>O2-.6&&t<O3+.5){const e=E(O2-.6,O3-.4,t),X=mix(1500,960,e)+16*sin(t*2)*(1-e),Y=mix(1160,520,e);push();alpha(1-E(O3+.1,O3+.45,t));skyLantern(X,Y,1.5+.5*E(O3-.5,O3,t),.07*sin(t*2));pop()}
   if(t>O3){const q=t-O3,k=sat(q/.5),z=k>=1?1:1+2.4*(k-1)**3+1.4*(k-1)**2,al=1-sat(q/.9);if(al>0){lite(960,520,520*(.4+q),'#ffe08a',.85*al);for(let i=0;i<26;i++){const u=i*TAU/26,d=(160+320*rand(i+4))*(1-exp(-4.2*q));dot(960+cos(u)*d*1.3,520+sin(u)*d*.5+110*q*q,7*al,i%2?'#ffe58a':'#fff')}}subButton(960,mix(520,476,E(0,.5,q)),max(.05,z),t);if(t>O4){push();alpha(E(O4,O4+.4,t)*.86);box(610,560,700,80,'#1a2848',K,4,22);pop();runs([['See you at the next tower!','#fff']],960,600,52,E(O4,O4+.4,t),14)}}
-  pop();pop();qrCard(1385,56,E(O2,O2+.45,t))},
+  pop();pop();qrCard(1386,56,E(O2,O2+.45,t))},
  sfx:[[.6,'win'],[8.3,'card'],[15.2,'bell'],[15.4,'win']]})
