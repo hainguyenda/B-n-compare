@@ -1,6 +1,6 @@
 # Tập Đập nước: 25 Countries Build a ZOMBIE DAM
 
-Trang: `src/survival-dam.html`, phim: `src/dam/film.js`. Dựng ngày 25/12/2026.
+Trang: `src/survival-dam.html`, phim: `src/dam/film.js`. Đã lên app chính (`main`) và menu Mùa 1 ngày 25/12/2026.
 
 - 11:39, mở đầu 12 giây + 15 level + màn kết. Thung lũng, hồ và con đập đều là nơi tưởng tượng kiểu hoạt hình.
 - 4 trùm mới: Logjaw (cá sấu tưởng là khúc gỗ), Big Gulp (bồ nông zombie), Old Croaker (ếch khổng lồ), The Long Grin (kỳ giông mọc lại tay).

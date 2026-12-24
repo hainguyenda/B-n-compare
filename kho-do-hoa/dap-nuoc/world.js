@@ -45,25 +45,25 @@ const ridge=(p,k)=>layer('rg@'+p+'@'+k,RW,600,()=>{const S=VAL[p],co=S.m[k],base
  if(k===1)for(const x of [560,1720]){const y=yy(x)+6;poly([x-20,y,x+22,y,x+34,600,x-36,600],'#ffffff55');for(let i=0;i<6;i++)line(x-14+i*6,y+6,x-22+i*9,600,'#ffffff44',3)}},.62)
 const tileX=(sc,w)=>-(((sc%w)+w)%w)
 function haze(y,h,col,a){box(0,y,1920,h,(()=>{const g=c.createLinearGradient(0,y,0,y+h),k=round(a*255).toString(16).padStart(2,'0');g.addColorStop(0,col+'00');g.addColorStop(1,col+k);return g})())}
-const cloudPic=d=>layer('cloud'+d,760,300,()=>{for(let i=0;i<30;i++){const u=rand(i*3),q=sin(u*PI);puff(100+560*u,190+30*rand(i*7)-80*q*rand(i),110+130*q,i,.62,d)}},.6)
+const cloudPic=d=>layer('cloud'+d,900,480,()=>{for(let i=0;i<30;i++){const u=rand(i*3),q=sin(u*PI);puff(170+560*u,250+30*rand(i*7)-80*q*rand(i),110+130*q,i,.62,d)}},.6)
 function sky(p,o={}){usePal(p);const S=VAL[p],z=cam.z,dy=clamp(-(cam.y+130)*.1,-60,120)
  c.drawImage(layer('sky@'+p+'@',32,540,()=>{const g=c.createLinearGradient(0,0,0,400);S.s.forEach((q,i)=>g.addColorStop([0,.4,.76,1][i],q));box(0,0,32,540,g)}),0,0,W,H)
  if(S.star)for(let i=0;i<90;i++){const q=.45+.55*sin(T*1.4+i*2.3);dot(rand(i*3)*1920,rand(i*7)*620+dy*.5,.8+1.5*rand(i*5)**2,'#ffffff');if(i%7===0)lite(rand(i*3)*1920,rand(i*7)*620+dy*.5,16,'#d8ecff',.7*q*S.star)}
  {const [x,y,r,co,k]=S.sun,X=x-cam.x*.03,Y=y+dy;lite(X,Y,r*(k?4.4:6.4),k?blend(co.slice(0,7),'#a9c8ff',.3):co.slice(0,7),k===2?.3:.6);dot(X,Y,r,k===1?radial(X,Y,r*1.05,'#ffffff','#f0f5ff','#c3d2ec'):co);if(k===1)for(const [u,v,q] of [[-.26,-.17,.16],[.22,.25,.2],[.32,-.3,.1]])dot(X+u*r,Y+v*r,q*r,'#a9bfe466')
   if(!k)adding(()=>{for(let i=0;i<9;i++){alpha(.03+.025*sin(T*.7+i*1.9));const a=i*TAU/9+T*.02;poly([X,Y,X+1700*cos(a-.07),Y+1700*sin(a-.07),X+1700*cos(a+.07),Y+1700*sin(a+.07)],co.slice(0,7))}})}
  const dk=['fog','squall','gale','volt','swamp','brim','grin','still'].includes(p)?1:0
- for(let i=0;i<8;i++){const q=.6+.7*rand(i*5+1),x=((rand(i*3)*2900+T*(7+8*q)*(1+GUST*7)-cam.x*.05)%2900)-560;push(x,20+i*46+dy*.7,0,q*1.25,q);alpha((o.clouds??1)*(p==='gale'||p==='volt'?.85:dk?.42:.72));c.drawImage(cloudPic(dk),0,-60,760,300);pop()}
+ for(let i=0;i<8;i++){const q=.6+.7*rand(i*5+1),x=((rand(i*3)*2900+T*(7+8*q)*(1+GUST*7)-cam.x*.05)%2900)-560;push(x,20+i*46+dy*.7,0,q*1.25,q);alpha((o.clouds??1)*(p==='gale'||p==='volt'?.85:dk?.42:.72));c.drawImage(cloudPic(dk),-70,-120,900,480);pop()}
  const hz=540+(min(WL,170)-cam.y)*z
  for(let k=0;k<3;k++){const f=[.07,.14,.26][k],s=(.8+.2*z)*(1+k*.08),w=RW*s,y=mix(900+dy,hz+40,.3+.2*k),im=ridge(p,k),sc=cam.x*f*z+300*k;let x=tileX(sc,w);for(;x<W;x+=w)c.drawImage(im,x,y-600*s,w,600*s);box(0,y-1,W,max(0,H-y+2),S.m[k]);haze(y-320*s,320*s+1,S.mist,.3-.05*k)}
 }
 // ---------- Trees and things that stand along the old road ----------
-const treePic=(p,k)=>layer('tree@'+p+'@'+k,420,460,()=>{const [a,b]=VAL[p].t;c.translate(210,440);
+const treePic=(p,k)=>layer('tree@'+p+'@'+k,420,540,()=>{const [a,b]=VAL[p].t;c.translate(210,520);
  if(k===0){poly([-16,6,-10,-150,10,-150,16,6],hor(-16,32,'#a8703e','#5a3622'),K,5);for(const [x,y,r] of [[-80,-190,66],[78,-186,70],[-40,-270,74],[50,-276,70],[0,-340,62],[0,-200,80]])dot(x,y,r+5,K);for(const [x,y,r] of [[-80,-190,66],[78,-186,70],[-40,-270,74],[50,-276,70],[0,-340,62],[0,-200,80]])dot(x,y,r,radial(x-r*.3,y-r*.4,r*1.3,b,a,lit(a,-.35)));for(let i=0;i<16;i++)curve([-90+rand(i*3)*180,-190-150*rand(i*5),-80+rand(i*3)*180,-200-150*rand(i*5),-66+rand(i*3)*180,-190-150*rand(i*5)],lit(b,.25)+'aa',5)}
  else if(k===1){poly([-12,6,-8,-90,8,-90,12,6],hor(-12,24,'#8a5a3a','#4a2c22'),K,5);for(let i=0;i<4;i++){const y=-70-i*84,w=120-i*24;poly([-w,y,-w*.5,y-60,-w*.6,y-60,0,y-140,w*.6,y-60,w*.5,y-60,w,y,w*.4,y+16,0,y+4,-w*.4,y+16],grad(-w,y-140,2*w,150,b,a,lit(a,-.4)),K,5)}}
  else{for(const [q,w] of [[K,30],['#a8784a',20]])curve([0,6,14,-110,-6,-220,24,-330],q,w);for(let i=0;i<8;i++)line(-8+4*(i%3),-20-i*38,14+4*(i%3),-24-i*38,'#5a3a22',3);for(let i=0;i<7;i++){const q=-PI/2+(i-3)*.52,X=24+130*cos(q),Y=-330+90*sin(q)+34*abs(i-3)*.9;blob([24,-336,24+70*cos(q-.12),-340+66*sin(q-.12),X,Y,24+60*cos(q+.2),-318+50*sin(q+.2)],i%2?a:b,K,5,.5)}for(const [x,y] of [[12,-318],[34,-312],[22,-304]])dot(x,y,11,'#8a5a2e',K,3)}},1)
 const TREES=[[700,0,.62],[792,1,.7],[868,0,.8],[958,1,.86],[1034,2,.7],[1216,0,.6],[1330,1,.8],[1460,0,.84],[1600,1,.9],[-1180,1,.8]]
 function backRow(){ // everything behind the road, which the water will reach one day
- for(const [x,k,s] of TREES){if(x<0)continue;const y=x>CLIFF?bedAt(x)+6:ROADY+4;push(x,y,.018*sin(T*(1.1+2*GUST)+x)*(1+3*GUST),s*(x%4<2?1:-1),s);c.drawImage(treePic(pal,k),-210,-440,420,460);pop()}
+ for(const [x,k,s] of TREES){if(x<0)continue;const y=x>CLIFF?bedAt(x)+6:ROADY+4;push(x,y,.018*sin(T*(1.1+2*GUST)+x)*(1+3*GUST),s*(x%4<2?1:-1),s);c.drawImage(treePic(pal,k),-210,-520,420,540);pop()}
  const S=VAL[pal];for(let i=0;i<11;i++){const x=660+i*40;if(rand(i*3)<.35)continue;blob([x-26,154,x-22,130,x-4,118-10*rand(i),x+18,130,x+26,154],i%2?S.t[0]:S.t[1],K,3,.7)}
  // fence and an old mile post
  for(let i=0;i<8;i++){const x=655+i*48,q=ROAD*1.4-i*.05;if(q>.6)continue;push(x,152,q*.8);box(-4,-34,8,36,'#c99a5e',K,2.6,2);pop();if(i<7&&q<.1)for(const y of [-28,-14])line(x,152+y,x+48,152+y,K,6),line(x,152+y,x+48,152+y,'#e0b878',3)}}
@@ -87,7 +87,7 @@ function oldRoad(){ // the paved way out of the tunnel, the plank bridge, and th
  if(ROAD<.3)for(const x of L>=7?[560]:[400,500,590])box(x-6,ROADY+8,12,106,hor(x-6,12,'#a8743e','#5a3622'),K,3)
 }
 // ---------- Water ----------
-const inkWater=(x0,x1,y,front)=>{const S=VAL[pal],P=[x0,1300];for(let x=x0;x<x1;x+=24)P.push(x,y+wave(x));P.push(x1,y+wave(x1));for(let x=x1;x>x0;x-=24)P.push(x,max(bedAt(x)+3,y));P.push(x0,max(bedAt(x0)+3,y));return P}
+const inkWater=(x0,x1,y,front)=>{const S=VAL[pal],P=[x0,1300];for(let x=x0;x<x1;x+=12)P.push(x,y+wave(x));P.push(x1,y+wave(x1));const lo=x=>max(bedAt(x)+3,y+wave(x));for(let x=x1;x>x0;x-=12)P.push(x,lo(x));P.push(x0,lo(x0));return P}
 let XRW=324
 function waterBack(){const S=VAL[pal],xa=max(-2500,cam.x-960/cam.z-40),xb=min(2500,cam.x+960/cam.z+40),xl=L>=2?-236:-140
  if(xa<xl)poly(inkWater(xa,xl,WL-7),vert(WL,430,blend(S.w[0],S.w[1],.45),S.w[1],S.w[2]));if(xb>300)poly(inkWater(300,xb,WR-7),vert(WR,360,blend(S.w[0],S.w[1],.45),S.w[1],S.w[2]))}
@@ -98,7 +98,7 @@ function waterFront(){const S=VAL[pal],xa=max(-2500,cam.x-960/cam.z-40),xb=min(2
    let Q=[];const fl=()=>{if(Q.length>5){curve(Q,K,9);curve(Q,S.w[0],5.4);curve(Q.map((v,i)=>i%2?v+9:v),'#ffffff55',3)}Q=[]};for(let x=a;x<b+12;x+=12){const u=min(x,b);if(bedAt(u)>y+2)Q.push(u,y+wave(u));else fl()}fl()
    for(let x=ceil(a/90)*90;x<b;x+=90){const u=x+30*sin(T*.7+x);if(u>a&&u<b&&bedAt(u)>y+20)curve([u-24,y+wave(u-24)+15,u,y+wave(u)+11,u+24,y+wave(u+24)+15],'#ffffff77',3.4)}}
  sheet(xa,xl,WL);sheet(max(XRW,xa),xb,WR)
- for(const [x,y,on] of [[xl,WL,1],[XRW,WR,WR<140]])if(on)for(let i=0;i<5;i++)dot(x+(x<0?-1:1)*(6+11*i),y+wave(x)+4+3*sin(T*3+i*2),8-i,'#ffffff',S.w[1],1.6)}
+ let sh=xl;if(L<2)while(sh>-300&&bedAt(sh)<WL+4)sh-=6;for(const [x,y,on] of [[sh,WL,1],[XRW,WR,WR<140]])if(on)for(let i=0;i<5;i++)dot(x+(x<0?-1:1)*(6+11*i),y+wave(x)+4+3*sin(T*3+i*2),8-i,'#ffffff',S.w[1],1.6)}
 // ---------- Small things in the water ----------
 function fish(x,y,s,co,d=1,ph=0){push(x,y,0,s*d,s);const w=.35*sin(T*11+ph);poly([-13,0,-24,-8+8*w,-21,0+4*w,-24,8+8*w],lit(co,-.2),K,1.8);blob([-15,0,-6,-9,8,-7,16,0,8,7,-6,9],co,K,2,.5);dot(8,-2,2.4,'#fff',K,1);dot(8.6,-2,1.1,K);line(-1,-6,-1,6,'#ffffff66',2);pop()}
 function bubbles(x,y,n,o={}){const h=o.h??260,w=o.w??30,sp=o.sp??.45,r=o.r??7,a=o.a??1;for(let i=0;i<n;i++){const e=(T*sp*(.7+.6*rand(i*3))+rand(i*7+floor(x)))%1,X=x+(rand(i+floor(x))-.5)*w+10*sin(e*12+i)-(o.drift??0)*e*e;bub(X,y-h*e,r*(.4+.9*rand(i*5))*(.5+.6*e),a*(1-E(.75,1,e)))}}
