@@ -313,10 +313,11 @@ function ground(p){const S=SKY[p]
  box(RAV0-60,BED,RAV1-RAV0+120,400,vert(BED,140,'#4a8fae','#143448'));for(let i=0;i<14;i++){const x=RAV0+((i*71+T*60)%480)-20;line(x,BED+10+i*9,x+34,BED+10+i*9,'#d9f4ff88',3)}
  for(let i=0;i<7;i++)puff(RAV0+40+i*62+20*sin(T*.4+i),BED-30-26*(i%3),150,i,.4);pop()
  c.drawImage(cliff(p,-1),RAV0-2300,-20,2300,1000);c.drawImage(cliff(p,1),RAV1,-20,2300,1000)
+ const half=990/cam.z;if(cam.x+half>RAV1+2295){push(RAV1+4596,-20,0,-1,1);c.drawImage(cliff(p,1),0,0,2300,1000);pop()}if(cam.x-half<RAV0-2295){push(RAV0-4596,-20,0,-1,1);c.drawImage(cliff(p,-1),-2300,0,2300,1000);pop()}
 }
 const groundAt=x=>x>RAV0&&x<RAV1?BED:0
 // Things in front of everything: grass blades and loose leaves
-function foreGrass(p,x0,x1){const S=SKY[p];for(let x=x0;x<x1;x+=17){if(x>RAV0-14&&x<RAV1+14)continue;const k=floor(x),h=12+12*rand(k*3),s=4*sin(T*1.6+x*.03)*(1+wind);poly([x-4,16,x+4,16,x+s+(rand(k)-.5)*9,16-h],k%3?S.g[1]:S.g[0])}}
+function foreGrass(p,x0,x1){const S=SKY[p];for(let x=x0;x<x1;x+=17){if(abs(x-cam.x)*cam.z>1000||x>RAV0-14&&x<RAV1+14)continue;const k=floor(x),h=12+12*rand(k*3),s=4*sin(T*1.6+x*.03)*(1+wind);poly([x-4,16,x+4,16,x+s+(rand(k)-.5)*9,16-h],k%3?S.g[1]:S.g[0])}}
 function weather(o={}){const S=SKY[pal]
  if(o.rain>0){const n=230*o.rain;for(let i=0;i<n;i++){const z=.5+rand(i*3),x=((rand(i*7)*2500+T*(260+520*wind)*z)%2500)-300,y=((rand(i*11)*1300+T*1500*z)%1300)-110;line(x,y,x-14*(wind+.4)*z,y-44*z,'#d8ecf488',1.6*z)}}
  if(o.fly>0)for(let i=0;i<34;i++){const a=.5+.5*sin(T*2+i*2.1);if(a<.3)continue;const x=rand(i*3)*1920+60*sin(T*.5+i),y=430+rand(i*7)*560+40*sin(T*.7+i*2);lite(x,y,18,'#d9ff7a',.8*a*o.fly);dot(x,y,2,'#f4ffb0')}
@@ -1059,7 +1060,7 @@ LV.push({ownLight:1,horn:[13.6,14.6,23.2,24.2,25.2,41.6,42.6],num:'MAX',title:'T
  bridge:(id,t)=>id==='AB2'?{sway:1.5,dip:t>16.2&&t<21.6?[.86,(-74*E(16.4,20.6,t)*(1+.06*sin(t*15)))*(t<21?1:0)+(t>=21?60*exp(-6*(t-21))*cos((t-21)*26):0)]:t>33?[.7,26+10*hitQ(t)]:undefined}:{sway:2},
  hut:t=>t>61.6?{fly:[70*(1-E(61.6,64,t)),-620*(1-E(61.6,64,t)),.16*sin(t*3)*(1-E(63,64.1,t))]}:t>36.5?{fly:[-(t-36.5)*520-40,-(t-36.5)*330+(t-36.5)**2*260,-(t-36.5)*3.2]}:{roof:t>35.9?-.14*E(35.9,36.5,t):0},
  show:[],warn:[[3.2,'HERE IT COMES!',0,930],[16.9,'IT WANTS THE BRIDGE!',0,930],[22.8,'EVERYTHING WE HAVE!',1,930],[35.6,'IT IS RIGHT HERE!',0,930],[44.4,'NOW!',1,930]],
- lines:[[5.6,'gb','That is a lot of tower.',2.1],[8.8,'vn','Ours is better.',1.8],[14,'za','LOUDER!',1.5],[19.2,'pl','Forty bolts, my friend!',1.9],[21.3,'pl','HA!',1.2],[23.4,'se','Ice cold!',1.5],[25.2,'us','All of it! ALL OF IT!',1.9],[28.9,'kr','It took our lights!',1.6],[30.8,'vn','Same lantern as night one.',2.3],[33.2,'vn','Somebody... please see this.',1.9],[37.7,'eg','They see us!',1.5],[39.3,'eg','We are NOT the last one!',2.1],[43,'ph','Bridge... AWAY!',1.6],[48.9,'vn','My turn.',1.2],[51.2,'vn','Lights out.',1.4],[53.4,'in','Got you!',1.6],[60.2,'gb','You lost your roof, mate.',1.9],[64.3,'vn','So... who wants tea?',2.4]],
+ lines:[[5.6,'gb','That is a lot of tower.',2.1],[8.8,'vn','Ours is better.',1.8],[14,'za','LOUDER!',1.5],[19.2,'pl','Forty bolts, my friend!',1.9],[21.3,'pl','HA!',1.2],[23.4,'se','Ice cold!',1.5],[25.2,'us','All of it! ALL OF IT!',1.9],[28.9,'kr','It took our lights!',1.6],[30.8,'vn','Same lantern as night one.',2.3],[33.2,'vn','Somebody... please see this.',1.9],[37.7,'eg','They see us!',1.5],[39.3,'eg','We are NOT the last one!',2.1],[43,'ph','Bridge... AWAY!',1.6],[48.9,'vn','My turn.',1.2],[52.5,'vn','Lights out.',1.5],[54.2,'in','Got you!',1.5],[60.2,'gb','You lost your roof, mate.',1.9],[64.3,'vn','So... who wants tea?',2.4]],
  spots:{vn:t=>t>=48.7&&t<55.6?jumpV(max(49.1,t)):null,in:t=>t>50.6&&t<56.4?kiteP(t):null},
  shake:[[3.4,8],[4.7,9],[6,10],[7.3,11],[8.6,12],[12.8,10],[16.4,14],[18,8],[19.4,8],[21,20],[28.2,12],[31,9],[32.2,12],[33.4,14],[34.6,18],[36.5,20],[45,30],[47.5,34],[52.2,22],[53.2,14],[54,16],[54.8,18],[55.6,20],[56.4,22],[58,34],[64,9]],flashes:[45,47.5,58],air:t=>({ember:t<58?1:0,leaf:t>59?.4:0}),
  beacons:i=>T>58.4?1:T>37.2+i*.42?1:T>36.9+i*.42?(rand(floor(T*22))<.5?1:.2):0,
@@ -1088,7 +1089,7 @@ LV.push({ownLight:1,horn:[13.6,14.6,23.2,24.2,25.2,41.6,42.6],num:'MAX',title:'T
   // steel bridge snaps back on the hook
   if(t>21&&t<21.5){sparkle(745,-330,t-21,16,'#fff0c0',3);shock(745,-330,t-21,260,'#ffe0a0')}
   // water, soup, sound and rockets, all at once
-  if(t>22.6&&t<28.6){const k=E(22.6,23.2,t);jet(1090,-3*RH-64,x-20,-760+30*sin(t*2),190,k,1.1);soundWaves(206,-5*RH-7,[23.2,24.2,25.2],1050,-10);if(t>23.6)jetSoup(206,-3*RH-70,x-110,-420,430,E(23.6,24.4,t))}
+  if(t>22.6&&t<28.6){const k=E(22.6,23.2,t);jet(1090,-3*RH-64,x-10,-872+16*sin(t*2),150,k,1.1);soundWaves(206,-5*RH-7,[23.2,24.2,25.2],1050,-10);if(t>23.6)jetSoup(206,-3*RH-70,x-110,-420,430,E(23.6,24.4,t))}
   if(t>41&&t<44)soundWaves(206,-5*RH-7,[41.6,42.6],260,0);if(t>13.4&&t<16)soundWaves(206,-5*RH-7,[13.6,14.6],1050,40)
   for(let i=0;i<9;i++){const s=23+i*.62,g=t-s;if(g>0&&g<2)if(g<.5){const u=g/.5;dot(mix(-60,1350+((i*137)%360),u),mix(-816,-700-((i*89)%330),u)-200*4*u*(1-u),7,BULB[i%5],K,2)}else fireworks(1350+((i*137)%360),-700-((i*89)%330),g-.5,BULB[i%5],120)}
   // the hammer
@@ -1351,7 +1352,7 @@ function paint1(i,t){
  structure({hut:lv.hut?.(t)});structureFront({hut:lv.hut?.(t)});innerLadders();outside(lv,t);deliveries(lv);lv.mid?.(t)
  drawGuns(lv)
  for(const n of S.crew){const p=where(n);if(lv.hide?.(n,t)||(lv.guns||[]).some(g=>g.n===n&&t>=(g.from??-9)&&t<=(g.to??1e9)))continue;drawBall(n,p,lv.look?.(n,t)||{})}
- lv.walls?.(t);drawHorde(false);drawHorde(true);drawShots();lv.front?.(t);foreGrass(p,-1500,2000)
+ lv.walls?.(t);drawHorde(false);drawHorde(true);drawShots();lv.front?.(t);foreGrass(p,-2510,3712)
  pop()
  if(lv.dark){const d=lv.dark(t);if(d>0)darkness(d,lv.lamps?.(t)||[])}
  weather(lv.air?.(t)||{});lv.flashes?.forEach(k=>{const q=t-k;if(q>=0&&q<.5){push();alpha((q<.07||q>.13?1-q*2:.2)*.75);box(0,0,1920,1080,'#e8f4ff');pop()}})

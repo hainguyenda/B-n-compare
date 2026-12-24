@@ -76,10 +76,11 @@ function ground(p){const S=SKY[p]
  box(RAV0-60,BED,RAV1-RAV0+120,400,vert(BED,140,'#4a8fae','#143448'));for(let i=0;i<14;i++){const x=RAV0+((i*71+T*60)%480)-20;line(x,BED+10+i*9,x+34,BED+10+i*9,'#d9f4ff88',3)}
  for(let i=0;i<7;i++)puff(RAV0+40+i*62+20*sin(T*.4+i),BED-30-26*(i%3),150,i,.4);pop()
  c.drawImage(cliff(p,-1),RAV0-2300,-20,2300,1000);c.drawImage(cliff(p,1),RAV1,-20,2300,1000)
+ const half=990/cam.z;if(cam.x+half>RAV1+2295){push(RAV1+4596,-20,0,-1,1);c.drawImage(cliff(p,1),0,0,2300,1000);pop()}if(cam.x-half<RAV0-2295){push(RAV0-4596,-20,0,-1,1);c.drawImage(cliff(p,-1),-2300,0,2300,1000);pop()}
 }
 const groundAt=x=>x>RAV0&&x<RAV1?BED:0
 // Things in front of everything: grass blades and loose leaves
-function foreGrass(p,x0,x1){const S=SKY[p];for(let x=x0;x<x1;x+=17){if(x>RAV0-14&&x<RAV1+14)continue;const k=floor(x),h=12+12*rand(k*3),s=4*sin(T*1.6+x*.03)*(1+wind);poly([x-4,16,x+4,16,x+s+(rand(k)-.5)*9,16-h],k%3?S.g[1]:S.g[0])}}
+function foreGrass(p,x0,x1){const S=SKY[p];for(let x=x0;x<x1;x+=17){if(abs(x-cam.x)*cam.z>1000||x>RAV0-14&&x<RAV1+14)continue;const k=floor(x),h=12+12*rand(k*3),s=4*sin(T*1.6+x*.03)*(1+wind);poly([x-4,16,x+4,16,x+s+(rand(k)-.5)*9,16-h],k%3?S.g[1]:S.g[0])}}
 function weather(o={}){const S=SKY[pal]
  if(o.rain>0){const n=230*o.rain;for(let i=0;i<n;i++){const z=.5+rand(i*3),x=((rand(i*7)*2500+T*(260+520*wind)*z)%2500)-300,y=((rand(i*11)*1300+T*1500*z)%1300)-110;line(x,y,x-14*(wind+.4)*z,y-44*z,'#d8ecf488',1.6*z)}}
  if(o.fly>0)for(let i=0;i<34;i++){const a=.5+.5*sin(T*2+i*2.1);if(a<.3)continue;const x=rand(i*3)*1920+60*sin(T*.5+i),y=430+rand(i*7)*560+40*sin(T*.7+i*2);lite(x,y,18,'#d9ff7a',.8*a*o.fly);dot(x,y,2,'#f4ffb0')}

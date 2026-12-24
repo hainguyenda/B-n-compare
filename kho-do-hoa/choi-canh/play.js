@@ -217,7 +217,7 @@ function paint1(i,t){
  structure({hut:lv.hut?.(t)});structureFront({hut:lv.hut?.(t)});innerLadders();outside(lv,t);deliveries(lv);lv.mid?.(t)
  drawGuns(lv)
  for(const n of S.crew){const p=where(n);if(lv.hide?.(n,t)||(lv.guns||[]).some(g=>g.n===n&&t>=(g.from??-9)&&t<=(g.to??1e9)))continue;drawBall(n,p,lv.look?.(n,t)||{})}
- lv.walls?.(t);drawHorde(false);drawHorde(true);drawShots();lv.front?.(t);foreGrass(p,-1500,2000)
+ lv.walls?.(t);drawHorde(false);drawHorde(true);drawShots();lv.front?.(t);foreGrass(p,-2510,3712)
  pop()
  if(lv.dark){const d=lv.dark(t);if(d>0)darkness(d,lv.lamps?.(t)||[])}
  weather(lv.air?.(t)||{});lv.flashes?.forEach(k=>{const q=t-k;if(q>=0&&q<.5){push();alpha((q<.07||q>.13?1-q*2:.2)*.75);box(0,0,1920,1080,'#e8f4ff');pop()}})
