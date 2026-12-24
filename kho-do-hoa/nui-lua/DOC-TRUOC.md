@@ -1,6 +1,6 @@
 # Tập Núi lửa: 25 Countries Build a VOLCANO FORTRESS
 
-Trang xem thử: `src/survival-volcano.html`, phim: `src/volcano/film.js`. Nhánh `nui-lua-preview`, chưa nối vào menu app và chưa gộp vào `main`.
+Trang trên app: `src/survival-volcano.html`, phim: `src/volcano/film.js`. Đã lên app chính (`main`) và menu Mùa 1 ngày 24/12/2026.
 
 - 11:08, mở đầu 12 giây + 15 level + màn kết. Hình vẽ bằng code, sprite zombie và súng dùng lại bộ của tập Tàu chiến và Hầm ngầm, phủ thêm tro, nham thạch, đá.
 - 4 trùm mới: Boulderback (rùa cõng núi lửa), Scorchtail (kỳ giông bơi trong nham thạch), The Basalt Brothers (hai người đá), The Lava King.

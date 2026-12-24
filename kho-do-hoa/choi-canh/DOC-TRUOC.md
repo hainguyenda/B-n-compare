@@ -1,6 +1,6 @@
 # Tập Chòi canh: 25 Countries Build a ZOMBIE WATCHTOWER
 
-Trang xem thử: `src/survival-tower.html`, phim: `src/tower/film.js`. Nhánh `choi-canh-preview`, chưa nối vào menu app và chưa gộp vào `main`.
+Trang trên app: `src/survival-tower.html`, phim: `src/tower/film.js`. Đã lên app chính (`main`) và menu Mùa 1 ngày 24/12/2026.
 
 - 11:29, mở đầu 12 giây + 15 level + màn kết. Hình vẽ bằng code, sprite zombie và súng dùng lại bộ của tập Tàu chiến và Hầm ngầm.
 - 4 trùm mới: Timberjaw (hải ly gặm tháp), Old Knuckles (khỉ giật cầu), Lanky Jack (cà kheo), The Hollow Tower (tháp ma ghép từ các chòi đã sập).

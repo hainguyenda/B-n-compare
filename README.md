@@ -124,3 +124,5 @@ Mở đầu (khi `intro` dài hơn 5 giây) cắt **cảnh thật trong phim**: 
 
 - Mọi video, cả tập dài lẫn Short dọc, xuất **60 FPS**. Trang mới phải để 60 FPS làm mặc định.
 - Codec H.264 level 4.2 (`avc1.64002a`), vì level 4.0 không chạy được 1080p 60 FPS.
+- Tay chân boss phải vẽ bằng khung chung `rig.js` và qua `rig.py` (ra `PROBLEMS 0`) trước khi giao. Cách dùng: `kho-do-hoa/nui-lua/DOC-TRUOC.md`.
+- Mở đầu dùng `hook.js`: khoảng 4 giây cảnh căng không có boss → LEVEL 1 ? → LEVEL 10 ? → LEVEL 14 ? là bóng đen → LEVEL MAX ? chỉ mở mắt. Không lộ boss.
