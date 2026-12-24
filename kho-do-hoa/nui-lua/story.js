@@ -13,13 +13,14 @@ function mule(x,y,d,n,o={}){const q=(o.dist??T*70)*.16;push(x,y-6*abs(sin(q*.5))
 const ventBlast=(t0,x,h=360)=>{const q=T-t0;if(q<0||q>1.8)return;const k=sin(sat(q/1.8)*PI);lite(x,LAV-h*k*.5,220*k,'#ff8a2a',.9);for(let i=0;i<30;i++){const e=(T*2.4+i/30)%1;dot(x+(rand(i*3)-.5)*70*e,LAV-h*k*1.5*(e-e*e*.55),(15-9*e)*k,i%3?'#ff8a1e':'#ffd24a','#a82a0a',2)}}
 const BASALT=['#8a7f98','#5a5070','#2f2844']
 // ---------- 0 · Opening ----------
-LV.push({num:'?',title:'',L:1,dur:9.4,nohud:1,nocard:1,wrap:0,hook:[[8,23.1,2.4],[9,31.2,2.6],[15,17,4.4]],pal:'king',cam:[[0,0,0,1]],
- over(t){const f=k=>{const q=t-k;if(q>=0&&q<.2){push();alpha(.8*(1-q/.2));box(0,0,1920,1080,'#fff');pop()}};f(2.4);f(5)
-  const say=(a,b,s,y,z,co)=>{const q=E(a,a+.14,t)*(1-E(b-.15,b,t));if(q>0){push(960,y,.0,1+.6*(1-q)**2);alpha(q);label(s,0,0,z,co,K,z*.2,'center',F1);pop()}}
-  say(1,2.34,'THE ONLY WAY OUT... GONE!',150,92,'#fff');say(2.6,4.9,'DO NOT STOP HOPPING!',150,96,'#fff')
-  const b=E(6.1,6.5,t);if(b>0){push(0,760);alpha(b);box(0,-20,1920,360,vert(-20,360,'#0a040800','#0a0408d0','#0a0408f0'));pop();push(960,880,0,1+.012*(t-6));alpha(b);label('25 COUNTRIES. ONE VOLCANO.',0,-46,78,'#fff',K,17,'center',F1);label('CAN THEY STAY COOL?',0,56,112,'#ffc93a',K,22,'center',F1);pop()}
-  if(t>8.95)shutters(E(9.02,9.36,t))},
- sfx:[[0,'roar'],[2.4,'thud'],[5,'boom'],[5.1,'roar2'],[6.3,'card']]})
+LV.push({num:'?',title:'',L:1,dur:12.3,nohud:1,nocard:1,wrap:0,pal:'king',cam:[[0,0,0,1]],hook:[
+ [9,27,2,{cam:q=>[keyed(LV[9].cam,27+q,1)-110+50*q,keyed(LV[9].cam,27+q,2)+40,keyed(LV[9].cam,27+q,3)*1.45],badge:['DO NOT STOP HOPPING!',960,130,.1]}],
+ [13,22.6,2,{badge:['LAVA PIRATES?!',960,130,.1]}],
+ [1,31,2.05,{sil:'#ffd76a',horde:1,cam:q=>[0,-120,1.45+.05*q],title:'LEVEL 1 ?',ask:[960,560]}],
+ [10,36,2,{sil:'#3fefff',cam:q=>[60,-420,.8+.02*q],title:'LEVEL 10 ?',ask:[960,640]}],
+ [14,8,2.3,{sil:'#ff9a2e',cam:q=>[60,-470,.74-.02*q],title:'LEVEL 14 ?',ask:[960,640]}],
+ [15,6,1.95,{sil:'#201018',cam:q=>[60,-380,.8],title:'LEVEL MAX ?',eyes:(q,op)=>{for(const d of [-1,1])hookEye(960+d*(215+10*q),470,104+10*q,op,['#ffffff','#ffcf4a','#e8481a'],d*-.24)}}]],
+ sfx:[[0,'roar'],[.9,'whoosh'],[2,'thud'],[2.2,'horn'],[4,'thud'],[4.3,'drumfist'],[6.05,'thud'],[6.35,'drumfist'],[8.05,'thud'],[8.35,'drumfist'],[10.35,'eerie'],[10.5,'boom'],[11.3,'drumfist']]})
 // ---------- 1 ----------
 LV.push({num:'1',title:'HOT KITCHEN',L:1,dur:36,pal:'dusk',news:['id'],
  cam:[[0,-10,-142,2.05],[4.8,0,-150,2.05],[7.6,-430,-162,1.35],[10.4,-170,-182,1.55],[18.6,-190,-192,1.45],[20.4,300,-190,0.95],[23.4,240,-190,0.95],[25.6,-90,-182,1.5],[30,-20,-242,1.3],[36,-60,-260,0.92]],

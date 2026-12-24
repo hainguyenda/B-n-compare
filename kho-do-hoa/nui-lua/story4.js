@@ -42,9 +42,9 @@ LV.push({num:'MAX',title:'THE LAVA KING',L:15,dur:67,pal:t=>t>55.3?'clear':t>43.
   const go=(p,q,k)=>[mix(p[0],q[0],k),mix(p[1],q[1],k)]
   if(t<4){hR=go(hR,[x+620,-900],E(1.6,2.5,t)*(1-E(3.4,4,t)));hL=go(hL,[x-620,-820],E(1.6,2.5,t)*(1-E(3.4,4,t)));o.mouth=t>1.8?1:.3}
   if(t>9&&t<12.6){hL=go(hL,[600,hutY()-190],E(9,9.8,t));if(t>9.9)hL=[600+26*E(9.9,11,t),hutY()-190];if(t>11.1){const u=(t-11.1)/1.5;hL=[626+500*u,hutY()-190-260*sin(u*PI)]}o.mouth=.8;o.fist=.8}
-  if(t>=12.6&&t<16){hL=go([1126,hutY()-190],hL,E(12.6,13.4,t));o.mouth=1;o.tilt=-.12*E(12.4,13,t)*(1-E(15,15.8,t))}
+  if(t>=12.6&&t<16){hL=swing([x-459,y-189],[1126,hutY()-190],hL,E(12.6,13.4,t));o.mouth=1;o.tilt=-.12*E(12.4,13,t)*(1-E(15,15.8,t))}
   if(t>16.2&&t<22.3){const g=E(16.2,16.9,t);hL=go(hL,[610,-4],g);hR=go(hR,[690,30],g);o.lean=-.07*g;o.mouth=.4+.6*abs(sin(t*3.2));o.fist=.8;o.tilt=.06*sin(t*13)*g}
-  if(t>=22.2&&t<24){const g=E(22.2,22.5,t)*(1-E(23.2,24,t));hL=go([610,-4],[x-560,-620],min(1,g+.0));hR=go([690,30],[x+560,-560],g);if(t>23)hL=go(hL,[x-760,y+130],E(23,24,t)),hR=go(hR,[x+760,y+90],E(23,24,t));o.mouth=1}
+  if(t>=22.2&&t<24){const g=E(22.3,22.6,t),b=E(23.2,24,t),SL=[x-459,y-189],SR=[x+459,y-189],l=hL,r=hR;hL=swing(SL,swing(SL,[610,-4],[x-560,-620],g),l,b);hR=swing(SR,swing(SR,[690,30],[x+560,-560],g,-PI/2),r,b);o.mouth=1}
   const hold=E(24,24.6,t)*(1-E(27.6,28.4,t));if(hold>0){hL=go(hL,[760,-420+8*sin(t*22)],hold);o.mouth=.5+.4*sin(t*9)}
   if(t>27.6&&t<29.4){hL=go(hL,[x-700,LAV+230],E(27.8,28.6,t)*(1-E(28.9,29.4,t)));o.mouth=t>28.6?1:.5}
   if(t>36){const g=E(36.4,40.6,t);hR=go(hR,[x+480,-1150],g);hL=go(hL,[620,-1230],g);o.fist=.9;o.mouth=.6}
