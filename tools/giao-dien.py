@@ -36,7 +36,7 @@ EP=[
  dict(file='tower',nav='tower',vi='Chòi canh',cover='tower/cover.webp',clip=25,res=R1,aside=JSON,scripts=['tower/film.js?v=6',SMOOTH,*TEASER,'survival-tower.js?v=6']),
  dict(file='volcano',nav='volcano',vi='Núi lửa',cover='volcano/cover.webp',clip=25,res=R1,aside=JSON,scripts=['volcano/film.js?v=5',SMOOTH,*TEASER,'survival-volcano.js?v=5']),
  dict(file='submarine',nav='submarine',vi='Tàu ngầm',cover='submarine/cover.webp',clip=25,res=R1,aside=JSON,scripts=['submarine/film.js?v=2',SMOOTH,*TEASER,'survival-submarine.js?v=3']),
- dict(file='dam',nav='dam',vi='Đập nước',cover='dam/cover.webp',clip=25,res=R1,aside=JSON,scripts=['dam/film.js?v=2',SMOOTH,*TEASER,'survival-dam.js?v=2']),
+ dict(file='dam',nav='dam',vi='Đập nước',cover='dam/cover.webp',clip=25,res=R1,aside=JSON,scripts=['dam/film.js?v=3',SMOOTH,*TEASER,'survival-dam.js?v=2']),
 ]
 def head(title):return f'<!doctype html>\n<html lang="vi">\n<head>\n<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Country Survival · {title}</title>\n{CSS}\n'
 def top(vi,nav,info='Đang tải hình…'):return f'<header class="top"><a href="./">← Bản Đồ Studio</a><h1>Country Survival · {vi}</h1><span class="mut" id="summary">{info}</span></header>\n<nav class="survival-worlds" aria-label="Bản đồ Country Survival" data-world-nav="{nav}"></nav>\n'
