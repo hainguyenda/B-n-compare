@@ -34,7 +34,7 @@ EP=[
   aside=about('Mở đầu 12 giây: rắn biển siết con tàu, cá mập phóng qua thuyền, rồi bốn bóng đen. Trùm cuối chỉ hiện đôi mắt và cái bóng. 25 nước đóng 6 đời tàu, từ thuyền cá đến pháo đài vàng, và mất 5 con.','Lần nào cũng thua thật, đóng tàu mới, đấu lại rồi mới thắng: bầy chim (level 2–3), cá mập BONEJAW (5–6), tàu ma THE HOLLOW WIDOW (9–10), rắn biển COILGRAVE (11–12), KING OF THE DROWNED (13–14).')),
  dict(file='noel',nav='noel',vi='Noel',cover='noel/cover.webp',clip=15,res=R1,aside=JSON,scripts=['noel/film.js?v=3',SMOOTH,*TEASER,'survival-noel.js?v=4']),
  dict(file='tower',nav='tower',vi='Chòi canh',cover='tower/cover.webp',clip=25,res=R1,aside=JSON,scripts=['tower/film.js?v=6',SMOOTH,*TEASER,'survival-tower.js?v=6']),
- dict(file='volcano',nav='volcano',vi='Núi lửa',cover='volcano/cover.webp',clip=25,res=R1,aside=JSON,scripts=['volcano/film.js?v=4',SMOOTH,*TEASER,'survival-volcano.js?v=5']),
+ dict(file='volcano',nav='volcano',vi='Núi lửa',cover='volcano/cover.webp',clip=25,res=R1,aside=JSON,scripts=['volcano/film.js?v=5',SMOOTH,*TEASER,'survival-volcano.js?v=5']),
  dict(file='submarine',nav='submarine',vi='Tàu ngầm',cover='submarine/cover.webp',clip=25,res=R1,aside=JSON,scripts=['submarine/film.js?v=2',SMOOTH,*TEASER,'survival-submarine.js?v=3']),
  dict(file='dam',nav='dam',vi='Đập nước',cover='dam/cover.webp',clip=25,res=R1,aside=JSON,scripts=['dam/film.js?v=2',SMOOTH,*TEASER,'survival-dam.js?v=2']),
 ]
