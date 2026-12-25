@@ -17,8 +17,8 @@ Máy thử: Chrome trên Linux, 2 nhân, không card đồ hoạ. Xuất từ tr
 | Lỗi card đồ hoạ, bộ mã hoá đứng (giả lập) | tự chuyển chế độ an toàn và ra file đủ |
 | JSON | nạp, lưu, mở file, về bản gốc, báo sai cú pháp: đúng |
 | 13 trang tập khác và trang Tất cả thế giới | mở được, không lỗi; mã của các trang đó không đổi |
-| Vẽ cả phim | 1.933 khung, 0 lỗi |
-| Khớp tay | 6 level sửa sau cùng đã đo lại; còn vài lần lệch 12% trong 1 khung, không có tay giãn hay bật |
+| Vẽ cả phim | 1.933 khung, 0 lỗi (trước lần chỉnh tay và mở đầu cuối cùng; hai lượt xuất cả tập sau đó cũng không lỗi) |
+| Khớp tay | đo cả phim, rồi đo lại 4 level sửa sau cùng (5, 8, 9, 13); còn vài lần lệch 12% trong 1 khung, không có tay giãn hay bật |
 | Quốc gia | 25/25 có mặt, mỗi bạn 9–16 kiểu hành động |
 
 Chưa thử: máy Windows của Hải (card đồ hoạ thật, tiếng AAC, cửa sổ lưu file thật).
