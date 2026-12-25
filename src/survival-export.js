@@ -1,6 +1,11 @@
 window.renderSurvival=async function({parallel,cv,draw,track,FPS,N,prog,chk,vol:volume,sink,rescue}){
 const W=cv.width,H=cv.height;
 let ph0,venc,aenc,pool,lost=false;
+// While a film is being made the computer must not sleep and the browser must not freeze this tab in the background.
+let awake=null,over=false,freeLock=()=>{};
+const stayAwake=async()=>{try{if(!over&&document.visibilityState==='visible'){const w=await navigator.wakeLock?.request('screen');if(over)w?.release();else awake=w}}catch(e){}};
+stayAwake();document.addEventListener('visibilitychange',stayAwake);
+navigator.locks?.request('xuat-phim-'+Math.random(),()=>new Promise(r=>{freeLock=r;if(over)r()})).catch(()=>{});
 const onLost=()=>{lost=true};cv.addEventListener?.('contextlost',onLost);
 let streamChain=Promise.resolve(),streamError=null;
 // ===================== MP4 writer (same as main page) =====================
@@ -52,9 +57,10 @@ function mediaWriter(A,FPS){
  }
  return {
   video,
-  append(d,key){
-   audioBefore(video.length/FPS)
-   add(d,vo);video.push({size:d.length,key})
+  // i: which film frame this is. A graphics card may skip one; the frame before it then simply stays longer.
+  append(d,key,i){
+   audioBefore(i/FPS)
+   add(d,vo);video.push({size:d.length,key,i})
   },
   finish(){
    audioBefore(Infinity);seal()
@@ -63,7 +69,7 @@ function mediaWriter(A,FPS){
  }
 }
 async function muxMp4(V,A,media) {
-  const FT = 1000, n = V.chunks.length, vDur = n * FT, vMs = Math.round(n / V.fps * 1000);
+  const FT = 1000, n = V.n, vDur = n * FT, vMs = Math.round(n / V.fps * 1000);
   const {parts,aTicks,total}=media
   const ftyp = fileType();
   if(total+ftyp.length+8>=0xffffffff)throw new Error("File vượt giới hạn MP4. Hãy giảm độ phân giải hoặc chia phần.");
@@ -72,7 +78,7 @@ async function muxMp4(V,A,media) {
     const vo=media.vo.map(i=>i+base),ao=media.ao.map(i=>i+base)
     const vEntry = box("avc1", zeros(6), u16(1), zeros(16), u16(V.w, V.h), u32(0x00480000, 0x00480000, 0), u16(1), zeros(32), u16(0x18, 0xffff), box("avcC", V.desc));
     const keys = []; V.chunks.forEach((c, i) => { if (c.key) keys.push(i + 1); });
-    const traks = [trak(1, "vide", V.w, V.h, V.fps * FT, vDur, vMs, vEntry, V.chunks.map(() => FT), V.chunks.map(c => c.size), vo, keys)];
+    const traks = [trak(1, "vide", V.w, V.h, V.fps * FT, vDur, vMs, vEntry, V.chunks.map((c, i) => ((V.chunks[i + 1]?.i ?? n) - c.i) * FT), V.chunks.map(c => c.size), vo, keys)];
     if (A) {
       const ext = A.kind === "aac" ? fbox("esds", 0, 0, dsc(3, u16(1), Uint8Array.of(0), dsc(4, Uint8Array.of(0x40, 0x15), zeros(3), u32(192000, 192000), dsc(5, A.desc)), dsc(6, Uint8Array.of(2)))) : box("dOps", Uint8Array.of(0, A.ch), u16(A.preSkip), u32(A.sr), u16(0), Uint8Array.of(0));
       const aEntry = box(A.kind === "aac" ? "mp4a" : "Opus", zeros(6), u16(1), zeros(8), u16(A.ch, 16, 0, 0), u32(A.timescale * 65536), ext);
@@ -149,7 +155,7 @@ try {
         const info=meta?.decoderConfig?.description;
         if(info){const q=toU8(info);if(!vdesc)vdesc=q;else if(safe)inband=units(q)}
         if(inband&&ch.type==="key")d=cat([inband,d]);
-        media.append(d,ch.type==="key");
+        media.append(d,ch.type==="key",Math.round(ch.timestamp*FPS/1e6));
       }, error: x => { if(venc===e)verr = x; } });
       venc=e;e.configure(conf);
     };
@@ -163,7 +169,7 @@ try {
       await new Promise(r=>setTimeout(r,300));chk();
       if(rescue)({cv,draw}=await rescue());
       else if(lost||cv.getContext("2d")?.isContextLost?.())throw new Error("Card đồ hoạ vừa khởi động lại nên mất hình. Tải lại trang rồi xuất lại.");
-      open(conf);return vch.length;
+      open(conf);return (vch.at(-1)?.i??-1)+1;
     };
     open(vp);
     if(parallel)pool=await parallelFrames(parallel,FPS,N,W,H,chk)
@@ -182,7 +188,9 @@ try {
        chk()
        if(pool?.active&&i%Math.ceil(FPS/2)===0)cv.getContext('2d').drawImage(vf,0,0)
        venc.encode(vf,{keyFrame:i===first||i%(FPS*2)===0})}finally{vf.close()}
+      const since=performance.now(),queued=venc.encodeQueueSize;
       while (venc.encodeQueueSize > 10) {
+        if(venc.encodeQueueSize>=queued&&performance.now()-since>30000)throw new DOMException('Bộ mã hóa đứng','EncodingError');
         await new Promise(resolve=>{
           const resume=()=>{clearTimeout(timer);venc.removeEventListener('dequeue',resume);resolve()}
           const timer=setTimeout(resume,40)
@@ -192,7 +200,9 @@ try {
       }
       if (!i||performance.now()-ph0>100) { ph0=performance.now();await drain();prog(.05 + .92 * i / N, safe?"Dựng chế độ an toàn":pool?.active?"Dựng song song · "+parallel.count+" luồng":"Dựng tuần tự", i / N); await yieldNow(); }
     }
-    await venc.flush(); if (verr) throw verr;
+    let late;
+    try{await Promise.race([venc.flush(),new Promise((_,no)=>late=setTimeout(()=>no(new DOMException('Bộ mã hóa đứng','EncodingError')),60000))])}finally{clearTimeout(late)}
+    if (verr) throw verr;
     break
     }catch(e){
       if(safe||e===streamError||!(verr||e instanceof DOMException))throw verr||e;
@@ -200,12 +210,14 @@ try {
     }
     pool?.close();
     venc.close(); venc = null;
-    if(vch.length!==N)throw new Error("Bộ mã hóa bỏ khung hình. Hãy thử 30 FPS.");
+    const skipped=N-vch.length;
+    if(skipped>N*.1)throw new Error("Bộ mã hóa bỏ quá nhiều khung hình. Hãy thử 30 FPS.");
+    if(skipped>0)warn+=" (card đồ hoạ bỏ "+skipped+" trên "+N+" khung hình)";
     if (!vdesc) throw new Error("Không lấy được thông tin mã hoá video.");
     prog(.98, "Đang đóng gói file"); await yieldNow();
-    const out = await muxMp4({ w: W, h: H, fps: FPS, desc: vdesc, chunks: vch }, A, media.finish());
+    const out = await muxMp4({ w: W, h: H, fps: FPS, desc: vdesc, chunks: vch, n: N }, A, media.finish());
 chk();return sink?{size:out.size,warn}:{blob:out,warn}
-} finally {cv.removeEventListener?.('contextlost',onLost);pool?.close();for(const e of [aenc,venc])if(e&&e.state!=='closed')e.close();if(sink)await streamChain}
+} finally {over=true;freeLock();awake?.release().catch(()=>{});document.removeEventListener('visibilitychange',stayAwake);cv.removeEventListener?.('contextlost',onLost);pool?.close();for(const e of [aenc,venc])if(e&&e.state!=='closed')e.close();if(sink)await streamChain}
 };
 // Only a small window of frames may run ahead of the single ordered encoder.
 async function parallelFrames(opts,FPS,N,width,height,chk){

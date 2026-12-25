@@ -3,7 +3,7 @@
 New episode: add a line to EP and run `python3 tools/giao-dien.py` from the repo root."""
 import re,os
 SRC=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src')
-WORLDS,EXPORT,SHORT,SMOOTH='survival-worlds.js?v=mua1e','survival-export.js?v=6.8','survival-short.js?v=3','survival-smooth.js?v=1'
+WORLDS,EXPORT,SHORT,SMOOTH='survival-worlds.js?v=mua1e','survival-export.js?v=6.9','survival-short.js?v=3','survival-smooth.js?v=1'
 # from the Moon on, the vertical cut is the 11-second teaser of survival-teaser.js
 TEASER=['survival-short.js?v=4','survival-teaser.js?v=1']
 CSS='<link rel="stylesheet" href="survival-worlds.css?v=season1"><link rel="stylesheet" href="survival-studio.css?v=1">'
@@ -33,10 +33,10 @@ EP=[
  dict(file='ship',nav='ship',vi='Tàu chiến',cover='ship/cover.webp',size=(1280,720),clip=15,res=R2,scripts=['ship/film.js?v=7',*TEASER,SMOOTH,'survival-ship.js?v=7'],
   aside=about('Mở đầu 12 giây: rắn biển siết con tàu, cá mập phóng qua thuyền, rồi bốn bóng đen. Trùm cuối chỉ hiện đôi mắt và cái bóng. 25 nước đóng 6 đời tàu, từ thuyền cá đến pháo đài vàng, và mất 5 con.','Lần nào cũng thua thật, đóng tàu mới, đấu lại rồi mới thắng: bầy chim (level 2–3), cá mập BONEJAW (5–6), tàu ma THE HOLLOW WIDOW (9–10), rắn biển COILGRAVE (11–12), KING OF THE DROWNED (13–14).')),
  dict(file='noel',nav='noel',vi='Noel',cover='noel/cover.webp',clip=15,res=R1,aside=JSON,scripts=['noel/film.js?v=3',SMOOTH,*TEASER,'survival-noel.js?v=4']),
- dict(file='tower',nav='tower',vi='Chòi canh',cover='tower/cover.webp',clip=25,res=R1,aside=JSON,scripts=['tower/film.js?v=6',SMOOTH,*TEASER,'survival-tower.js?v=6']),
- dict(file='volcano',nav='volcano',vi='Núi lửa',cover='volcano/cover.webp',clip=25,res=R1,aside=JSON,scripts=['volcano/film.js?v=5',SMOOTH,*TEASER,'survival-volcano.js?v=5']),
- dict(file='submarine',nav='submarine',vi='Tàu ngầm',cover='submarine/cover.webp',clip=25,res=R1,aside=JSON,scripts=['submarine/film.js?v=2',SMOOTH,*TEASER,'survival-submarine.js?v=3']),
- dict(file='dam',nav='dam',vi='Đập nước',cover='dam/cover.webp',clip=25,res=R1,aside=JSON,scripts=['dam/film.js?v=2',SMOOTH,*TEASER,'survival-dam.js?v=2']),
+ dict(file='tower',nav='tower',vi='Chòi canh',cover='tower/cover.webp',clip=25,res=R1,aside=JSON,scripts=['tower/film.js?v=7',SMOOTH,*TEASER,'survival-tower.js?v=7']),
+ dict(file='volcano',nav='volcano',vi='Núi lửa',cover='volcano/cover.webp',clip=25,res=R1,aside=JSON,scripts=['volcano/film.js?v=6',SMOOTH,*TEASER,'survival-volcano.js?v=6']),
+ dict(file='submarine',nav='submarine',vi='Tàu ngầm',cover='submarine/cover.webp',clip=25,res=R1,aside=JSON,scripts=['submarine/film.js?v=3',SMOOTH,*TEASER,'survival-submarine.js?v=4']),
+ dict(file='dam',nav='dam',vi='Đập nước',cover='dam/cover.webp',clip=25,res=R1,aside=JSON,scripts=['dam/film.js?v=2',SMOOTH,*TEASER,'survival-dam.js?v=3']),
 ]
 def head(title):return f'<!doctype html>\n<html lang="vi">\n<head>\n<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Country Survival · {title}</title>\n{CSS}\n'
 def top(vi,nav,info='Đang tải hình…'):return f'<header class="top"><a href="./">← Bản Đồ Studio</a><h1>Country Survival · {vi}</h1><span class="mut" id="summary">{info}</span></header>\n<nav class="survival-worlds" aria-label="Bản đồ Country Survival" data-world-nav="{nav}"></nav>\n'

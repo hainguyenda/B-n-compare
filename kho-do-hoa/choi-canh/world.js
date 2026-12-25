@@ -3,8 +3,11 @@
 const W=1920,H=1080,{ceil}=Math
 const RAV0=270,RAV1=700,BED=860 // the ravine: left rim, right rim, river
 let cam={x:0,y:-200,z:1},wind=.3,storm=0
-const LAYER={}
-const layer=(k,w,h,fn,s=1)=>LAYER[k]??=(()=>{const v=createCanvas(ceil(w*s),ceil(h*s)),o=c;c=v.getContext('2d');init();c.scale(s,s);fn();c=o;return v})()
+// Stored still pictures. Only the ones in use are kept: past 128 MB the picture not drawn for the longest time is given back
+// (it is drawn again, the same, when a later level needs it). Without this a full export filled the memory of the graphics card.
+const LAYER={},USED={};let DRAWN=0,HELD=0
+const layer=(k,w,h,fn,s=1)=>{USED[k]=DRAWN;return LAYER[k]??=(()=>{const v=createCanvas(ceil(w*s),ceil(h*s)),o=c;c=v.getContext('2d');init();c.scale(s,s);fn();c=o;HELD+=v.width*v.height*4;return v})()}
+const tidy=()=>{DRAWN++;if(HELD<=128*1048576)return;for(const k of Object.keys(LAYER).sort((a,b)=>USED[a]-USED[b])){if(HELD<=128*1048576||USED[k]>=DRAWN-2)break;const v=LAYER[k];HELD-=v.width*v.height*4;v.width=v.height=0;delete LAYER[k]}}
 // sky ramp · mountain tints far→near · forest far→near · light colour · sun or moon [x,y,r,colour,kind]
 const SKY={
  dusk:{s:['#33276a','#a34c78','#ff9560','#ffe2a0'],m:['#b0708e','#7d4d7e','#543a68'],f:['#5c3f62','#3b2c4e','#28213f'],g:['#8a9a4a','#5c6b36','#3a4428'],r:['#8a6250','#5a3e40','#2e2230'],sun:[1330,520,74,'#fff0b8',0],mist:'#ffb98a'},

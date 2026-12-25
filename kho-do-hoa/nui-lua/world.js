@@ -5,8 +5,11 @@ const ISL0=-600,ISL1=640,RIM=-1260 // the rock island and the west rim, joined b
 const RAV0=1e9,RAV1=1e9,BED=900
 let cam={x:0,y:-200,z:1},wind=.3,storm=0
 let UP=0,IY=0,LAV=330,BRK=0,DECK=0,cool=0,erupt=.35 // island sunk by · lava surface · bridge broken · steel deck · crust 0..1 · fountain of the big cone
-const LAYER={}
-const layer=(k,w,h,fn,s=1)=>LAYER[k]??=(()=>{const v=createCanvas(ceil(w*s),ceil(h*s)),o=c;c=v.getContext('2d');init();c.scale(s,s);fn();c=o;return v})()
+// Stored still pictures. Only the ones in use are kept: past 128 MB the picture not drawn for the longest time is given back
+// (it is drawn again, the same, when a later level needs it). Without this a full export filled the memory of the graphics card.
+const LAYER={},USED={};let DRAWN=0,HELD=0
+const layer=(k,w,h,fn,s=1)=>{USED[k]=DRAWN;return LAYER[k]??=(()=>{const v=createCanvas(ceil(w*s),ceil(h*s)),o=c;c=v.getContext('2d');init();c.scale(s,s);fn();c=o;HELD+=v.width*v.height*4;return v})()}
+const tidy=()=>{DRAWN++;if(HELD<=128*1048576)return;for(const k of Object.keys(LAYER).sort((a,b)=>USED[a]-USED[b])){if(HELD<=128*1048576||USED[k]>=DRAWN-2)break;const v=LAYER[k];HELD-=v.width*v.height*4;v.width=v.height=0;delete LAYER[k]}}
 // s sky ramp · m crater walls far→near · f near rocks · g top of the island · r rock · sun [x,y,r,colour,kind]
 const SKY={
  dusk:{s:['#1c1648','#5a2f7a','#d8586a','#ffb46a'],m:['#6a3f78','#4a2c62','#33204a'],f:['#5a4a6e','#40345a','#2a2342'],g:['#8a7a8e','#645670','#423a54'],r:['#6e5f78','#4a3f5c','#2b2440'],sun:[420,470,92,'#ffe0a0',0],mist:'#ff9a7a'},
