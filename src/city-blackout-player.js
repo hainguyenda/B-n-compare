@@ -104,54 +104,6 @@ async function runExport(chapter=null){
   for(const id of controls)$(id).disabled=false;for(const b of $('fullChapters').children)b.disabled=false;draw(t);
  }
 }
-// Vertical Short: five real moments of the episode, in story order, stopping before anyone knows how it ends.
-const CUTS=[[318.3,4,600],[378.4,3.6,776],[390.4,3.2,740],[396.5,3.6,710],[414.3,5.6,776]];
-const SHORT=CUTS.reduce((a,x)=>a+x[1],0);
-function moment(t){let k=0;for(const [from,len] of CUTS){if(t<k+len-1e-6||from===CUTS.at(-1)[0])return from+t-k;k+=len}}
-function mountShort(){
- if(!window.SurvivalShort)return;
- const cam=[[0,790,430,1.25],[1.3,790,430,1.25],[2.7,600,360,1]];
- let k=0;CUTS.forEach(([,len,x],i)=>{if(i)cam.push([k-.002,CUTS[i-1][2],360,1],[k-.001,x,360,1]);k+=len});cam.push([SHORT,880,430,1.16]);
- SurvivalShort.mount({host:$('shorts'),vol:155,
-  presets:[{label:'Chuyến tàu cuối · năm bạn đã lên tàu, một bạn còn kẹt lại',sub:'COUNTRY SURVIVAL · CITY BLACKOUT',title:'FIVE ON THE TRAIN. ONE LEFT BEHIND.',cta:'WILL THEY LEAVE WITHOUT JP?',
-   end:[['CAN THEY SURVIVE?',84,'#ffd24a'],['WATCH THE FULL EPISODE!',68,'#ffffff'],['SUBSCRIBE FOR THE NEXT SURVIVAL!',62,'#ffd24a']],
-   from:0,to:SHORT,file:'Short-City-Blackout-Last-Train',aspect:1.4,cam,
-   // Bigger caption than in the 16:9 film: it has to be read on a phone.
-   over(c,t,bottom){
-    const words=stage.story(moment(t)).shot[1];let size=46;
-    c.save();c.textAlign='center';c.textBaseline='middle';
-    do{c.font='800 '+size+'px Inter, system-ui, sans-serif'}while(c.measureText(words).width>970&&--size>26);
-    const half=c.measureText(words).width/2+26;
-    c.fillStyle='rgba(8,14,30,.9)';c.beginPath();c.roundRect(540-half,bottom-92,half*2,72,16);c.fill();
-    c.fillStyle='#fff';c.fillText(words,540,bottom-55);c.restore();
-   }}],
-  frame16(w){
-   pause();
-   const out=document.createElement('canvas'),o=out.getContext('2d',{alpha:false});out.width=w;out.height=w*9/16;
-   return{cv:out,draw(t){
-    const S=stage.canvas;
-    if(S.width!==w){S.width=w;S.height=w*9/16}
-    stage.draw(moment(t),true);o.drawImage(S,0,0);
-   },done(){stage.canvas.width=1280;stage.canvas.height=720;draw(t);sync()}};
-  },
-  async track(from,seconds){
-   const all=await audioBank(),span=stage.show.secondsPerShot*10,F=.06;
-   const value=at=>{const i=Math.min(all.length-1,Math.floor(at/span)),a=all[i].getChannelData(0),q=(at-i*span)*voiceRate,j=Math.floor(q),l=a[j]??0;return l+((a[j+1]??l)-l)*(q-j)};
-   return{sampleRate:exportRate,length:Math.round(seconds*exportRate),read(off,n,out,level){
-    for(let i=0;i<n;i++){
-     const at=from+(off+i)/exportRate;let k=0,v=0;
-     for(const [start,len] of CUTS){
-      // The film's own sound; neighbouring moments overlap for a blink so the cut does not click.
-      const u=at-k,g=Math.min(1,k?(u+F)/(2*F):u/.02,k+len<SHORT-1e-6?(len+F-u)/(2*F):(len-u)/.35);
-      if(g>0)v+=value(start+u)*g;
-      k+=len;
-     }
-     out[i]=out[i+n]=v*level;
-    }
-   }};
-  }});
- $('shorts').querySelector('[data-k="info"]').textContent='5 cảnh thật của tập: 5:18, 6:18, 6:30, 6:36, 6:54 · Short dài '+Math.round(SHORT)+' giây';
-}
 const showExport=()=>{$('fullTools').open=true};
 $('fullExportLink').onclick=showExport;
 if(location.hash==='#fullTools')showExport();
@@ -165,7 +117,7 @@ $('fullChapterMP4').onclick=()=>runExport(Math.max(0,current));
 $('fullCaptions').onclick=()=>download(new Blob([captions()],{type:'text/plain;charset=utf-8'}),'City-Blackout-English.srt');
 window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
 $('fullSeek').disabled=true;
-const f=document.createElement('iframe');f.title='Episode rendering stage';f.tabIndex=-1;f.src='survival-city.html?feature=1&v=68';
+const f=document.createElement('iframe');f.title='Episode rendering stage';f.tabIndex=-1;f.src='survival-city.html?feature=1';
 const timeout=setTimeout(()=>status('The episode did not load. Try refreshing.'),18000);
 f.onload=async()=>{
  try{
@@ -176,7 +128,7 @@ f.onload=async()=>{
    const b=document.createElement('button');b.type='button';b.textContent=fmt(i*stage.show.secondsPerShot*10)+' · '+ch.title;b.onclick=()=>go(i*stage.show.secondsPerShot*10);
    $('fullChapters').append(b);
   });
-  for(const id of controls)$(id).disabled=false;go(0);status('');mountShort();
+  for(const id of controls)$(id).disabled=false;go(0);status('');
  }catch(e){clearTimeout(timeout);status(e.message)}
 };
 $('fullStage').append(f);
