@@ -504,6 +504,7 @@ function hangLamp(x,y,l=16){RIVER.lotus(x,y,l)}
 // Stage props of a cartoon, not machines. No name in here can touch another drawing: everything lives in this scope.
 const RIVER=(()=>{
 const JD=['#e4fff2','#7fe0ba','#259a84','#0f5f60'],FOAM='#f4fffb',ROPE='#f0dca4',CORAL='#ff8f72'
+const stamp=(k,x0,y0,w,h,fn)=>c.drawImage(layer('rv_'+k,w,h,()=>{c.translate(-x0,-y0);fn()},4),x0,y0,w,h)
 const jade=(x,y,w,h)=>grad(x,y,w,h,JD[0],JD[1],JD[2]),jadeD=(y,h)=>vert(y,h,'#4fc0a0','#1f8577','#0f5558')
 // a row of river waves, one arc inside the other
 function waves(x0,x1,y,rr,co,w=2){for(let x=x0,i=0;x<=x1;x+=rr*2,i++)for(const q of [.92,.52]){c.beginPath();c.arc(x,y,rr*q,PI,TAU);paint(null,co,w)}}
@@ -547,8 +548,10 @@ function vane(x,y,h){const g=.5+GUST,Y=y-h;pathL([x,y,x,Y],K,11);pathL([x,y,x,Y]
  const w=.12*sin(T*1.7)*g;push(x,Y+38,w);blob([-32,0,-20,-9,2,-9,18,-2,34,-11,31,2,34,13,18,4,0,8,-22,7],grad(-30,-10,60,20,'#fff0c8',CORAL,'#d8506a'),K,3,.45);dot(-22,-2,2.8,K);scales(-12,-6,22,10,4,'#a02a4888');pop()
  push(x,Y,T*(1.1+GUST*2));for(let i=0;i<6;i++){push(0,0,i*TAU/6);line(0,0,0,-17,K,6);line(0,0,0,-17,ROPE,2.6);blob([-3,-15,6,-28,18,-24,14,-15,6,-18],i%2?'#8fe8cc':FOAM,K,2.4,.5);pop()}pop();const b=sin(T*6)>0;dot(x,Y,5.4,b?'#fff6b0':'#c8a85a',K,2.2);if(b)lite(x,Y,42,'#ffe9a0',.8)}
 // ---- 6 · furniture ----
-function cask(x,y,s=1,co='#a8672f'){push(x,y,0,s);const P=[-9,0,-16,-9,-16,-20,-10,-29,10,-29,16,-20,16,-9,9,0],m=co==='#a8672f'?'#2f9c98':co;blob(P,hor(-16,32,lit(m,.45),m,lit(m,-.45)),K,2.4,.5);c.save();c.beginPath();c.rect(-13,-22,26,15);c.clip();scales(-14,-22,28,18,4.6,'#ffffff66');c.restore();for(const v of [-24,-5]){curve([-14,v,0,v+2.6,14,v],K,5.4);curve([-14,v,0,v+2.6,14,v],ROPE,2.8)}box(-7,-33,14,5,ROPE,K,2,2);pop()}
-function basket(x,y,s,co='#c98a4e'){push(x,y);const t=s*.5,h=s*.86;poly([-t,-h,t,-h,t*.8,0,-t*.8,0],vert(-h,h,lit(co,.25),'#9a6a3a'),K,max(1.6,s*.07));c.save();c.beginPath();c.rect(-t*.86,-h*.8,t*1.72,h*.74);c.clip();for(let j=0;j<4;j++)for(let i=-3;i<4;i++)box(i*s*.17+(j%2?s*.085:0)-s*.05,-h*.78+j*h*.2,s*.11,h*.1,j%2?'#ffe6a8':'#7a4e28',null,0,s*.03);c.restore();blob([-t*1.12,-h,-t*.7,-h*1.16,0,-h*1.1,t*.7,-h*1.16,t*1.12,-h,0,-h*.86],'#8fd06a',K,max(1.4,s*.055),.4);pop()}
+function cask(x,y,s=1,co='#a8672f'){push(x,y,0,s);stamp('cask'+co,-20,-38,40,42,()=>caskArt(co));pop()}
+function caskArt(co){const P=[-9,0,-16,-9,-16,-20,-10,-29,10,-29,16,-20,16,-9,9,0],m=co==='#a8672f'?'#2f9c98':co;blob(P,hor(-16,32,lit(m,.45),m,lit(m,-.45)),K,2.4,.5);c.save();c.beginPath();c.rect(-13,-22,26,15);c.clip();scales(-14,-22,28,18,4.6,'#ffffff66');c.restore();for(const v of [-24,-5]){curve([-14,v,0,v+2.6,14,v],K,5.4);curve([-14,v,0,v+2.6,14,v],ROPE,2.8)}box(-7,-33,14,5,ROPE,K,2,2)}
+function basket(x,y,s,co='#c98a4e'){push(x,y);stamp('bas'+s+co,-s*.7,-s*1.15,s*1.4,s*1.3,()=>basketArt(s,co));pop()}
+function basketArt(s,co){const t=s*.5,h=s*.86;poly([-t,-h,t,-h,t*.8,0,-t*.8,0],vert(-h,h,lit(co,.25),'#9a6a3a'),K,max(1.6,s*.07));c.save();c.beginPath();c.rect(-t*.86,-h*.8,t*1.72,h*.74);c.clip();for(let j=0;j<4;j++)for(let i=-3;i<4;i++)box(i*s*.17+(j%2?s*.085:0)-s*.05,-h*.78+j*h*.2,s*.11,h*.1,j%2?'#ffe6a8':'#7a4e28',null,0,s*.03);c.restore();blob([-t*1.12,-h,-t*.7,-h*1.16,0,-h*1.1,t*.7,-h*1.16,t*1.12,-h,0,-h*.86],'#8fd06a',K,max(1.4,s*.055),.4)}
 function lotus(x,y,l=16){line(x,y,x,y+l-2,K,2.6);const Y=y+l+8;lite(x,Y+2,26,'#ffd9a0',.45);dot(x,Y+3,6,'#fff6d0',K,1.8);for(const [d,w] of [[-1,12],[1,12],[0,6]])blob([x+d*2,Y-9,x+d*w-(d?0:6),Y-3,x+d*(w+1)-(d?0:3),Y+6,x+(d?d*4:3),Y+2,x+(d?0:6),Y-4],d?'#ff9ab0':'#ffc8d2',K,2,.5)}
 function paperLamp(x,y,s=1,on=1){push(x,y,.08*sin(T*2+x),s);line(0,-24,0,-19,K,2.4);dot(0,-9,9.4,on>.1?radial(0,-9,10,'#fffbe0','#ffd27a','#f08a5a'):'#46606e',K,2,10);for(const u of [-4,0,4])curve([u*.5,-18,u*1.5,-9,u*.5,0],'#a8405a77',1.3);box(-4.5,-21,9,3.6,'#2f8f80',K,1.6,1);box(-4.5,-.6,9,3.6,'#2f8f80',K,1.6,1);line(0,3,0,8,'#ff8f72',2.4);pop();if(on>.1)lite(x,y-8*s,44*s,'#ffcf8a',.6*on)}
 function paddles(x,y,r,a,col,n=8){push(x,y,a);n=max(5,round(n*.7));for(let i=0;i<n;i++){push(0,0,i*TAU/n);line(0,0,0,-r*.86,K,r*.3);line(0,0,0,-r*.86,'#f0dca4',r*.13);blob([-r*.24,-r*.7,-r*.12,-r*1.04,r*.34,-r*1.02,r*.3,-r*.74],col,K,2.4,.5);pop()}dot(0,0,r*.6,null,K,r*.26+2);dot(0,0,r*.6,null,'#5fc8b0',r*.2);dot(0,0,r*.2,FOAM,K,2);pop()}
@@ -585,8 +588,10 @@ const things={
  bench(){blob([-16,-17,-8,-22,12,-22,22,-18,17,-13,-12,-13],'#cfe8dc',K,2.6,.4);for(const x of [-7,13])blob([x-5,0,x-6,-8,x-3,-14,x+3,-14,x+6,-8,x+5,0],'#8fb8a8',K,2.2,.4);dot(-5,-26,5,CORAL,K,1.7,4.6);blob([2,-21,2,-29,6,-33,10,-29,10,-21],'#5fc8b0',K,1.7,.4)}
 }
 // ---- 9 · posts, doors, ways up ----
-function stair(x,a,b){const w=10;for(const d of [-1,1]){const p=[];for(let v=a;v<=b+1;v+=(b-a)/max(2,round((b-a)/24)))p.push(x+d*w+1.6*sin(v*.13+d),v);curve(p,K,6.4);curve(p,ROPE,3.2)}for(let v=a+10,i=0;v<b-2;v+=15,i++){curve([x-w-4,v-1.6,x,v+1.6,x+w+4,v-1.6],K,7);curve([x-w-4,v-1.6,x,v+1.6,x+w+4,v-1.6],i%2?'#8fd8a8':'#5fc0a0',3.6)}}
-function post(x,y,low,k){const n=4,h=(RH-84)/n;for(let i=0;i<n;i++){const v=y-RH+i*h;if(low)box(x-(i%2?7.4:6),v,i%2?14.8:12,h,hor(x-7,14,'#dff0e6','#8fb4a4','#4a7468'),K,2.4,5);else{box(x-6,v,12,h,hor(x-6,12,'#dcf09a','#9cc45a','#5a8038'),K,2.2,3)}}
+function stair(x,a,b){push(x,0);stamp('st'+a+'_'+b,-20,a-8,40,b-a+16,()=>stairArt(0,a,b));pop()}
+function stairArt(x,a,b){const w=10;for(const d of [-1,1]){const p=[];for(let v=a;v<=b+1;v+=(b-a)/max(2,round((b-a)/24)))p.push(x+d*w+1.6*sin(v*.13+d),v);curve(p,K,6.4);curve(p,ROPE,3.2)}for(let v=a+10,i=0;v<b-2;v+=15,i++){curve([x-w-4,v-1.6,x,v+1.6,x+w+4,v-1.6],K,7);curve([x-w-4,v-1.6,x,v+1.6,x+w+4,v-1.6],i%2?'#8fd8a8':'#5fc0a0',3.6)}}
+function post(x,y,low,k){if(k>0)return postArt(x,y,low,k);push(x,y);stamp('post'+(low?1:0),-15,-RH-4,30,RH+8,()=>postArt(0,0,low,0));pop()}
+function postArt(x,y,low,k){const n=4,h=(RH-84)/n;for(let i=0;i<n;i++){const v=y-RH+i*h;if(low)box(x-(i%2?7.4:6),v,i%2?14.8:12,h,hor(x-7,14,'#dff0e6','#8fb4a4','#4a7468'),K,2.4,5);else{box(x-6,v,12,h,hor(x-6,12,'#dcf09a','#9cc45a','#5a8038'),K,2.2,3)}}
  blob([x-11,y-80,x-10,y-88,x-4,y-92,x,y-88,x+4,y-92,x+10,y-88,x+11,y-80],FOAM,K,2.4,.5);blob([x-10,y,x-8,y-9,x,y-11,x+8,y-9,x+10,y],'#8fb4a4',K,2.4,.5)
  if(k>0){const h2=75*k;box(x-7,y-84,14,h2,'#7ab85a',K,3,3);for(let v=y-84+12;v<y-84+h2-3;v+=12)line(x-7,v,x+7,v,'#3a6a34',2.4);line(x,y-82,x,y-86+h2,'#d8f0a0aa',2);if(k>.9){push(x,y-46);for(let i=0;i<5;i++){push(0,0,i*TAU/5+T*0);blob([0,0,-4,-7,0,-13,4,-7],'#ffb8c4',K,2,.5);pop()}dot(0,0,3.6,'#ffe9a0',K,1.6);pop()}}}
 // ---- 10 · what flies: water, foam, light ----
