@@ -53,16 +53,16 @@
     const scope = $('scope').value, L = levelAt(position), start = scope === 'level' ? L.t : scope === 'clip' ? Math.min(position, DUR - 1) : 0, seconds = scope === 'level' ? L.dur : scope === 'clip' ? Math.min(25, DUR - start) : DUR;
     const fps = +$('fps').value, w = +$('res').value, bar = $('progress'), chk = () => { if (cancel) throw Error('Đã hủy xuất.'); };
     const name = 'Zombie-Watchtower-' + (scope === 'level' ? title(L).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-') : scope === 'clip' ? 'clip-' + Math.floor(start) + 's' : 'full') + '-' + w * 9 / 16 + 'p' + fps + '.mp4';
-    let sink, closed = false; $('export').disabled = $('jsonApply').disabled = true; $('cancel').hidden = false; bar.hidden = false; bar.value = 0;
+    let sink, closed = false, storing = false; $('export').disabled = $('jsonApply').disabled = true; $('cancel').hidden = false; bar.hidden = false; bar.value = 0;
     try {
       if (!window.VideoEncoder) throw Error('Cần Chrome hoặc Edge có hỗ trợ H.264.');
       if (seconds > 120 && window.showSaveFilePicker) { const h = await showSaveFilePicker({ suggestedName: name, types: [{ description: 'MP4', accept: { 'video/mp4': ['.mp4'] } }] }); chk(); sink = await h.createWritable(); }
       const track = $('sound').checked ? await soundFrom(start, seconds) : null, out = screen(w);
       const r = await window.renderSurvival({ cv: out.cv, FPS: fps, N: Math.round(seconds * fps), sink, chk, vol: 100, track, draw: (t) => out.draw(start + t), rescue: async () => { const f = await makeTowerFilm({ base: 'tower/', cpu: 1 }); f.setScript(film.getScript()); const cv = Object.assign(document.createElement('canvas'), { width: out.cv.width, height: out.cv.height }), x = cv.getContext('2d', { alpha: false, willReadFrequently: true }); return { cv, draw: (t) => f.draw(x, start + t) }; }, prog: (v, m) => { bar.value = v; status(m + ' · ' + Math.round(v * 100) + '%'); } });
       chk();
-      if (sink) { await sink.close(); closed = true; } else { const a = document.createElement('a'); a.href = URL.createObjectURL(r.blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+      if (sink) { storing = true; status('Đang lưu file vào máy…'); await sink.close(); closed = true; } else { const a = document.createElement('a'); a.href = URL.createObjectURL(r.blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
       status('Đã xuất ' + name + ' · ' + ((r.size ?? r.blob.size) / 1048576).toFixed(1) + ' MB' + (r.warn || ''));
-    } catch (e) { status(e.name === 'AbortError' ? 'Đã hủy xuất.' : e.message); }
+    } catch (e) { status(storing ? 'Phim đã dựng xong nhưng máy không cho lưu vào thư mục đã chọn (' + e.message + '). Hãy chọn thư mục Downloads trên máy, không chọn Google Drive hay OneDrive, rồi xuất lại.' : e.name === 'AbortError' ? 'Đã hủy xuất.' : e.name === 'QuotaExceededError' ? 'Ổ đĩa hết chỗ. Một tập cần trống khoảng 3 GB. Dọn bớt rồi xuất lại.' : e.message); }
     finally { if (sink && !closed) try { await sink.abort(); } catch {} $('cancel').hidden = true; bar.hidden = true; $('export').disabled = $('jsonApply').disabled = false; busy = false; paint(); }
   };
   $('play').disabled = $('export').disabled = $('jsonApply').disabled = false; paint();
@@ -71,12 +71,12 @@
     host: $('stage'),
     label: 'Teaser 11 giây · cắt từ đoạn mở đầu, không lộ trùm', sub: 'COUNTRY SURVIVAL · WATCHTOWER', title: 'THIS TOWER WILL NOT HOLD!', file: 'Short-Tower-Teaser',
     cuts: [
-      { from: 0, joined: 1, to: 2, box: [790, 440, 500] },
-      { from: 2, to: 4, box: [510, 350, 460] },
+      { from: 0, joined: 1, to: 2, box: [790, 430, 540] },
+      { from: 2, to: 4, box: [540, 290, 500] },
       { from: 4, to: 5.2, box: [640, 360, 720] },
       { from: 6.067, to: 7.267, box: [640, 360, 720] },
       { from: 8.067, to: 9.267, box: [640, 360, 720] },
-      { from: 10.367, to: 12.1, box: [640, 490, 680] },
+      { from: 0.1, joined: 1, to: 2.0, box: [725, 480, 620] },
     ],
     frame16(w) { pause(); return screen(w, { clean: true }); },
     track: (from, seconds) => soundFrom(from, seconds),

@@ -16,7 +16,7 @@ LV.push({ownLight:1,horn:[13.6,14.6,23.2,24.2,25.2,41.6,42.6],num:'MAX',title:'T
  horde:[{d:-1,wall:-820,from:-9,to:50,gap:.34,mix:[0,1,2,3,7],top:200,far:900,rate:[[3,2.4],[28,2.6],[29,.4],[40,3.4]],by:['ar','tesla','gb'],spread:130},{d:1,wall:152,cliff:RAV0+8,from:-8,to:44,gap:.7,mix:[0,1,2],top:200,vc:1.3,rate:[[3,1.6],[29,.4],[40,2]],by:['mg','gb'],spread:50},{d:1,wall:1082,from:-4,to:44,gap:.3,mix:[0,1,2,3,4],top:220,far:1000,rate:[[3,2.6],[28,3],[29,.3],[40,2.6]],by:['tr','ar','us','gb'],reach:3000,spread:150}],
  sweeps:[[22.4,1090,2400,'boom',1500],[58,-2200,2200,'zap',5200]],
  bossShots:[[9,20.8,.3,['us','gb','drone','mg']],[22.8,28,.2,['us','gb','drone','mg']],[40.6,44.4,.24,['us','gb','mg']]],aim:t=>[HX(t)-30,-560,150],
- noroof:t=>t>31.6,ownFlags:1,noflags:t=>t>31.6&&t<56,
+ lan:t=>.32+.12*E(22.6,25,t)-.4*E(28.4,29.4,t)+.5*E(37.2,41,t)+.46*E(47.8,54,t),noroof:t=>t>31.6,ownFlags:1,noflags:t=>t>31.6&&t<56,
  bridge:(id,t)=>id==='AB2'?{sway:1.5,dip:t>16.2&&t<21.6?[.86,(-74*E(16.4,20.6,t)*(1+.06*sin(t*15)))*(t<21?1:0)+(t>=21?60*exp(-6*(t-21))*cos((t-21)*26):0)]:t>33?[.7,26+10*hitQ(t)]:undefined}:{sway:2},
  hut:t=>t>61.6?{fly:[70*(1-E(61.6,64,t)),-620*(1-E(61.6,64,t)),.16*sin(t*3)*(1-E(63,64.1,t))]}:t>36.5?{fly:[-(t-36.5)*520-40,-(t-36.5)*330+(t-36.5)**2*260,-(t-36.5)*3.2]}:{roof:t>35.9?-.14*E(35.9,36.5,t):0},
  show:[],warn:[[3.2,'HERE IT COMES!',0,930],[16.9,'IT WANTS THE BRIDGE!',0,930],[22.8,'EVERYTHING WE HAVE!',1,930],[35.6,'IT IS RIGHT HERE!',0,930],[44.4,'NOW!',1,930]],

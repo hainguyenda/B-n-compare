@@ -3,8 +3,11 @@
 const W=1920,H=1080,{ceil}=Math
 const RAV0=270,RAV1=700,BED=860 // the ravine: left rim, right rim, river
 let cam={x:0,y:-200,z:1},wind=.3,storm=0
-const LAYER={}
-const layer=(k,w,h,fn,s=1)=>LAYER[k]??=(()=>{const v=createCanvas(ceil(w*s),ceil(h*s)),o=c;c=v.getContext('2d');init();c.scale(s,s);fn();c=o;return v})()
+// Stored still pictures. Only the ones in use are kept: past 128 MB the picture not drawn for the longest time is given back
+// (it is drawn again, the same, when a later level needs it). Without this a full export filled the memory of the graphics card.
+const LAYER={},USED={};let DRAWN=0,HELD=0
+const layer=(k,w,h,fn,s=1)=>{USED[k]=DRAWN;return LAYER[k]??=(()=>{const v=createCanvas(ceil(w*s),ceil(h*s)),o=c;c=v.getContext('2d');init();c.scale(s,s);fn();c=o;HELD+=v.width*v.height*4;return v})()}
+const tidy=()=>{DRAWN++;if(HELD<=128*1048576)return;for(const k of Object.keys(LAYER).sort((a,b)=>USED[a]-USED[b])){if(HELD<=128*1048576||USED[k]>=DRAWN-2)break;const v=LAYER[k];HELD-=v.width*v.height*4;v.width=v.height=0;delete LAYER[k]}}
 // sky ramp · mountain tints far→near · forest far→near · light colour · sun or moon [x,y,r,colour,kind]
 const SKY={
  dusk:{s:['#33276a','#a34c78','#ff9560','#ffe2a0'],m:['#b0708e','#7d4d7e','#543a68'],f:['#5c3f62','#3b2c4e','#28213f'],g:['#8a9a4a','#5c6b36','#3a4428'],r:['#8a6250','#5a3e40','#2e2230'],sun:[1330,520,74,'#fff0b8',0],mist:'#ffb98a'},
@@ -25,32 +28,9 @@ const SKY={
 }
 function skyLayer(p){return layer('sky'+p,480,270,()=>{const g=c.createLinearGradient(0,0,0,232);SKY[p].s.forEach((q,i)=>g.addColorStop([0,.42,.78,1][i],q));box(0,0,480,270,g)})}
 function starLayer(){return layer('stars',1920,760,()=>{for(let i=0;i<360;i++){const x=rand(i*3)*1920,y=rand(i*7)**1.4*740,r=.5+1.5*rand(i*11)**3;dot(x,y,r,i%9?'#ffffff':'#ffe6b0');if(r>1.5)glow(x,y,r*7,'#cfe6ff',.6)}})}
-function peaks(p,k){return layer('mt'+p+k,2600,540,()=>{const S=SKY[p],col=S.m[k],h=[330,250,170][k],n=[8,11,15][k]
- for(let i=-1;i<=n;i++){const x=(i+.5+.4*(rand(i*5+k)-.5))*2600/n,H2=h*(.6+.55*rand(i*9+k*7)),w=2600/n*(.95+.35*rand(i+k)),y=540-H2
-  poly([x-w,540,x-w*.6,540-H2*.42,x-w*.42,540-H2*.5,x-w*.2,540-H2*.86,x-w*.08,540-H2*.9,x,y,x+w*.14,540-H2*.84,x+w*.26,540-H2*.7,x+w*.4,540-H2*.58,x+w*.66,540-H2*.3,x+w,540],vert(y,H2,col,S.m[min(2,k+1)]))
-  poly([x,y,x+w*.14,540-H2*.84,x+w*.26,540-H2*.7,x+w*.4,540-H2*.58,x+w*.66,540-H2*.3,x+w,540,x+w*.22,540,x+w*.1,540-H2*.4,x+w*.03,540-H2*.64],'#0a08202e')
-  for(let j=0;j<4;j++)curve([x-w*.1+j*w*.07,540-H2*(.8-j*.1),x-w*.16+j*w*.1,540-H2*(.6-j*.1),x-w*.12+j*w*.12,540-H2*(.42-j*.08)],'#ffffff1c',3)}})}
-function pine(x,y,h,sd,col){ // a dark fir, lit from one side
- push(x,y);box(-h*.03,-h*.13,h*.06,h*.14,col[2]);const n=6
- for(let i=0;i<n;i++){const q=i/n,b=-h*(.09+.74*q),w=h*(.25-.19*q)*(.9+.2*rand(sd+i)),t=h*(.3-.09*q),p=[],m=5;for(let j=0;j<=m;j++)p.push(mix(-w,w,j/m),b+(j%2?-h*.012:h*.03)*(j===0||j===m?-.6:1));p.push(w*.08,b-t,-w*.08,b-t);poly(p,hor(-w,2*w,col[0],col[1],col[2]))}pop()}
-function woods(p,k){const S=SKY[p];return layer('wd'+p+k,2800,420,()=>{const f=S.f,n=[74,52,38][k],h=[120,190,280][k],C=[[S.f[0],S.f[0],S.f[1]],[S.f[0],S.f[1],S.f[1]],[S.f[1],S.f[2],S.f[2]]][k]
- for(let i=0;i<n;i++)pine((i+rand(i*3+k))*2800/n,414,h*(.62+.6*rand(i*7+k)),i,C);box(0,404,2800,16,C[2])})}
 // Far lookouts on the hills. They answer each other with a light, and go out one by one.
 const POSTS=[[210,.62,1],[560,.8,0],[1180,.7,1],[1640,.86,0],[1880,.58,1]]
 let PS=[],beacons=()=>1,pal='dusk'
-function farPosts(o){POSTS.forEach(([x,s,k],i)=>{const on=beacons(i),S=SKY[pal],X=x-cam.x*.14*cam.z,Y=o+[-128,-104,-140,-96,-120][i];PS[i]=[X,Y-45*s]
- push(X,Y,0,s*(.8+.2*cam.z));for(const d of [-1,1])line(d*15,40,d*8,-34,S.f[1],4);line(-13,20,10,-8,S.f[1],2.4);line(13,20,-10,-8,S.f[1],2.4);box(-14,-54,28,20,S.f[1]);poly([-21,-54,21,-54,0,-76],S.f[2]);if(on>.03){box(-8,-50,16,10,'#ffd77a');lite(0,-45,46,'#ffc04a',on*(.75+.25*sin(T*2.3+i*2)))}pop()})}
-function sky(p,o={}){
- pal=p;const S=SKY[p],dy=clamp((cam.y+260)*-.07,-40,150);c.drawImage(skyLayer(p),0,0,W,H)
- const st=o.stars??({night:1,violet:.7,red:.25,dusk:.25}[p]||0);if(st>0){push(0,dy*.5);alpha(st);c.drawImage(starLayer(),0,0);pop()}
- {const [x,y,r,co,k]=S.sun,X=x-cam.x*.03,Y=y+dy+(o.sunY??0);if(k===3){lite(X,Y,r*3.4,'#ff5a2a',.8);dot(X,Y,r*1.09,'#ffb46a');dot(X,Y,r,co)}else{lite(X,Y,r*(k===1?4:6),k===1?'#a9c8ff':co,k===2?.25:.62);dot(X,Y,r,k===1?radial(X,Y,r*1.05,'#ffffff','#eef4ff','#b9cdee'):co);if(k===1)for(const [u,v,q] of [[-22,-14,13],[18,20,17],[26,-24,8]])dot(X+u,Y+v,q,'#a9bfe466')}}
- // slow clouds
- const cl=layer('cloud'+(p==='storm'||p==='red'?1:0),700,260,()=>{for(let i=0;i<26;i++){const u=rand(i*3),q=sin(u*PI);puff(90+520*u,150+34*rand(i*7)-60*q*rand(i),120+120*q,i,.5,p==='storm'||p==='red'?1:0)}})
- for(let i=0;i<7;i++){const z=.6+.7*rand(i*5+1),x=((rand(i*3)*2900+T*(5+9*z)*(1+storm*5)-cam.x*.05)%2900)-520;push(x,60+i*47+dy*.7,0,z*1.2,z);alpha((p==='storm'?.75:p==='night'?.18:.38)*(o.clouds??1));c.drawImage(cl,0,-60);pop()}
- const hz=540+(-30-cam.y)*cam.z
- for(let k=0;k<3;k++){const f=[.06,.1,.14][k],s=.84+.16*cam.z,y=mix(840+dy*(1+k*.35),hz,.3+.2*k),m=peaks(p,k),w=2600*s;c.drawImage(m,960-w/2-cam.x*f*cam.z,y+24-540*s,w,540*s);if(k===1)haze(y-40,170,S.mist,.3);if(k===2)farPosts(y-56)}
- for(let k=0;k<2;k++){const f=[.24,.42][k],s=(.7+.3*k)*(.55+.45*cam.z),y=mix(840+dy,hz,.62+.26*k)+18,m=woods(p,k),w=2800*s;let x=960-w/2-cam.x*f*cam.z;c.drawImage(m,x,y-414*s,w,420*s);if(y<1080)box(0,y,1920,1080-y+4,SKY[p].f[min(2,k+1)]);haze(y-30,130,S.mist,.3)}
-}
 function haze(y,h,col,a){const t=layer('hz'+col,8,128,()=>{const g=c.createLinearGradient(0,0,0,128);g.addColorStop(0,col+'00');g.addColorStop(.5,col+'cc');g.addColorStop(1,col+'00');box(0,0,8,128,g)});c.globalAlpha=a*(.8+.2*sin(T*.5+y));c.drawImage(t,0,y-h,1920,h*2);c.globalAlpha=1}
 // Rock and earth in cross section, painted once per light
 function cliff(p,side){ // side -1: plateau left of the ravine, 1: right of it

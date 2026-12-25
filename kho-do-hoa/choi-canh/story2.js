@@ -33,7 +33,7 @@ LV.push({num:'7',title:'NIGHT WATCH',L:7,dur:39,pal:'night',news:['kr','eg'],joi
  guns:[{k:'mg',n:'us',x:196,y:-RH-7,d:1,ledge:1},{k:'rifle',n:'th',x:-142,y:'0',d:-1},{k:'rifle',n:'id',x:-196,y:-RH-7,d:-1,ledge:1},{k:'ar',n:'br',x:1114,y:-RH-7,d:1,ledge:1},{k:'rifle',n:'mx',x:1106,y:-7,d:1,from:7},{k:'gb',n:'gb',x:-206,y:-2*RH-7,d:-1},{k:'us',x:206,y:-2*RH-7,d:1,from:20}],
  horde:[{d:-1,wall:-152,from:-9,to:36,gap:.36,mix:[0,1,2,3,7],top:230,far:1000,rate:[[5,.5],[20,.6],[23,3.2],[36,2.4]],spread:120},{d:1,wall:1082,from:-6,to:34,gap:.32,mix:[0,1,2,3,4],top:250,far:900,rate:[[3,.4],[9,1.2],[18,.5],[19.6,4],[34,2.4]],spread:120},{d:1,wall:152,cliff:RAV0+8,from:-9,to:34,gap:.7,mix:[0,1,2],top:118,vc:1.2,rate:[[3,.5],[19,1.4]],by:['mg'],spread:40}],
  sweeps:[[8,1090,1500,'shot',900]],
- show:[[14.2,'RADIO ROOM','who else is out there?',[-150,-680,300,136]],[19,'SEARCHLIGHTS','saved from the east tower',[150,-690,110,140]]],
+ show:[[14.2,'BIRD POST','who else is out there?',[-150,-680,300,136]],[19,'OWL LAMPS','saved from the east tower',[150,-690,110,140]]],
  warn:[[5.2,'A LIGHT WENT OUT!'],[31.7,'WHAT IS THAT?']],
  lines:[[2.9,'vn','I can not see a thing.',2],[6.4,'kr','OPEN THE DOOR!',1.7],[9,'eg','Our tower... it is gone.',2.3],[11.6,'kr','But I saved the lamp!',2.2],[16.6,'kr','Eyes shut, everyone.',1.8],[20.6,'us','Oh. There they are.',2],[25,'gb','Smile, gentlemen!',2],[29.4,'eg','I hear a bell... do you?',2.3],[34.6,'it','Tell me that is a hill.',2.4]],
  shake:[[8,6],[13.9,8],[33.8,14],[36,16]],air:t=>({fly:.4}),
@@ -72,7 +72,7 @@ LV.push({ownLight:1,num:'8',title:'OLD KNUCKLES',L:8,dur:47,pal:'storm',news:['t
  horde:[{d:-1,wall:-152,from:-9,to:44,gap:.6,mix:[0,1,2,3,7],top:200,far:1000,rate:[[3,1.6],[44,2]],by:['gb','rifle'],spread:100},{d:1,wall:1170,from:-6,to:46,gap:.4,mix:[0,1,2,3,4],far:900,hold:1,rate:[[3,1],[8.6,3],[33,2.6],[36,1]],by:['tr','ar','rifle'],spread:130},{d:1,wall:1084,from:33,to:46,gap:.3,mix:[0,1,2],top:160,far:760,spread:50}],
  sweeps:[[4.2,1900,1180,'knock',560]],
  bossShots:[[11.6,17,.34,['gb','us','mg']],[18.8,24,.5,['mg']],[31.6,33.4,.16,['gb','us','mg']]],aim:t=>{const a=ape8(t);return[a.x,a.y-20,130]},
- show:[[6.9,'FLAME CANNON','roast zombie, extra crispy',[1080,-90,190,110]]],
+ show:[[6.9,'STAR LANTERN','a whole river of sparks',[1080,-90,190,110]]],
  warn:[[11.3,'HE IS ON THE ROOF!',0,930],[20.4,'NOT THE BRIDGE!',0,930],[29.6,'THE STAIRS!',0,930],[37.6,'THE TEAM IS SPLIT!']],
  lines:[[6.4,'ng','Last stop! Everybody out!',2.2],[8.6,'eg','The bell. It is HERE.',1.8],[13.4,'br','Get off my roof!',1.9],[17.6,'jp','Why is he smiling?',2],[31.4,'kr','Look at me, ugly!',1.9],[35.6,'us','Down he goes!',1.8],[40,'mx','No bridge. No stairs.',2.2],[43,'vn','HOLD ON! WE ARE COMING!',2.6]],
  shake:[[9.2,6],[10.7,26],[12,8],[13,8],[14,8],[15,8],[16,8],[20,7],[22,9],[24.4,28],[26.15,22],[29.2,16],[29.95,16],[30.7,18],[33.4,16],[35.6,14]],flashes:[2.6,9.1,24.5,33.4,39],air:t=>({rain:1}),storm:1,
@@ -125,7 +125,7 @@ LV.push({num:'9',title:'THE STAIRS ARE GONE',L:9,dur:45,pal:'rain',news:['ph','c
  mid(t){torn(150,-2*RH-2,1,20+t,13,{wild:0});
   const x=mix(-1700,-330,E(4,6.4,t));if(t>3.6&&t<41)truck(x,8,{dist:x,d:1,c0:'#e8f0f8',c1:'#8fa6c4',n:t<6.6?'ph':0,load:()=>{blob([-104,-36,-104,-92,18,-92,24,-36],vert(-92,56,'#ff5a7a','#b0203a'),K,3.6,.1);for(let i=0;i<4;i++)box(-96+i*29,-80,21,20,'#bfe6ff',K,2.2,3);stripes(-104,-52,128,10,'#ffd23a','#3c7ff0');if(t<6.6){ball('co',-40,-108,18,1,{mood:3})}if(t<9){for(let i=0;i<3;i++)dot(-84+i*6,-108,15,null,i%2?'#d9a55a':K,6)}}})
   const k=cab9(t);
-  if(t>11.4){const q=E(11.4,12,t);if(t<37.5){pole(k.bx,k.by-14,k.by+70,6,['#c9a06a','#8a6236','#5a3a22'],0);const b=bas9(t);if(q<1){const X=mix(k.bx,k.ax,q),Y=mix(k.by,k.ay,q);ropeTo(k.bx,k.by,X,Y,20,5);push(X,Y,PI+.05);c.drawImage(I.x_bolt,-60,-9,100,14);pop()}else if(t<12.6)ropeTo(k.bx,k.by,k.ax,k.ay,30,5);else{const tp=onTower(k.ax,k.ay),pull=t>34.8;if(pull){const a=ape9(t);ropeTo(tp[0],tp[1],a.o.hL[0],a.o.hL[1],4,6)}else{ropeTo(tp[0],tp[1],b[0],b[1],0,5);ropeTo(b[0],b[1],k.bx,k.by,0,5)}
+  if(t>11.4){const q=E(11.4,12,t);if(t<37.5){pole(k.bx,k.by-14,k.by+70,6,['#c9a06a','#8a6236','#5a3a22'],0);const b=bas9(t);if(q<1){const X=mix(k.bx,k.ax,q),Y=mix(k.by,k.ay,q);ropeTo(k.bx,k.by,X,Y,20,5);push(X,Y,PI+.05);dragonfly(1.25,T);pop()}else if(t<12.6)ropeTo(k.bx,k.by,k.ax,k.ay,30,5);else{const tp=onTower(k.ax,k.ay),pull=t>34.8;if(pull){const a=ape9(t);ropeTo(tp[0],tp[1],a.o.hL[0],a.o.hL[1],4,6)}else{ropeTo(tp[0],tp[1],b[0],b[1],0,5);ropeTo(b[0],b[1],k.bx,k.by,0,5)}
      basket(b[0],b[1]+98,t>14.7&&t<18.9?['fr','jp','ng']:t>24.8&&t<35.4?['mx','tr']:[],{mood:t>24.8?1:3,a:t>28.6&&t<33.4?.22*sin(t*5):.06*sin(t*2)})}}
    else{const e=t-37.5,tp=onTower(k.ax,k.ay);for(let i=0;i<1;i++){curve([tp[0],tp[1],tp[0]+10+50*exp(-3*e),tp[1]+80,tp[0]+30*sin(e*5)*exp(-e),tp[1]+170],K,8);curve([tp[0],tp[1],tp[0]+10+50*exp(-3*e),tp[1]+80,tp[0]+30*sin(e*5)*exp(-e),tp[1]+170],'#d9b06a',4)}}}
   chips(19.8,960,-60,26,['#6a86a8','#d2a05a','#8a5228'],{v:380,w:110});chips(37.6,960,-200,26,['#6a86a8','#a8672f','#8a5228'],{v:420,w:120});if(t>19.8&&t<21.6)for(let i=0;i<14;i++)puff(840+i*18,-20-30*rand(i)*(t-19.8),60+70*(t-19.8),i,.7*(1-(t-19.8)/1.8))
