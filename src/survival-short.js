@@ -55,6 +55,7 @@
     return {
       out,
       draw(src, t, dur, p) {
+        if (p.paint) return p.paint(c, src, t, dur, p, { outline, lines }); // a preset may paint its own layout
         const S = src.width / 1280, aspect = p.aspect ?? 1.15;
         let [cx, cy, z] = at(p.cam ?? [[0, 640, 360, 1]], t);
         const ch = 720 / z, cw = Math.min(1280, ch * aspect);
@@ -127,7 +128,7 @@
       if (p.range) [p.from, p.to] = p.range();
       p.pace ??= 1;
       p.dur = (p.to - p.from) / p.pace;
-      q('info').textContent = `Đoạn ${p.from.toFixed(1)}–${p.to.toFixed(1)} giây của tập · Short dài ${Math.round(p.dur)} giây` + (p.pace !== 1 ? ` (tua ${p.pace}×)` : '');
+      q('info').textContent = p.info ?? `Đoạn ${p.from.toFixed(1)}–${p.to.toFixed(1)} giây của tập · Short dài ${Math.round(p.dur)} giây` + (p.pace !== 1 ? ` (tua ${p.pace}×)` : '');
       still(0.8);
     };
     const fresh = () => { if (p.range) { [p.from, p.to] = p.range(); p.dur = (p.to - p.from) / p.pace; } };

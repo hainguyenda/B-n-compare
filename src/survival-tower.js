@@ -67,12 +67,16 @@
   };
   $('play').disabled = $('export').disabled = $('jsonApply').disabled = false; paint();
 
-  const at = (n) => film.levels.find((L) => L.num === n).t;
-  window.SurvivalShort?.mount({
+  window.SurvivalTeaser?.mount({
     host: $('stage'),
-    presets: [
-      { label: 'Giải cứu · một cái giỏ, sáu người bạn', sub: 'COUNTRY SURVIVAL · WATCHTOWER', title: 'ONE BASKET. SIX FRIENDS.', from: at('9') + 11.2, to: at('9') + 43.4, file: 'Short-Tower-Rescue', aspect: 1.4, cam: [[0, 690, 360, 1], [4, 690, 360, 1], [8, 650, 360, 1]] },
-      { label: 'Trận cuối · ngọn đèn cuối cùng đấu Hollow Tower', sub: 'COUNTRY SURVIVAL · WATCHTOWER', title: 'THE LAST LANTERN VS THE HOLLOW TOWER', from: at('MAX') + 23.2, to: at('MAX') + 60.8, file: 'Short-Tower-Hollow-Tower', aspect: 1.4, cam: [[0, 720, 360, 1], [4.6, 700, 360, 1], [6.4, 640, 360, 1], [10, 700, 360, 1], [13, 640, 360, 1]] },
+    label: 'Teaser 11 giây · cắt từ đoạn mở đầu, không lộ trùm', sub: 'COUNTRY SURVIVAL · WATCHTOWER', title: 'THIS TOWER WILL NOT HOLD!', file: 'Short-Tower-Teaser',
+    cuts: [
+      { from: 0, joined: 1, to: 2, box: [790, 440, 500] },
+      { from: 2, to: 4, box: [510, 350, 460] },
+      { from: 4, to: 5.2, box: [640, 360, 720] },
+      { from: 6.067, to: 7.267, box: [640, 360, 720] },
+      { from: 8.067, to: 9.267, box: [640, 360, 720] },
+      { from: 10.367, to: 12.1, box: [640, 490, 680] },
     ],
     frame16(w) { pause(); return screen(w, { clean: true }); },
     track: (from, seconds) => soundFrom(from, seconds),

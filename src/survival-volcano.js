@@ -67,12 +67,16 @@
   };
   $('play').disabled = $('export').disabled = $('jsonApply').disabled = false; paint();
 
-  const at = (n) => film.levels.find((L) => L.num === n).t;
-  window.SurvivalShort?.mount({
+  window.SurvivalTeaser?.mount({
     host: $('stage'),
-    presets: [
-      { label: 'Giải cứu · sáu người bạn nhảy qua hồ nham thạch', sub: 'COUNTRY SURVIVAL · VOLCANO', title: 'SIX FRIENDS VS A LAVA LAKE', from: at('9') + 12.8, to: at('9') + 40, file: 'Short-Volcano-Rescue', aspect: 1.4, cam: [[0, 640, 360, 1]] },
-      { label: 'Trận cuối · hết nước, làm sao thắng vua nham thạch', sub: 'COUNTRY SURVIVAL · VOLCANO', title: 'NO WATER LEFT. ONE LAVA KING.', from: at('MAX') + 28.3, to: at('MAX') + 65, file: 'Short-Volcano-Lava-King', aspect: 1.4, cam: [[0, 700, 360, 1]] },
+    label: 'Teaser 11 giây · cắt từ đoạn mở đầu, không lộ trùm', sub: 'COUNTRY SURVIVAL · VOLCANO', title: 'DO NOT TOUCH THE LAVA!', file: 'Short-Volcano-Teaser',
+    cuts: [
+      { from: 0, joined: 1, to: 2, box: [600, 380, 480], box2: [700, 390, 480] },
+      { from: 2, to: 4, box: [620, 290, 570] },
+      { from: 4, to: 5.2, box: [640, 360, 720] },
+      { from: 6.067, to: 7.267, box: [640, 360, 720] },
+      { from: 8.067, to: 9.267, box: [640, 360, 720] },
+      { from: 10.367, to: 12.1, box: [640, 490, 680] },
     ],
     frame16(w) { pause(); return screen(w, { clean: true }); },
     track: (from, seconds) => soundFrom(from, seconds),

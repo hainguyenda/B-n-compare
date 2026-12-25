@@ -117,27 +117,19 @@
     }
   };
 
-  // Vertical Shorts: lose the ship, build the next one, fight the same boss again and win.
-  if (window.SurvivalShort) {
-    const at = (n) => film.LV[n - 1].at;
+  // Vertical teaser cut from the opening.
+  if (window.SurvivalTeaser) {
     const plain = (f) => (t) => f.draw(t, { short: 1 });
-    window.SurvivalShort.mount({
+    window.SurvivalTeaser.mount({
       host: $('export').closest('section'),
-      presets: [
-        {
-          label: 'Tàu chiến · level 13–14 · mất tàu, đóng pháo đài vàng, hạ KING OF THE DROWNED',
-          sub: 'COUNTRY SURVIVAL · THE WARSHIP',
-          title: '25 COUNTRIES VS THE KING OF THE SEA',
-          from: at(13) + 40.8, to: at(14) + 37, file: 'Short-Tau-chien-level14', aspect: 1.4,
-          cam: [[0, 640, 360, 1], [21.5, 640, 360, 1], [25, 715, 360, 1], [58.7, 715, 360, 1]],
-        },
-        {
-          label: 'Tàu chiến · level 11–12 · rắn biển siết gãy tàu, đóng pháo đài nổi, đấu lại',
-          sub: 'COUNTRY SURVIVAL · THE WARSHIP',
-          title: 'THIS SNAKE CRUSHED OUR WARSHIP',
-          from: at(11) + 40, to: at(12) + 37, file: 'Short-Tau-chien-ran-bien', aspect: 1.4,
-          cam: [[0, 600, 360, 1], [13, 620, 360, 1], [32, 640, 360, 1], [36, 760, 360, 1], [45, 760, 360, 1], [49, 600, 360, 1], [59, 600, 360, 1]],
-        },
+      label: 'Teaser 11 giây · cắt từ đoạn mở đầu, không lộ trùm', sub: 'COUNTRY SURVIVAL · THE WARSHIP', title: 'SOMETHING HAS OUR SHIP!', file: 'Short-Ship-Teaser',
+      cuts: [
+        { from: 0, joined: 1, to: 2.1, box: [720, 300, 560] },
+        { from: 2.1, to: 4.267, box: [735, 415, 540] },
+        { from: 4.267, to: 5.467, box: [640, 360, 720] },
+        { from: 6.3, to: 7.5, box: [640, 360, 720] },
+        { from: 8.3, to: 9.5, box: [640, 360, 720] },
+        { from: 10.634, to: 12.1, box: [640, 490, 680] },
       ],
       frame16(w) {
         pause();

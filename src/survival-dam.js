@@ -67,12 +67,16 @@
   };
   $('play').disabled = $('export').disabled = $('jsonApply').disabled = false; paint();
 
-  const at = (n) => film.levels.find((L) => L.num === n).t;
-  window.SurvivalShort?.mount({
+  window.SurvivalTeaser?.mount({
     host: $('stage'),
-    presets: [
-      { label: 'Giải cứu · lá cờ mắc kẹt ở tầng dưới đang ngập, hai đèn bến chuyển xanh', sub: 'COUNTRY SURVIVAL · DAM', title: 'ONE FLAG STUCK. WATER RISING.', from: at('13') + 19, to: at('13') + 50.4, file: 'Short-Dam-Two-Lamps', aspect: 1.4, cam: [[0, 640, 360, 1]] },
-      { label: 'Trận cuối · con quái mọc lại tay, tầng đã chìm cứu cả đội', sub: 'COUNTRY SURVIVAL · DAM', title: 'IT GROWS BACK. EVERY TIME.', from: at('MAX') + 11.6, to: at('MAX') + 59.6, file: 'Short-Dam-Long-Grin', aspect: 1.4, cam: [[0, 640, 360, 1]] },
+    label: 'Teaser 11 giây · cắt từ đoạn mở đầu, không lộ trùm', sub: 'COUNTRY SURVIVAL · DAM', title: 'THE WATER KEEPS RISING!', file: 'Short-Dam-Teaser',
+    cuts: [
+      { from: 0, joined: 1, to: 2.1, box: [665, 340, 560] },
+      { from: 2.1, to: 4.067, box: [610, 420, 500] },
+      { from: 4.067, to: 5.267, box: [640, 360, 720] },
+      { from: 6.067, to: 7.267, box: [640, 360, 720] },
+      { from: 8.067, to: 9.267, box: [640, 360, 720] },
+      { from: 10.3, to: 12.1, box: [640, 490, 680] },
     ],
     frame16(w) { pause(); return screen(w, { clean: true }); },
     track: (from, seconds) => soundFrom(from, seconds),

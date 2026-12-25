@@ -67,12 +67,16 @@
   };
   $('play').disabled = $('export').disabled = $('jsonApply').disabled = false; paint();
 
-  const at = (n) => film.levels.find((L) => L.num === n).t;
-  window.SurvivalShort?.mount({
+  window.SurvivalTeaser?.mount({
     host: $('stage'),
-    presets: [
-      { label: 'Boss tuyết · bắn tuyết làm nó to ra, rồi làm nó tan', sub: 'COUNTRY SURVIVAL · CHRISTMAS', title: 'SNOW MAKES IT BIGGER!', from: at('4') + 8, to: at('4') + 45, file: 'Short-Noel-Snowmaul', aspect: 1.4, cam: [[0, 700, 360, 1]] },
-      { label: 'Trận cuối · 25 ngọn nến đấu Frost King', sub: 'COUNTRY SURVIVAL · CHRISTMAS', title: '25 CANDLES VS THE FROST KING', from: at('MAX') + 27, to: at('MAX') + 65, file: 'Short-Noel-Frost-King', aspect: 1.4, cam: [[0, 700, 360, 1], [8, 560, 360, 1], [15, 640, 360, 1], [30, 700, 360, 1]] },
+    label: 'Teaser 11 giây · cắt từ đoạn mở đầu, không lộ trùm', sub: 'COUNTRY SURVIVAL · CHRISTMAS', title: 'WHO TURNED OFF CHRISTMAS?', file: 'Short-Noel-Teaser',
+    cuts: [
+      { from: 0, joined: 1, to: 1.9, box: [980, 470, 440] },
+      { from: 1.9, to: 3.2, joined: 1, box: [610, 360, 480] },
+      { from: 3.2, to: 4.3, joined: 1, box: [960, 500, 400] },
+      { from: 4.3, to: 5.8, joined: 1, box: [560, 420, 560], box2: [700, 400, 640] },
+      { from: 5.8, to: 7.4, joined: 1, box: [640, 360, 720] },
+      { from: 7.4, to: 8.72, joined: 1, box: [640, 530, 720] },
     ],
     frame16(w) { pause(); return screen(w); },
     track: (from, seconds) => soundFrom(from, seconds),

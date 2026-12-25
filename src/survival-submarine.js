@@ -67,12 +67,16 @@
   };
   $('play').disabled = $('export').disabled = $('jsonApply').disabled = false; paint();
 
-  const at = (n) => film.levels.find((L) => L.num === n).t;
-  window.SurvivalShort?.mount({
+  window.SurvivalTeaser?.mount({
     host: $('stage'),
-    presets: [
-      { label: 'Giải cứu · bốn người bạn kẹt trong khoang đang ngập', sub: 'COUNTRY SURVIVAL · SUBMARINE', title: 'FOUR FRIENDS. ONE SINKING ROOM.', from: at('9') + 3, to: at('9') + 36.4, file: 'Short-Submarine-Rescue', aspect: 1.4, cam: [[0, 640, 360, 1]] },
-      { label: 'Trận cuối · bị cá voi xương nuốt, tắt hẳn một phòng để thoát', sub: 'COUNTRY SURVIVAL · SUBMARINE', title: 'A BONE WHALE ATE OUR SUBMARINE', from: at('MAX') + 11.6, to: at('MAX') + 59.6, file: 'Short-Submarine-Bone-Whale', aspect: 1.4, cam: [[0, 640, 360, 1]] },
+    label: 'Teaser 11 giây · cắt từ đoạn mở đầu, không lộ trùm', sub: 'COUNTRY SURVIVAL · SUBMARINE', title: 'DO NOT LOOK OUTSIDE!', file: 'Short-Submarine-Teaser',
+    cuts: [
+      { from: 0, joined: 1, to: 2.167, box: [640, 360, 720] },
+      { from: 2.167, to: 4.1, box: [800, 380, 400] },
+      { from: 4.1, to: 5.3, box: [640, 360, 720] },
+      { from: 6.1, to: 7.3, box: [640, 360, 720] },
+      { from: 8.1, to: 9.3, box: [640, 360, 720] },
+      { from: 10.367, to: 12.1, box: [640, 490, 680] },
     ],
     frame16(w) { pause(); return screen(w, { clean: true }); },
     track: (from, seconds) => soundFrom(from, seconds),
