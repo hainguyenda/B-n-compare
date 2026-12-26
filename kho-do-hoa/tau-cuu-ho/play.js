@@ -71,7 +71,7 @@ function paint1(i,t){
  if(SILO){ground();rails(1e9,1e9);silh(lv,t,p);pop();pop();weather({leaves:.5});return}
  scenery(1);lv.far?.(t);ground();lv.deep?.(t);trestle(g0,g1);scenery(0);tunnel(0);rails2(TR2);lv.behind?.(t);drawHorde(0);rails(g0,g1);drawHorde(1);lv.back?.(t);train(lv,t);drawHorde(2);lv.mid?.(t);drawShots();lowRows(lv.nolow);tunnel(1);lv.front?.(t);pop()
  if(lv.dark){const d=lv.dark(t);if(d>0)darkness(d,lv.lamps?.(t)||[])}
- near(TV(lv.near,t,0));weather(lv.wx?.(t)||{});pop();lv.flashes?.forEach(k=>{const q=t-k;if(q>=0&&q<.5){push();alpha((q<.07||q>.13?1-q*2:.2)*.75);box(0,0,1920,1080,'#fff4e0');pop()}})
+ near(TV(lv.near,t,0));weather(lv.wx?.(t)||{});pop();lv.flashes?.forEach(k=>{const q=t-k;if(q>=0&&q<.5){push();alpha((1-q*2)*.75);box(0,0,1920,1080,'#fff4e0');pop()}})
  lv.over?.(t);if(bare)return;finish(lv,t)}
 function finish(lv,t){hud(lv,(lv.nohud?0:1)*E(2.2,2.6,t));showNew(lv);talk(lv);levelCard(lv);if(lv.wrap!==0&&t>lv.dur-.45)carriage(sat((t-lv.dur+.45)/.43)**.7,-1)}
 let ctxMain=null
