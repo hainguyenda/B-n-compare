@@ -20,6 +20,10 @@ Giữ luật cũ: boss dùng `limb(...)`, Countryball dùng `handsAt()`. Sửa x
 ## Mở đầu (`hook.js`)
 Hai cảnh căng thật không có boss (4 giây) → LEVEL 1 ? → LEVEL 10 ? → LEVEL 14 ? bóng đen → LEVEL MAX ? chỉ mắt mở trong tối.
 
+## Đạo cụ (`cong-trinh.js`)
+Kiểu công trình trên sông: bê tông bậc thang, đồng, đá ngọc, ống kính đo mực nước, hoa văn dòng nước. Hải ly đồng, dàn ống kính, cửa cống, xoáy nước trên bát đồng; bếp, trạm xá, phòng cột xoáy, xưởng, vườn; nhà gác đá mái đồng của Level 1; tường đập có thước nước chạy theo mực hồ thật.
+Không dùng cá, vỏ sò, san hô (Tàu ngầm), tre (Chòi canh), đá dung nham (Núi lửa). Chỗ tay cầm giữ nguyên như bản cũ.
+
 ## Dựng lại
 1. Chép thư mục này ra ngoài repo, chép thêm `a/`, `f/`, `fl/` từ `src/dam/`.
 2. `python3 build.py` ghép thành `film.js`. Đổi mốc thời gian, súng hay boss thì chạy `python3 sound.py`.

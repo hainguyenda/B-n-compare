@@ -51,9 +51,8 @@ function gunNow(g){let nx=null,last=99,lt=null;for(const s of S.shots){if(s.g!==
 function drawGuns(lv){for(const g of lv.guns||[]){if(T<(g.from??-9)||T>(g.to??1e9))continue;const [a,q]=gunNow(g),k=E(g.from??-9,(g.from??-9)+.4,T);push(g.x,g.y,0,k);c.translate(-g.x,-g.y);const m=turret(g.k,g.x,g.y,g.d,a,q,g.co);pop();g.mz=m}}
 function drawShots(){for(const s of S.shots){const q=T-s.t;if(q<-1.1||q>1.7)continue;const k=s.g.k,f=FLY[k],[mx,my]=s.g.mz||[s.g.x,s.g.y],u=1+q/f,an=atan2(s.y-my,s.x-mx)
   if(u>0&&u<1){const X=mix(mx,s.x,u),Y=mix(my,s.y,u)
-   if(k==='harp'){line(mix(mx,s.x,max(0,u-.4)),mix(my,s.y,max(0,u-.4)),X,Y,'#ffffff88',5);push(X,Y,an);c.drawImage(I.x_bolt,-84,-9,104,16);pop()}
-   else if(k==='flak'){for(let i=0;i<3;i++){const e=u-i*.24;if(e>0)tracer(mix(mx,s.x,e),mix(my,s.y,e)+(i-1)*4,56,8,an,'#ffb84a')}}
+   if(k==='harp'||k==='flak')RIVER.fly(k,s,mx,my,u,an)
    else if(k==='mort'){const hh=260+.32*abs(s.x-mx),P=e=>[mix(mx,s.x,e),mix(my,s.y,e)-hh*4*e*(1-e)];for(let i=6;i>0;i--){const e=u-i*.035;if(e>0){const [a,b]=P(e);puff(a,b,16+3*i,i,.3)}}const [a,b]=P(u);push(a,b,u*13);c.translate(0,17);barrel(0,0,1.15,s.boss?'#4a90b8':'#c9582e');pop()}}
-  if(q>-f&&q<-f+.16&&k!=='zap')flash(mx,my,k==='mort'?-PI/2:an,k==='harp'?.3:.55)
-  if(k==='zap'&&q>-.05&&q<.28){for(let i=0;i<2;i++)lightning(mx,my,s.x,s.y,'#c99aff',1.4,floor(s.t*9)+i,4);lite(s.x,s.y,90,'#b88aff',.8)}
+  if(k!=='zap')RIVER.glint(mx,my,q+f,k==='mort'?1.5:.9)
+  if(k==='zap'&&q>-.05&&q<.28){for(let i=0;i<2;i++)lightning(mx,my,s.x,s.y,'#a8ffe8',1.4,floor(s.t*9)+i,4);lite(s.x,s.y,90,'#a8ffe8',.8);RIVER.halo(s.x,s.y,q)}
   if(k==='mort'&&q>=0)blast(s.x,s.y,q,s.boss?64:74,floor(s.t*13));else if(q>=0&&q<.4&&s.boss)sparkle(s.x,s.y,q,8,'#fff2c0',1.2)}}

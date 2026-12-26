@@ -6,7 +6,7 @@ const HOME={eg:['spy','hutB'],th:['gateW','upL'],in:['turb2','walkD'],de:['turb'
 const G=(k,x,y,a,o={})=>({k,x,y,a,d:abs(a)>PI/2?-1:1,...o})
 const guns=l=>l<=2?[G('harp',128,-28,-.1)]:l===3?[G('harp',84,-2*RH-104,.4),G('flak',-140,-2*RH-56,-2.8)]:[
  G('harp',l>=10?-128:l>=9?-80:-20,l>=10?-3*RH-56:l>=9?-2*RH-56:-2*RH-100,l>=9?-2.6:.2),G('flak',l>=6?286:290,l>=11?-3*RH-56:l>=6?-2*RH-56:-RH-56,.4),G('flak',l>=10?-236:-150,l>=10?TOPW[l]-46:-2*RH-56,-2.8,{co:'#ff7a5a'}),
- ...(l>=7?[G('mort',l>=11?140:190,l>=11?-3*RH-58:-2*RH-58,-1.2),G('harp',356,-RH-148,.5)]:[]),...(l>=9?[G('mort',-160,l>=10?-3*RH-58:-2*RH-58,-2,{co:'#ff7a5a'})]:[]),...(l>=11?[G('zap',160,-3*RH-106,-1.2),G('zap',250,-3*RH-106,-.4)]:[])]
+ ...(l>=7?[G('mort',l>=11?140:190,l>=11?-3*RH-58:-2*RH-58,-1.2),G('harp',356,-RH-148,.5)]:[]),...(l>=9?[G('mort',-160,l>=10?-3*RH-58:-2*RH-58,-2,{co:'#ff7a5a'})]:[]),...(l>=11?[G('zap',190,-3*RH-106,-1.2),G('zap',241,-3*RH-106,-.4)]:[])]
 // ---------- Props ----------
 const ropeTo=(x,y,u,v,s=0,w=5)=>{wire(x,y,u,v,s,K,w+3);wire(x,y,u,v,s,'#d9b06a',w-1)}
 const chips=(t0,x,y,n,co,o={})=>{const q=T-t0,D=o.d??1.5;if(q<0||q>D)return;for(let i=0;i<n;i++){const a=rand(i*3+t0)*TAU,v=(o.v??260)*(.4+.8*rand(i*7+t0)),e=(1-exp(-2.6*q))/2.6,Y=y+sin(a)*v*e-120*q+420*q*q;push(x+(o.w??30)*(rand(i)-.5)*2+cos(a)*v*e,Y,q*(3+4*rand(i))*(i%2?1:-1));alpha(1-E(D*.6,D,q));const s=.7+.8*rand(i*5);poly([-13*s,-8*s,5*s,-13*s,14*s,2*s,-2*s,12*s],co[i%co.length],K,2.4);pop()}}
