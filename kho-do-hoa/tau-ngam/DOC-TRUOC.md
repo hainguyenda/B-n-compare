@@ -2,7 +2,7 @@
 
 Trang: `src/survival-submarine.html`, phim: `src/submarine/film.js`. Bản đầu lên app chính (`main`) ngày 24/12/2026.
 
-**Bản vẽ lại thành sinh vật biển (26/12/2026) nằm ở nhánh `tau-ngam-bien-sau`, chờ Hải duyệt mới gộp.** Câu chuyện, mốc thời gian, chỗ đứng, nhịp hoạt động của đạo cụ, tiếng và 4 trùm giữ nguyên, chỉ đổi hình và vài chữ cho khớp hình.
+**Bản vẽ lại thành sinh vật biển lên app chính ngày 26/12/2026, Hải duyệt.** Câu chuyện, mốc thời gian, chỗ đứng, nhịp hoạt động của đạo cụ, tiếng và 4 trùm giữ nguyên, chỉ đổi hình và vài chữ cho khớp hình.
 
 - 11:27, mở đầu 12 giây + 15 level + màn kết. Hình vẽ bằng code, sprite zombie dùng lại kho cũ, phủ màu nước.
 - 4 trùm mới: Pincher (cua ở trong nồi hơi), Madame Glow (cá câu đèn), Old Brass (thợ lặn khổng lồ), Moby Dread (cá voi xương).
