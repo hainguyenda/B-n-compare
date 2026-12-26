@@ -1,4 +1,30 @@
-# EP11 Tàu cứu hộ (bản thử): kết quả kiểm tra, 26/12/2026
+# M4: zombie chỉ rơi khi có nguyên nhân, 27/12/2026
+
+Luật mới nằm trong `fight.js` và `horde.js`. Mỗi zombie rời tàu đều có lý do thấy được:
+
+| Lý do | Số zombie |
+|---|---|
+| Một nước đánh, đẩy khiên hoặc hất khi nó lượn tới | 72 |
+| Một nước ném trúng (nồi, dưa, giày, lon) | 7 |
+| Bánh từ máy hất, chỉ bắn khi có người đứng máy | 165 |
+| Đầu máy húc | 105 |
+| Trượt xà phòng Nhật đổ (L3) | 38 |
+| Còi tàu do Mỹ kéo: bịt tai rồi mới rơi | 29 |
+| Đèn đỏ (MAX) | 3 |
+| Chưa bám được tàu, đuối sức tụt lại | 155 |
+
+| Việc | Kết quả |
+|---|---|
+| Đánh trúng thật | `cause.py`: mọi cú có người đứng đúng chỗ, đạo cụ cách zombie dưới 46 px; 0 cú hụt |
+| Rơi vô cớ, nhảy chỗ, hiện ra hoặc biến mất trong khung | 0 (soi 60 khung mỗi giây, cả phim) |
+| Nước trực tiếp ra tay | 24/25; Mỹ lái tàu và kéo còi |
+| Khớp tay | `rig.py` còn 26 điểm nghi vấn; phần lớn là chính cú vung nhanh |
+| Tua | 60 mốc ngẫu nhiên giống hệt |
+| L14 | không có đánh nhau: cả đoàn phải im lặng, đúng truyện |
+
+Chưa làm: xuất cả tập; máy Windows thật.
+
+# EP11 Tàu cứu hộ (bản thử): kết quả kiểm tra M3, 26/12/2026
 
 Máy thử: Chrome trên Linux, 2 nhân, không card đồ hoạ. Xuất từ trang `survival-train.html` thật, đúng nút Xuất. Phim của commit 14a962c.
 

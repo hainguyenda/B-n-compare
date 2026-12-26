@@ -1182,7 +1182,7 @@ const EDGE=()=>at('bunk',-132,-50)
 const railP=t=>{const p=at('cab',-128,-100);return p}
 const LINKS=['br','vn','kr','au']
 // they come up the legs of the bridge, hand over hand; somebody on the roof drops something on each of them
-const climb9=(i,tk,t)=>{const x=-1692+((i*47)%130),y0=[250,215,190,240,205][i],n=5.5,u=(t-tk+4.6)/4.6,y=y0+n*62*(1-stairs(u*.94,6)/.94*.94);return{x,y:max(y0,y),pose:'climb',a:.05*sin(t*5+i),d:i%2?1:-1,ph:t*1.1+i*.3}}
+const climb9=(i,tk,t)=>{const x=-1692+((i*47)%130),y0=[250,215,190,240,205][i],n=5.5,q=[4.6,4.6,7.3,5,8.2][i],e=[0,0,2.7,.6,3.3][i],u=(t-tk+q)/(q-e),y=y0+n*62*(1-stairs(u*(e?1:.94),6));return{x,y:max(y0,y),pose:u<1?'climb':'grab',a:.05*sin(t*5+i),d:i%2?1:-1,ph:t*1.1+i*.3}}
 const chain=(i,t)=>{const a=EDGE(),up=E(26.4,31,t),e0=t<23.6?[a[0]-190,a[1]+120]:t<24.9?[mix(a[0]-190,phAt(t)[0]+44,E(23.6,24.9,t)),mix(a[1]+120,phAt(t)[1]-34,E(23.6,24.9,t))]:[phAt(t)[0]+44,phAt(t)[1]-34],u=(i+.4)/3.4,sag=26*sin(u*PI)*(1-up);return[mix(a[0]+10,e0[0],u),mix(a[1]-4,e0[1],u)+sag+5*sin(t*3+i)]}
 const phAt=t=>{const r=railP(min(t,24.6)),f=t>24.6&&t<24.95?700*(t-24.6)**2:86*(t>=24.95?1:0),up=E(26.4,31,t),a=EDGE(),x0=r[0]-4,y0=r[1]+66+f;return[mix(x0+(t>24.95?60*sin((t-24.95)*2.2)*exp(-(t-24.95)*.5)*(1-up):0),a[0]-40,up),mix(y0,a[1],up)]}
 LV.push({num:'9',title:'HOLD THE ROPE',L:9,dur:50,pal:'dusk',scene:'wood',addCars:['cab'],news:['se','au'],join:{se:3.4,au:3.7},v:[[-4,-230],[3.6,-230],[6.4,0],[38.4,0],[42,450],[50,460]],br:[[-4700,-2690]],gap:[-3700,-2960],
