@@ -1,27 +1,29 @@
 // ---------- 7 ----------
 const signZ=(x,o={})=>{const y=gy(x)-26;push(x,y);line(18,-30,18,-150,K,13);line(18,-30,18,-150,WD,7);box(-86,-214,208,72,'#fff0c4',K,5,6);label('SAFE STATION',18,-190,25,'#1a7a4a',null,0,'center',F1);label('THIS WAY  →',18,-162,22,'#c8322a',null,0,'center',F1);zom(1,2,.1,'stand',{s:1.1,d:-1});push(70,0);zom(0,1,.4,'stand',{s:1.1,d:-1});pop();pop();lantern2(x+118,y-20,1.5)}
-const swX=4300 // where the switch stands
-LV.push({num:'7',title:'LOST IN THE FOG',L:7,dur:42,pal:t=>'fog',scene:'high',news:['gb','eg'],join:{gb:4.6,eg:4.9},v:[[-4,330],[1,330],[5,240],[9,230],[16,230],[20,300],[42,460]],
+const swX=4812 // where the switch stands
+LV.push({num:'7',title:'LOST IN THE FOG',L:7,dur:42,pal:t=>t<29.8?'fog':'gold',scene:'high',news:['gb','eg'],join:{gb:4.6,eg:4.9},v:[[-4,330],[1,330],[5,240],[9,230],[16.5,230],[20,0],[25.2,0],[29,420],[42,470]],xfire:[[22.35,'f1'],[23.6,'f1']],
  fix:[['sign',820,1.2],['sign',2130,1.2],['sign',3300,1.2],['rock',4900,1.5]],
- cam:[[0,-700,-170,1.05],[3.4,-1250,-160,1.3],[7.6,-1150,-150,1.6],[11,-500,-170,1.1],[14,-1240,-190,1.7],[18,60,-160,1.3],[21.6,-300,-160,1.05],[24.4,-820,-130,1.3],[27.4,-300,-170,1.0],[32,-900,-170,1.0],[36,-1330,-140,1.7],[42,-1280,-150,1.45]],
+ cam:[[0,-700,-170,1.05],[3.4,-1250,-160,1.3],[7.6,-1150,-150,1.6],[11,-500,-170,1.1],[14,-1240,-190,1.7],[17.8,160,-160,1.25],[20.4,330,-170,1.25],[25,250,-170,1.25],[28.6,-300,-180,1.0],[32,-900,-170,1.0],[36,-1330,-140,1.7],[42,-1280,-150,1.45]],
  pst:t=>({map:{dx:roll(t,.8,6.6,-1200),loose:t<6.6},cab:{dx:roll(t,.8,6.6,-1200)+(t>6.6?7*sin((t-6.6)*20)*exp(-(t-6.6)*4):0)},loco:{}}),
- skyO:t=>({fog:1-E(27.6,31,t)}),wx:t=>({fog:1.4*(1-E(27.6,31,t)),leaves:.5}),
- crn:t=>{const p=at('crane',34,-196),r=E(20.6,22,t)*(1-E(26,27.4,t)),x0=p[0]+126,hx=mix(x0,t<24.05?max(wx(swX),x0-90):x0-90*exp(-(t-24.05)*3),r);return{a:-.62+.16*r,hook:r>0?[hx,mix(p[1]-20,-72,r)]:null,turn:-3*r,sw:.3*r*sin(t*3)}},
+ skyO:t=>({fog:t<29.8?1:0}),wx:t=>({fog:t<29.8?1.4:0,leaves:.5}),
+ over(t){const k=E(28.2,29.7,t)*(1-E(29.9,31.4,t));if(k>0){push();alpha(k);box(0,0,1920,1080,'#dfe5df');for(let i=0;i<14;i++){const x=((i*397+t*(190+i%4*70))%2700)-390,y=90+(i*233)%900;dot(x,y,330+i%3*70,i%2?'#eef2ec':'#d2dad4',null,0,95+i%4*22)}pop()}},
  crew:{gb:[[-3,['map',-20],'lantern',1,1],[7.4,'mapw'],[17.4,['map',80],'point',1,1],[25.4,'mapw',0,3]],eg:[[-3,['map',46],'wave',3,1],[9.6,'globe'],[12.2,['^map',12],'point',0,1],[14,['^map',12],'point',1,1],[26,['^map',12],'cheer',3,1],[31,'globe']],
-  pl:[[-3,'shelf'],[31.4,['cab',-46],'cheer',3,1],[35,['cab',-40],'tea',3,1]],ph:[[-3,'chest'],[30.6,['cab',36],'cheer',3,-1],[34.6,['cab',40],'wave',3,-1]],tr:[[-3,'winch'],[19.6,'winch',0,2],[26,'winch',0,3]],kr:[[-3,['crane',50,150],0,0,1],[20,['crane',60,150],'point',1,1],[25,['crane',50,150],'cheer',3,1]],us:[[-3,'drive'],[17.4,'drive',0,1],[26,'drive',0,3]]},
+  pl:[[-3,'shelf'],[31.4,['cab',-46],'cheer',3,1],[35,['cab',-40],'tea',3,1]],ph:[[-3,'chest'],[30.6,['cab',36],'cheer',3,-1],[34.6,['cab',40],'wave',3,-1]],tr:[[-3,'winch']],fr:[[-3,'f1'],[18.4,'f1',0,1],[20.6,'f1',0,2],[24.2,'f1',0,3]],ca:[[-3,['^loco',-74],0,0,1],[17.8,['^loco',-74],'scared',1,1],[24.2,['^loco',-74],'cheer',3,1]],kr:[[-3,['crane',50,150],0,0,1],[25,['crane',50,150],'cheer',3,1]],us:[[-3,'drive'],[17.4,'drive',0,1],[25,'drive',0,3]]},
  horde:[{from:-2,to:16,gap:1.2,mix:[0,1,2],on:['cab','map'],orb:.7,hold:3},{from:24.6,to:36,gap:.34,mix:[0,1,2,0,4],on:['cab','map','crane'],orb:.75,v:240,far:800}],
  show:[[7.6,'MAP CAR','no more guessing',[-1366,-226,250,220]]],warn:[[18.4,'WRONG WAY! CLIFF!',0,320]],
- lines:[[2.9,'gb','Hello? You are going in circles.',2],[5.4,'us','We are not lost!',1.6],[8.6,'gb','You passed that sign three times.',2.1],[14.2,'eg','That station has TEETH.',1.9],[17,'eg','LEFT! Go LEFT!',1.4],[20.6,'tr','I can reach the switch.',1.7],[23.2,'tr','Steady... steady...',1.1],[25.2,'gb','Left it is. Splendid.',1.7],[32.4,'pl','Red car! We call the red car!',1.9],[36.6,'ph','It has a tiny balcony.',1.8]],
- shake:[[6.6,12],[24.05,14]],
+ lines:[[2.9,'gb','Hello? You are going in circles.',2],[5.4,'us','We are not lost!',1.6],[8.6,'gb','You passed that sign three times.',2.1],[14.2,'eg','That station has TEETH.',1.9],[17,'eg','LEFT! Go LEFT!',1.4],[20.2,'fr','One switch. Two pancakes.',1.8],[22.75,'fr','...One pancake.',1.1],[25.2,'gb','Left it is. Splendid.',1.7],[32.4,'pl','Red car! We call the red car!',1.9],[36.6,'ph','It has a tiny balcony.',1.8]],
+ shake:[[6.6,12],[18.6,6],[24.05,14]],
  behind(t){const a=wx(swX+520);if(a<1700){// the wrong line bends away to the right and ends in the air
    const q=[];for(let i=0;i<=12;i++){const u=i/12;q.push(wx(swX+240+u*900),gy(wx(swX+240+u*900))-30-78*u*u-10*u)}for(const [dy,w] of [[-9,4],[9,6]]){const p=q.map((v,i)=>i%2?v+dy*(1-.3*i/24):v);pathL(p,K,w+5);pathL(p,'#949eac',w)}for(let i=0;i<20;i++){const u=i/20,x=wx(swX+240+u*900),y=gy(x)-30-78*u*u-10*u;line(x-6,y+14,x+8,y-14,K,12);line(x-6,y+14,x+8,y-14,'#7a5034',6)}
-   signZ(wx(swX+980));for(const u of [1180,1300])obj('lampG',wx(swX+u),gy(wx(swX+u))-90,1.1)}
+   signZ(wx(swX+640));for(const u of [800,900])obj('lampG',wx(swX+u),gy(wx(swX+u))-90,1.1)}
   // the switch: a post with a lamp that turns from green to red
   const x=wx(swX),y=gy(x)-20,k=E(24,24.3,t);if(abs(x)<1900){box(x-16,y-14,32,16,'#4b5468',K,4,3);line(x,y-8,x+mix(44,-44,k),y-70,K,13);line(x,y-8,x+mix(44,-44,k),y-70,'#c4cede',7);dot(x+mix(44,-44,k),y-72,11,RD,K,4);box(x-13,y-118,26,36,k<.5?'#ff5a4a':'#4fe89a',K,4.4,5);lite(x,y-100,70,k<.5?'#ff5a4a':'#4fe89a',.8)}},
- mid(t){sparks(24.05,...((CRN.hook)||[0,0]),16,'#ffe07a',{v:300});tooth(24.05,-840,-260,'CLANG!');
-  // the ones with the sign run after us, straight over their own cliff
-  if(t>26&&t<31)for(let i=0;i<4;i++){const q=t-26-i*.35;if(q<0)continue;const x=500+i*50-300*q,y=q<1.6?gy(x)+70:gy(x)+70+800*(q-1.6)**2;if(y>900)continue}},
- sfx:[[2.4,'bell'],[6.6,'crash'],[8.4,'n_door'],[12,'eerie'],[14,'screech'],[18.4,'alarmx'],[20.8,'winch'],[22.6,'winch'],[24.05,'crash'],[24.3,'n_switch'],[25,'horn'],[28,'whistle'],[33,'win']]})
+ mid(t){const X=wx(swX),L0=[X-40,gy(X)-92],a=stAt('f1');sparks(24.05,X-30,gy(X)-90,16,'#ffe07a',{v:300});tooth(24.05,X+20,-280,'CLANG!');
+  if(t>17&&t<20.4)for(const k of ['loco',...CARS])for(const dx of [-70,70]){const p=at(k,dx,4);for(let i=0;i<3;i++){const q=rand(F+i*7+dx);line(p[0]-10-80*q,p[1]-34*q*rand(F+i),p[0]-28-110*q,p[1]-44*q*rand(F+i),i%2?'#ffe07a':'#ff9a3a',4)}}
+  // the ones with the sign come running down the wrong line. The first pancake stops one of them, the second hits the switch
+  for(let i=0;i<4;i++){const q=t-19-i*.3;if(q<0||t>34)continue;const st=t>22.9&&i===0,x=wx(swX+(st?430:max(290+i*70,600+i*40-130*q))),y=gy(x)-44;push(x,y);zom(i&1,i,st?.1:t*2.6+i*.3,st||x<=wx(swX+292+i*70)?'stand':'run',{d:-1,cake:st});pop()}
+  for(const [k,u,v] of [[22.9,wx(swX+430),gy(wx(swX+430))-100],[24.05,L0[0]+84,L0[1]+10]]){const q=(t-k+.6)/.6;if(q<0||q>1)continue;push(mix(a[0]+30,u,q),mix(a[1]-70,v,q)-150*sin(q*PI),t*13);dot(0,0,20,'#f0b04a',K,4,9);dot(-3,-3,9,'#ffd88a',null,0,4);pop()}bits(22.9,wx(swX+430),-130,7,['#f0b04a','#ffd88a'],{v:220});bits(24.05,X+30,gy(X)-90,7,['#f0b04a','#ffd88a'],{v:220})},
+ sfx:[[2.4,'bell'],[6.6,'crash'],[8.4,'n_door'],[12,'eerie'],[14,'screech'],[18.4,'alarmx'],[17.2,'grind'],[18.4,'grind'],[22.3,'whoosh'],[22.9,'n_hit'],[23.5,'whoosh'],[24.05,'crash'],[24.3,'n_switch'],[25,'horn'],[28,'whistle'],[33,'win']]})
 // ---------- 8 · OLD BURROW ----------
 const D8=3100
 LV.push({num:'8',title:'OLD BURROW',L:8,dur:50,pal:'storm',scene:'wood',news:['br','vn'],boss:{name:'OLD BURROW',hp:[[3.4,1],[12.8,1],[13.4,.8],[26,.8],[28.6,.66],[31.4,.2],[33.4,0]]},

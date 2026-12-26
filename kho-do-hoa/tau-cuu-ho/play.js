@@ -58,7 +58,7 @@ function setup(i){const lv=LV[i],q=T;S={i,lv,tracks:{},Z:[],shots:[],kills:[]};F
 function shaking(lv){let a=0;for(const [t,s] of lv.shake||[]){const q=T-t;if(q>=0&&q<1.2)a+=s*exp(-4.5*q)}return min(a,24)}
 function props(roof){for(const k in STN){const s=STN[k];if(!!s[6]!==roof||!has(s[0])||(PST[s[0]]?.k??1)<1||L<(s[5]||0)||S.lv.noflip&&roof)continue;const [x,y]=stAt(k);push(x,y,pod(s[0])[2],s[3],1);THING[s[2]](k);pop()}}
 function train(lv,t,sil){ // the whole train with everybody in it
- for(const f in STN)if(STN[f][6]){let b=9;for(const s of S.shots)if(s.f===f&&t>=s.t0)b=t-s.t0;FIRED[f]=b}
+ for(const f in STN)if(STN[f][6]){let b=9;for(const s of S.shots)if(s.f===f&&t>=s.t0)b=t-s.t0;for(const q of lv.xfire||[])if(q[1]===f&&t>=q[0])b=min(b,t-q[0]);FIRED[f]=b}
  links();const pods=podOrder();for(const k of pods)podBack(k);const top=[];if(!sil){props(false);lv.under?.(t)
   for(const n of S.crew){if(lv.hide?.(n,t))continue;const w=where(n);const o=lv.look?.(n,t);if(w.top)top.push([n,w,o]);else crewBall(n,w,o)}}
  lv.inside?.(t);for(const k of pods)podFront(k);toplamps();lv.fit?.(t);if(sil){if(!lv.nocrane)craneArm();return}props(true);for(const [n,w,o] of top)crewBall(n,w,o);if(!lv.nocrane)craneArm()}

@@ -31,7 +31,7 @@ LV.push({num:'1',title:'ONE SMALL CART',L:1,dur:38,pal:'ember',scene:'mill',nofl
  sfx:[[.5,'winch'],[2,'winch'],[5.4,'n_heart'],[5.6,'screech'],[9.8,'thud'],[14,'winch'],[18.6,'creak'],[21,'creak'],[25,'pfft'],[27.4,'whistle'],[29,'steam'],[31,'horn'],[31.1,'sonic']]})
 const potX1=t=>mix(1250,250,E(26,30.4,t))
 // ---------- 2 ----------
-LV.push({num:'2',title:'THE TEAPOT ENGINE',L:2,dur:41,pal:'dawn',scene:'wood',noflip:1,news:['us','in'],v:[[-4,120],[1,140],[6,430],[29,430],[31.4,300],[41,320]],whi:t=>E(15,15.2,t)*(1-E(16.6,17.6,t))+E(27.6,27.8,t)*(1-E(28.6,29.2,t)),
+LV.push({num:'2',title:'THE TEAPOT ENGINE',L:2,dur:41,pal:'maple',scene:'wood',noflip:1,news:['us','in'],v:[[-4,120],[1,140],[6,430],[29,430],[31.4,300],[41,320]],whi:t=>E(15,15.2,t)*(1-E(16.6,17.6,t))+E(27.6,27.8,t)*(1-E(28.6,29.2,t)),
  cam:[[0,-60,-150,1.5],[4,-90,-110,2.1],[7.4,120,-130,1.6],[12,40,-130,1.9],[15,40,-170,1.25],[18.6,-10,-130,1.5],[27,-40,-140,1.35],[30.4,-200,-110,2.0],[35,-190,-105,2.3],[41,-120,-120,1.7]],
  crew:{us:[[-3,'drive'],[14.4,'drive',0,2],[18.4,'drive',0,3],[33.6,'drive',0,0]],ca:[[-3,['loco',-100],'cheer',3,1],[4.6,['^loco',-74,0],'wave',3,1],[9,['^loco',-74,0],'point',1,1],[17,['^loco',-74,0],'cheer',3,1],[21,['^loco',-74,0],0,0,-1],[30.8,['loco',-100],'point',1,-1]],
   in:[[-3,['cart2',-20],'log',0,1],[6.6,['cart2',40],'log',0,1],[8.4,['cart2',-36],'log',3,-1],[13,['cart2',20],'log',0,1],[17.4,['cart2',0],'cheer',3,1],[21,['cart2',-30],'log',0,1],[24,['cart2',36],'log',0,1],[27,['cart2',-10],0,1,-1],[30.4,['cart2',-10],0,4,-1,{tilt:-.25,gear:0}]]},
@@ -47,14 +47,14 @@ LV.push({num:'2',title:'THE TEAPOT ENGINE',L:2,dur:41,pal:'dawn',scene:'wood',no
 // ---------- 3 ----------
 LV.push({num:'3',title:'IS THERE A DOCTOR?',L:3,dur:42,pal:'day',scene:'line',noflip:1,news:['de','jp'],join:{de:5,jp:5.3},v:[[-4,300],[2,300],[7,210],[13,230],[17,420],[42,430]],
  cam:[[0,-120,-130,1.6],[3.6,-420,-140,1.3],[8.6,-460,-130,1.45],[12.4,-380,-115,2.2],[17,-420,-120,1.8],[20.6,-560,-140,1.35],[26,-520,-120,1.9],[31,-600,-130,1.5],[35.6,-300,-120,1.7],[42,-260,-120,1.9]],
- pst:t=>({hosp:{dx:roll(t,1.5,8.6,-1500),loose:t<8.6}}),
+ pst:t=>({hosp:{dx:roll(t,1,8.6,-1150),loose:t<8.6}}),
  crew:{us:[[-3,'drive']],in:[[-3,['cart2',0],0,4,1,{tilt:-.2}],[9.6,['hosp',58,16],0,4,-1],[13.4,['hosp',58,16],0,3,-1,{gear:'bandage'}],[36.4,['hosp',10],'cheer',3,-1,{gear:'bandage'}]],
   ca:[[-3,['cart2',-44],'point',1,-1],[8.8,['cart2',-40],'cheer',3,-1],[13,['hosp',-84],0,0,1],[18,['^hosp',-20],'point',1,-1],[22.6,['^hosp',40],'cheer',3,-1],[33,['hosp',-40],'tea',3,1]],
   de:[[-3,['hosp',-70],'wave',3,1],[9,['hosp',-14],'point',2,1],[12.6,'bed',0,2],[19.4,'bed',0,1],[23.4,'bed',0,3]],
   jp:[[-3,['hosp',20],'scared',1,-1],[8.8,'cabin'],[17.6,['hosp',-60],'bucket',2,-1],[20.6,['^hosp',-92],'bucket',2,-1],[31.4,['hosp',-60],'tea',3,1]]},
  horde:[{from:-4,to:8,gap:.7,mix:[0,1,2],on:['hosp'],lane:48,orb:.55,hold:4,v:260,far:620},{from:10,to:22,gap:.42,mix:[0,1,2,0,4,3],on:['hosp'],lane:0,orb:.1,hold:14,v:300,far:900,stop:22.2,stopHow:'trip',spr:2.4},{from:21,to:33,gap:.5,mix:[0,1,2,3],lane:0,on:['hosp'],orb:1,how:'trip',v:300,far:900}],
  show:[[9.6,'HOSPITAL CAR','bandages and tea',[-540,-216,270,220]]],warn:[[18.2,'THEY WANT IN!',0,320]],
- lines:[[3.4,'de','Wait for us, please!',1.7],[6.2,'jp','They want free medicine!',1.7],[10.8,'de','Which head hurts?',1.6],[14.6,'in','All three.',1.5],[17.2,'ca','No visitors today!',1.6],[20.8,'jp','Floor is wet. Be careful.',1.9],[27.4,'ca','She did say it was wet.',1.8],[32.4,'de','Healthy patient, clean rails.',1.9],[37,'in','I am hungry. Very hungry.',1.9]],
+ lines:[[3.4,'de','Wait for us, please!',1.7],[6.2,'jp','They want free medicine!',1.7],[10.8,'de','Which head hurts?',1.6],[14.6,'in','All three.',1.5],[17.2,'ca','No visitors today!',1.6],[20.8,'jp','Floor is wet. Be careful.',1.9],[27.4,'ca','They did say it was wet.',1.8],[32.4,'de','Healthy patient, clean rails.',1.9],[37,'in','I am hungry. Very hungry.',1.9]],
  shake:[[8.6,12],[39.4,8],[40.6,12]],
  mid(t){const p=at('hosp',-118,-30);if(t>21&&t<33){ // soap water runs out over the rails
    for(let i=0;i<10;i++){const q=(t*2.2+i/10)%1;const w=S.spot('jp')||{x:p[0],y:p[1]-170};dot(mix(w.x-40,p[0]-60-SPD*.3*q,q),mix(w.y-20,gy(p[0]-60),q*q),8,'#bff0ff',K,2.4)}
