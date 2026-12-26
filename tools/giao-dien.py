@@ -38,6 +38,8 @@ EP=[
  # its own copy of the safe exporter (export=), the other episodes keep theirs
  dict(file='submarine',nav='submarine',vi='Tàu ngầm',cover='submarine/cover.webp?v=2',clip=25,res=R1,aside=JSON,export='submarine/export.js?v=1',scripts=['submarine/film.js?v=3',SMOOTH,*TEASER,'survival-submarine.js?v=4']),
  dict(file='dam',nav='dam',vi='Đập nước',cover='dam/cover.webp',clip=25,res=R1,aside=JSON,scripts=['dam/film.js?v=2',SMOOTH,*TEASER,'survival-dam.js?v=2']),
+ # its own copy of the safe exporter (export=), the other episodes keep theirs
+ dict(file='station',nav='station',vi='Trạm vũ trụ',cover='station/cover.webp',clip=25,res=R1,aside=JSON,export='station/export.js?v=1',scripts=['station/film.js?v=1',SMOOTH,*TEASER,'survival-station.js?v=1']),
 ]
 def head(title):return f'<!doctype html>\n<html lang="vi">\n<head>\n<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Country Survival · {title}</title>\n{CSS}\n'
 def top(vi,nav,info='Đang tải hình…'):return f'<header class="top"><a href="./">← Bản Đồ Studio</a><h1>Country Survival · {vi}</h1><span class="mut" id="summary">{info}</span></header>\n<nav class="survival-worlds" aria-label="Bản đồ Country Survival" data-world-nav="{nav}"></nav>\n'
