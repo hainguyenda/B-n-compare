@@ -1,6 +1,6 @@
 import http.server,threading,functools,base64
 from playwright.sync_api import sync_playwright
-def server(root='/home/claude/submarine'):
+def server(root='.'):
     class H(http.server.SimpleHTTPRequestHandler):
         def log_message(s,*a):pass
         def handle_one_request(s):

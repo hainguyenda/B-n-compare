@@ -4,8 +4,8 @@ const JOBS=[['helm'],['pump'],['valve'],['throttle'],['stoke'],['stove'],['prep'
 const HOME={au:['helm'],gb:['peri'],de:['throttle','coreR'],it:['stove'],fr:['prep'],us:['tubeA'],tr:['rackT'],kr:['sonarD'],se:['hatch'],ng:['valve','coreL'],th:['reel'],ca:['garden'],in:['nurse'],pl:['coilR'],eg:['coilL'],za:['reel2'],ar:['chart'],co:['sonar'],jp:['pump']}
 // guns of every level: [kind, x, y, resting angle, facing]
 const G=(k,x,y,a,o={})=>({k,x,y,a,d:abs(a)>PI/2?-1:1,...o})
-const guns=l=>[...(l<5?[G('harp',36,-RH-34,-.7)]:l<13?[G('harp',92,-2*RH-34,-.5)]:[G('harp',290,-2*RH-34,-.5)]),...(l>=3&&l<=8?[G('flak',-296,-RH-34,-2.6)]:l===9?[G('flak',-160,-RH-34,-2.6)]:l>=10&&l<13?[G('flak',-298,-2*RH-34,-2.6)]:l>=13?[G('flak',-470,-2*RH-34,-2.4)]:[]),
- ...(l>=6?[G('torp',262,44,0),G('torp',262,98,.08,{co:'#ffc93a'})]:[]),...(l>=7?[G('bub',l>=11?-300:-94,-2*RH-34,-2),G('bub',-226,RH+36,2.3)]:[]),...(l>=10?[G('flak',350,-206,-.15)]:[]),...(l>=11?[G('zap',-164,-3*RH-34,-1.57)]:[]),...(l>=12&&l<13?[G('harp',-540,72,PI)]:[]),...(l>=13?[G('harp',160,-3*RH-34,-.9)]:[])]
+const guns=l=>[...(l<5?[G('harp',36,-RH-34,-.7)]:l<13?[G('harp',92,-2*RH-34,-.5)]:[G('harp',290,-2*RH-34,-.5,{co:'horse'})]),...(l>=3&&l<=8?[G('flak',-296,-RH-34,-2.6)]:l===9?[G('flak',-160,-RH-34,-2.6)]:l>=10&&l<13?[G('flak',-298,-2*RH-34,-2.6)]:l>=13?[G('flak',-470,-2*RH-34,-2.4,{co:'sponge'})]:[]),
+ ...(l>=6?[G('torp',262,44,0),G('torp',262,98,.08,{co:'nauti'})]:[]),...(l>=7?[G('bub',l>=11?-300:-94,-2*RH-34,-2),G('bub',-226,RH+36,2.3)]:[]),...(l>=10?[G('flak',350,-206,-.15,{co:'sponge'})]:[]),...(l>=11?[G('zap',-164,-3*RH-34,-1.57)]:[]),...(l>=12&&l<13?[G('harp',-540,72,PI,{co:'horse'})]:[]),...(l>=13?[G('harp',160,-3*RH-34,-.9)]:[])]
 // ---------- Props ----------
 const ropeTo=(x,y,u,v,s=0,w=5)=>{wire(x,y,u,v,s,K,w+3);wire(x,y,u,v,s,'#d9b06a',w-1)}
 const chips=(t0,x,y,n,co,o={})=>{const q=T-t0,D=o.d??1.6;if(q<0||q>D)return;for(let i=0;i<n;i++){const a=rand(i*3+t0)*TAU,v=(o.v??260)*(.4+.8*rand(i*7+t0)),e=(1-exp(-2.6*q))/2.6;push(x+(o.w??30)*(rand(i)-.5)*2+cos(a)*v*e-60*q,y+sin(a)*v*e+60*q*q,q*(3+4*rand(i))*(i%2?1:-1));alpha(1-E(D*.6,D,q));const s=.7+.8*rand(i*5);poly([-13*s,-8*s,5*s,-13*s,14*s,2*s,-2*s,12*s],co[i%co.length],K,2.4);pop()}}
@@ -19,8 +19,8 @@ LV.push({num:'?',title:'',L:1,dur:12.3,nohud:1,nocard:1,wrap:0,pal:'reef',cam:[[
  [7,5.35,2.15,{badge:['THEY ARE ON THE GLASS!',960,112,.68]}],
  [13,20.6,1.95,{cam:q=>[-70+20*q,-90,.74-.03*q],badge:['BOTH SIDES?!',960,950,.12]}],
  [1,31,2,{sil:'#ffd76a',horde:1,cam:q=>[0,-60,1.55+.05*q],title:'LEVEL 1 ?',ask:[960,530]}],
- [10,34,2,{sil:'#3fefff',cam:q=>[-10,-120,1.02+.02*q],title:'LEVEL 10 ?',ask:[985,590]}],
- [14,5,2.25,{sil:'#ff9a2e',cam:q=>[-110,-150,.94-.02*q],title:'LEVEL 14 ?',ask:[1050,570]}],
+ [10,34,2,{sil:'#3fefff',cam:q=>[-10,-178,.93+.02*q],title:'LEVEL 10 ?',ask:[985,630]}],
+ [14,5,2.25,{sil:'#ff9a2e',cam:q=>[-110,-196,.88-.02*q],title:'LEVEL 14 ?',ask:[1050,610]}],
  [15,14,1.95,{sil:'#201018',cam:q=>[-110,-150,.9],title:'LEVEL MAX ?',eyes:(q,op)=>{for(const d of [-1,1])hookEye(960+d*(250+12*q),460,112+12*q,op,['#ffffff','#7affe8','#1f7a8a'],d*-.2)}}]],
  sfx:[[.2,'eerie'],[.75,'crash'],[.85,'screech'],[1.4,'thud'],[2.15,'boom'],[2.4,'horn'],[4.1,'thud'],[4.4,'drumfist'],[6.1,'thud'],[6.4,'drumfist'],[8.1,'thud'],[8.4,'drumfist'],[10.35,'eerie'],[10.5,'boom'],[11.3,'drumfist']]})
 // ---------- 1 ----------
@@ -98,11 +98,11 @@ LV.push({num:'5',title:'TANGLED',L:5,dur:39,pal:'kelp',news:['fr','mx'],join:{fr
  sweeps:[[19.8,330,-60,330,'knock',900]],
  show:[[11.8,'GALLEY & LOOKOUT','soup below, eyes above',[-130,-420,260,280]],[18.4,'KELP CUTTER','all you can chop',[270,-150,180,180]]],
  warn:[[3.2,'WE ARE STUCK!',0,300]],
- lines:[[2.8,'it','Why did we stop?',1.7],[4.8,'de','Salad. In my engine.',2],[8.6,'fr','Bonjour! Kitchen delivery!',2],[11,'mx','And a tower! For the view!',2.1],[14.6,'fr','Soup of the day: kelp.',2],[17.4,'mx','Vamos! Cut it ALL!',2],[23,'it','My soup is moving again!',2],[29.6,'gb','I can see everything!',1.9],[32,'gb','Oh. Mines.',1.6],[34,'au','How many mines?',1.6],[36,'gb','Yes.',1.6]],
+ lines:[[2.8,'it','Why did we stop?',1.7],[4.8,'de','Salad. In my engine.',2],[8.6,'fr','Bonjour! Kitchen delivery!',2],[11,'mx','And a tower! For the view!',2.1],[14.6,'fr','Soup of the day: kelp.',2],[17.4,'mx','Vamos! Cut it ALL!',2],[23,'it','My soup is moving again!',2],[29.6,'gb','I can see everything!',1.9],[32,'gb','Oh. Urchins.',1.6],[34,'au','How many urchins?',1.6],[36,'gb','Yes.',1.6]],
  shake:[[2.6,8],[9.6,14],[11.8,12],[18,6],[19.8,10],[21,8]],
  far(t){kelpForest(0,10)},behind(t){},
  back(t){if(t<21)for(let i=0;i<5;i++){const k=1-E(20,21,t),y=-90+i*22,P=[-700+30*sin(t+i),300,-660,120+20*sin(t*2+i),-640+20*(i%2),y,-600,y+30,-650,y+60*(i%2?1:-1)];curve(P.map((v,j)=>j%2?v+(1-k)*500:v),K,19);curve(P.map((v,j)=>j%2?v+(1-k)*500:v),i%2?'#5f9a3a':'#7ab84a',12)}},
- fit(t){if(t>16.8){const k=E(16.8,17.6,t);push(330,-60,0,k);push(-10,0);box(-34,-8,44,16,'#8b97b0',K,3.4,3);pop();push(26,0,t*(t>18?24:3));for(let i=0;i<10;i++){push(0,0,i*TAU/10);poly([40,-10,74,-4,46,12],'#cfd8ea',K,3);pop()}dot(0,0,48,'#a9b6cc',K,4);dot(0,0,18,'#e8463a',K,3);pop();pop()}},
+ fit(t){if(t>16.8){const k=E(16.8,17.6,t);push(330,-60,0,k);curve([-50,0,-24,8,14,0],K,20);curve([-50,0,-24,8,14,0],'#ff9ab8',12);push(26,0,t*(t>18?24:3));for(let i=0;i<10;i++){push(0,0,i*TAU/10);blob([36,-12,62,-16,84,-2,60,8,38,12],i%2?'#8af0e8':'#b8a0ff',K,3.2,.5);line(44,-2,72,-4,'#ffffff99',2.4);pop()}starfish(0,0,50,0,['#fff0b8','#ffa84a','#d0485a'],{n:6});pearl(0,0,13,.4);pop();pop()}},
  front(t){push();const q=E(19.4,22,t);kelpForest(1,7,['#4f8a34','#356a2c']);pop();if(t>18.6&&t<31)for(let i=0;i<9;i++){const e=((t-18.6)*1.1+i/9)%1;push(350+120*(rand(i)-.2)-560*e,-60-200*(rand(i*3)-.5)*e+160*e*e,e*8+i);alpha(1-e*.7);blob([0,0,38,-22,74,-6,36,9],i%2?'#6aa83a':'#4f8a34',K,2.6,.4);pop()}},
  mid(t){if(t>31){for(let i=0;i<6;i++)mine(760+i*230-60*(t-31),-120+170*sin(i*2.1),1,900)}},
  sfx:[[2.4,'creak'],[4.6,'grind'],[8.2,'engine'],[9.6,'thud'],[10.4,'engine'],[11.8,'thud'],[16.8,'hammer'],[18,'saw'],[19.4,'saw'],[21,'engine'],[24,'saw'],[32,'eerie']]})

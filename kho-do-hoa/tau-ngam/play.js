@@ -69,16 +69,6 @@ function drawHorde(on){ // on: those holding on to the hull (drawn over it), els
   else if(z.how==='zap'){const X=q[0]+dr*.7*a*a,Y=q[1]+50*a*a;push(X+4*sin(a*90)*(1-sat(a*2)),Y,a*1.2);alpha(1-E(.9,1.6,a));if(a<1.6){body(a<.4&&F%6<3?{tint:['#e0fbff',.85],coat:0}:{});if(a<.5)lightning(-50,-30,50,34,'#8ff0ff',.8,z.i+floor(F/3),3)}pop()}
   else{const X=q[0]+cos(out)*190*(1-exp(-2.2*a))+dr*.8*a,Y=q[1]+sin(out)*150*(1-exp(-2.2*a))+70*a*a;push(X,Y,a*3.2*(z.i%2?1:-1));alpha(1-E(1.4,2.1,a));if(a<2.1)body({});pop();if(a<.5)splashBub(z.tk,q[0],q[1],.45,6);if(a<1)for(let i=0;i<3;i++)bub(X+20*sin(i*3),Y-20-40*a,4,1-a)}}}
 function gunNow(g){let nx=null,last=99,lt=null;for(const s of S.shots){if(s.g!==g)continue;if(s.t0<=T){last=T-s.t0;lt=s}else{nx=s;break}}const cur=nx&&nx.t0-T<.9?nx:null,aim=s=>{const q=toS(s.x,s.y);return atan2(q[1]-g.y,q[0]-g.x)};let a=(g.a??0)+.08*sin(T*1.1+g.x);const lean=(p,q,u)=>p+da(q,p)*u;if(lt)a=lean(aim(lt),a,E(.5,1.2,last));if(cur)a=lean(a,aim(cur),E(0,1,1-(cur.t0-T)/.9));if(g.k==='torp')a=(g.a??0)+clamp(da(a,g.a??0),-.12,.12);return[a,last]}
-function drawGuns(lv){for(const g of lv.guns||[]){if(T<(g.from??-9)||T>(g.to??1e9))continue;const [a,q]=gunNow(g),k=E(g.from??-9,(g.from??-9)+.4,T);push(g.x,g.y,0,k);c.translate(-g.x,-g.y);const m=turret(g.k,g.x,g.y,g.d,a,q,g.co);pop();g.mz=toW(...m)}}
-function drawShots(){for(const s of S.shots){const q=T-s.t;if(q<-1||q>1.7)continue;const k=s.g.k,f=FLY[k],[mx,my]=s.g.mz||toW(s.g.x,s.g.y),u=1+q/f,an=atan2(s.y-my,s.x-mx)
-  if(u>0&&u<1){const X=mix(mx,s.x,u),Y=mix(my,s.y,u)
-   if(k==='harp'){line(mx,my,X,Y,K,4);line(mx,my,X,Y,'#e8d8a8',2);push(X,Y,an);c.drawImage(I.x_bolt,-84,-9,104,14);pop()}
-   else if(k==='flak'){for(let i=0;i<3;i++){const e=u-i*.24;if(e>0){tracer(mix(mx,s.x,e),mix(my,s.y,e)+(i-1)*4,56,8,an,'#8ff0ff')}}}
-   else if(k==='torp'){const e=u*u*(1.5-.5*u),x=mix(mx,s.x,e),y=mix(my,s.y,e);torpedo(x,y,.8,s.g.co||'#e8463a',an+.05*sin(u*20));for(let i=0;i<9;i++){const b=max(0,e-i*.04);bub(mix(mx,s.x,b)-30*cos(an)+6*sin(i*3),mix(my,s.y,b)-8*i*.5,4+i,.9-i*.09)}}
-   else if(k==='bub')for(let i=0;i<4;i++){const e=u-i*.12;if(e>0){push(mix(mx,s.x,e),mix(my,s.y,e),an);dot(0,0,8+15*e,null,'#e8fdff',4.4,16+30*e);pop()}}}
-  if(q>-f&&q<-f+.3&&k!=='zap')splashBub(s.t0,mx,my,.35,6)
-  if(k==='zap'&&q>-.05&&q<.28){for(let i=0;i<2;i++)lightning(mx,my,s.x,s.y,'#7fe8ff',1.4,floor(s.t*9)+i,4);lite(s.x,s.y,90,'#6fe4ff',.8)}
-  if(k==='torp'&&q>=0)uboom(s.x,s.y,q,s.boss?64:70,floor(s.t*13));else if(q>=0&&q<.4&&s.boss){sparkle(s.x,s.y,q,8,'#e8fbff',1.2);splashBub(s.t,s.x,s.y,.4,6)}}}
 // ---------- Signs and lettering ----------
 // ---------- Subscribe card for people on a TV: a real QR code of https://www.youtube.com/@CountriesByKai (version 3, level M) ----------
 // 29 modules + 4 blank modules on every side, plain black on white, whole pixels (m = pixels of one module), nothing drawn over it
@@ -88,9 +78,6 @@ function qrCard(x,y,k,m=13,from=1){if(k<=0)return;const q=13,S=(QR.length+8)*q,W
  box(8,125,S+10,S+10,K,null,0,8);c.fillStyle='#fff';c.fillRect(q,10*q,S,S);c.fillStyle='#000';c.beginPath();QR.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='1'){let n=1;while(r[i+n]==='1')n++;c.rect((5+i)*q,(14+j)*q,n*q,q);i+=n}});c.fill()
  label('Every subscriber helps',cx,640,30,'#fff',K,7,'center',F1);label('our little channel grow.',cx,671,30,'#fff',K,7,'center',F1);pop()}
 const F1='Lilita',BULB=['#ff4a4a','#ffd23a','#4affa0','#4ab8ff','#ff7ae0']
-function plaque(x,y,w,h,col=['#2f7f9e','#17415c']){ // carved timber board with iron corners
- box(x,y+5,w,h,'#0a061f88',null,0,12);box(x,y,w,h,vert(y,h,...col),K,5,12);c.save();c.beginPath();c.roundRect(x+3,y+3,w-6,h-6,9);c.clip();box(x,y,w,h*.4,'#ffffff14');for(let i=0;i<w/70;i++){const u=x+20+rand(i*7+w)*w,v=y+8+rand(i*3+h)*(h-16);line(u,v,u+34,v,'#ffffff1f',2)}c.restore();box(x+6,y+6,w-12,h-12,null,'#ffe3a077',2,8)
- for(const u of [x+13,x+w-13])for(const v of [y+13,y+h-13])dot(u,v,4.6,'#c6cede',K,1.8)}
 const metres=()=>round(8+(hutH()-2)*13)
 function hud(lv,o){
  if(o<=0)return;if(!clean){push(0,-140*(1-o));plaque(26,26,470,104);box(38,38,96,80,vert(38,80,'#fff2c4','#ffc23a'),K,3.4,10);label(lv.tag||'LEVEL',86,55,19,'#7a2a12',null,0,'center',F1);label(lv.num,86,88,lv.num.length>2?36:50,'#e0402a',K,lv.num.length>2?4:7,'center',F1)
@@ -98,10 +85,6 @@ function hud(lv,o){
  push(0,-140*(1-o));plaque(1514,26,380,104,['#4a6a8a','#2a3f5e']);label('ZOMBIES DOWN',1534,57,23,'#cfe6ff',K,4,'left',F1);let k=KB[lv.i];for(const q of S.kills){if(q>T)break;k++}label(String(k).replace(/\B(?=(\d{3})+$)/g,','),1874,57,31,'#fff',K,6,'right',F1)
  {const m=round(DEEP),q=sat(DEEP/3000);label('DEPTH',1534,101,23,'#8fe8ff',K,4,'left',F1);box(1622,92,130,18,'#0f1a30',K,2.6,6);box(1624,94,126*q+4,14,hor(1624,126,'#7af0ff','#3a5aff'),null,0,5);label(String(m).replace(/\B(?=(\d{3})+$)/g,',')+' M',1874,101,27,'#fff',K,5,'right',F1)}pop()}
  if(lv.boss){const b=lv.boss,h=keyed(b.hp,T,1),a=E(b.hp[0][0]-.1,b.hp[0][0]+.4)*(1-E(b.hp.at(-1)[0]+1.2,b.hp.at(-1)[0]+1.6));if(a>0){push(0,-120*(1-a));plaque(616,26,776,70,['#6a2430','#38101e']);label(b.name,1004,48,27,'#ffd9b0',K,6,'center',F1);box(640,66,728,17,'#0a0c2a',K,3,8);if(h>.005)box(642,68,724*h,13,vert(68,13,'#ffb0a0','#ff3a4a','#b0123a'),null,0,6);pop()}}
-}
-function shutters(k){ // steel hatches: k=1 closed, 0 open
- if(k<=.001)return;const pic=layer('shut',1920,560,()=>{box(0,0,1920,560,vert(0,560,'#3f8fae','#1f5472','#12304a'));for(let i=0;i<5;i++){box(i*384+12,14,360,470,vert(14,470,'#4a9cbc','#255f80'),K,5,26);for(let j=0;j<8;j++){dot(i*384+34+j*45,34,6,'#cfe8f4',K,2.4);dot(i*384+34+j*45,464,6,'#cfe8f4',K,2.4)}}for(const x of [576,1344]){dot(x,250,104,'#1a3f5a',K,8);dot(x,250,86,null,'#ffc93a',15);for(let i=0;i<3;i++){push(x,250,i*PI/3+.3);box(-90,-8,180,16,'#ffc93a',K,4,6);pop()}dot(x,250,24,'#e8463a',K,5)}},1)
- const y=mix(-575,-15,k);c.drawImage(pic,0,y);c.drawImage(pic,0,1080-560-y);if(k>.02){for(const v of [y+552,1080-560-y-12]){box(-10,v,1940,20,'#3d4660',K,4);stripes(-10,v+4,1940,12)}}
 }
 function levelCard(lv){
  if(T<.55&&lv.i>0)shutters(1-E(.12,.55,T));if(T>2.7||lv.nocard)return
@@ -114,7 +97,7 @@ function levelCard(lv){
 function showNew(lv){
  for(const [t0,name,sub,b] of lv.show||[]){const t=T-t0;if(t<0||t>2.6)continue;const q=sat(t/.18),f=1-E(2.35,2.6,t)
   c.font='52px '+F1;const w=max(480,c.measureText(name).width+190);push(960,(lv.boss?212:186)-50*(1-q));alpha(q*f);plaque(-w/2,-46,w,sub?98:84,['#3f7a5a','#1f4a3a']);box(-w/2+16,-30,92,sub?66:54,'#ffd24a',K,3.4,10);label('NEW',-w/2+62,sub?4:-2,32,'#a5321e',null,0,'center',F1);label(name,-w/2+126,sub?-8:-2,50,'#fff',K,9,'left',F1);if(sub)label(sub,-w/2+128,31,25,'#ffe08a',K,5,'left',F1);pop()
-  if(b){const X=960+(b[0]+b[2]/2-cam.x)*cam.z,Y=540+(b[1]+b[3]/2-cam.y)*cam.z,g=sat((t-.25)/.15)*f,r=1+.5*(1-sat((t-.25)/.25))**2;if(g>0){push(X,Y,0,r);alpha(g*(.8+.2*sin(T*13)));const p=b[2]/2*cam.z+14,z=b[3]/2*cam.z+14,m=min(46,p*.5,z*.5);for(const e of [-1,1])for(const u of [-1,1]){const P=[e*p,u*(z-m),e*p,u*z,e*(p-m),u*z];pathL(P,K,15);pathL(P,'#ffcf3a',9);c.save();c.setLineDash([12,12]);c.lineCap='butt';pathL(P,'#2a2436',9);c.restore()}pop()}}
+  if(b){const X=960+(b[0]+b[2]/2-cam.x)*cam.z,Y=540+(b[1]+b[3]/2-cam.y)*cam.z,g=sat((t-.25)/.15)*f,r=1+.5*(1-sat((t-.25)/.25))**2;if(g>0){push(X,Y,0,r);alpha(g*(.8+.2*sin(T*13)));const p=b[2]/2*cam.z+14,z=b[3]/2*cam.z+14,m=min(46,p*.5,z*.5);for(const e of [-1,1])for(const u of [-1,1]){const P=[e*p,u*(z-m),e*p,u*z,e*(p-m),u*z];pathL(P,K,15);pathL(P,'#ff9ab8',9);c.save();c.setLineDash([12,12]);c.lineCap='butt';pathL(P,'#fff4e8',9);c.restore()}pop()}}
  }
  for(const [t0,text,good,wy] of lv.warn||[]){const t=T-t0;if(t<0||t>1.9)continue;const q=sat(t/.14),f=1-E(1.65,1.9,t);const under=(lv.show||[]).some(r=>r[0]<t0+1.9&&r[0]+2.6>t0);push(960,wy??(under?320:250)+(lv.boss?18:0),good?0:.012*sin(T*40)*(1-sat(t*2)),1+.7*(1-q)**2);alpha(q*f);c.font='66px '+F1;const w=c.measureText(text).width+120;poly([-w/2-34,-40,w/2+34,-46,w/2+14,42,-w/2-14,46],good?vert(-44,88,'#35a86a','#17603f'):vert(-44,88,'#ff5a40','#a5201e'),K,6);label(text,0,2,66,'#fff',K,12,'center',F1);pop()}
  if(lv.qr){const [t0,t1]=lv.qr;if(T>t0&&T<t1){const k=E(t0,t0+.4,T)*(1-E(t1-.35,t1,T));qrCard(1386,150,k)}}
@@ -135,7 +118,7 @@ function boat(lv,t,sil){ // everything that belongs to the submarine, in its own
  subPush();if(!sil&&L>=7&&!lv.podAway?.(t)){clampArm()}else if(L>=7)clampArm()
  hull();ladders();if(!sil)for(const k in STN){const r=RM(STN[k][0]);if(!alive(r)||S1(r)<1)continue;const [x,y]=stAt(k);push(x,y,0,STN[k][3],1);THING[STN[k][2]]();pop()}
  if(!sil)for(const n of S.crew){if(lv.hide?.(n,t))continue;const w=where(n),r=PL.find(r=>w.x>=r[1]-4&&w.x<=r[2]+4&&abs(r[3]-7-w.y)<9&&L>=r[4]&&L<=r[5]),s=r?S1(r):1;if(s<=0)continue;const [dx,dy]=s<1?slideOf(r):[0,0];push(dx,dy);crewBall(n,w,{mood:o_alarm>.4&&!w.mood?1:undefined,...lv.look?.(n,t)});pop()}
- lv.inside?.(t);shade2();bulkheads();drawGuns(lv);if(!sil)headlight(lv.head?.(t)??(L>=2?.8:0),lv.headA?.(t)??.12);lv.fit?.(t);domeFront();pop()
+ lv.inside?.(t);shade2();bulkheads();drawGuns(lv);lv.fit?.(t);domeFront();if(!sil)headlight(lv.head?.(t)??(L>=2?.8:0),lv.headA?.(t)??.12);pop()
  if(L>=7&&!lv.podAway?.(t)&&!(lv.noPod?.(t))){const p=toW(...POD);pod(p[0],p[1],PIT,{lamp:0,v:0,crew:[],grip:.2,reach:[[70,44],[62,52]]})}}
 function paint1(i,t){
  if(!S||S.i!==i)setup(i);const lv=S.lv;L=lv.L;T=t;F=round(t*60);c=ctxMain
@@ -163,15 +146,20 @@ function darkness(d,L0){
  DK??=createCanvas(480,270);const x=DK.getContext('2d');x.globalCompositeOperation='source-over';x.clearRect(0,0,480,270);x.fillStyle=`rgba(4,6,24,${d})`;x.fillRect(0,0,480,270);x.globalCompositeOperation='destination-out'
  for(const [wx,wy,r,a] of L0){const X=(960+(wx-cam.x)*cam.z)/4,Y=(540+(wy-cam.y)*cam.z)/4,R=r*cam.z/4*(1+.03*sin(T*11+wx));const g=x.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,`rgba(0,0,0,${a??1})`);g.addColorStop(.45,`rgba(0,0,0,${(a??1)*.75})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(X-R,Y-R,2*R,2*R)}
  c.imageSmoothingQuality='high';c.drawImage(DK,0,0,1920,1080);c.imageSmoothingQuality='low'
- for(const [wx,wy,r,a,col] of L0)if(col!=='')lite(960+(wx-cam.x)*cam.z,540+(wy-cam.y)*cam.z,r*cam.z*.8,col||'#ff9a3a',.3*(a??1))
+ for(const [wx,wy,r,a,col] of L0)if(col!=='')lite(960+(wx-cam.x)*cam.z,540+(wy-cam.y)*cam.z,r*cam.z*.8,col||'#ff9a3a',.12*(a??1))
 }
 LV.forEach((lv,i)=>{lv.i=i;START[i+1]=START[i]+lv.dur});DUR=START.at(-1)
 {let k=0;LV.forEach((lv,i)=>{KB[i]=k;L=lv.L;k+=lv.nohud||lv.hook?0:simulate(lv).kills.length})}
 const base0=LV.map(lv=>({title:lv.title,lines:(lv.lines||[]).map(q=>q.slice()),warn:(lv.warn||[]).map(q=>q.slice())}))
 const clipAt=(lv,t)=>{let a=0;for(const h of lv.hook){if(t<a+h[2])return[h[0],h[1]+t-a,a,h];a+=h[2]}const h=lv.hook.at(-1);return[h[0],h[1]+h[2],a-h[2],h]}
+// A dying zombie changes its tint on every frame, so each frame made a new picture and all of them were kept: thousands in one film.
+// Now only the 40 last used stay; the others are given back at once.
+const TINTED=new Map()
+function tinted(n,col,a){const k=n+col+a;let v=TINTED.get(k);if(v)TINTED.delete(k);else v=tex(I[n].width,I[n].height,x=>{x.drawImage(I[n],0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=a;x.fillStyle=col;x.fillRect(0,0,I[n].width,I[n].height)});TINTED.set(k,v);return v}
+const tidyTints=()=>{for(const [k,v] of TINTED){if(TINTED.size<=40)break;v.width=v.height=0;TINTED.delete(k)}}
 return{
  dur:DUR,levels:LV.map((lv,i)=>({t:START[i],dur:lv.dur,num:lv.num,title:lv.title,boss:!!lv.boss,news:lv.news||[]})),
- draw(ctx,t,o){clean=o?.clean?1:0;ctxMain=ctx;ctx.setTransform(ctx.canvas.width/1920,0,0,ctx.canvas.height/1080,0,0);c=ctx;init();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';t=clamp(t,0,DUR-1/120);let i=0;while(i<LV.length-1&&t>=START[i+1])i++;ctx.save();const q=t-START[i];if(LV[i].hook){const [j,u,a0,h]=clipAt(LV[i],q),o=h[3]||{};bare=1;SILO=o.sil??null;SILOZ=o.horde??0;HCAM=o.cam?.(q-a0)??null;try{paint1(j,u)}finally{bare=0;SILO=null;HCAM=null}ctx.restore();ctx.save();T=q;F=Math.round(q*60);c=ctx;hookOver(LV[i],q)}else paint1(i,q);ctx.restore()},
+ draw(ctx,t,o){tidy();tidyTints();clean=o?.clean?1:0;ctxMain=ctx;ctx.setTransform(ctx.canvas.width/1920,0,0,ctx.canvas.height/1080,0,0);c=ctx;init();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';t=clamp(t,0,DUR-1/120);let i=0;while(i<LV.length-1&&t>=START[i+1])i++;ctx.save();const q=t-START[i];if(LV[i].hook){const [j,u,a0,h]=clipAt(LV[i],q),o=h[3]||{};bare=1;SILO=o.sil??null;SILOZ=o.horde??0;HCAM=o.cam?.(q-a0)??null;try{paint1(j,u)}finally{bare=0;SILO=null;HCAM=null}ctx.restore();ctx.save();T=q;F=Math.round(q*60);c=ctx;hookOver(LV[i],q)}else paint1(i,q);ctx.restore()},
  getScript:()=>({version:1,film:'submarine',levels:LV.map(lv=>({level:lv.num,title:lv.title,countries:(lv.news||[]).map(n=>NAME[n]),lines:(lv.lines||[]).map(([t,n,s])=>({at:t,who:n,say:s})),signs:(lv.warn||[]).map(([t,s,g])=>({at:t,text:s,good:!!g}))}))}),
  setScript(j){if(!j||!Array.isArray(j.levels)||!j.levels.length)throw Error('JSON cần có danh sách "levels".');if(j.levels.length>LV.length)throw Error(`JSON có quá nhiều level, tối đa ${LV.length}.`);j.levels.forEach((q,i)=>{const lv=LV[i];if(!q||typeof q!=='object')throw Error(`Mục thứ ${i+1} trong "levels" không đúng dạng.`);for(const k of['lines','signs'])if(q[k]!==undefined&&!Array.isArray(q[k]))throw Error(`Level ${q.level}: "${k}" phải là danh sách.`);for(const r of q.signs||[]){if(!(r&&r.at>=0&&r.at<lv.dur))throw Error(`Level ${q.level}: "at" phải từ 0 đến ${lv.dur}.`);if(typeof r.text!=='string'||r.text.length>34)throw Error(`Level ${q.level}: bảng chữ tối đa 34 ký tự.`)}if(q.title!==undefined){if(typeof q.title!=='string'||q.title.length>26)throw Error(`Level ${q.level}: "title" tối đa 26 ký tự.`)}for(const r of q.lines||[]){if(!(r.at>=0&&r.at<lv.dur))throw Error(`Level ${q.level}: "at" phải từ 0 đến ${lv.dur}.`);if(!NAME[r.who])throw Error(`Level ${q.level}: không có nước "${r.who}".`);if(String(r.say).length>44)throw Error(`Level ${q.level}: câu "${r.say}" dài quá 44 ký tự.`)}});j.levels.forEach((q,i)=>{const lv=LV[i];if(!lv)return;if(q.title!==undefined)lv.title=q.title.toUpperCase();if(q.lines)lv.lines=q.lines.map(r=>[+r.at,r.who,String(r.say)]);if(q.signs)lv.warn=q.signs.map(r=>[+r.at,String(r.text).toUpperCase(),r.good?1:0])});S=null},
  resetScript(){base0.forEach((b,i)=>{LV[i].title=b.title;if(LV[i].lines)LV[i].lines=b.lines.map(q=>q.slice());if(LV[i].warn)LV[i].warn=b.warn.map(q=>q.slice())});S=null},

@@ -35,7 +35,8 @@ EP=[
  dict(file='noel',nav='noel',vi='Noel',cover='noel/cover.webp',clip=15,res=R1,aside=JSON,scripts=['noel/film.js?v=3',SMOOTH,*TEASER,'survival-noel.js?v=4']),
  dict(file='tower',nav='tower',vi='Chòi canh',cover='tower/cover.webp',clip=25,res=R1,aside=JSON,scripts=['tower/film.js?v=6',SMOOTH,*TEASER,'survival-tower.js?v=6']),
  dict(file='volcano',nav='volcano',vi='Núi lửa',cover='volcano/cover.webp',clip=25,res=R1,aside=JSON,scripts=['volcano/film.js?v=5',SMOOTH,*TEASER,'survival-volcano.js?v=5']),
- dict(file='submarine',nav='submarine',vi='Tàu ngầm',cover='submarine/cover.webp',clip=25,res=R1,aside=JSON,scripts=['submarine/film.js?v=2',SMOOTH,*TEASER,'survival-submarine.js?v=3']),
+ # its own copy of the safe exporter (export=), the other episodes keep theirs
+ dict(file='submarine',nav='submarine',vi='Tàu ngầm',cover='submarine/cover.webp?v=2',clip=25,res=R1,aside=JSON,export='submarine/export.js?v=1',scripts=['submarine/film.js?v=3',SMOOTH,*TEASER,'survival-submarine.js?v=4']),
  dict(file='dam',nav='dam',vi='Đập nước',cover='dam/cover.webp',clip=25,res=R1,aside=JSON,scripts=['dam/film.js?v=2',SMOOTH,*TEASER,'survival-dam.js?v=2']),
 ]
 def head(title):return f'<!doctype html>\n<html lang="vi">\n<head>\n<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Country Survival · {title}</title>\n{CSS}\n'
@@ -59,7 +60,7 @@ def page(e):
  </div>
  <div id="source" hidden><iframe title="Video gốc từ Drive" referrerpolicy="no-referrer" allowfullscreen></iframe><div class="pad"><p class="mut">Đang dùng hình và tiếng từ tệp Drive. Chọn “Dựng từ mẫu” để chỉnh từng level bằng JSON.</p><div class="row hint"><a class="button primary" id="original" target="_blank" rel="noopener noreferrer">Tải MP4 gốc</a><a class="button" id="drive" target="_blank" rel="noopener noreferrer">Mở trong Drive</a><button id="generate">Dựng từ mẫu</button></div></div></div>'''
     if old:stage+='\n <div id="shorts"></div>'
-    s=[WORLDS,EXPORT]+e['scripts']+[UI];tags=''.join(f'<script src="{x}"></script>' for x in s)
+    s=[WORLDS,e.get('export',EXPORT)]+e['scripts']+[UI];tags=''.join(f'<script src="{x}"></script>' for x in s)
     if e.get('module'):tags+=f'<script type="module" src="{e["module"]}"></script>'
     out=head(e['vi'])+(f"<style>{e['css']}</style>\n" if e.get('css') else '')+f'</head>\n<body><main>\n{top(e["vi"],e["nav"],e.get("info","Đang tải hình…"))}<div class="grid">\n<section class="panel" id="stage">\n {chapter}{stage}\n</section>\n<aside class="panel pad">\n {e["aside"]}\n</aside></div>\n</main>\n{tags}\n{code}\n</body></html>\n'
     open(p,'w',encoding='utf-8').write(out);print(e['file'],len(out))

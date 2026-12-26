@@ -1,6 +1,8 @@
 # Tập Tàu ngầm: 25 Countries Build a ZOMBIE SUBMARINE
 
-Trang: `src/survival-submarine.html`, phim: `src/submarine/film.js`. Đã lên app chính (`main`) và menu Mùa 1 ngày 24/12/2026.
+Trang: `src/survival-submarine.html`, phim: `src/submarine/film.js`. Bản đầu lên app chính (`main`) ngày 24/12/2026.
+
+**Bản vẽ lại thành sinh vật biển (26/12/2026) nằm ở nhánh `tau-ngam-bien-sau`, chờ Hải duyệt mới gộp.** Câu chuyện, mốc thời gian, chỗ đứng, nhịp hoạt động của đạo cụ, tiếng và 4 trùm giữ nguyên, chỉ đổi hình và vài chữ cho khớp hình.
 
 - 11:27, mở đầu 12 giây + 15 level + màn kết. Hình vẽ bằng code, sprite zombie dùng lại kho cũ, phủ màu nước.
 - 4 trùm mới: Pincher (cua ở trong nồi hơi), Madame Glow (cá câu đèn), Old Brass (thợ lặn khổng lồ), Moby Dread (cá voi xương).
@@ -18,6 +20,15 @@ Hai khoang đuôi mất ở level 9 không quay lại; bức tường đỏ ở 
 
 ## Mở đầu (`hook.js`)
 Hai cảnh căng thật không có boss (4,1 giây) → LEVEL 1 ? → LEVEL 10 ? → LEVEL 14 ? bóng đen → LEVEL MAX ? chỉ mắt mở trong tối.
+
+## Bộ hình biển sâu (chỉ của tập này, đừng chép sang tập khác)
+- `bien.js` ngọc trai, sao biển, vỏ sò, ốc, san hô, hải quỳ, nhím biển; `CAB` là dáng 14 khoang (không khoang nào vuông)
+- `khoang.js` ruột từng khoang, đồ để làm việc (giữ nguyên chỗ đặt tay)
+- `vo.js` thân tàu là sinh vật biển, đuôi, vây, mắt đèn, san hô mọc theo level (`GROW`), rùa con thay tàu nhỏ
+- `bao-boi.js` 8 đạo cụ hư cấu: cá đèn lồng, cá ngựa, vòng sứa, bọt biển, trai ngọc, ốc anh vũ, ốc xoắn, san hô pha lê; đồ cầm tay, mũ vỏ sò, nhím biển, tấm chuyển cảnh vỏ trai. Chỉ là hình hoạt hình.
+- Cá đèn lồng phải khác cá chép của tập Đập nước: thân tròn màu hồng, đèn lồng lớn.
+- Xuất phim dùng `src/submarine/export.js`, bản sao riêng của bộ xuất an toàn (nhánh `sua-xuat-video`); khai báo `export=` trong `tools/giao-dien.py`. Tập khác không đổi.
+- Short 11 giây: đoạn kêu gọi cuối dùng lại cảnh zombie áp mặt kính, không dùng con mắt của MAX.
 
 ## Dựng lại
 1. Chép thư mục này ra ngoài repo, chép thêm `a/`, `f/`, `fl/` từ `src/submarine/`.

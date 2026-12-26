@@ -1,9 +1,7 @@
 // ===================== Deep water =====================
 // a glass raft that brings new friends: ns = who sits in it
-const raft=(x,y,ns,d=1,co='#8a5a34')=>{push(x,y,.08*sin(T*5));dot(0,4,82,co,K,6,46);for(let i=-2;i<3;i++)line(i*28,8,i*24,44,'#00000033',5);dot(0,-14,68,'#2a4a5a',K,4,36);ns.forEach((n,i)=>crewBall(n,{x:(i-(ns.length-1)/2)*50,y:20,k:'act',act:i?'cheer':'wave',mood:3,d}));dot(0,-22,74,'#cfefff2e','#ffffffcc',4,54);dot(-30,-48,11,'#ffffffbb');propeller(-d*80,8,18,T*26,{v:0});for(let i=0;i<6;i++){const e=(T*2+i/6)%1;bub(-d*(86+140*e),10+8*sin(i),6*(1-e)+2,1-e)}pop()}
+const raft=(x,y,ns,d=1,co='#8a5a34')=>{push(x,y,.08*sin(T*5));fan(0,50,98,0,AQUA,9,1.25);dot(0,-14,68,'#2a4a5a',K,4,36);ns.forEach((n,i)=>crewBall(n,{x:(i-(ns.length-1)/2)*50,y:20,k:'act',act:i?'cheer':'wave',mood:3,d}));dot(0,-22,74,'#cfefff2e','#ffffffcc',4,54);dot(-30,-48,11,'#ffffffbb');propeller(-d*80,8,18,T*26,{v:0});for(let i=0;i<6;i++){const e=(T*2+i/6)%1;bub(-d*(86+140*e),10+8*sin(i),6*(1-e)+2,1-e)}pop()}
 // the two rooms that are let go
-function wreck(x,y,a,s=1){const rs=[RM('aft'),RM('eng')],g=c.createLinearGradient(0,-170,0,40);g.addColorStop(0,'#c98a5a');g.addColorStop(1,'#6a3434');push(x,y,a,s);c.translate(378,68);fin([-552,-RH-10,-632,-RH-74,-638,-RH+30]);fin([-552,10,-632,70,-638,-24]);line(-582,-64,-638,-64,K,24);line(-582,-64,-638,-64,'#8b97b0',16);propeller(-638,-64,62,.6,{ring:1,v:0})
- c.beginPath();c.roundRect(-596,-RH-30,436,RH+60,52);paint(K);c.beginPath();c.roundRect(-590.5,-RH-24.5,425,RH+49,46);paint(g);for(const r of rs)c.drawImage(roomPic(r),r[1],-RH,r[2]-r[1],RH);box(-566,-RH,376,RH,'#081a3aa8',K,5);box(-384,-RH,10,RH,'#8b97b0',K,3);crackArt(-262,-84,.7,1,3);crackArt(-450,-60,.5,1,5);pop()}
 // ---------- 9 ----------
 const P9=t=>{const k=[[0,...POD],[3.2,...POD],[5,-240,310],[8.4,-473,106],[15,-473,106],[17.4,-330,290],[19,-190,290],[20,...POD],[99,...POD]];return[keyed(k,t,1),keyed(k,t,2)]},IN9=[['br',10],['ng',11.1],['it',12.2],['de',13.3]],OUT9=[['br',20.6],['ng',21.4],['it',22.2],['de',23]]
 const W9=t=>[keyed([[27.4,-378],[30,-760],[31.4,-1010]],t,1),keyed([[27.4,-68],[30,-40],[31.4,-30]],t,1)],M9=t=>[keyed([[15,-1900],[17.6,-820],[18.6,-900],[20.4,-1700],[24.2,-1500],[25,-930],[27.4,-930],[28,-1500],[31.2,-1230],[34,-1190],[36.4,-1100]],t,1),keyed([[15,500],[17.6,330],[18.6,360],[20.4,300],[24.2,0],[25,-70],[27.4,-70],[28,-40],[31.2,-20],[34,-120],[36.4,-2300]],t,1)]
@@ -37,7 +35,7 @@ LV.push({num:'9',title:'BRING THEM BACK',L:9,dur:46,pal:'glow',news:['vn','th'],
    if(up)for(let i=0;i<26;i++){const e=((t-34.2)*2.4+i/26)%1;bub(x-120+90*(rand(i)-.5)-60*e,y+170+560*e,(9+16*rand(i*3))*(.5+e),1-e)}}},
  mid(t){const [x,y]=P9(t);if(t>2.6&&t<20.05){const N=IN9.filter(([,q])=>t>q+1.05).map(q=>q[0]);pod(x,y,.05*sin(t*3)-.12*E(3.4,5,t)*(1-E(7,8.4,t)),{out:E(3.2,3.7,t)*(1-E(19.5,20,t)),d:t<15?-1:1,crew:['kr',...(N.length<4?['se']:[]),...N].slice(0,6),mood:3,v:t>8.4&&t<15?.2:1.4})}
   if(t>17.6&&t<18.3)shock(-640,330,t-17.6,300,'#ffe27a');if(t>37&&t<39.4)raft(...raft9(t),['vn','th'],1);if(t>=39.4&&t<44){const e=E(39.8,44,t);raft(raft9(39.4)[0]-900*e*e,raft9(39.4)[1]-500*e,[],-1)}
-  for(let i=0;i<2;i++)chips(27.4,-200,-90+i*70,16,['#ffb06a','#ec5a34','#a9b6cc'],{v:420});splashBub(27.4,-200,-60,3,40)},
+  for(let i=0;i<2;i++)chips(27.4,-200,-90+i*70,16,['#8a6cf4','#ff9ab8','#ffd9c0'],{v:420});splashBub(27.4,-200,-60,3,40)},
  over(t){const n=IN9.filter(([,q])=>t>q+1.05).length,m=OUT9.filter(([,q])=>t>q+.4).length;if(t<20.2)plate(t,9,17,`IN THE LITTLE BOAT  ${n} / 4`);else plate(t,20.2,25,`SAFE  ${4+m} / 8`,960,960,m===4?['#35a86a','#17603f']:undefined);plate(t,28,32.4,'TWO ROOMS LOST. NOBODY LOST.',960,960,['#35a86a','#17603f'])},
  sfx:[[.5,'drip'],[1.4,'drip'],[2.4,'drip'],[3.2,'engine'],[8.4,'thud'],[10.6,'hammer2'],[11.7,'hammer2'],[12.8,'hammer2'],[13.9,'hammer2'],[15.2,'eerie'],[16.4,'roar'],[17.7,'crash'],[20,'thud'],[20.8,'bell'],[21.6,'bell'],[22.4,'bell'],[23.2,'bell'],[23.6,'win'],[25,'crash'],[25.6,'creak'],[27.4,'mega'],[31.2,'thud'],[33.4,'grind'],[34.2,'rocket'],[35,'screech'],[40,'engine'],[40.8,'engine']]})
 function raft9(t){return[keyed([[37,-900],[39.4,6]],t,1),keyed([[37,-700],[39.4,-3*RH-70]],t,1)]}
@@ -70,9 +68,9 @@ LV.push({num:'11',title:'JELLY STORM',L:11,dur:40,pal:'jelly',news:['pl','eg'],j
  crew:{pl:[[-3,'coil',150,0,3],[12.4,'coilR']],eg:[[-3,'coil',50,0,3],[12.4,'coilL']],gb:[[-3,'peri']],au:[[-3,'helm']]},
  horde:[{side:'U',from:1,to:33,gap:.42,mix:[0,1,2,4],rate:[[18,1.6]],kill:18},{side:'R',from:2,to:33,gap:.4,mix:[0,2,4,6],rate:[[18,1.6]],kill:18},{side:'L',from:2,to:33,gap:.45,mix:[0,1,2,3],rate:[[18,1.4]],kill:18},{side:'D',from:4,to:32,gap:.7,mix:[1,2,4],rate:[[20,1]],kill:20}],
  sweeps:[[17.5,-160,-420,900,'zap',900],[23.7,0,-200,1200,'zap',1300],[30.5,0,-200,1500,'zap',1500]],
- show:[[14,'COIL ROOM','eats lightning for lunch',[-280,-430,230,170]]],
+ show:[[14,'CRYSTAL ROOM','eats lightning for lunch',[-280,-430,230,170]]],
  warn:[[7.2,'POWER IS OUT!',0,300]],
- lines:[[2.8,'fr','Ooh. Pretty.',1.6],[4.4,'se','Pretty and ANGRY.',1.8],[8.8,'kr','No lights. No guns.',1.8],[11.6,'pl','We brought a big plug!',1.9],[15.6,'eg','Now... let it hit us.',1.7],[18.2,'pl','YES! Again! AGAIN!',1.9],[24.6,'eg','Free electricity!',1.8],[32,'us','I like jellyfish now.',1.9],[35,'jp','Deeper. Into the mud.',1.9]],
+ lines:[[2.8,'fr','Ooh. Pretty.',1.6],[4.4,'se','Pretty and ANGRY.',1.8],[8.8,'kr','No lights. No power.',1.8],[11.6,'pl','We brought a big plug!',1.9],[15.6,'eg','Now... let it hit us.',1.7],[18.2,'pl','YES! Again! AGAIN!',1.9],[24.6,'eg','Free electricity!',1.8],[32,'us','I like jellyfish now.',1.9],[35,'jp','Deeper. Into the mud.',1.9]],
  flashes:BOLT11.map(q=>q[0]),shake:[...BOLT11.map(q=>[q[0],q[0]<8?20:12]),[12.2,14]],
  far(t){for(let i=0;i<5;i++)jellyfish(((i*430-SCR*.2)%2300+2300)%2300-1100,-300+130*sin(i*2.2)+20*sin(t+i),.55+.2*(i%3),['#ff8ad0','#8ad8ff','#c98aff'][i%3],i)},
  back(t){JEL.forEach(([x,y,s],i)=>{const [X,Y]=jelAt(x,y,t),h=BOLT11.reduce((m,[q,j])=>j===i?max(m,E(q-.8,q,t)*(1-E(q,q+.3,t))):m,0);jellyfish(X,Y,s*(1+.12*h),['#ff8ad0','#8ad8ff','#c98aff','#ffb06a'][i%4],i);if(h>0){lite(X,Y,260*s,'#ffffff',h);for(let k=0;k<3;k++)lightning(X-60*s,Y-20,X+60*s,Y+30*s,'#e8c8ff',h,(F>>2)+k,3)}})},
@@ -93,7 +91,7 @@ LV.push({num:'12',title:'OLD BRASS',L:12,dur:47,pal:'mud',news:['za','sa'],join:
  hide:(n,t)=>(n==='kr'||n==='se')&&t>25.4&&t<(n==='kr'?43.4:43.8),podAway:t=>t>26&&t<43,noPod:t=>t>26&&t<43,
  horde:[{side:'L',from:12,to:38,gap:.55,mix:[0,1,2,3],rate:[[14,1.6]],kill:14},{side:'U',from:12,to:40,gap:.5,mix:[0,1,2,4],rate:[[14,1.8]],kill:14}],
  bossShots:[[8,24,.5,['harp','torp','flak']]],aim:t=>[brX(t),-60,90],
- show:[[19,'HARPOON BAY','fishing for giants',[-520,-10,270,170]]],
+ show:[[19,'FISHING BAY','fishing for giants',[-520,-10,270,170]]],
  warn:[[5,'THE STATUE IS WALKING!',0,300],[11.2,'HE HAS THE NOSE!',0,300]],
  lines:[[2.8,'fr','Nice statue.',1.5],[7.4,'fr','Bad statue! BAD!',1.8],[13.2,'jp','He is SHAKING us!',1.9],[17.6,'za','Fishing time.',1.6],[20.4,'sa','Got his boot!',1.7],[23,'za','PULL! PULL!',1.7],[26.8,'se','He breathes through a hose.',2],[29.4,'kr','Not for long.',1.6],[33.4,'se','Snip.',1.2],[38.4,'us','He is... flying?',1.9],[41,'sa','Goodbye, big man!',1.9],[44,'gb','Shipwrecks ahead. Many.',2.1]],
  spots:{kr:t=>t>25.4&&t<43.4?[pod12(t)[0]+30,pod12(t)[1]-20]:null,se:t=>t>25.4&&t<43.8?[pod12(t)[0]-10,pod12(t)[1]-20]:null},
@@ -104,14 +102,14 @@ LV.push({num:'12',title:'OLD BRASS',L:12,dur:47,pal:'mud',news:['za','sa'],join:
   const fL=fl>0?[x-100+30*sin(t*5),y+320]:[x-90-120*tug*(1-E(33,34.5,t)),470-walk12(t,0)],fR=fl>0?[x+90+30*sin(t*5+2),y+330]:[x+92,470-walk12(t,1)]
   if(t<43)brass(x,y,{d:-1,s:1,hL,hR,fL,fR,gL:t<9.9?.3:hold>0?.8:.2,gR:t<9.9?.3:t<24.6?.8:.2,dead:t<4.3?1:0,eye:t>36?'#7affe8':undefined,cut:t>32.6?1:0,fill:E(32.8,36,t),mouth:t>10.6&&t<24?.8:t>33?1:.2,lean:(wk?.05*sin((t-4.6)*PI/1.6):0)-.1*tug*(1-E(33,34,t))+.12*sin(t*4)*fl,tilt:t>33?.2*sin(t*6):.04*sin(t*2)})
   // the harpoon line round his boot
-  if(t>19.4&&t<34){const a=toW(-506,40),k=E(19.4,20.2,t),b=[mix(a[0],fL[0]+10,k),mix(a[1],fL[1]-70,k)];ropeTo(a[0],a[1],b[0],b[1],t<23?70*(1-E(20.2,23,t))+16:4+4*sin(t*30),7);if(k>=1){dot(fL[0]+4,fL[1]-72,48,null,K,14,14);dot(fL[0]+4,fL[1]-72,48,null,'#d9b06a',8,14)}else{push(b[0],b[1],atan2(b[1]-a[1],b[0]-a[0]));poly([-6,-12,30,0,-6,12],'#cfd8ea',K,4);pop()}}
+  if(t>19.4&&t<34){const a=toW(-506,40),k=E(19.4,20.2,t),b=[mix(a[0],fL[0]+10,k),mix(a[1],fL[1]-70,k)];ropeTo(a[0],a[1],b[0],b[1],t<23?70*(1-E(20.2,23,t))+16:4+4*sin(t*30),7);if(k>=1){dot(fL[0]+4,fL[1]-72,48,null,K,14,14);dot(fL[0]+4,fL[1]-72,48,null,'#d9b06a',8,14)}else{push(b[0],b[1],atan2(b[1]-a[1],b[0]-a[0]));starfish(6,0,20,T*6,CORAL);pop()}}
   if(t>=26&&t<43){const [px,py]=pod12(t),cut=t>31.4&&t<33;pod(px,py,-.25*E(28.6,30.6,t)*(1-E(33.4,34.6,t))+.05*sin(t*3),{out:E(26,26.5,t)*(1-E(42.4,42.95,t)),d:t<34?1:-1,crew:['kr','se'],mood:3,v:1.3,reach:go2([[104,34],[96,50]],[[118,6+8*sin(t*8)],[112,26-8*sin(t*8)]],E(31.2,31.7,t)*(1-E(33,33.5,t))),grip:cut?.5+.5*sin(t*12):.4});if(cut&&F%6<3)sparkle(px+130,py-10,(t*4)%.4,9,'#ffd24a',1.4)}
   splashBub(32.6,x+230,-400,3,34);for(const [q,o] of [[6.2,-90],[7.8,92],[9.4,-90]]){const e=t-q;if(e>0&&e<1.2)for(let i=0;i<7;i++)dot(brX(q)+o+(i-3)*60*(.5+e),470-30*e+8*(i%2),34*(1-e/1.2)*(1+e),'#9a7a5a',K,3)}},
  sfx:[[4.3,'poweron'],[6.2,'mega'],[7.8,'mega'],[9.4,'mega'],[10.8,'crash'],[12,'creak'],[13.4,'creak'],[14.8,'creak'],[16.2,'engine'],[17.8,'thud'],[19.4,'harp'],[20.2,'thud'],[22.8,'winch'],[24.4,'winch'],[31.4,'saw'],[32.6,'pfft'],[33,'steam'],[34.8,'pfft'],[36.4,'rocket'],[43,'thud']]})
 function pod12(t){const k=[[25.4,...POD],[26.4,-149,330],[28.4,250,380],[29.4,330,120],[31.2,480,-330],[33.4,480,-330],[35.6,250,-560],[38,-460,-330],[41,-500,260],[43,...POD]];return[keyed(k,t,1),keyed(k,t,2)]}
 // ---------- 13 ----------
 // a dead submarine with somebody at the wheel. nose to the right
-function zsub(x,y,d,s,i,o={}){push(x,y,o.a??.03*sin(T*1.1+i),d*s,s);const on=o.on??1,C=['#8a9a7a','#4f6a5c','#22323a'];fin([-300,-50,-390,-120,-400,0],'#6a5a4a');fin([-300,40,-390,110,-400,0],'#6a5a4a');propeller(-392,0,60,T*(on>.1?20:0),{v:on*.8})
+function zsub(x,y,d,s,i,o={}){push(x,y,o.a??.03*sin(T*1.1+i),d*s,s);const on=o.on??1,C=['#8a9a7a','#4f6a5c','#22323a'];fin([-300,-50,-390,-120,-400,0],'#6a5a4a');fin([-300,40,-390,110,-400,0],'#6a5a4a');propeller(-392,0,60,T*(on>.1?20:0),{v:on*.8,co:['#a8b89a','#6a7a68','#3a4a44']})
  poly([-70,-110,-50,-190,60,-190,86,-110],vert(-190,90,...C),K,9);line(20,-190,20,-250,K,13);line(20,-190,20,-250,'#5d6a66',7);blob([-330,-10,-290,-86,-120,-124,120,-124,300,-88,384,-10,330,70,160,112,-140,112,-290,78],vert(-124,240,...C),K,10,.5)
  for(const [u,v,r] of [[-230,20,40],[90,60,34],[200,-70,28]])blob([u-r,v,u-r*.3,v-r*.7,u+r,v-r*.2,u+r*.6,v+r*.6,u-r*.4,v+r*.7],'#7a3f2a',null,0);for(let u=-280;u<330;u+=44)dot(u,-74+abs(u)*.06,4,'#00000055');curve([-300,40,-80,66,140,62,320,24],'#ffffff18',9)
  for(const u of [-190,-80,30]){dot(u,-20,34,'#2a3430',K,6);dot(u,-20,24,on>.05?'#b8ff5a':'#101a1c',K,4);if(on>.05){lite(u,-20,90,'#b8ff5a',.8*on);dot(u-7,-22,5,'#1a2a14');dot(u+8,-22,5,'#1a2a14')}}
@@ -127,9 +125,9 @@ LV.push({num:'13',title:'THE DEAD FLEET',L:13,dur:43,pal:'grave',news:['co','ar'
  horde:[{side:'U',from:5,to:36,gap:.36,mix:[0,1,2,4],rate:[[11,2.2]],kill:11},{side:'R',from:6,to:36,gap:.4,mix:[0,2,6,4],rate:[[11,2]],kill:11},{side:'L',from:6,to:36,gap:.4,mix:[0,1,2,3],rate:[[11,2]],kill:11},{side:'D',from:9,to:35,gap:.6,mix:[1,2,4],rate:[[13,1.4]],kill:13}],
  bossShots:[[17,24,.5,['torp','harp']],[27,33,.45,['flak']]],aim:t=>{const z=Z13(t);return t<26?[z[0][0]-200,z[0][1],80]:[z[1][0]+200,z[1][1],80]},
  sweeps:[[24.7,-100,-60,1500,'bubble',1500]],
- show:[[12.4,'REACTOR & MAP ROOM','please do not lick it',[-570,-430,840,300]]],
+ show:[[12.4,'SUN URCHIN & MAP ROOM','please do not lick it',[-570,-430,840,300]]],
  warn:[[5,'THEY ARE NOT EMPTY!',0,300],[16.8,'THEY ARE SQUEEZING US!',0,300]],
- lines:[[2.6,'eg','So many submarines...',1.8],[7.4,'co','Pick us up! We have a sun!',2],[10,'ar','And a map! Mostly right!',1.9],[14,'gb','Two of them. Both sides!',1.9],[19,'id','The walls are talking!',1.9],[21.6,'co','Reactor at... all of it.',2],[24.9,'au','PUNCH IT!',1.4],[28,'tr','One is still behind us!',1.9],[33.2,'ar','A hole. A very deep hole.',2.1],[36,'au','Good. They will not follow.',2],[39.4,'gb','Why will they not follow?',2.2]],
+ lines:[[2.6,'eg','So many submarines...',1.8],[7.4,'co','Pick us up! We have a sun!',2],[10,'ar','And a map! Mostly right!',1.9],[14,'gb','Two of them. Both sides!',1.9],[19,'id','The walls are talking!',1.9],[21.6,'co','Sun at... all of it.',2],[24.9,'au','PUNCH IT!',1.4],[28,'tr','One is still behind us!',1.9],[33.2,'ar','A hole. A very deep hole.',2.1],[36,'au','Good. They will not follow.',2],[39.4,'gb','Why will they not follow?',2.2]],
  shake:[[10.2,14],[11,12],[16.6,26],[18,14],[19.4,16],[20.8,18],[22.2,18],[23.4,18],[24.7,28],[26.4,24],[32,24]],flashes:[24.7,26.4,32],
  far(t){for(let i=0;i<4;i++){const X=((i*980-SCR*.45)%3920+3920)%3920-1900;zsub(X,-60+150*(i%2)-90,i%2?1:-1,.42,i+5,{on:t>5+i*.3?.7:0,jaw:.1})}},
  inside(t){if(t>16.6&&t<25){crackArt(-520,-RH-60,.4*E(16.6,17.4,t),1,2);crackArt(230,-60,.4*E(17.6,18.4,t),1,6);leak(-536,-RH-90,0,.4*E(17,18,t));leak(-490,RH-90,0,.4*E(19,20,t))}},

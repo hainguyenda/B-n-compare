@@ -1,8 +1,11 @@
 // ===================== The sea =====================
 const W=1920,H=1080,{ceil}=Math
 let cam={x:0,y:0,z:1},SCR=0,FLOOR=620,pal='reef',DEEP=30 // SCR: how far the boat has travelled, FLOOR: height of the seabed, DEEP: metres
-const LAYER={}
-const layer=(k,w,h,fn,s=1)=>LAYER[k]??=(()=>{const v=createCanvas(ceil(w*s),ceil(h*s)),o=c;c=v.getContext('2d');init();c.scale(s,s);fn();c=o;return v})()
+// Stored still pictures. Only the ones in use are kept: past 128 MB the picture not drawn for the longest time is given back
+// (it is drawn again, the same, when a later level needs it). Without this a full export filled the memory of the graphics card.
+const LAYER={},USED={};let DRAWN=0,HELD=0
+const layer=(k,w,h,fn,s=1)=>{USED[k]=DRAWN;return LAYER[k]??=(()=>{const v=createCanvas(ceil(w*s),ceil(h*s)),o=c;c=v.getContext('2d');init();c.scale(s,s);fn();c=o;HELD+=v.width*v.height*4;return v})()}
+const tidy=()=>{DRAWN++;if(HELD<=128*1048576)return;for(const k of Object.keys(LAYER).sort((a,b)=>USED[a]-USED[b])){if(HELD<=128*1048576||USED[k]>=DRAWN-2)break;const v=LAYER[k];HELD-=v.width*v.height*4;v.width=v.height=0;delete LAYER[k]}}
 // s water from top to bottom · m three far ridges · g seabed · d what grows there · a accents · ray sunlight · low glow from below
 const SEA={
  reef:{s:['#d8fff0','#5fdcdc','#2299c0','#12608f'],m:['#46b2cc','#2f8fb4','#21709a'],g:['#fbe6ac','#dcae70','#8a6a5a'],d:'coral',a:['#ff7a8a','#ff9a3a','#c95ad0','#ffd24a'],ray:.75},
@@ -70,13 +73,9 @@ function seabed(p){if(FLOOR>2000)return;const im=bedPic(p),x0=cam.x-960/cam.z,x1
 // long live kelp in front of and behind the boat
 function kelpForest(front,n=9,co=['#5f9a3a','#3f7a34']){const sp=front?1.35:.72;for(let i=0;i<n;i++){const w=3400,x=((i*w/n+190*rand(i*3)-SCR*sp)%w+w)%w-1700+(front?0:80)+cam.x*(1-(front?1.35:.72))*.5,h=1500,q=front?1.3:.9,p=[];for(let j=0;j<=10;j++)p.push(x+sin(T*.9-j*.55+i)*j*7*q,FLOOR+30-h*j/10);curve(p,K,17*q);curve(p,co[front?1:0],11*q);for(let j=1;j<22;j++){const u=j/22*10,a=min(9,floor(u)),X=mix(p[a*2],p[a*2+2],u-a),Y=mix(p[a*2+1],p[a*2+3],u-a),s=j%2?1:-1,f=8*sin(T*1.4-j*.5+i);blob([X,Y,X+s*38*q,Y-22+f,X+s*74*q,Y-6+f,X+s*36*q,Y+9+f*.4],co[(j+i)%2],K,2.6,.4)}}}
 function jellyfish(x,y,s,co,ph=0){const q=.5+.5*sin(T*2.4+ph);push(x,y-14*q*s,.1*sin(T+ph),s);lite(0,-10,120,co,.7);for(let i=0;i<5;i++)curve([-28+i*14,6,-30+i*15+10*sin(T*2+i+ph),50,-26+i*13-10*sin(T*2+i+ph),100+10*i%3],lit(co,.3)+'cc',5);c.beginPath();c.ellipse(0,0,46-7*q,38+9*q,0,PI,TAU);c.quadraticCurveTo(30,14,20,4);c.quadraticCurveTo(8,14,0,4);c.quadraticCurveTo(-8,14,-20,4);c.quadraticCurveTo(-30,14,-46+7*q,0);c.closePath();paint(vert(-46,60,lit(co,.55),co)+'',K,3.4);for(let i=0;i<3;i++)dot(-20+i*20,-20-8*(i%2),5,'#ffffff99');pop()}
-function mine(x,y,s=1,ch=300){push(x,y+6*sin(T*1.2+x),.08*sin(T+x),s);line(0,30,0,ch,K,9);c.save();c.setLineDash([12,7]);line(0,30,0,ch,'#8a93a8',5);c.restore();for(let i=0;i<8;i++){const a=i*PI/4+.2;line(32*cos(a),32*sin(a),49*cos(a),49*sin(a),K,13);line(32*cos(a),32*sin(a),47*cos(a),47*sin(a),'#e8463a',7)}dot(0,0,36,radial(0,0,37,'#7d88a4','#3f4866','#20263e'),K,4);dot(0,-2,8,sin(T*6+x)>0?'#ff4a3a':'#6a1a1a',K,2.4);if(sin(T*6+x)>0)lite(0,-2,50,'#ff4a3a',.8);pop()}
 function weather(o={}){ // marine snow and near bubbles, in screen space
  const n=o.snow??60,S=SEA[pal];for(let i=0;i<n;i++){const z=.5+rand(i*3),x=((rand(i*7)*2200-SCR*(.4+.7*z)*cam.z-cam.x*z*.4)%2200+2200)%2200-140,y=((rand(i*11)*1250+T*14*z-cam.y*z*.3)%1250+1250)%1250-80;dot(x,y,1.3+1.8*z,'#ffffff'+(z>1?'88':'55'))}
  if(o.fore!==0){const S=SEA[pal],im=ridge(pal,2),w=TW0*2.2,x=tileX(SCR*1.7*cam.z,w*1.9);if(o.fore)c.save(),alpha(.9),c.drawImage(im,x,820,w,1000),c.restore()}
 }
 // underwater blast: flash, rolling bubbles, torn scraps
-function uboom(x,y,t,r,sd=0){if(t<0||t>1.7)return;const u=1-exp(-8*t);if(t<.4){const k=(1-t/.4)**2;lite(x,y,r*4,'#ffd27a',.8*k);dot(x,y,r*(.5+1.1*u),'#fff6d0'+(t<.12?'':'aa'),null)}
- spr('ex1',x,y,r*2.3*(.4+.7*u),0,sd+t,1-E(.12,.4,t));if(t<.5)shock(x,y,t,r*2.6,'#e8fbff')
- for(let i=0;i<20;i++){const a=rand(i+sd)*TAU,d=r*(.3+1.2*rand(i*3+sd))*u,q=r*(.1+.2*rand(i*7+sd))*(1+.6*t);bub(x+cos(a)*d+8*sin(t*6+i),y+sin(a)*d*.8-150*t*t-60*t,q*(1-E(1,1.7,t)*.6),1-E(.9,1.7,t))}}
 const splashBub=(t0,x,y,s=1,n=16)=>{const q=T-t0;if(q<0||q>1.5)return;for(let i=0;i<n;i++){const a=rand(i+t0)*TAU,d=(40+130*rand(i*3+t0))*s*(1-exp(-4*q));bub(x+cos(a)*d,y+sin(a)*d*.7-110*q-90*q*q,(4+11*rand(i*7))*s,1-E(.7,1.5,q))}}
