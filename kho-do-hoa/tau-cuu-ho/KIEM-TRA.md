@@ -20,6 +20,8 @@ Luật mới nằm trong `fight.js` và `horde.js`. Mỗi zombie rời tàu đ�
 | Nước trực tiếp ra tay | 24/25; Mỹ lái tàu và kéo còi |
 | Khớp tay | `rig.py` còn 26 điểm nghi vấn; phần lớn là chính cú vung nhanh |
 | Tua | 60 mốc ngẫu nhiên giống hệt |
+| Nhảy hình giữa hai khung liền nhau | so với bản aa0eee9 chỉ còn thêm lúc vung đạo cụ (L4, L9, L12) |
+| Bảng LEFT BEHIND | chỉ đếm khi zombie thật sự bị bỏ lại; trước đó L1 đếm cả con đang vây xe |
 | L14 | không có đánh nhau: cả đoàn phải im lặng, đúng truyện |
 
 Chưa làm: xuất cả tập; máy Windows thật.

@@ -70,7 +70,7 @@ function simulate(lv){const Z=[],shots=[],A={list:[],by:{}};let id=0;const q0=T;
  const posts=lv.noflip?[]:['f1','f0','f2','f3','f4','f5'];let li=0
  for(const z of Z)if(z.how==='splat'){let b=null,m=1e9;if(z.tk>.5&&posts.length){applyState(lv,z.tk-.5);const p=zpos(z,z.tk);for(const f of posts){const s=STN[f];if(!has(s[0])||(PST[s[0]]?.k??1)<1||L<s[5]||f==='f2'&&PST.store?.open)continue;if(!S.crew.some(n=>{const w=where(n,z.tk-.5);return w&&w.st===f&&w.k==='act'}))continue;if(shots.some(q=>q.f===f&&abs(q.t-z.tk)<.62))continue;const e=stAt(f),d=hypot(e[0]-p[0],e[1]-p[1])+((p[0]-e[0])*s[3]<0?400:0)+80*rand(z.sd+f.charCodeAt(1));if(d<m){m=d;b=f}}}
    if(b)shots.push({t0:z.tk-.45,t:z.tk,z,f:b});else{z.how='lag';const w=(lv.horde||[]).find(w=>w.stop&&!w.stopHow&&z.t0>=w.from&&z.t0<w.to);if(w)z.bl=w.stop+rand(z.sd+1)*.4}}
- shots.sort((a,b)=>a.t0-b.t0);T=q0;Z.sort((a,b)=>a.t0-b.t0);return{Z,shots,duels:A.list,kills:Z.map(z=>z.tk).filter(t=>t>0&&t<lv.dur).sort((a,b)=>a-b)}}
+ shots.sort((a,b)=>a.t0-b.t0);T=q0;Z.sort((a,b)=>a.t0-b.t0);return{Z,shots,duels:A.list,kills:Z.map(z=>leftAt(lv,z)).filter(t=>t>0&&t<lv.dur).sort((a,b)=>a-b)}}
 let DISTat=t=>DIST
 const stairs=(u,n)=>{const v=clamp(u,0,1)*n,i=min(n-1,floor(v));return(i+E(.25,.95,v-i))/n}
 // before the blow -> {x,y,pose,a,d,ph}
@@ -93,6 +93,8 @@ function zpos0(z,t){const f=z.d
  if(t<z.ta-.3)return{x,y:gy(x)+ln+5,pose:'run',a:0,d:1}
  const k=E(z.ta-.3,z.ta,t),hy=z.k===4?2:z.k===3?(big?20:52):z.k===2?(big?14:40):(big?6:30)+12*rand(z.sd+12),creep=tail?0:24*sat((t-z.ta)/max(3,z.tk-z.ta))
  return{x:mix(x,base,k),y:mix(gy(x)+z.lane+5,gy(base)+hy-(tail?big?16:40:0)-creep,k)-34*sin(k*PI),pose:'grab',a:(tail?.1:-.1)+.05*sin(t*5+z.id),d:1}}
+// "left behind" is counted when it is true: a tired one still at the bumper of a slow cart does not count until it drops back or the whistle chases it off
+function leftAt(lv,z){if(z.how!=='lag')return z.tk;let t=z.tk;const end=min(z.bl||1e9,lv.dur-.2);if(z.tk>=end||z.tk<0)return z.tk;const v0=spdT(lv,z.tk);while(t<end&&lagD(lv,z.tk,t-z.tk,v0,.28)<150)t+=.1;return min(t,end)}
 const zpos=(z,t)=>{const p=zpos0(z,t);return[p.x,p.y,p.pose,p.a,p.d]}
 const ballAt=(f,t)=>{const p=at(f.car,f.fb,f.ey);return[p[0]+f.d*lunge(f,t),p[1]-BR0]}
 // a body on its own: it leaves the train with the train's speed, loses it, falls, bounces, sits down dizzy, and (when nothing carries it off) trots away
@@ -122,7 +124,7 @@ function after(z,t){ // -> what is left of it, q seconds after the blow
  {if(z.bl&&t>z.bl){const e=after({...z,bl:0},z.bl),g=t-z.bl,x=e.x-lagD(S.lv,z.bl,g,spdT(S.lv,z.bl),3)-300*max(0,g-.5),y=gy(x)+(e.y-gy(e.x));return g<.5?{...e,x,pose:'ears',y:y-14*sin(sat(g/.16)*PI),a:.12*sin(g*22),ph:t*3}:{...e,x,y,pose:'run',d:-1,ph:t*2.8,a:0}}
   const v0=spdT(S.lv,z.tk),l=max(0,lagD(S.lv,z.tk,q,v0,.28)),x=P[0]-l-(v0<60?0:20*q),still=v0<60;return{x,y:gy(x)+(inBR(x+DISTat(t))?min(z.lane,8):z.lane)+5,pose:still?'stand':'run',a:still?0:.06*sin(q*3),d:1,ph:still?t*.8:z.sd*.13+t*mix(2.7,1.5,E(0,1.5,q)),pf:!still&&q>.5}}}
 function drawZ(z,row){const t=T;if(t<z.t0)return;const q=t-z.tk;if(q>90)return
- const r=z.lane<0?0:(z.lane===0&&z.way==='chase'&&q<=0)?1:2;if(r!==row)return
+ const r=z.lane<0?0:(z.lane===0&&z.way==='chase'&&(q<=0||z.how==='lag'))?1:2;if(r!==row)return
  if(z.how==='slip'&&q>7||z.gone&&t>z.gone)return
  const p=q<=0?zpos0(z,t):after(z,t);if(!p)return;const X=960+(p.x-cam.x)*cam.z;if(X<-260){if(q>1&&SPD>100)z.gone=1e9;return}if(X>2240||p.y>1500)return
  const ph=((p.ph??(z.sd*.13+(p.pose==='run'?t*2.7*(z.k===3?.7:1):t*1.6)))%1+1)%1,air=p.pose==='fall'||p.pose==='grab'||p.pose==='climb'||p.pose==='daze'||z.k===5&&q<=0
