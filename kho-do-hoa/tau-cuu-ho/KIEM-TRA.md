@@ -5,10 +5,11 @@ Máy thử: Chrome trên Linux, 2 nhân, không card đồ hoạ. Xuất từ tr
 | Việc | Kết quả |
 |---|---|
 | Vẽ cả phim | 1.821 mốc, 0 lỗi; không có tọa độ hỏng |
-| Khớp tay | đo tay ở 16 đoạn, từ level 1 tới màn kết. Độ dài tay 0,50–1,22 lần (trước khi sửa: Stumpkin 1,8, zombie ở L12 1,36) |
-| Khớp còn sót | vài tay lệch chỗ nắm 12–23% trong 1–9 khung ở L7, L8, L13; Hàn Quốc giật 2 khung lúc trùm chộp cần cẩu (MAX 27,5 giây); Thổ Nhĩ Kỳ đổi tay 1 khung ở L6 |
+| Khớp tay | đo tay ở 16 đoạn, từ level 1 tới màn kết. Độ dài tay 0,50–1,26 lần (trước khi sửa: Stumpkin 1,8, zombie ở L12 1,36) |
+| Khớp còn sót | vài tay lệch chỗ nắm 12–23% trong 1–9 khung ở L8, L9, L13; Hàn Quốc giật 2 khung lúc trùm chộp cần cẩu (MAX 27,5 giây); Thổ Nhĩ Kỳ đổi tay 1 khung ở L6; Canada đổi sang tư thế bơm xe khi được cẩu lên (MAX 47,2 giây) |
 | Nhảy chỗ | soi mọi khung 60 FPS bằng `spike.py`. Đã sửa: bướm Dustwing nhảy chỗ 2 lần, móc cẩu nhảy tới xe goòng, màn hình nháy đôi lúc cầu nổ. Còn lại là đèn bật tắt, vệt nổ, bóng thoại |
 | Tua | 60 mốc ngẫu nhiên giống hệt khi phát xuôi |
+| Tiếng cả phim | −15,7 LUFS, đỉnh −0,8 dB |
 | Phát, dừng, tua khi đang phát | đúng, thử cả trên bản Vercel (L7 và MAX) |
 | JSON | nạp, lưu, về bản gốc, báo sai cú pháp: đúng |
 | QR | đọc được bằng máy, chỉ 1 lần (khoảng 1:08–1:18), về https://www.youtube.com/@CountriesByKai |
