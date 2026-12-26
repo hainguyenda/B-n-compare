@@ -76,7 +76,7 @@
       { from: 4.067, to: 5.267, box: [640, 360, 720] },
       { from: 6.067, to: 7.267, box: [640, 360, 720] },
       { from: 8.067, to: 9.267, box: [640, 360, 720] },
-      { from: 10.3, to: 12.1, box: [640, 490, 680] },
+      { from: 2.15, to: 4.0, box: [800, 380, 560] },
     ],
     frame16(w) { pause(); return screen(w, { clean: true }); },
     track: (from, seconds) => soundFrom(from, seconds),

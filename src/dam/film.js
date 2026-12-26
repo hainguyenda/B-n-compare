@@ -510,7 +510,7 @@ function flame(x,y,w,h,sd=0){lite(x,y-h*.4,w*2.4,'#ff8a2a',.6+.1*sin(T*13+sd));f
 // Stage props of a cartoon, not machines. No fish, shell, coral, bamboo or lava rock in here: those belong to other episodes.
 const RIVER=(()=>{
 const CN=['#fbf7e8','#d3d5ca','#9aa5a8','#5f6b79'],BZ=['#fff0b4','#f0a844','#b9632b','#713424'],PT=['#c8f6de','#58bfa0','#25756b'],JD=['#e6ffd4','#74e28c','#239a5c','#0e5a46'],WA=['#ecfdff','#74daf4','#2b92d4','#1c58a2'],FOAM='#f7fffd'
-const stamp=(k,x0,y0,w,h,fn)=>c.drawImage(layer('rv_'+k,w,h,()=>{c.translate(-x0,-y0);fn()},4),x0,y0,w,h)
+const stamp=(k,x0,y0,w,h,fn)=>c.drawImage(layer('rv_'+k,w,h,()=>{c.translate(-x0,-y0);fn()},3),x0,y0,w,h)
 const bzH=(x,w)=>hor(x,w,BZ[2],BZ[0],BZ[1],BZ[3]),bzV=(y,h)=>vert(y,h,BZ[0],BZ[1],BZ[2]),jadeV=(y,h)=>vert(y,h,JD[0],JD[1],JD[2])
 // tiers of poured concrete standing on y
 function steps(x,y,w,n=3,h=8,d=9,lw=3){for(let i=0;i<n;i++){const W=w-2*d*i,Y=y-h*(i+1);box(x-W/2,Y,W,h+.6,CN[1],K,lw,1.6);box(x-W/2+1.4,Y+h*.56,W-2.8,h*.44-.8,CN[2]);box(x-W/2+2.4,Y+1.4,W-4.8,max(1.2,h*.17),CN[0])}}
@@ -537,9 +537,9 @@ function beaver(b,q){const hot=q<.5?exp(-6*q):0,sw=sin(T*2.6)
  const g=E(.2,.7,q);lite(48,16,36,'#a8f0ff',.45+.6*hot);curve([4,-1,18,14,34,18],K,13);curve([4,-1,18,14,34,18],BZ[1],7.6);curve([6,-2,18,11,32,15],BZ[0],2.4);drop(48,17-2*hot,9.4*max(.25,g),PI/2);dot(37,19,6,BZ[1],K,2.8);pop()}
 // ---- 2 · the water organ: glass gauges of four heights, their levels jump when it plays. Floor at +30 ----
 function organ(b,q,co){const hot=q<.5?exp(-6*q):0;lite(0,-26,78,'#9fe8ff',.25+.4*hot);const H=[46,70,58,36],C=[WA,JD,WA,['#fff6cc','#ffcf5a','#f09a2c']]
- push(0,14,b*.15);for(let i=0;i<4;i++){const x=-27+i*18,h=H[i],l=sat(.58+.2*sin(T*2.2+i*1.7)+.34*hot*(i%2?1:-.6)),y0=-8,Y=y0-(h-6)*l;box(x-7,y0-h,14,h,'#e4f8fb',K,3,2);box(x-5.4,Y,10.8,y0-Y,vert(Y,y0-Y,C[i][1],C[i][2]));box(x-5.4,Y-1,10.8,3.4,C[i][0]);line(x-3,y0-h+5,x-3,y0-4,'#ffffffcc',2.4);for(let j=1;j<h/10;j++)line(x+2,y0-j*10,x+5.6,y0-j*10,K,1.5)
-   poly([x-9,y0-h+2,x+9,y0-h+2,x+6,y0-h-6,x-6,y0-h-6],BZ[1],K,2.6);line(x-5,y0-h-2.6,x+2,y0-h-2.6,BZ[0],1.8);const e=(T*.7+i*.29)%1,z=sat(1-e*1.2);drop(x+b*10*e,y0-h-12-22*e,(3+2.6*hot)*z+.6,0,C[i],1.8)}
- box(-39,-14,78,10,BZ[1],K,3.2,3);box(-36,-12,72,2.4,BZ[0]);for(let i=0;i<5;i++)bolt(-32+i*16,-7.6,1.8);pop()
+ const tubes=fn=>{for(let i=0;i<4;i++)fn(i,-27+i*18,H[i])},y0=-8;push(0,14,b*.15);stamp('tubA',-44,-86,88,84,()=>tubes((i,x,h)=>box(x-7,y0-h,14,h,'#e4f8fb',K,3,2)))
+ tubes((i,x,h)=>{const l=sat(.58+.2*sin(T*2.2+i*1.7)+.34*hot*(i%2?1:-.6)),Y=y0-(h-6)*l;box(x-5.4,Y,10.8,y0-Y,vert(Y,y0-Y,C[i][1],C[i][2]));box(x-5.4,Y-1,10.8,3.4,C[i][0]);const e=(T*.7+i*.29)%1,z=sat(1-e*1.2);if(z>.1)drop(x+b*10*e,y0-h-12-22*e,(3+2.6*hot)*z+.6,0,C[i],1.8)})
+ stamp('tubB',-44,-90,88,90,()=>{tubes((i,x,h)=>{line(x-3,y0-h+5,x-3,y0-4,'#ffffffcc',2.4);for(let j=1;j<h/10;j++)line(x+2,y0-j*10,x+5.6,y0-j*10,K,1.5);poly([x-9,y0-h+2,x+9,y0-h+2,x+6,y0-h-6,x-6,y0-h-6],BZ[1],K,2.6);line(x-5,y0-h-2.6,x+2,y0-h-2.6,BZ[0],1.8)});box(-39,-14,78,10,BZ[1],K,3.2,3);box(-36,-12,72,2.4,BZ[0]);for(let i=0;i<5;i++)bolt(-32+i*16,-7.6,1.8)});pop()
  stamp('organ'+(co||''),-50,2,100,34,()=>{steps(0,31,94,2,9,9,3.4);box(-30,6,60,9,co==='#ff7a5a'?'#e8663c':PT[1],K,3,2);flow(-26,28,11,3.6,FOAM,1.7)})}
 // ---- 3 · a whirl of water standing in a bronze bowl, on a stepped pillar ----
 function whirl(q){const hot=q<.6?exp(-5*q):0,on=.55+.45*PULSE;lite(0,-4,84,'#8fe4ff',.3+.3*on+.3*hot);const N=8,Y=i=>25-i*7.4,R=i=>7+i*i*(.46+.07*hot),X=i=>(2+i*.5)*sin(T*4.4-i*.72),P=[];for(let i=0;i<=N;i++)P.push(X(i)-R(i),Y(i));for(let i=N;i>=0;i--)P.push(X(i)+R(i),Y(i))
@@ -552,7 +552,8 @@ function pillar(x,y,h){push(x,y);stamp('pil'+h,-28,-h-8,56,h+12,()=>{steps(0,1,4
 function sluice(a,q){const hot=q<.7?exp(-4*q):0,Y=28,up=5+2*sin(T*1.7)+30*hot;lite(0,-10,82,'#9fe8ff',.2+.5*hot)
  box(-23,-46,46,74,vert(-46,74,WA[3],WA[2],WA[1]),K,3);clip(-22,-45,44,73);for(let i=0;i<6;i++){const e=(T*1.1+i/6)%1;line(-19+i*7.6,-20+50*e,-19+i*7.6,-4+50*e,'#ffffffcc',3)}pop()
  box(-21,-46-up,42,56,jadeV(-46-up,56),K,3.4,2);for(const v of [-34,-20,-6]){line(-19,v-up,19,v-up,JD[3],4);line(-19,v-up-2,19,v-up-2,JD[0],1.8)}flow(-15,16,-26-up,5,'#f4ffe0',2)
- for(const d of [-1,1]){const x=d*15;line(x,-104,x,-46-up,K,6.4);line(x,-104,x,-46-up,BZ[0],3);for(let v=-100;v<-48-up;v+=6)line(x-2.4,v,x+2.4,v+2.4,BZ[3],1.7);push(x,-86);const w=13*abs(cos(T*(.6+9*hot)))+3;box(-w,-3,2*w,6,'#e8482e',K,2.6,3);pop()}
+ stamp('screw',-26,-110,52,44,()=>{for(const x of [-15,15]){line(x,-104,x,-70,K,6.4);line(x,-104,x,-70,BZ[0],3);for(let v=-100;v<-70;v+=6)line(x-2.4,v,x+2.4,v+2.4,BZ[3],1.7)}})
+ for(const d of [-1,1]){const x=d*15;push(x,-86);const w=13*abs(cos(T*(.6+9*hot)))+3;box(-w,-3,2*w,6,'#e8482e',K,2.6,3);pop()}
  stamp('slu',-60,-76,120,110,()=>{for(const d of [-1,1]){box(d*34-11,-62,22,90,hor(d*34-11,22,CN[0],CN[1],CN[2]),K,3.6,2);for(const v of [-40,-18])line(d*34-8,v,d*34+8,v,CN[3]+'88',2);box(d*41-13,-2,26,30,CN[1],K,3.4,2);box(d*44-13,14,26,14.4,CN[1],K,3.4,2);box(d*44-11,16,22,2.4,CN[0])}box(-50,-70,100,14,bzV(-70,14),K,3.8,3);for(let i=0;i<5;i++)bolt(-42+i*21,-63,2.2);for(const d of [-1,1])blob(dropP(d*34,-48,5.6),JD[1],K,2.2,.45)})
  foam(0,Y-2,8,4+(hot>.3?1:0))}
 // ---- 5 · weather wheel: bronze scoops that the wind turns, and a drop for an arrow ----
