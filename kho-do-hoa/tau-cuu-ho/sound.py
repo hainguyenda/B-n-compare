@@ -20,7 +20,7 @@ MAP=dict(boom='boom',mega='mega',crash='n_crash',thud='n_stomp',card='card',roar
  drip='n_pop',drum='n_thump',hammer='hammer',plane='n_plane',rain='thunder',steam='n_steam',thunder='thunder',whistle='n_whistle',wind='n_wind',
  alarmx='alarm',saw='grind',n_door='n_door',n_cough='n_pop',n_glass='n_icecrack',harp='bolt',n_snap='n_snap',n_heart='n_heartbeat',n_swarm='n_whoosh',n_switch='n_poweroff')
 GUN=dict(flip='n_whoosh',harp='bolt',flak='mg',zap='zap',mort='n_rocket')
-HIT=dict(splat='n_hit',trip='n_thump',bump='n_hit',gone=None,stopred=None,orb='n_hit',fling='n_thump',bounce='n_thump',bubble='n_pop',boom='sboom',zap='zap',shot='n_hit',knock='n_thump',wash='splash')
+HIT=dict(splat='n_hit',slip='n_thump',bump='n_hit',gone=None,duel=None,toss=None,lag=None,red='n_thump',blast='n_thump',bounce='n_thump',bubble='n_pop',boom='sboom',zap='zap',shot='n_hit',knock='n_thump',wash='splash')
 E=[]
 def add(t,k,pan=0,g=1):
     if k and 0<=t<DUR:E.append((t,k,pan,g))
@@ -35,6 +35,16 @@ def level(L,a,lo=-9,hi=1e9,hook=0):
     last=-9
     for t,how,_ in L['kills']:
         if on(t) and t-last>.12:last=t;add(A(t),HIT.get(how),0,.8)
+    # a fight is heard the way it is seen: the swing, the blow in the material of the prop, the body on the ground
+    for t,mv,s,first,hero in L.get('duels',[]):
+        if not on(t):continue
+        g=1.35 if hero else .85
+        for h in ([first] if first else [])+[t]:
+            q=1 if h==t else .75
+            add(A(h-(.5 if mv=='toss' else .16)),'n_whoosh',0,.9*g*q)
+            for k,v in dict(pan=[('n_hammer',1.15),('n_bonk',.8)],bonk=[('n_bonk',1.25),('n_hit2',.6)],broom=[('n_hit2',1.1),('n_snap',.5)],soft=[('n_snow',1.2),('n_hit2',.6)],lid=[('n_thud',1.1),('n_hammer',.7)],toss=[('n_bonk',1.1)])[s]:add(A(h),k,.05,v*g*q)
+        if mv=='shove':add(A(t-.62),'n_thump',0,.8*g)
+        add(A(t+(1.2 if mv!='toss' else .75)),'n_stomp',-.1,.55*g)
     for t in L['build']:
         if on(t):add(A(t),'grind',0,1.1);add(A(t+.88),'n_door',0,1.2)
     for t in L['show']:

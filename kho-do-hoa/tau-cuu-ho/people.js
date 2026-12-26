@@ -13,7 +13,7 @@ let FIRED={} // seconds since each flipper last threw
 const flipAng=k=>{const q=FIRED[k]??9;return q<.1?mix(.42,-.8,q/.1):q<.5?mix(-.8,.42,E(.12,.5,q)):.42+.03*sin(T*3)}
 const PLACE={
  none:()=>{const a=pumpA(),g=l=>[(3-l*cos(a))*CS+46,7+(-114-l*sin(a)-7)*CS+47];return[g(34),g(20)]},
- throttle:()=>{const a=.5*sin(T*1.1);return[[2+16*sin(a),-26-16*cos(a)],[-4,-14]]},
+ throttle:()=>{const a=.5*sin(T*1.1),w=sat(WHI*1.3);return[[mix(2+16*sin(a),-6,w),mix(-26-16*cos(a),-62,w)],[-4,-14]]},
  shovel:()=>{const a=sin(T*3.2);return[[-6+9*a,-20-4*a],[4+9*a,-26-4*a]]},
  bed:()=>[[2+3*sin(T*2.3),-30],[-8+4*sin(T*1.7),-26]],kettle:()=>[[-2,-34+2*sin(T*2)],[-6,-18]],
  stove:()=>{const j=max(0,sin(T*3.6))**3;return[[-6,-40-9*j],[-12,-24]]},bowl:()=>[[2+6*cos(T*6),-34+2*sin(T*6)],[-9,-20]],
@@ -27,7 +27,7 @@ const PLACE={
 let BRK=0
 // (0,0) = floor under the thing, x forward. Drawn here for this train only.
 const THING={none(){},
- throttle(){const a=.5*sin(T*1.1);line(2,-26,2+18*sin(a),-26-18*cos(a),K,9);line(2,-26,2+18*sin(a),-26-18*cos(a),BS,5);dot(2+18*sin(a),-26-18*cos(a),5.4,RD,K,2.4);dot(2,-26,5,'#8b97a8',K,2.4)},
+ throttle(){if(WHI>0){const y=8*E(0,1,WHI);line(-6,-112,-6,-74+y,K,5);line(-6,-112,-6,-74+y,'#e8d8a8',2.4);dot(-6,-70+y,5.4,RD,K,2.6)}const a=.5*sin(T*1.1);line(2,-26,2+18*sin(a),-26-18*cos(a),K,9);line(2,-26,2+18*sin(a),-26-18*cos(a),BS,5);dot(2+18*sin(a),-26-18*cos(a),5.4,RD,K,2.4);dot(2,-26,5,'#8b97a8',K,2.4)},
  shovel(){const a=sin(T*3.2),x=9*a,y=-4*a;line(-14+x,-12+y,14+x,-32+y,K,9);line(-14+x,-12+y,14+x,-32+y,WD,5);poly([12+x,-38+y,30+x,-44+y,32+x,-30+y,18+x,-24+y],'#8b97a8',K,3);if(a>.2)dot(22+x,-41+y,7,'#2a2436',K,2.4,5)},
  bed(){box(-30,-22,78,8,'#c4cede',K,3.4,3);line(-22,-14,-22,0,K,5);line(40,-14,40,0,K,5);box(-28,-30,72,10,'#ffffff',K,3.2,5);box(30,-40,17,14,'#9fdde4',K,3,5);line(52,0,52,-92,K,5);line(52,0,52,-92,'#c4cede',2.4);box(43,-96,18,24,'#bff4ff',K,3,5);curve([52,-72,46,-52,34,-44],'#ff8a8a',2.4)},
  kettle(){box(-14,-20,30,20,CR,K,3.2,4);dot(1,-31,12,'#d8a24a',K,3.4,11);line(12,-32,21,-40,K,7);line(12,-32,21,-40,'#d8a24a',3.4);curve([-7,-40,1,-52,9,-40],K,3.6);puff(23,-50-7*sin(T*3),20,1,.4)},
@@ -63,6 +63,7 @@ function held(a,sd){
 // where both hands want to be, relative to the middle of the ball, in px
 function reach(p,d,k,sd,cx,cy){
  if(p.st){const s=STN[p.st],g=PLACE[s[2]](p.st),z=pod(s[0])[2],[sx,sy]=stAt(p.st),C=cos(z),Z=sin(z);return g.map(([x,y])=>[sx+x*s[3]*C-y*Z-cx,sy+x*s[3]*Z+y*C-cy])}
+ if(p.fight&&p.k==='act')return fhands(p.fight,cx,cy).map(([u,v])=>{const l=hypot(u,v)||1,m=39.5*k,n=21.5*k;return l>m?[u*m/l,v*m/l]:l<n?[u*n/l,v*n/l]:[u,v]})
  if(p.hands){return p.hands(T).map(([x,y])=>{const u=x-cx,v=y-cy,l=hypot(u,v),m=39*k;return l>m?[u*m/l,v*m/l]:[u,v]})}
  const carry=['crate','plank','log','tray','tea','lantern','lamp','bucket','pot','reachout','hang'].includes(p.act)
  if(p.k==='climb'&&!carry){const q=sin(T*13+sd);return[[10*k,(-32+7*q)*k],[-10*k,(-32-7*q)*k]]}
@@ -80,6 +81,7 @@ function crewBall(n,p,o={}){
  const A=[0,1].map(i=>arm(n,i,cx,cy,k,[cx+H[i][0],cy+H[i][1]],[.35*clamp(H[i][0]/12,-1,1),1]))
  ball(n,p.x,p.y,r,d,{run,gear:g,mood:act==='cheer'?3:act==='sleep'?3:m,air,tilt,ns:p.ns||o.ns})
  if(act&&u>.35){push(cx,cy,(act==='sleep'?0:tilt*.6),k*d,k);held(act,sd);pop()}
+ if(p.fight||p.wp)drawProp({...p,n},cx,cy,H,k)
  if(act!=='sleep')A.forEach(e=>hand(e[2],e[3],e.a,k))
  return A}
 // ---------- places and ways ----------
@@ -98,8 +100,8 @@ const LATEH={ph:[['bunk',8],'tea'],pl:['shelf']}
 const okQ=q=>{const k=podOf(q);if(!k||!has(k))return false;if(typeof q==='string'){if(q==='pump')return L<2;if(q==='tow')return L===2;if(q==='stoke')return L>=3;if(q==='drive')return L>=2;if(STN[q][5]&&L<STN[q][5])return false}return true}
 const homeOf=(n,lv)=>{const h=lv.home?.[n]??(L>8&&LATEH[n]||HOMEJ[n]);for(let i=0;i<h.length;i++)if(typeof h[i]!=='string'||STN[h[i]]){if(okQ(h[i]))return[h[i],typeof h[i]==='string'?0:typeof h[i+1]==='string'&&!STN[h[i+1]]?h[i+1]:0]}const q=CARS.filter(has);return[[q[ALL.indexOf(n)%max(1,q.length)]||'loco',(ALL.indexOf(n)%3-1)*46],'tea']}
 const SPARE=['wave','tea','tablet','cheer','tray']
-function track(n,lv){ // -> [{t0,t1,a,b,via,k,act,mood,st,d,o}]
- const o=[],sc=lv.crew?.[n],sd=ALL.indexOf(n);let t=-6,at0
+function track(n,lv,ds){ // -> [{t0,t1,a,b,via,k,act,mood,st,d,o}]
+ const o=[],sc=ds?.length?withDuels(n,lv,ds):lv.crew?.[n],sd=ALL.indexOf(n);let t=-6,at0
  const stay=(t1,act,mood,d,op)=>{if(t1>t)o.push({t0:t,t1,a:at0,b:at0,k:'act',act,mood,st:typeof at0==='string'?at0:0,d,o:op});t=max(t,t1)}
  const go=(to,act,mood,op)=>{const q0=T;applyState(lv,max(0,min(t,lv.dur)));const via=way(at0,to,op);let from=placeAt(n,at0),cur=at0;const leg=(a,b,pa,pb,k)=>{const D=hypot(pb[0]-pa[0],pb[1]-pa[1]),dt=op?.dt??D/(op?.v??(k==='climb'?VR*.75:VR));if(dt>.03)o.push({t0:t,t1:t+dt,a,b,k,act,mood,o:op});t+=max(dt,.001)}
   for(const [w,f] of via){const p=f();leg(cur,f,from,p,w==='c'?'climb':'run');cur=f;from=p}leg(cur,to,from,placeAt(n,to),op?.jump||op?.k?op.k??'act':'run');applyState(lv,q0);T=q0;at0=to}
@@ -111,10 +113,10 @@ function segI(q,t){let i=0;while(i<q.length-1&&q[i+1].t0<=t)i++;return i}
 const PF=(n,q,t)=>typeof q==='function'?q(t):placeAt(n,q,t)
 function legAt(n,s,t){const a=PF(n,s.a,t),b=PF(n,s.b,t),u=sat((t-s.t0)/max(.001,s.t1-s.t0)),z=s.o?.ease?E(0,1,u):u,j=s.o?.jump??0;return[mix(a[0],b[0],z),mix(a[1],b[1],z)-j*4*u*(1-u),b[0]-a[0],b[1]-a[1]]}
 function faceOf(n,q,i,t){const s=q[i];if(s.st)return STN[s.st][3];if(s.k!=='act'){if(s.dir===undefined){const p=PF(n,s.b,s.t1),a=PF(n,s.a,s.t0);s.dir=abs(p[0]-a[0])>16?(p[0]<a[0]?-1:1):i>0?faceOf(n,q,i-1,s.t0-.01):1}return s.dir}if(s.d)return s.d;return i>0?faceOf(n,q,i-1,q[i-1].t1-.01):1}
-function where(n,t=T){const q=S.tracks[n];if(!q)return null;const i=segI(q,t),s=q[i],sd=ALL.indexOf(n);let x,y;const w=t-s.t0;if(s.k==='act'&&s.a===s.b)[x,y]=PF(n,s.a,t);else[x,y]=legAt(n,s,t)
+function where(n,t=T){const q=S.tracks[n];if(!q)return null;const i=segI(q,t),s=q[i],sd=ALL.indexOf(n);let x,y;const w=t-s.t0;if(s.k==='act'&&s.a===s.b)[x,y]=PF(n,s.a,t);else[x,y]=legAt(n,s,t);if(s.k==='act'&&s.o?.fight)x+=s.o.fight.d*lunge(s.o.fight,t)
  const k0=podOf(typeof s.b==='function'?(typeof s.a==='function'?['x',0,0]:s.a):s.b),fr=typeof s.a==='function'||typeof s.b==='function'
- const m={x,y,k:s.k,act:s.act,mood:s.mood,st:s.st,d:faceOf(n,q,i,t),t0:s.t0,tilt:(s.o?.tilt??0),a:k0&&has(k0)?pod(k0)[2]:0,hands:s.o?.hands,ns:!!s.o?.jump||s.o?.ns,gear:s.o?.gear,top:topOf(q,i)};let v=m
- for(let j=i-1;j>=0&&j>=i-5;j--){const p=q[j];v.prev={k:p.k,act:p.act,mood:p.mood,st:p.st,d:faceOf(n,q,j,p.t1-.01),t0:p.t0,hands:p.o?.hands};v=v.prev}return m}
+ const m={x,y,k:s.k,act:s.act,mood:s.mood,st:s.st,d:faceOf(n,q,i,t),t0:s.t0,fight:s.o?.fight,wp:s.o?.wp&&s.k!=='act'?s.o.wp:0,tilt:(s.o?.fight?(s.k==='act'?ftilt(s.o.fight,t):0):s.o?.tilt??0),a:k0&&has(k0)?pod(k0)[2]:0,hands:s.o?.hands,ns:!!s.o?.jump||s.o?.ns,gear:s.o?.gear,top:topOf(q,i)};let v=m
+ for(let j=i-1;j>=0&&j>=i-5;j--){const p=q[j];v.prev={k:p.k,act:p.act,mood:p.mood,st:p.st,d:faceOf(n,q,j,p.t1-.01),t0:p.t0,hands:p.o?.hands,fight:p.o?.fight};v=v.prev}return m}
 // is somebody running along the floor (inside the cars), looking past the points in between?
 const lvIn=(q,i)=>{for(let j=i;j>=0;j--){const a=q[j].a;if(typeof a!=='function')return!isRoof(a)&&!!podOf(a)}return false}
 // 0 inside a car (behind its frame) · 1 on a roof or outside, in front of the cars

@@ -51,25 +51,26 @@ function applyState(lv,t){ // everything about the train at one moment, worked o
  T=t;L=lv.L;CARS=TV(lv.cars,t)||carsOf(L,lv.addCars,lv.cutCars);PST={...lv.pst?.(t)};if(L>=9)PST.map={torn:L>9?2:1,...PST.map};if(L>=14)PST.store={open:1,empty:1,...PST.store};for(const k in lv.build||{}){const b=lv.build[k];PST[k]={...PST[k],k:sat((t-b)/.6)}}
  DISTat=q=>lv.X0+distT(lv,q);DIST=DISTat(t);SPD=spdT(lv,t);BR=(lv.br||[]).map(b=>[b[0]+lv.X0,b[1]+lv.X0]);FIX=(lv.fix||[]).map(f=>[f[0],f[1]+lv.X0,f[2],f[3],f[4]]);SCN=TV(lv.scene,t,'wood');HILLK=TV(lv.hillk,t,1);SHEER=TV(lv.sheer,t,0);TR2=TV(lv.tr2,t,0);R2E=(lv.r2end??1e9)+lv.X0;TUN=(lv.tun||[]).map(b=>[b[0]+lv.X0,b[1]+lv.X0]);S0L=lv.nolamp?1:0;STG=TV(lv.stage,t,null)
  SIG=TV(lv.sig,t,'g');CRN=lv.crn?.(t)||{};PUMP=TV(lv.pump,t,1);FIRE=TV(lv.fire,t,1);WHI=TV(lv.whi,t,0);BRK=TV(lv.brk,t,0);CRN.turn??=0}
-function setup(i){const lv=LV[i],q=T;S={i,lv,tracks:{},Z:[],shots:[],kills:[]};FIRED={};Object.assign(S,simulate(lv));applyState(lv,0)
+function setup(i){const lv=LV[i],q=T;S={i,lv,tracks:{},Z:[],shots:[],kills:[],duels:[]};lv.duels=[];FIRED={};
  const crew=ALL.filter(n=>JOIN[n]<lv.i||(lv.news||[]).includes(n));S.crew=crew.filter(n=>!(lv.missing||[]).includes(n));for(const n of S.crew)S.tracks[n]=track(n,lv)
+ Object.assign(S,simulate(lv));applyState(lv,0)
  S.count=()=>ALL.filter(n=>JOIN[n]<lv.i).length+(lv.news||[]).filter((n,k)=>T>(lv.join?.[n]??(.9+k*.14))).length
  S.spot=n=>{if(lv.spots?.[n]){const p=lv.spots[n](T);if(p)return{x:p[0],y:p[1],top:p[2]}}const w=S.tracks[n]&&where(n);return w?{x:w.x,y:w.y,air:0}:null};T=q}
-function shaking(lv){let a=0;for(const [t,s] of lv.shake||[]){const q=T-t;if(q>=0&&q<1.2)a+=s*exp(-4.5*q)}return min(a,24)}
+function shaking(lv){let a=0;for(const [t,s] of lv.shake||[]){const q=T-t;if(q>=0&&q<1.2)a+=s*exp(-4.5*q)}for(const d of S.duels){const q=T-d.t;if(q>=0&&q<.6)a+=(d.hero?7:3)*exp(-9*q)}return min(a,24)}
 function props(roof){for(const k in STN){const s=STN[k];if(!!s[6]!==roof||!has(s[0])||(PST[s[0]]?.k??1)<1||L<(s[5]||0)||S.lv.noflip&&roof)continue;const [x,y]=stAt(k);push(x,y,pod(s[0])[2],s[3],1);THING[s[2]](k);pop()}}
 function train(lv,t,sil){ // the whole train with everybody in it
  for(const f in STN)if(STN[f][6]){let b=9;for(const s of S.shots)if(s.f===f&&t>=s.t0)b=t-s.t0;for(const q of lv.xfire||[])if(q[1]===f&&t>=q[0])b=min(b,t-q[0]);FIRED[f]=b}
  links();const pods=podOrder();for(const k of pods)podBack(k);const top=[];if(!sil){props(false);lv.under?.(t)
-  for(const n of S.crew){if(lv.hide?.(n,t))continue;const w=where(n);const o=lv.look?.(n,t);if(w.top)top.push([n,w,o]);else crewBall(n,w,o)}}
+  for(const n of S.crew){if(lv.hide?.(n,t))continue;const w=where(n);const o=lv.look?.(n,t);if(w.fight&&w.k==='act')continue;if(w.top)top.push([n,w,o]);else crewBall(n,w,o)}}
  lv.inside?.(t);for(const k of pods)podFront(k);toplamps();lv.fit?.(t);if(sil){if(!lv.nocrane)craneArm();return}props(true);for(const [n,w,o] of top)crewBall(n,w,o);if(!lv.nocrane)craneArm()}
 function paint1(i,t){
  if(!S||S.i!==i)setup(i);const lv=S.lv;c=ctxMain;applyState(lv,t);F=round(t*60)
- const cm=HCAM||camAt(lv.cam,t);cam={x:cm[0],y:cm[1],z:cm[2]};if(!HCAM){cam.x+=5*sin(t*.5)/cam.z;cam.y+=(4*sin(t*.63+1)+(SPD>30?1.1*sin(t*21):0))/cam.z;const p=lv.punch?.(t)||0;cam.z*=1+p;if(lv.camslope)cam.y+=SHEER*cam.x}
+ const cm=HCAM||camFor(lv,t);cam={x:cm[0],y:cm[1],z:cm[2]};if(!HCAM){cam.x+=5*sin(t*.5)/cam.z;cam.y+=(4*sin(t*.63+1)+(SPD>30?1.1*sin(t*21):0))/cam.z;const p=lv.punch?.(t)||0;cam.z*=1+p;if(lv.camslope)cam.y+=SHEER*cam.x}
  const q=shaking(lv),p=typeof lv.pal==='function'?lv.pal(t):lv.pal,G=TV(lv.gap,t,null),g0=G?G[0]+lv.X0:1e9,g1=G?G[1]+lv.X0:1e9
  push(960,540,(lv.roll?.(t)??0));const rl=lv.roll?1.12:1;c.scale(rl,rl);c.translate(-960,-540);sky(p,lv.skyO?.(t)||{})
  push(960+sin(F*3.9)*q,540+cos(F*4.7)*q,0,cam.z);c.translate(-cam.x,-cam.y)
  if(SILO){ground();rails(1e9,1e9);silh(lv,t,p);pop();pop();weather({leaves:.5});return}
- scenery(1);lv.far?.(t);ground();lv.deep?.(t);trestle(g0,g1);scenery(0);tunnel(0);rails2(TR2);lv.behind?.(t);drawHorde(0);rails(g0,g1);drawHorde(1);lv.back?.(t);train(lv,t);drawHorde(2);lv.mid?.(t);drawShots();lowRows(lv.nolow);tunnel(1);lv.front?.(t);pop()
+ scenery(1);lv.far?.(t);ground();lv.deep?.(t);trestle(g0,g1);scenery(0);tunnel(0);rails2(TR2);lv.behind?.(t);drawHorde(0);rails(g0,g1);drawHorde(1);lv.back?.(t);train(lv,t);drawHorde(2);drawFighters();lv.mid?.(t);drawShots();lowRows(lv.nolow);tunnel(1);lv.front?.(t);pop()
  if(lv.dark){const d=lv.dark(t);if(d>0)darkness(d,lv.lamps?.(t)||[])}
  near(TV(lv.near,t,0));weather(lv.wx?.(t)||{});pop();lv.flashes?.forEach(k=>{const q=t-k;if(q>=0&&q<.5){push();alpha((1-q*2)*.75);box(0,0,1920,1080,'#fff4e0');pop()}})
  lv.over?.(t);if(bare)return;finish(lv,t)}
@@ -84,7 +85,7 @@ function darkness(d,L0){
 }
 LV.forEach((lv,i)=>{lv.i=i;START[i+1]=START[i]+lv.dur});DUR=START.at(-1);for(const n in JOIN){const i=LV.findIndex(l=>(l.news||[]).includes(n));JOIN[n]=i<0?LV.length-2:i}
 LV.forEach((lv,i)=>{lv.X0=lv.X0??i*30000})
-{let k=0;LV.forEach((lv,i)=>{KB[i]=k;S={lv};if(!lv.nohud&&!lv.hook)k+=simulate(lv).kills.length});S=null}
+{let k=0;LV.forEach((lv,i)=>{KB[i]=k;if(!lv.nohud&&!lv.hook){setup(i);k+=S.kills.length}});S=null}
 const base0=LV.map(lv=>({title:lv.title,lines:(lv.lines||[]).map(q=>q.slice()),warn:(lv.warn||[]).map(q=>q.slice())}))
 const clipAt=(lv,t)=>{let a=0;for(const h of lv.hook){if(t<a+h[2])return[h[0],h[1]+t-a,a,h];a+=h[2]}const h=lv.hook.at(-1);return[h[0],h[1]+h[2],a-h[2],h]}
 return{
@@ -93,5 +94,5 @@ return{
  getScript:()=>({version:1,film:'rescue-train',levels:LV.map(lv=>({level:lv.num,title:lv.title,countries:(lv.news||[]).map(n=>NAME[n]),lines:(lv.lines||[]).map(([t,n,s])=>({at:t,who:n,say:s})),signs:(lv.warn||[]).map(([t,s,g])=>({at:t,text:s,good:!!g}))}))}),
  setScript(j){if(!j||!Array.isArray(j.levels)||!j.levels.length)throw Error('JSON cần có danh sách "levels".');if(j.levels.length>LV.length)throw Error(`JSON có quá nhiều level, tối đa ${LV.length}.`);j.levels.forEach((q,i)=>{const lv=LV[i];if(!q||typeof q!=='object')throw Error(`Mục thứ ${i+1} trong "levels" không đúng dạng.`);for(const k of['lines','signs'])if(q[k]!==undefined&&!Array.isArray(q[k]))throw Error(`Level ${q.level}: "${k}" phải là danh sách.`);for(const r of q.signs||[]){if(!(r&&r.at>=0&&r.at<lv.dur))throw Error(`Level ${q.level}: "at" phải từ 0 đến ${lv.dur}.`);if(typeof r.text!=='string'||r.text.length>34)throw Error(`Level ${q.level}: bảng chữ tối đa 34 ký tự.`)}if(q.title!==undefined){if(typeof q.title!=='string'||q.title.length>26)throw Error(`Level ${q.level}: "title" tối đa 26 ký tự.`)}for(const r of q.lines||[]){if(!(r.at>=0&&r.at<lv.dur))throw Error(`Level ${q.level}: "at" phải từ 0 đến ${lv.dur}.`);if(!NAME[r.who])throw Error(`Level ${q.level}: không có nước "${r.who}".`);if(String(r.say).length>44)throw Error(`Level ${q.level}: câu "${r.say}" dài quá 44 ký tự.`)}});j.levels.forEach((q,i)=>{const lv=LV[i];if(!lv)return;if(q.title!==undefined)lv.title=q.title.toUpperCase();if(q.lines)lv.lines=q.lines.map(r=>[+r.at,r.who,String(r.say)]);if(q.signs)lv.warn=q.signs.map(r=>[+r.at,String(r.text).toUpperCase(),r.good?1:0])});S=null},
  resetScript(){base0.forEach((b,i)=>{LV[i].title=b.title;if(LV[i].lines)LV[i].lines=b.lines.map(q=>q.slice());if(LV[i].warn)LV[i].warn=b.warn.map(q=>q.slice())});S=null},
- events(){return LV.map((lv,i)=>{if(lv.hook)return{start:START[i],dur:lv.dur,num:lv.num,hook:lv.hook.map(h=>[h[0],h[1],h[2],h[3]?.title?1:0]),shots:[],kills:[],build:[],show:[],warn:[],shake:[],sfx:lv.sfx||[],news:0};setup(i);return{start:START[i],dur:lv.dur,num:lv.num,boss:!!lv.boss,shots:S.shots.map(s=>[s.t0,s.t,'flip',0,0]),kills:S.Z.filter(z=>z.tk>0&&z.tk<lv.dur).map(z=>[z.tk,z.how,0]),build:Object.values(lv.build||{}),show:(lv.show||[]).map(q=>q[0]),warn:(lv.warn||[]).map(q=>[q[0],q[2]||0]),shake:lv.shake||[],sfx:lv.sfx||[],news:(lv.news||[]).length}})},
+ events(){return LV.map((lv,i)=>{if(lv.hook)return{start:START[i],dur:lv.dur,num:lv.num,hook:lv.hook.map(h=>[h[0],h[1],h[2],h[3]?.title?1:0]),shots:[],kills:[],build:[],show:[],warn:[],shake:[],sfx:lv.sfx||[],news:0};setup(i);return{start:START[i],dur:lv.dur,num:lv.num,boss:!!lv.boss,shots:S.shots.map(s=>[s.t0,s.t,'flip',0,0]),kills:S.Z.filter(z=>z.tk>0&&z.tk<lv.dur).map(z=>[z.tk,z.how,0]).sort((a,b)=>a[0]-b[0]),duels:S.duels.map(d=>[d.t,d.mv,d.mv==='toss'?'toss':WPN[d.w].s,d.hits.length>1?d.hits[0]:0,d.hero?1:0]),build:Object.values(lv.build||{}),show:(lv.show||[]).map(q=>q[0]),warn:(lv.warn||[]).map(q=>[q[0],q[2]||0]),shake:lv.shake||[],sfx:lv.sfx||[],news:(lv.news||[]).length}})},
  test(ctx,fn){c=ctx;ctxMain=ctx;init();return eval(fn)},setT(t){T=t;F=Math.round(t*60)}}

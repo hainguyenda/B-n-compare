@@ -10,6 +10,8 @@ LV.push({num:'7',title:'LOST IN THE FOG',L:7,dur:42,pal:t=>t<29.8?'fog':'gold',s
  crew:{gb:[[-3,['map',-20],'lantern',1,1],[7.4,'mapw'],[17.4,['map',80],'point',1,1],[25.4,'mapw',0,3]],eg:[[-3,['map',46],'wave',3,1],[9.6,'globe'],[12.2,['^map',12],'point',0,1],[14,['^map',12],'point',1,1],[26,['^map',12],'cheer',3,1],[31,'globe']],
   pl:[[-3,'shelf'],[31.4,['cab',-46],'cheer',3,1],[35,['cab',-40],'tea',3,1]],ph:[[-3,'chest'],[30.6,['cab',36],'cheer',3,-1],[34.6,['cab',40],'wave',3,-1]],tr:[[-3,'winch']],fr:[[-3,'f1'],[18.4,'f1',0,1],[20.6,'f1',0,2],[24.2,'f1',0,3]],ca:[[-3,['^loco',-74],0,0,1],[17.8,['^loco',-74],'scared',1,1],[24.2,['^loco',-74],'cheer',3,1]],kr:[[-3,['crane',50,150],0,0,1],[25,['crane',50,150],'cheer',3,1]],us:[[-3,'drive'],[17.4,'drive',0,1],[25,'drive',0,3]]},
  horde:[{from:-2,to:16,gap:1.2,mix:[0,1,2],on:['cab','map'],orb:.7,hold:3},{from:24.6,to:36,gap:.34,mix:[0,1,2,0,4],on:['cab','map','crane'],orb:.75,v:240,far:800}],
+ fight:[[11.3,'bonk','map',26,-1,['tr','kr','mx'],{k:1,close:2,lead:2.2,tail:1.1}],[39.2,'bonk','cab',18,-1,['ph','pl'],{k:0,two:1,close:2.1}]],
+ quiet:[[14.6,32]],
  show:[[7.6,'MAP CAR','no more guessing',[-1366,-226,250,220]]],warn:[[18.4,'WRONG WAY! CLIFF!',0,320]],
  lines:[[2.9,'gb','Hello? You are going in circles.',2],[5.4,'us','We are not lost!',1.6],[8.6,'gb','You passed that sign three times.',2.1],[14.2,'eg','That station has TEETH.',1.9],[17,'eg','LEFT! Go LEFT!',1.4],[20.2,'fr','One switch. Two pancakes.',1.8],[22.75,'fr','...One pancake.',1.1],[25.2,'gb','Left it is. Splendid.',1.7],[32.4,'pl','Red car! We call the red car!',1.9],[36.6,'ph','It has a tiny balcony.',1.8]],
  shake:[[6.6,12],[18.6,6],[24.05,14]],
@@ -61,6 +63,8 @@ const fallC=t=>max(0,t-32.4)
 const EDGE=()=>at('bunk',-132,-50)
 const railP=t=>{const p=at('cab',-128,-100);return p}
 const LINKS=['br','vn','kr','au']
+// they come up the legs of the bridge, hand over hand; somebody on the roof drops something on each of them
+const climb9=(i,tk,t)=>{const x=-1692+((i*47)%130),y0=[250,215,190,240,205][i],n=5.5,u=(t-tk+4.6)/4.6,y=y0+n*62*(1-stairs(u*.94,6)/.94*.94);return{x,y:max(y0,y),pose:'climb',a:.05*sin(t*5+i),d:i%2?1:-1,ph:t*1.1+i*.3}}
 const chain=(i,t)=>{const a=EDGE(),up=E(26.4,31,t),e0=t<23.6?[a[0]-190,a[1]+120]:t<24.9?[mix(a[0]-190,phAt(t)[0]+44,E(23.6,24.9,t)),mix(a[1]+120,phAt(t)[1]-34,E(23.6,24.9,t))]:[phAt(t)[0]+44,phAt(t)[1]-34],u=(i+.4)/3.4,sag=26*sin(u*PI)*(1-up);return[mix(a[0]+10,e0[0],u),mix(a[1]-4,e0[1],u)+sag+5*sin(t*3+i)]}
 const phAt=t=>{const r=railP(min(t,24.6)),f=t>24.6&&t<24.95?700*(t-24.6)**2:86*(t>=24.95?1:0),up=E(26.4,31,t),a=EDGE(),x0=r[0]-4,y0=r[1]+66+f;return[mix(x0+(t>24.95?60*sin((t-24.95)*2.2)*exp(-(t-24.95)*.5)*(1-up):0),a[0]-40,up),mix(y0,a[1],up)]}
 LV.push({num:'9',title:'HOLD THE ROPE',L:9,dur:50,pal:'dusk',scene:'wood',addCars:['cab'],news:['se','au'],join:{se:3.4,au:3.7},v:[[-4,-230],[3.6,-230],[6.4,0],[38.4,0],[42,450],[50,460]],br:[[-4700,-2690]],gap:[-3700,-2960],
@@ -72,12 +76,13 @@ LV.push({num:'9',title:'HOLD THE ROPE',L:9,dur:50,pal:'dusk',scene:'wood',addCar
   ph:[[-3,['cab',-40],'scared',1,1],[14.8,['cab',-90],'scared',1,1],[16.2,t=>phAt(t),'hang',1,1,{dt:.5,ns:1}],[24.95,t=>phAt(t),0,1,1,{dt:.05,ns:1,hands:t=>{const p=chain(3,t);return[[p[0]-22,p[1]-24],[p[0]-12,p[1]-16]]}}],[31.4,['bunk',-6],'scared',1,-1,{dt:.5}],[33.4,['bunk',-6],'cheer',3,-1]],
   tr:[[-3,'winch']],gb:[[-3,['map',30],'scared',1,-1],[31,['map',-20],'cheer',3,-1],[37.4,['map',-50],'hammer',2,-1],[41,['map',-46],'cheer',3,-1]],eg:[[-3,['map',70],'scared',1,-1],[31,['map',60],'cheer',3,-1],[37,['map',-6],'plank',2,-1],[40,['map',20],'tea',3,1]],us:[[-3,'drive',0,1],[31,'drive',0,3]],ca:[[-3,['^map',-10],'point',1,-1],[12,['bunk',-64],'tug',2,-1],[31.6,['^bunk',-40],'cheer',3,-1]]},
  horde:[{from:11,to:30,gap:1.7,way:'glide',on:['bunk','map','crane'],orb:.85,hold:3},{from:41,to:49,gap:.7,mix:[0,1,2,3],lane:0,on:['bunk'],orb:.9,v:300,far:760}],
+ fight:[...[[12.4,['it','mx'],'pot',0],[16.3,['mx','de'],'melon',1],[21.3,['jp','fr'],'boot',2],[23.4,['de','it'],'pot',3],[28.7,['fr','de'],'melon',4]].map(([t,n,w,i])=>[t,'toss','bunk',-84,-1,n,{w,k:[0,1,2,1,0][i],big:1.45,...(i<2||i===4?{close:1.62,cam:[[-1668,-1690,0,0,-1684][i],[14,20,0,0,24][i]],lead:1.7,tail:.75}:{}),at:q=>climb9(i,t,q),fall:(q,p)=>({x:p.x-46*q,y:p.y+40*q+750*q*q,pose:q<.12?'daze':'fall',a:-2.2*q,d:1,ph:q*2,sq:q<.1?.8:1}),i}]),[46.6,'bonk','bunk',16,-1,['au','se'],{k:1,two:1,close:2.1}]],
+ quiet:[[16.6,20.4],[23.8,27.4]],
  show:[[36.6,'RESCUE CAR','two beds, one very long rope',[-1616,-214,240,210]]],warn:[[8.4,'THE BRIDGE IS OUT!',0,320],[14.7,'IT IS SLIDING!',0,320],[24.7,'THE RAIL BROKE!',0,300]],
  lines:[[3.8,'au','Rescue team! Both of us!',1.8],[6.8,'pl','We are fine. We are NOT fine!',1.8],[10.2,'br','Everybody, hold hands!',1.7],[12.6,'se','I have the rope.',1.5],[16.6,'pl','Now I jump!',1.2],[19.4,'ph','Is it my turn?',1.6],[22.2,'au','Reach, mate. REACH!',1.8],[25.4,'au','GOTCHA!',1.4],[27.4,'br','PULL! Everybody PULL!',1.8],[34,'pl','My lunch was in there.',1.9],[37.8,'gb','A little draughty. Homely.',1.9],[43.6,'ph','I am never leaving this train.',2]],
  shake:[[6.4,12],[14.7,14],[19.9,14],[24.6,8],[34.4,20]],
  mid(t){// rope from the rescue car round everybody
   if(t>12.4&&t<31.4){const k=E(12.4,13.4,t),a=at('bunk',-112,-86),P=[a[0]+6,a[1]];for(let i=0;i<4;i++){const p=chain(i,t);P.push(p[0],p[1]-20)}const n=max(4,ceil(P.length*k/2)*2);rope(P.slice(0,n),7)}
-  if(t>8&&t<32)for(let i=0;i<5;i++){const u=((t*.09+i*.23)%1),x=-1650+((i*47)%130)-50,y=560-560*u;if(y<70)continue;push(x+(i%2?20:-20),y,-.1+.1*sin(t*5+i));zom(i%3,i+1,t*1.3+i*.3,'grab',{d:i%2?1:-1});pop()}
   if(t>33.8&&t<36.4){const q=t-33.9;for(let i=0;i<10;i++){const a=-PI/2+(i-4.5)*.17;const v=520+160*rand(i);if(q>0)dot(-1980+cos(a)*v*q*.6,700+sin(a)*v*q+620*q*q,20*(1-q/2.6),'#c8f0ff',K,3)}}
   sparks(24.6,...railP(24.6),14);if(t>38&&t<40.6)sparks(38+floor((t-38)*2.2)/2.2,...at('map',-100,-90),7)},
  sfx:[[1,'grind'],[6.4,'crash'],[8,'creak'],[10,'creak'],[12.4,'whoosh'],[14.7,'grind'],[15,'creak'],[17.4,'whoosh'],[19.9,'grind'],[21.4,'n_heart'],[22.4,'n_heart'],[23.4,'n_heart'],[24.6,'n_snap'],[25,'n_hit'],[27.4,'winch'],[29,'winch'],[30.4,'winch'],[32.4,'creak'],[34.2,'crash'],[34.5,'splash'],[38,'hammer'],[38.6,'hammer'],[39.2,'hammer'],[41,'horn']]})
