@@ -21,7 +21,7 @@ const worlds=Object.freeze([
  {id:'dam',season:1,tag:'10 · THUNG LŨNG',name:'Zombie Dam',link:'survival-dam.html',short:'Đập nước',detail:'Một chòi câu của Ai Cập lớn thành con đập hai tầng. Nước dâng tới cửa trên, 25 nước cứu lá cờ cuối cùng rồi thả chìm tầng dưới.',badge:'11:39',art:'sea',cover:'dam/cover.webp'},
  {id:'station',season:1,tag:'11 · QUỸ ĐẠO',name:'The Station With One Airlock',link:'survival-station.html',short:'Trạm vũ trụ',detail:'Một chiếc lon tròn của Canada lớn thành bánh xe khoang giữa quỹ đạo, chỉ có một cửa airlock. 25 nước tắt hết đèn để cứu bốn bạn hết oxy.',badge:'13:12',art:'moon',cover:'station/cover.webp'},
  {id:'train',season:1,tag:'12 · ĐƯỜNG RAY',name:'Zombie Rescue Train',link:'survival-train.html',short:'Tàu cứu hộ',detail:'Một xe goòng nhỏ của Canada lớn thành đầu máy kéo bảy toa qua rừng phong. 25 nước nối tay cứu bạn khi tàu đứt đôi, rồi dụ đoàn tàu ma The Midnight Limited khỏi đường ray.',badge:'12:26',art:'desert',cover:'train/cover.webp'},
- {id:'newyear',season:1,tag:'ĐẶC BIỆT · GIAO THỪA',name:'New Year Fortress',link:'survival-newyear.html',short:'Năm Mới',detail:'Chiếc đồng hồ đường phố bé xíu hoá ra là chóp của một toà tháp chôn dưới quảng trường. 25 nước dựng lại từng tầng trước nửa đêm, rồi dỗ Old 2026 chịu buông kim đồng hồ.',badge:'13:00',art:'moon',cover:'newyear/cover.webp'}
+ {id:'newyear',season:1,tag:'ĐẶC BIỆT · GIAO THỪA',name:'New Year Fortress',link:'survival-newyear.html',short:'Năm Mới',detail:'Chiếc đồng hồ đường phố bé xíu hoá ra là chóp của một toà tháp chôn dưới quảng trường. 25 nước dựng lại từng tầng trước nửa đêm, rồi dỗ Old 2026 chịu buông kim đồng hồ.',badge:'13:04',art:'moon',cover:'newyear/cover.webp'}
 ]);
 const nav=document.querySelector('[data-world-nav]');
 if(nav){

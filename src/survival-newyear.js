@@ -70,13 +70,13 @@
   window.SurvivalTeaser?.mount({
     host: $('stage'),
     label: 'Teaser 11 giây · cắt từ đoạn mở đầu, không lộ trùm', sub: 'COUNTRY SURVIVAL · NEW YEAR', title: 'THE YEAR REFUSED TO END!', file: 'Short-New-Year-Fortress-Teaser',
-    cuts: [
-      { from: 0, joined: 1, to: 2.1, box: [800, 360, 620], box2: [740, 360, 600] },
-      { from: 2.15, to: 4.05, box: [640, 300, 600], box2: [620, 290, 540] },
-      { from: 4.15, to: 5.483, box: [660, 360, 720] },
-      { from: 6.15, to: 7.483, box: [660, 360, 720] },
-      { from: 8.15, to: 9.483, box: [670, 360, 720] },
-      { from: 0.1, joined: 1, to: 2.0, box: [790, 440, 640], box2: [740, 440, 620] },
+    cuts: [ // the hook itself starts at 3.6 s, after the viewer's comment
+      { from: 3.6, joined: 1, to: 5.7, box: [800, 360, 620], box2: [740, 360, 600] },
+      { from: 5.75, to: 7.65, box: [640, 300, 600], box2: [620, 290, 540] },
+      { from: 7.75, to: 9.083, box: [660, 360, 720] },
+      { from: 9.75, to: 11.083, box: [660, 360, 720] },
+      { from: 11.75, to: 13.083, box: [670, 360, 720] },
+      { from: 3.7, joined: 1, to: 5.6, box: [790, 440, 640], box2: [740, 440, 620] },
     ],
     frame16(w) { pause(); return screen(w, { clean: true }); },
     track: (from, seconds) => soundFrom(from, seconds),

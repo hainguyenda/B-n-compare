@@ -18,23 +18,23 @@ This episode was suggested by a viewer: @陽光群島-j2w asked for a "New year 
 Which fortress should the countries build next? Tell us in the comments.
 Help our little crew start 2027 with you: https://www.youtube.com/@CountriesByKai?sub_confirmation=1
 
-0:00 The year refused to end
-0:11 Level 1 · The Little Street Clock
-0:53 Level 2 · Somebody Lives Inside
-1:35 Level 3 · The Last Cable Car
-2:20 Level 4 · Balloon Hound
-3:09 Level 5 · Going Down?
-3:55 Level 6 · Paper Rain
-4:39 Level 7 · Next Stop: Nobody
-5:24 Level 8 · Tangle
-6:14 Level 9 · Rainbow Express
-6:59 Level 10 · Wake the Pendulum
-7:44 Level 11 · The Ball Goes Up
-8:30 Level 12 · Layer Cake
-9:20 Level 13 · One Is Missing
-10:06 Level 14 · Tick… Tock?
-10:54 Level MAX · ???
-12:31 Hello, 2027
+0:00 You asked for it
+0:15 Level 1 · The Little Street Clock
+0:57 Level 2 · Somebody Lives Inside
+1:39 Level 3 · The Last Cable Car
+2:24 Level 4 · Balloon Hound
+3:13 Level 5 · Going Down?
+3:59 Level 6 · Paper Rain
+4:43 Level 7 · Next Stop: Nobody
+5:28 Level 8 · Tangle
+6:18 Level 9 · Rainbow Express
+7:03 Level 10 · Wake the Pendulum
+7:47 Level 11 · The Ball Goes Up
+8:34 Level 12 · Layer Cake
+9:24 Level 13 · One Is Missing
+10:09 Level 14 · Tick… Tock?
+10:57 Level MAX · ???
+12:34 Hello, 2027
 
 Original cartoon animation by Countries By Kai. All characters are fictional party guests.
 

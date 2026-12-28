@@ -69,14 +69,15 @@ def level(L,a,lo=-9,hi=1e9,hook=0):
         if on(t):add(A(t),MAP.get(k) or (k if k in S else print('NO SOUND',k)))
 for i,L in enumerate(EV):
     if L.get('hook'):
-        t=L['start']
+        t0=t=L['start']+L['intro']
+        for q,k in L['intro_sfx']:add(L['start']+q,MAP.get(k,k))
         for j,u0,d,quiet in L['hook']:
             if not quiet:level(EV[j],t,u0,u0+d,1)
             t+=d
-        for q,k in L['sfx']:add(L['start']+q,MAP.get(k,k))
+        for q,k in L['sfx']:add(t0+q,MAP.get(k,k))
     else:level(L,L['start'])
 at={L['num']:L['start'] for L in EV};end={L['num']:L['start']+L['dur'] for L in EV}
-P=[(0,4.05,150,9,1),(4.15,10.05,120,5,1)] # the runaway ball and the lift, then a tense march for the black shapes; LEVEL MAX gets only a heartbeat
+IN=EV[0]['intro'];P=[(0,IN-.15,104,4,0,1),(IN,IN+4.05,150,9,1),(IN+4.15,IN+10.05,120,5,1)] # the runaway ball and the lift, then a tense march for the black shapes; LEVEL MAX gets only a heartbeat
 def m(n,a,b,bpm,lv,boss=0,calm=0):b=min(b,end[n]-at[n]-.5);P.append((at[n]+a,at[n]+b,bpm,lv,boss,calm))
 m('1',.2,6.4,104,4,0,1);m('1',7,14.6,66,1,0,99);m('1',15,24,116,5);m('1',24.4,33.2,132,7);m('1',36.8,41.4,96,4,0,1)
 m('2',.2,6.6,104,4,0,1);m('2',7,15.4,138,7);m('2',15.8,27.4,124,6);m('2',28.2,34.4,76,2,0,99);m('2',35,42.4,112,5,0,1)

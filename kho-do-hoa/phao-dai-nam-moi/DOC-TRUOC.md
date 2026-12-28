@@ -4,3 +4,4 @@
 - Luật: zombie chỉ rơi khi có đạo cụ chạm hoặc nguyên nhân nhìn thấy được. Sửa xong chạy `cause.py` (phải BAD 0), `sweep.py`, `seek60.py`, `spike.py`.
 - Nước vào đội: L1 Anh · L2 Ấn, Mỹ · L3 Nhật, Hàn · L4 Philippines, Indonesia · L5 Ý, Pháp · L6 Argentina, Brazil · L7 Mexico, Colombia, Thổ Nhĩ Kỳ · L8 Đức · L9 Úc, Việt Nam, Thái · L10 Ba Lan, Ai Cập · L11 Thuỵ Điển, Nam Phi · L12 Nigeria, Ả Rập Xê Út · L13 Canada = 25.
 - QR chỉ có một lần, ở màn kết. Âm thanh ghép từ kho có sẵn (`sound.py`), không có giọng đọc.
+- `intro.js` 3,6 giây đầu: bình luận của khán giả, quả địa cầu của kênh thả tim, tim hoá confetti rồi vào hook. Nền là chính cảnh mở hook lùi 3,6 giây nên nối liền. Đổi độ dài ở `INTRO` (story2.js) thì dời mốc cắt Short và mốc chương.
