@@ -5,7 +5,7 @@ LV.push({num:'?',title:'',L:11,intro:INTRO,dur:INTRO+11.5,nohud:1,hook:[
  [1,3,2,{sil:'#ffb84a',cam:q=>[10,-190,1.9+.05*q],title:'LEVEL 1 ?',ask:[1290,560]}],
  [9,34,2,{sil:'#5af0e8',cam:q=>[0,-560,.86+.02*q],title:'LEVEL 9 ?',ask:[1420,590]}],
  [13,38,2,{sil:'#ff6ab0',cam:q=>[0,-780,.62+.012*q],title:'LEVEL 13 ?',ask:[1440,600]}],
- [15,2.6,1.45,{sil:'#201018',cam:q=>[0,-400,.9],title:'LEVEL MAX ?',eyes:(q,op)=>{hookEye(720-8*q,430,112+8*q,op*.9,['#ffffff','#ffe0a0','#c8801a'],.16,[.1,.1]);hookEye(1200+8*q,430,112+8*q,op*.9,['#ffffff','#ffe0a0','#c8801a'],-.16,[-.1,.1])}}]],
+ [15,2.6,1.45,{sil:'#201018',cam:q=>[0,-400,.9],title:'LEVEL MAX ?',year:'2026',eyes:(q,op)=>{hookEye(720-8*q,430,112+8*q,op*.9,['#ffffff','#ffe0a0','#c8801a'],.16,[.1,.1]);hookEye(1200+8*q,430,112+8*q,op*.9,['#ffffff','#ffe0a0','#c8801a'],-.16,[-.1,.1])}}]],
  intro_sfx:[[.02,'n_good'],[.3,'whoosh'],[.9,'whoosh'],[1.32,'n_stomp'],[1.62,'whoosh'],[1.78,'n_pop2'],[1.84,'win'],[1.95,'n_pop2'],[2.12,'n_pop2'],[2.3,'n_pop2'],[2.5,'magic'],[2.62,'harp']],
  sfx:[[.05,'n_crash'],[.4,'roll'],[1,'alarmx'],[1.5,'thud'],[2.28,'n_snap'],[2.5,'creak'],[3.2,'screech'],[4.1,'thud'],[4.4,'drumfist'],[6.1,'thud'],[6.4,'drumfist'],[8.1,'thud'],[8.4,'drumfist'],[10.1,'eerie'],[10.2,'bell']]})
 const ez=(a,b,u)=>mix(a,b,sat(u)*sat(u)*(3-2*sat(u)))

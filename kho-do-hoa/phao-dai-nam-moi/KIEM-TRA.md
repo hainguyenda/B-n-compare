@@ -25,3 +25,5 @@
 | Âm thanh | 6 đoạn rải cả phim lệch 0,0 ms so với bản cũ sau khi dời 3,6 giây |
 | Xuất 0:00 đến hết hook từ trang | 1080p60, 906 khung, 15,1 giây, có tiếng |
 | Short 11 giây | mốc cắt dời theo, xuất lại đủ 660 khung |
+
+Thêm số 2026 vàng kim trên đôi mắt ở khung LEVEL MAX ? (28/12, 11:15): các khung trước 13,65 giây, đôi mắt, chữ LEVEL MAX ? và các level giống hệt bản 0b899a9.
