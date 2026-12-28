@@ -2,10 +2,11 @@
 'use strict';
 const seasons=Object.freeze([
  {id:1,name:'Mùa 1 · Thủ thành'},
- {id:2,name:'Mùa 2 (TBD)',later:true}
+ {id:2,name:'Mùa 2 · Hành trình ánh sáng'}
 ]);
 const worlds=Object.freeze([
  {id:'sea',season:1,tag:'01 · BIỂN',name:'Sea King',link:'survival.html?episode=71',short:'Biển · Vua Biển',detail:'Giữ căn cứ qua các đợt zombie trên bờ, trên không và dưới biển.',badge:'TẬP 71',art:'sea'},
+ {id:'delta',season:2,tag:'TẬP 01 · CHÂU THỔ',name:'Lantern Delta',link:'lantern-delta/',short:'Châu thổ đèn',detail:'30 quốc gia thắp sáng châu thổ, nối lại bốn tuyến đường và giải cứu năm linh vật.',badge:'8:30 · 15 MÀN',art:'sea',cover:'lantern-delta/cover.webp'},
  {id:'city',season:2,tag:'THÀNH PHỐ',name:'City Blackout',link:'survival-city.html',short:'Thành phố mất điện',detail:'Sửa ga trên cao, mở tuyến và đưa cả đội lên chuyến tàu cuối.',badge:'MẪU 44 GIÂY',art:'city'},
  {id:'desert',season:2,tag:'SA MẠC',name:'The Last Water Run',link:'survival-desert.html',short:'Sa mạc · Chuyến nước cuối',detail:'Đưa đủ ba bồn nước qua bão cát và cầu gãy tới trạm Oasis.',badge:'MẪU 34 GIÂY',art:'desert'},
  {id:'snow',season:2,tag:'NÚI TUYẾT',name:'The Road to Snow Haven',link:'survival-snow.html',short:'Núi tuyết · Cứu hộ',detail:'Kéo hai bạn bị kẹt lên cáng và đưa cả sáu về trạm sưởi.',badge:'MẪU 36 GIÂY',art:'snow'},
@@ -41,7 +42,7 @@ if(nav){
    if(w.id===selected)a.setAttribute('aria-current','page');
    return a;
   }));
-  if(s.later)group.append(editor);
+  if(s.id===2)group.append(editor);
   return group;
  }));
 }
@@ -55,7 +56,7 @@ const art={
 };
 seasons.forEach(s=>{
  const part=document.createElement('section'),title=document.createElement('h2'),cards=document.createElement('div');
- part.className='season'+(s.later?' season--later':'');title.className='season-title';title.textContent=s.name;cards.className='grid';
+ if(s.id===2)part.id='mua-2';part.className='season'+(s.later?' season--later':'');title.className='season-title';title.textContent=s.name;cards.className='grid';
  part.append(title,cards);grid.append(part);
  worlds.filter(w=>w.season===s.id).forEach(w=>{
  const a=document.createElement('a');a.className='world-card world-'+w.art;a.href=w.link;
@@ -72,4 +73,3 @@ seasons.forEach(s=>{
  });
 });
 })();
-

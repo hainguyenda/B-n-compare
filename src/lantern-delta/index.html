@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lantern Delta · Mùa 2 | Bản Đồ Studio</title>
+<meta name="theme-color" content="#0b1827">
+<link rel="stylesheet" href="studio.css">
+<link rel="preload" href="BarlowCondensed_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+</head>
+<body><main>
+<header>
+ <nav><a href="../">Bản Đồ Studio</a><span>›</span><a href="../survival-worlds.html#mua-2">Country Survival</a><span>›</span><b>Mùa 2</b></nav>
+ <div class="channel"><i>✦</i> COUNTRIES BY KAI</div>
+</header>
+<div class="title"><div><p class="kicker">MÙA 2 &nbsp; / &nbsp; TẬP 01</p><h1>Lantern Delta</h1></div>
+ <div class="tabs" role="group" aria-label="Chế độ phim">
+ <button id="film" aria-pressed="true">Tập đầy đủ <small>08:30</small></button><button id="short" aria-pressed="false">Short <small>00:11</small></button></div>
+</div>
+<div class="layout">
+ <section id="studio" aria-label="Xem và xuất phim">
+  <div class="frame" id="screen">
+   <canvas id="canvas" width="1920" height="1080" aria-label="Lantern Delta"></canvas>
+   <button id="cover" aria-label="Phát phim"><span id="triangle">▶</span></button>
+  </div>
+  <div class="controls">
+   <div class="scrub"><input type="range" id="seek" aria-label="Tua phim" min="0" max="30599" value="0" step="1"><div id="ticks"></div></div>
+   <div class="row">
+    <button id="play" class="gold" title="Phím cách">▶ Phát</button>
+    <button id="back" title="Lùi 5 giây (←)" aria-label="Lùi 5 giây">−5s</button>
+    <button id="next" title="Tiến 5 giây (→)" aria-label="Tiến 5 giây">+5s</button>
+    <output id="time">00:00 / 08:30</output><span class="stretch"></span>
+    <button id="mute" aria-pressed="false">Âm thanh</button><input type="range" id="vol" aria-label="Âm lượng nghe thử" min="0" max="100" value="80">
+    <select id="speed" aria-label="Tốc độ xem"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+    <button id="full" aria-label="Toàn màn hình" title="Toàn màn hình">⛶</button>
+   </div>
+  </div>
+ </section>
+ <aside>
+ <div class="asideHead"><h2>Các cảnh</h2><span id="count">15 MÀN</span></div>
+ <div id="chapters" aria-label="Đến cảnh"></div>
+ </aside>
+</div>
+<section class="desk">
+ <div class="export"><div><b id="format">1920 × 1080 · 60 fps</b><small>MP4 có nhạc và hiệu ứng, không kèm bảng điều khiển.</small></div>
+ <button id="save" class="primary">↓ &nbsp;Xuất MP4</button><button id="cancel" hidden>Huỷ xuất</button></div>
+ <progress id="bar" max="1" value="0" hidden></progress>
+ <p id="message" role="status">Đang chuẩn bị bản đồ…</p>
+ <details><summary>Kịch bản JSON &nbsp; · &nbsp; Tùy chỉnh tập</summary>
+ <p>Đổi tiêu đề, tên màn, nhiệm vụ, câu kết và seed của đợt bóng. Mỗi màn thêm hai quốc gia. Các mốc thời gian và đội hình được giữ cố định. Bản nhập chỉ áp dụng trong thẻ này.</p>
+ <div class="row"><button id="get">Tải JSON</button><button id="load">Nhập JSON</button><button id="reset">Dùng bản gốc</button><input type="file" id="json" accept=".json,application/json" hidden></div>
+ </details>
+</section>
+</main>
+<script src="export.js"></script>
+<script type="module" src="player.mjs"></script></body></html>
