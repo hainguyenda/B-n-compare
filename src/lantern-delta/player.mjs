@@ -96,9 +96,15 @@ async function download(){
  try{
  const name='Kai-Lantern-Delta-'+(short?'Short':'S2E01')+'.mp4'
  if(!window.VideoEncoder||!window.AudioEncoder)throw Error('Cần Chrome hoặc Edge hỗ trợ H.264 và âm thanh WebCodecs.')
- if(window.showSaveFilePicker&&window.top===window.self){
+ if(!short&&window.showSaveFilePicker&&window.top===window.self){
+ try{
  const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Video MP4',accept:{'video/mp4':['.mp4']}}]})
  sink=await handle.createWritable()
+ }catch(e){
+ // Cancellation is final. Some embedded browsers expose the API but forbid the picker.
+ if(!['SecurityError','NotAllowedError','NotSupportedError'].includes(e.name))throw e
+ message('Trình duyệt sẽ tải MP4 khi dựng xong.')
+ }
  }
  message('Chuẩn bị tiếng và khung hình…')
  await sound.unlock()
