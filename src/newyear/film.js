@@ -1195,11 +1195,10 @@ function hookOver(lv,t){let a=0,k=0;while(k<lv.hook.length-1&&t>=a+lv.hook[k][2]
 // Behind it runs the picture that the hook starts with, 3.6 s earlier, so the last frame here flows into the hook's first frame.
 const ASKED={who:'@陽光群島-j2w',say:'New year fortress please'}
 const F2='Talk'
-let IA=null,IB=null
+let IA=null
 function softBack(k){ // the scene out of focus
- if(k<=0)return;const m=ctxMain.canvas;IA??=createCanvas(480,270);IB??=createCanvas(120,68);const a=IA.getContext('2d'),b=IB.getContext('2d')
- a.imageSmoothingQuality=b.imageSmoothingQuality='high';a.globalCompositeOperation='copy';b.globalCompositeOperation='copy';a.drawImage(m,0,0,480,270);b.drawImage(IA,0,0,120,68);a.drawImage(IB,0,0,480,270)
- push();alpha(k);c.imageSmoothingQuality='high';c.drawImage(IA,0,0,1920,1080);c.imageSmoothingQuality='low';box(0,0,1920,1080,'rgba(16,10,58,.46)');pop()}
+ if(k<=0)return;const m=ctxMain.canvas;IA??=createCanvas(520,310);const a=IA.getContext('2d');a.imageSmoothingQuality='high';a.globalCompositeOperation='copy';a.filter='blur(4.5px)';a.drawImage(m,20,20,480,270);a.filter='none'
+ push();alpha(k);c.imageSmoothingQuality='high';c.drawImage(IA,32,32,456,246,0,0,1920,1080);c.imageSmoothingQuality='low';box(0,0,1920,1080,'rgba(16,10,58,.46)');pop()}
 const HCOL=[['#ff5a78','#f0214a'],['#ff8fbc','#ff4f8f'],['#ff6f9a','#e8265c'],['#ffb6d3','#ff7fb2']]
 function heart(x,y,r,rot=0,i=0,ink=1,sx=1){if(r<6)return;push(x,y,rot,sx,1);const p=(s)=>{c.beginPath();c.moveTo(0,r*.95*s);c.bezierCurveTo(-r*1.5*s,r*.05*s,-r*1.12*s,-r*1.02*s,-r*.46*s,-r*.88*s);c.bezierCurveTo(-r*.16*s,-r*.82*s,0,-r*.58*s,0,-r*.42*s);c.bezierCurveTo(0,-r*.58*s,r*.16*s,-r*.82*s,r*.46*s,-r*.88*s);c.bezierCurveTo(r*1.12*s,-r*1.02*s,r*1.5*s,r*.05*s,0,r*.95*s);c.closePath()}
  p(1);const g=HCOL[i&3];paint(vert(-r,2*r,...g),ink?K:null,max(2,r*.11));push(-r*.45,-r*.44,-.6);dot(0,0,r*.24,'#ffffffcc',null,0,r*.13);pop();pop()}
