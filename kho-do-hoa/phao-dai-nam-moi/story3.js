@@ -1,7 +1,8 @@
 // ---------- 4 · 11:48 · BALLOON HOUND ----------
 const h4x=t=>keyed([[0,2500],[3,2100],[10.6,590],[21.4,590],[24.2,800],[30,820]],t,1),h4bite=t=>{let j=.25+.25*sin(t*3);for(const b of [11.2,14.4,20.6])j=max(j,E(b-.5,b,t)*(1-E(b+.05,b+.2,t)));return j}
+const h4w=t=>t<10.6?t*4:42.4+(t-10.6)*3
 const h4spin=t=>t>27&&t<31.4?t-27:-1,h4d=t=>{const q=h4spin(t);return q<0?-1:-cos(q*q*2.6)},h4off=t=>t>=31.4
-const H4={x:t=>h4x(t),knot:t=>{const d=h4d(t),w=t*3,b=5*sin(w*2),kx=-254+74*.24*sin(w*2+1);return[h4x(t)+d*1.15*kx,1.15*(-436+b)]},back:(t,u)=>[h4x(t)-(-1)*0+h4d(t)*1.15*u,1.15*(-292+5*sin(t*6))]}
+const H4={x:t=>h4x(t),knot:t=>{const d=h4d(t),w=h4w(t),b=5*sin(w*2),kx=-254+74*.24*sin(w*2+1);return[h4x(t)+d*1.15*kx,1.15*(-436+b)]},back:(t,u)=>[h4x(t)-(-1)*0+h4d(t)*1.15*u,1.15*(-292+5*sin(h4w(t)*2))]}
 const z4=t=>{const q=t-31.4,p=zipAt(q);return q<7.2?[mix(H4.knot(31.4)[0],p[0],E(0,.8,q)),mix(-430,p[1],E(0,.8,q)),p[2],1-.86*sat(q/7)]:[mix(zipAt(7.2)[0],-420,E(7.2,8.4,q)),mix(zipAt(7.2)[1],-8,sat((q-7.2)/1.2)**2),mix(zipAt(7.2)[2],PI*8,E(7.2,8.4,q)),.14]}
 LV.push({num:'4',title:'BALLOON HOUND',L:4,dur:49,min0:-12,news:['ph','id'],join:{ph:36.6,id:37},has:2,boss:{name:'BALLOON HOUND',hp:[[5,1],[31.3,1],[31.7,.6],[39,0]]},
  key:t=>t*.8,rings:[16.6],
@@ -13,7 +14,7 @@ LV.push({num:'4',title:'BALLOON HOUND',L:4,dur:49,min0:-12,news:['ph','id'],join
  crowd:[{n:5,from:-9,x:[-620,-330],act:'bang',until:16.7,how:'ears',mix:[0,1,2,0,3]},{n:6,from:2,x:[1500,1900],act:'dance',until:32,how:'go',out:1},{n:4,from:20,gap:.5,x:[-560,-340],act:'bang',until:33.4,how:'go',out:-1}],
  lines:[[3.4,'id','NICE DOG! NICE DOG!',2],[5.8,'ph','We only wanted ONE balloon!',2.1],[9.4,'us','It is eating our clock!',2],[17.6,'jp','It did not even blink.',1.9],[21.8,'ph','Wait. It is full of AIR.',2],[24.3,'id','And all air has a KNOT.',2],[27.6,'ph','PULL!',1.4],[29.4,'id','PULL MORE!',1.4],[42.2,'id','Small dog. Small teeth.',2],[45,'ph','Can we keep him?',1.8],[46.9,'gb','He is on the list.',1.6]],
  warn:[[8.4,'IT WANTS TO PLAY!'],[11.4,'CHOMP!',0,330],[31.5,'PFFFFFFT!',1,330]],shake:[[11.2,16],[14.4,16],[20.6,18],[31.4,10],[16.6,8]],
- mid(t){if(!h4off(t)){const x=h4x(t),w=t<10.6?t*4:t*3;hound(x,0,1.15,{w,j:h4bite(t),d:h4d(t),look:-.2});if(t>25&&t<31.4){const k=H4.knot(t);for(let i=0;i<4;i++){const q=(t*3+i/4)%1;line(k[0]+20*cos(i*2),k[1]-20-40*q,k[0]+26*cos(i*2),k[1]-32-52*q,'#fff',5*(1-q))}}}
+ mid(t){if(!h4off(t)){const x=h4x(t),w=h4w(t);hound(x,0,1.15,{w,j:h4bite(t),d:h4d(t),look:-.2});if(t>25&&t<31.4){const k=H4.knot(t);for(let i=0;i<4;i++){const q=(t*3+i/4)%1;line(k[0]+20*cos(i*2),k[1]-20-40*q,k[0]+26*cos(i*2),k[1]-32-52*q,'#fff',5*(1-q))}}}
   else{const z=z4(t);if(t<39.9){for(let i=0;i<8;i++){const y=z4(max(31.41,t-.04*i-.03));puff(y[0],y[1],50+22*i,i,.55*(1-i/8))}push(z[0],z[1],z[2]);hound(0,150*z[3]*1.15,1.15*max(.14,z[3]),{w:t*9,j:1,d:1,look:.4});pop()}else{const k=E(43.6,44.2,t),q=E(40,41.4,t);if(t<43.6)push(-420,-4),blob([-46,0,-30,-14,10,-10,44,-16,50,0,0,4],'#ff4fa6',K,5,.6),knotAt(52,-8,6),pop();if(t>43.2)hound(-420,0,.2*sat((t-43.2)/.5)*(1+.2*sin(sat((t-43.2)/.5)*PI)),{w:t*3+sin(t*3),j:.4+.4*sin(t*5),d:1})}}
   for(const b of [11.2,14.4,20.6]){const q=t-b;if(q>0&&q<.7)bam(q,170,-455,1.6)}},
  behind(t){},sfx:[[3,'n_whistle'],[5,'thud'],[6.2,'thud'],[7.4,'thud'],[8.6,'thud'],[10.8,'roar'],[11.2,'n_snap'],[14.4,'n_snap'],[16.6,'bell'],[20.6,'n_snap'],[25.6,'creak'],[27.2,'creak'],[29,'creak'],[31.4,'pfft'],[32.4,'pfft'],[33.4,'pfft'],[34.4,'pfft'],[36,'pfft'],[37.4,'pfft'],[39.8,'n_pop2'],[43.4,'n_pop2'],[44.2,'win']]})

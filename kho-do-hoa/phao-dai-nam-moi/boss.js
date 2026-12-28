@@ -38,9 +38,9 @@ function cakeBoss(x,y,s=1,o={}){const B=o.bite??0,j=o.jaw??.3,w=o.w??0,W0=760,H0
  tier(122,-420,140,'#ffc4de','#9ae8ff',37);for(let i=0;i<5;i++){const u=-84+i*42,f=1+.2*sin(T*17+i*2);box(u-7,-640,14,72,CC[i%6],K,4,3);line(u-7,-624,u+7,-632,'#fff',4);blob([u-10,-642,u-12,-656*1,u,-676-8*f,u+12,-656,u+10,-642],'#ffb03a',K,4,.6)}pop();pop()
  // spoonfuls that are gone
  if(B>0){g.setTransform(1,0,0,1,W0/2,H0-40);const P=[];for(let i=0;i<70;i++){const v=rand(i+300),sd=i%2?1:-1;P.push([sd*(305-250*(i/70)-24*rand(i)),-90-560*v,34+22*rand(i+20)])}const n=B*70;for(let i=0;i<n;i++){const [u,v,r]=P[i],z=r*sat(n-i);g.globalCompositeOperation='destination-out';for(const q of [0,1,2]){g.beginPath();g.arc(u+(q-1)*r*.6,v+(q%2)*r*.4,z,0,TAU);g.fill()}}}
- c=keep;push(x,y,o.a??0,s*(1+.02*sin(w*2)),s*(1-.02*sin(w*2))*(1-.5*E(.5,1,B)));c.translate(st*.3,0);for(let i=0;i<3&&B<.8;i++)lite(-60+i*60,-690,150,'#ffb03a',.4);
+ c=keep;push(x,y,o.a??0,s*(1+.02*sin(w*2)),s*(1-.02*sin(w*2))*(1-.5*E(.5,1,B)));c.translate(st*.3,0);for(let i=0;i<3&&B<.95;i++)lite(-60+i*60,-690,150,'#ffb03a',.4*(1-E(.6,.94,B)));
  // arms of cream
- for(const d of [-1,1]){const r=o.arm?.[d>0?1:0]||[d*(330+20*sin(T*2+d)),-250+30*sin(T*1.6+d)];if(B<.72){curve([d*180,-330,d*290,-360,r[0],r[1]],K,56,.7);curve([d*180,-330,d*290,-360,r[0],r[1]],'#fff0dc',44,.7);dot(r[0],r[1],36,'#fff0dc',K,6);for(let i=-1;i<2;i++)dot(r[0]+d*22,r[1]+i*22,15,'#fff0dc',K,5)}}
+ for(const d of [-1,1]){const r=[...(o.arm?.[d>0?1:0]||[d*(330+20*sin(T*2+d)),-250+30*sin(T*1.6+d)])];const ak=1-E(.6,.76,B);if(ak>.02){const r1=[mix(d*190,r[0],ak),mix(-330,r[1],ak)];r[0]=r1[0];r[1]=r1[1];curve([d*180,-330,d*290,-360,r[0],r[1]],K,56,.7);curve([d*180,-330,d*290,-360,r[0],r[1]],'#fff0dc',44,.7);dot(r[0],r[1],36,'#fff0dc',K,6);for(let i=-1;i<2;i++)dot(r[0]+d*22,r[1]+i*22,15,'#fff0dc',K,5)}}
  c.drawImage(CKL,-W0/2,-H0+40);pop()}
 // ---------- 4. OLD 2026: the year itself, and it does not want to go ----------
 const page=(x,y,a,s,n,cl='#e8324a')=>{push(x,y,a,s);box(-24,-28,48,56,'#fffaf0',K,4,3);box(-24,-28,48,15,cl,K,3);label(n,0,10,28,'#2a2450',null,0,'center',F1);pop()}

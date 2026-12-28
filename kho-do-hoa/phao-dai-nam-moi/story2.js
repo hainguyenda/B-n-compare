@@ -1,11 +1,11 @@
 // ---------- the opening: real pictures from later, never the last host and never midnight ----------
 LV.push({num:'?',title:'',L:11,dur:11.5,nohud:1,hook:[
- [11,9.6,2.1,{cam:q=>[mix(1060,770,q/2.1),-165,mix(1.5,1.62,q/2.1)],badge:['RUN!',960,150,.9]}],[5,15.4,1.95,{cam:q=>[1690,mix(-700,-640,E(.2,.8,q)),mix(1.25,1.4,q/2)],badge:['THE LIFT!',960,150,.2]}],
+ [11,9.6,2.1,{cam:q=>[mix(1060,770,q/2.1),-165,mix(1.5,1.62,q/2.1)],badge:['RUN!',960,150,.9]}],[5,14.62,1.95,{cam:q=>[1690+10*sin(q*50)*(1-E(.2,.7,q)),mix(-880,-650,E(.2,.85,q)),mix(1.32,1.5,q/2)],badge:['THE ROPE!',960,130,.25]}],
  [1,3,2,{sil:'#ffb84a',cam:q=>[10,-190,1.9+.05*q],title:'LEVEL 1 ?',ask:[1290,560]}],
  [9,34,2,{sil:'#5af0e8',cam:q=>[0,-560,.86+.02*q],title:'LEVEL 9 ?',ask:[1420,590]}],
  [13,38,2,{sil:'#ff6ab0',cam:q=>[0,-780,.62+.012*q],title:'LEVEL 13 ?',ask:[1440,600]}],
  [15,2.6,1.45,{sil:'#201018',cam:q=>[0,-400,.9],title:'LEVEL MAX ?',eyes:(q,op)=>{hookEye(720-8*q,430,112+8*q,op*.9,['#ffffff','#ffe0a0','#c8801a'],.16,[.1,.1]);hookEye(1200+8*q,430,112+8*q,op*.9,['#ffffff','#ffe0a0','#c8801a'],-.16,[-.1,.1])}}]],
- sfx:[[.05,'n_crash'],[.4,'roll'],[1,'alarmx'],[1.5,'thud'],[2.15,'n_snap'],[2.5,'creak'],[3.2,'screech'],[4.1,'thud'],[4.4,'drumfist'],[6.1,'thud'],[6.4,'drumfist'],[8.1,'thud'],[8.4,'drumfist'],[10.1,'eerie'],[10.2,'bell']]})
+ sfx:[[.05,'n_crash'],[.4,'roll'],[1,'alarmx'],[1.5,'thud'],[2.28,'n_snap'],[2.5,'creak'],[3.2,'screech'],[4.1,'thud'],[4.4,'drumfist'],[6.1,'thud'],[6.4,'drumfist'],[8.1,'thud'],[8.4,'drumfist'],[10.1,'eerie'],[10.2,'bell']]})
 const ez=(a,b,u)=>mix(a,b,sat(u)*sat(u)*(3-2*sat(u)))
 // ---------- 1 · 11:45 ----------
 LV.push({num:'1',title:'THE LITTLE STREET CLOCK',L:1,dur:42,min0:-15,news:['gb'],has:0,rise:{works:[33.4,2.8]},lp:t=>1-E(6.6,10.2,t),
