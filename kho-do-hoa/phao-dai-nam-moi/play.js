@@ -55,7 +55,7 @@ function paint1(i,t){if(!S||S.i!==i)setup(i);const lv=S.lv;c=ctxMain;applyState(
  const q=shaking(lv);push(960,540,(lv.roll?.(t)??0));const rl=lv.roll?1.12:1;c.scale(rl,rl);c.translate(-960,-540);sky(lv.skyO?.(t)||{});lv.sky?.(t);skyline()
  push(960+sin(F*3.9)*q,540+cos(F*4.7)*q,0,cam.z);c.translate(-cam.x,-cam.y)
  if(SILO){ground();silh(lv,t);pop();pop();return}
- lv.far?.(t);hotel();cinema();lv.behind?.(t);metro(0);ground();lv.deep?.(t);street();drawHorde(0);metro(1);lv.back2?.(t);flagPole();flagLine(FLG,GLOWT);tower(lv,t);dome();drawHorde(1);drawFighters();lv.mid?.(t);drawShots();lv.front?.(t);pop()
+ lv.far?.(t);hotel();SIGN=lv.L>15||lv.L===15&&t>89.2?'2027 STARTS NOW':'THE END OF 2026';cinema();lv.behind?.(t);metro(0);ground();lv.deep?.(t);street();drawHorde(0);metro(1);lv.back2?.(t);flagPole();flagLine(FLG,GLOWT);tower(lv,t);dome();drawHorde(1);drawFighters();lv.mid?.(t);drawShots();lv.front?.(t);pop()
  if(lv.dark){const d=lv.dark(t);if(d>0)darkness(d,lv.lamps?.(t)||[])}
  weather(lv.wx?.(t)||{});pop();lv.flashes?.forEach(k=>{const q=t-k;if(q>=0&&q<.5){push();alpha((1-q*2)*.75);box(0,0,1920,1080,'#fff4e0');pop()}})
  if(BACKT>0){push();alpha(.16*BACKT);box(0,0,1920,1080,'#b02ab0');pop()}
