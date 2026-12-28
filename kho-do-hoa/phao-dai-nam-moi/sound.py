@@ -52,6 +52,13 @@ def level(L,a,lo=-9,hi=1e9,hook=0):
             for k,v in dict(pan=[('n_hammer',1.15),('n_bonk',.8)],bonk=[('n_bonk',1.25),('n_hit2',.6)],broom=[('n_hit2',1.1),('n_snap',.5)],soft=[('n_snow',1.2),('n_hit2',.6)],lid=[('n_thud',1.1),('n_hammer',.7)],toss=[('n_bonk',1.1)],horn=[('n_good',.45),('n_bonk',1)],pop=[('n_pop',1.5),('n_hit2',.7)])[s]:add(A(h),k,.05,v*g*q)
         if mv=='shove':add(A(t-.62),'n_thump',0,.8*g)
         add(A(t+(1.2 if mv!='toss' else .75)),'n_stomp',-.1,.55*g)
+    for t,wall,bounce,back in L.get('knocks',[]): # a zombie slaps a ball: the blow, the bounces, the way back
+        if on(t):
+            add(A(t),'n_bonk',0,1.35);add(A(t),'n_hit2',0,.9);add(A(t+.03),'n_whoosh',0,.9);add(A(bounce),'n_thump',0,.95);add(A(t+.7),'n_thump',0,.6);add(A(back),'n_whoosh',0,.55)
+            if wall:add(A(wall),'n_thud',0,1)
+    lt=-9
+    for t,x,j in L.get('touch',[]): # a squad runs into the wall
+        if on(t) and j==0 and t-lt>.9:lt=t;add(A(t),'n_stomp',max(-.4,min(.4,x/1500)),.42)
     for t in L['build']:
         if on(t):add(A(t),'grind',0,1.1);add(A(t+.88),'n_door',0,1.2)
     for t in L.get('rings',[]):
@@ -71,8 +78,8 @@ for i,L in enumerate(EV):
     if L.get('hook'):
         t0=t=L['start']+L['intro']
         for q,k in L['intro_sfx']:add(L['start']+q,MAP.get(k,k))
-        for j,u0,d,quiet in L['hook']:
-            if not quiet:level(EV[j],t,u0,u0+d,1)
+        for (j,u0,d,quiet),HE in zip(L['hook'],L['hookev']):
+            if not quiet:level(HE,t,u0,u0+d,1)
             t+=d
         for q,k in L['sfx']:add(t0+q,MAP.get(k,k))
     else:level(L,L['start'])

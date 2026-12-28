@@ -27,3 +27,32 @@
 | Short 11 giây | mốc cắt dời theo, xuất lại đủ 660 khung |
 
 Thêm số 2026 vàng kim trên đôi mắt ở khung LEVEL MAX ? (28/12, 11:15): các khung trước 13,65 giây, đôi mắt, chữ LEVEL MAX ? và các level giống hệt bản 0b899a9.
+
+## Zombie diễn có mục đích, Việt Nam vào từ Level 2, 28/12 (chiều)
+| Việc | Kết quả |
+|---|---|
+| Zombie | xem bảng dưới; không level nào ít hơn bản 645faf5 |
+| Đứng tại chỗ quơ tay, L1 đến MAX | 2.812 giây cộng dồn trước, 97 giây sau |
+| `cause.py` | 0 con rơi vô cớ, 0 cú chạm hụt; 12 ghi chú còn lại đều là Philippines cưỡi chó bóng ở L4 (có từ bản cũ) |
+| Vẽ thử từng khung | bắt được 1 khung lỗi ở 5:01,1 (sai số làm tròn), đã sửa; vẽ lại 4.000 mốc rải đều, 0 lỗi |
+| Hook 0 đến 15,1 giây và màn kết | hook 906 khung, kết 141 mốc: giống hệt bản 645faf5; tiếng hook giống hệt |
+| Tua 60 mốc ngẫu nhiên | 1 mốc lệch 12 trên 921.600 giá trị màu ở mép nét |
+| Âm lượng | -16,0 LUFS (trước -16,2) |
+
+| Level | Tổng trước | Tổng sau | Nhiều nhất cùng lúc trước | sau |
+|---|---|---|---|---|
+| 1 | 19 | 22 | 14 | 17 |
+| 2 | 16 | 20 | 14 | 19 |
+| 3 | 23 | 28 | 19 | 23 |
+| 4 | 17 | 28 | 7 | 20 |
+| 5 | 17 | 32 | 8 | 20 |
+| 6 | 35 | 45 | 23 | 41 |
+| 7 | 17 | 24 | 11 | 17 |
+| 8 | 13 | 25 | 9 | 19 |
+| 9 | 20 | 26 | 15 | 22 |
+| 10 | 19 | 26 | 18 | 25 |
+| 11 | 23 | 31 | 14 | 18 |
+| 12 | 13 | 21 | 6 | 13 |
+| 13 | 35 | 42 | 31 | 37 |
+| 14 | 26 | 32 | 14 | 20 |
+| MAX | 19 | 26 | 16 | 25 |
