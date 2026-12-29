@@ -1,105 +1,94 @@
-import {c,ink,deep,gold,cream,sea,cos,sin,PI,tau,max,min,abs,atan2,hypot,ease,mix,clamp,at,end,rect,dot,oval,poly,line,curve,arc,ring,grad,glow,screw,flag,spark,star,txt} from './art.mjs'
+import {c,setContext,ink,deep,gold,cream,sea,cos,sin,PI,tau,max,min,abs,floor,atan2,hypot,ease,mix,clamp,at,end,rect,dot,oval,poly,line,curve,arc,ring,grad,glow,screw,flag,spark,star,txt,seed,fabric} from './art.mjs'
 import {target} from './sim.mjs'
-import {moth} from './moth.mjs'
-import {burst} from './animation.mjs'
-function eye(x,y,s,happy){
- at(x,y,.24,s)
- oval(0,0,20,15,'#1d1b38',ink,4)
- if(happy)arc(0,3,10,PI,2*PI,sea,4)
- else {oval(0,0,12,10,gold,null);oval(-4,0,5,9,ink,null);dot(-7,-4,3,cream,null)}
+import {gates} from './levels.mjs'
+const hide='#798365',rib='#ded2a6',iron='#56505a',red='#a34b36'
+function skull(r,damage,t){
+ at(0,0,.06*sin(4*t),r/30)
+ poly([-31,-13,-16,-27,8,-29,26,-17,33,-6,31,14,13,26,-6,27,-27,18],hide,ink,3)
+ poly([8,-11,31,-13,36,-6,34,11,11,13], '#433239',ink,2)
+ for(let j of [-1,1]){
+ oval(9,14*j,10,7,'#352a35',ink,2);dot(12,14*j,4,'#fc943b');dot(13,14*j,2,'#ffecad',null)
+ for(let i=0;i<3;i++)poly([16+6*i,10*j,21+6*i,10*j,20+6*i,j*(3+sin(t*6)*2)],rib,ink,1.1)}
+ line([-26,-2,-15,-6,-9,0,-5,-9,4,-11],ink,2)
+ if(damage>.45)line([-23,12,-9,3,-13,-11],red,4)
  end()
 }
-function bell(t,p){
- for(let j of [-1,1])for(let k of [-1,1]){
- at(76*k,76*j,j*k*(.36+.54*sin(t*4+j+k)),k,j)
- oval(24,10,47,35,'#3e6262',ink,5)
- for(let h=0;h<3;h++)oval(11+19*h,37,11,17,'#fdc580',ink,3)
- line([-4,11,12,22,45,21],'#91c597',5);end()
- }
- oval(-96,0,75,66,p===1?'#69bd99':'#407871',ink,5)
- for(let j of [-1,1])eye(-135,28*j,1,p===1)
- at(8,0)
- ring(12,135,'#714047',ink,6);ring(12,128,'#de8d41',ink,3)
- for(let n=0;n<3;n++){
- let r=112-33*n,ok=p>=(n+1)/3
- at(0,0,(n+1)*.39*t*(n%2?1:-1)*(1-ease(p,n/3,(n+1)/3)))
- dot(0,0,r,ok?'#25b0a2':'#593a54',ink,5)
- for(let j=0;j<8;j++){at(0,0,PI*j/4);arc(0,0,r-10,-.28,.28,ok?cream:'#da875c',7)
- if(!j){poly([r-21,0,r-7,-12,r+6,0,r-7,12],gold,ink,3)}end()}end()
- }
- at(0,0,.16*sin(6*t));dot(0,0,32,'#223946',ink,3);poly([-18,12,-12,-14,0,-24,12,-14,18,12],gold,ink,3);dot(0,15,6,cream,ink,2);end();end()
+function plate(x,y,w,h,tint=iron){
+ at(x,y);rect(-w/2,-h/2,w,h,tint,ink,5,3);line([-w/2+3,-h/2+5,w/2-4,-h/2+5],'#fff4bd66',2)
+ for(let j of [-1,1])for(let k of [-1,1])screw((w/2-5)*j,(h/2-5)*k,2.7)
+ end()
 }
-function gale(t,p){
+export function monster(s,t,st){
+ const e=s.boss
+ if(!e||t<e.start||t>e.hit+4)return
+ let {id}=s.d,h=t-e.start,dt=t-e.hit,dead=dt>=0
+ let [x,y]=target(e,min(t,e.hit)),loss=st.hits/e.limit
+ let jolt=max(0,1-(t-e.marks[st.hits-1])/.14)||0
+ at(x,y,gates[e.lane][2]+PI+.05*sin(h*3)+ease(dt,0,1)*.48,id===15?1.26:1)
+ if(dead)c.globalAlpha=1-ease(dt,1.6,3.6)
+ oval(0,10,116,88,'#17132166',null)
+ let u=dead?0:t
+ // Distinct articulations tied to the armor states.
  for(let j of [-1,1]){
- let a=.41*sin(t*4)+.25*(1-p)
- at(0,0,j*a,1,j*(.84+.17*sin(t*4)))
- for(let k=0;k<5;k++){
- let u=ease(p,k*.2,k*.2+.15),x=173-k*55
- at(k*4,2,.46*(1-u),1,1)
- poly([14,3,x+44,-218+k*15,x-56,-142,3,-1],u>.6?'#6ee8c2':k%2?'#854775':'#ba4662',ink,5)
- poly([14,3,x+44,-218+k*15,x+5,-135],u>.65?'#e1fff1':'#ff996d',ink,2)
- line([x-21,-79,x+1,-107,x+12,-118],gold,2);end()
+ at(0,0,0,1,j)
+ if(id===3){
+ for(let k=0;k<2;k++){let x=k*84-52+sin(6*u+j*2+k*3)*11
+ oval(x,48,26,16,'#454536',ink,3);plate(x,48,37,25,'#877158')
+ for(let m=0;m<3;m++)line([x+7,40+m*8,x+23,43+m*8],rib,3)}
+ at(44,27,.28+sin(u*4)*.1)
+ poly([0,1,52,4,97,23,79,29,37,24,-5,26],rib,ink,4)
+ for(let k=0;k<4;k++)line([15+k*14,6+k*3,11+k*14,23], '#816952',2);end()
+ }else if(id===6){
+ for(let k=0;k<5;k++){at(26-k*31,51+sin(6*u+k)*4)
+ plate(0,0,26,22);dot(0,0,7,'#837256');end()}
+ }else if(id===9){
+ for(let k=0;k<4;k++){at(-48+32*k,26,.6*sin(5*u+k+j))
+ line([0,0,-4,33,18,64],ink,15);line([0,0,-4,33,18,64],red,10);dot(-4,33,9,'#94553e')
+ poly([10,59,24,65,34,77,12,73],rib,ink,2);end()}
+ at(33,34,sin(u*3)*.29)
+ poly([0,12,29,-4,59,-19,104,-8,73,6,63,15,102,22,69,40,37,39],red,ink,4)
+ line([17,13,43,4,66,-6], '#ea9462',4);dot(26,21,8,'#7c5839');end()
+ }else if(id===12){
+ at(-21,42,.35*sin(4*u+j))
+ line([0,0,-31,40,14,78],ink,27);line([0,0,-31,40,14,78],hide,20)
+ dot(-31,40,16,'#725442');plate(15,79,36,33,'#7c5546');end()
+ }else{
+ for(let k=0;k<3;k++){
+ at(-65+k*48,41,.29*sin(3*u+k+j)+k*.44-.44)
+ let ext=loss>.61?29:3
+ line([0,0,-24,39,4,87+ext,21,94+ext],ink,18)
+ line([0,0,-24,39,4,87+ext,21,94+ext],k===1?red:iron,12)
+ dot(-24,39,12,'#968361');screw(-24,39,6)
+ poly([-2,84+ext,27,83+ext,39,104+ext,17,101+ext],rib,ink,3);end()}}
+ end()}
+ if(id===6){
+ for(let k=2;k>=0;k--){at(-39-k*64,sin(3*u-k)*18,.18*cos(u*3-k))
+ plate(0,0,69,91,k%2?red:'#857054')
+ for(let j=0;j<3;j++)line([-24,-26+j*24,20,-26+j*24],ink,8)
+ for(let y of [-25,0,25]){dot(9,y,3,gold,null);dot(-9,y,3,gold,null)}
+ end()}}
+ else{oval(-20,0,69,53,id===9?red:hide,ink,4)
+ for(let k=0;k<4;k++)if(loss<.35+.19*k){
+ at(-63+k*23,0,sin(u*5+k)*.087);plate(0,0,29,85-k*6,k%2?iron:'#796a59')
+ for(let j of [-1,1])poly([-8,27*j,2,54*j,9,25*j],rib,ink,2)
+ end()}}
+ at(42-4*jolt,0)
+ skull(id===15?53:41,loss,u)
+ if(id===12){for(let j of [-1,1]){
+ at(-32,j*36,j*.35+sin(6*u)*.16)
+ poly([-36,-24,23,-9,26,10,-36,25], '#b38b46',ink,3);oval(-37,0,8,25,'#46343a');dot(-39,0,7,gold);end()}
+ for(let k=0;k<3;k++){let v=(u*.97+k/3)%1;arc(2,0,80+v*160,-1.12,1.12,'#ffdb8350',5*(1-v))}}
+ if(id===15){at(-58,0,u*.55)
+ ring(10,48,'#70392e',ink,4,0,36);dot(0,0,31,'#251f2b',ink,3)
+ for(let m=0;m<5;m++){at(0,0,m*tau/5);rect(12,-4,25,8,red,ink,2);end()}
+ dot(0,0,17,'#ff8846');glow(0,0,65,'#ff7e41',.55+.37*sin(7*u));end()}
+ end()
+ if(dead){
+ for(let k=0;k<35;k++){
+ let a=k*2.37,v=ease(dt,k*.009,k*.009+1.6)
+ at(cos(a)*v*204,sin(a)*v*193,a+v*6);c.globalAlpha*=1-v
+ rect(-11,-7,22,14,k%3?iron:gold,ink,3);end()}
+ glow(0,0,245,'#ffcf6e',1-ease(dt,.08,.8))
  }
  end()
- }
- poly([-178,0,-105,-41,61,-46,206,-92,139,0,205,85,58,44,-75,43],p>.7?sea:'#d65769',ink,5)
- poly([-170,0,-74,-10,72,0,-74,14],cream,ink,3)
- for(let j of [-1,1])eye(-85,25*j,.86,p===1)
- at(0,0,t);ring(4,40,gold,ink,3);ring(4,31,'#304562');star(0,0,25,cream);end()
-}
-function moon(t,p){
- for(let i=0;i<5;i++){
- at(0,0,t*(1.3-p*2)+i*tau/5)
- curve([0,0,9,-145,191,-244,211,-63,168,-115,128,-44,111,-6,98,79,63,103,0,0],ink,5,p>i/5?'#6ee4da':'#514684')
- curve([25,0,38,-119,152,-183,199,-85],p>i/5?cream:'#ba95cc',7)
- for(let k=0;k<6;k++)dot(54+k*19,-91+18*cos(k*.86),7-k*.65,gold,ink,2)
- end()
- }
- dot(0,0,111,'#263661',ink,5);dot(0,0,96,p===1?sea:'#537bbe',ink,4)
- at(0,0,-t*.6);arc(0,0,88,.5,5.8,cream,6);star(88,0,18,gold);end()
- oval(-33,0,70,81,'#182a4b',ink,4)
- for(let j of [-1,1])eye(-66,32*j,1,p===1)
- dot(0,0,42,'#edd484');dot(13,-8,38,'#283461',null);spark(-5,4,25,cream)
-}
-function stag(t,p){
- for(let j of [-1,1]){
- at(0,0,j*.08*sin(3*t),1,j)
- for(let k of [-1,1]){
- line([64,24,116,69,191,79+18*sin(t*4+k),218,92+19*k],ink,26)
- line([64,24,116,69,191,79+18*sin(t*4+k),218,92+19*k],'#aa7159',15)
- }
- at(0,-8,0,.95,1)
- let paths=[[-48,33,29,93,112,130,193,125,243,91],[33,96,23,150,53,186,110,205],[112,130,149,166,203,159],[54,186,52,217,89,244],[24,151,-28,158,-72,139]]
- for(let [k,v] of paths.entries()){
- let ok=p>=(k+1)*.2
- line(v,ink,22-2*k);line(v,ok?'#39b8a4':'#945060',15-2*k);line(v,ok?cream:'#ec9863',3)
- let x=v.at(-2),y=v.at(-1)
- at(x,y,.24*sin(t*3+k));poly([0,0,12,-25,38,-33,29,-9],ok?'#84ea93':'#f8b05a',ink,3);end()
- if(ok)glow(x,y,55,gold,.62)
- }
- end();end()
- }
- oval(60,0,94,64,'#8a3c4b',ink,5)
- for(let j of [-1,1]){
- poly([-61,0,-104,104*j,-54,89*j,-22,39*j],p>.8?sea:'#c36858',ink,4)
- }
- poly([-166,0,-137,-49,-55,-84,14,-48,35,0,14,48,-55,84,-137,49],p===1?'#2a9686':'#b05845',ink,6)
- poly([-158,0,-52,-30,15,0,-52,30],cream,ink,4)
- for(let j of [-1,1])eye(-98,38*j,1,p===1)
- oval(-156,0,24,31,ink);at(-25,0,t*.4);ring(6,26,gold);ring(6,20,'#154957');spark(0,0,18,sea);end()
-}
-export function spirit(b,t,hits){
- if(t<b.start)return
- let [x,y]=target(b,t),dt=t-b.hit,flinch=1-ease(t-(b.marks[hits-1]??-1),0,.22)
- if(b.d.id===15)moth(b,t,hits)
- else{
- at(x,y,b.a+.04*sin(t*4),ease(t,b.start,b.start+.6)*(1-.04*flinch))
- oval(18,15,179,146,'#16173766',null);glow(0,0,274,dt>0?sea:'#a14770',.43)
- ;[null,bell,gale,moon,stag][b.d.id/3](t,hits/b.limit)
- if(flinch>0)glow(-55,0,118,cream,flinch*.87);end()
- }
- if(dt>=0&&dt<2.35){
- let [u,v]=target(b,b.hit)
- burst(u,v,dt,gold,4);dot(u,v,dt*840,null,'#ffe3a9bd',5);dot(u,v,dt*817,null,'#fff4ca86',2)
- }
 }

@@ -1,7 +1,7 @@
 // All coordinates are in map space until ui() is called.
 export let c
 export const setContext=ctx=>{c=ctx;c.lineCap='round';c.lineJoin='round'}
-export const ink='#202430',deep='#122231',gold='#ffc55c',cream='#fff1c4',sea='#64e7d9'
+export const ink='#211d24',deep='#202422',gold='#ffcc6c',cream='#fff1c4',sea='#bcd392'
 export const {cos,sin,PI,hypot,atan2,sqrt,abs,min,max,floor}=Math, tau=2*PI
 export const clamp=x=>min(1,max(0,x)), mix=(a,b,u)=>a+(b-a)*u
 export function ease(x,a=0,b=1){if(a===Infinity)return 0;let t=clamp((x-a)/(b-a));return t*t*(3-2*t)}
@@ -45,4 +45,3 @@ export function fabric(code,w,h){
  if(code==='BR'){bands(['#149358']);poly([x*.85,0,0,y*.78,-x*.85,0,0,-y*.78],'#ffe239',null);dot(0,0,h*.27,'#174083',null);curve([-.24*h,-.08*h,0,-.09*h,.16*h,.04*h,.23*h,.11*h],'#fff',max(1,h*.035));for(let i=0;i<9;i++)dot(sin(i*11)*h*.14,cos(5*i)*h*.12+h*.03,h*.012,cream,null)}
 }
 export function flag(code,x,y,w=41){at(x,y);rect(-w/2,-w*.333,w,w*.666,ink,ink,2,4);fabric(code,w,w*.666);rect(-w/2,-w*.333,w,w*.666,null,ink,1,1.8);end()}
-

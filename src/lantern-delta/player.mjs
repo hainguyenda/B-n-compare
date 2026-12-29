@@ -72,7 +72,7 @@ function rebuild(){
  $('seek').max=seconds*60-1
  $('format').textContent=canvas.width+' × '+canvas.height+' · 60 fps'
  $('count').textContent=short?'9:16':'15 MÀN'
- film=director(ctx,art,story)
+ film=director(ctx,art,story);document.querySelector('h1').textContent=story.title
  let chapters=[[-1,0,'Mở đầu']]
  if(!short)chapters.push(...film.sims.map(({d},i)=>[i,d.start,d.name.toLowerCase().replace(/\b[a-z]/g,v=>v.toUpperCase())]),[15,END_AT,'Kết quả'])
  $('chapters').replaceChildren();$('ticks').replaceChildren()
@@ -87,14 +87,14 @@ function rebuild(){
  if(t>0){let tick=document.createElement('i');tick.style.left=100*t/seconds+'%';$('ticks').append(tick)}
  }
  show(0,true);$('cover').hidden=false
- $('cover').style.background=short?'#08182229':'linear-gradient(#08182216,#08182222),url(cover.webp) center/cover'
+ $('cover').style.background=short?'#08182229':'linear-gradient(#1315110d,#13151122),url(cover.webp?v=17) center/cover'
 }
 async function download(){
  if(busy)return
  pause();busy=true;cancelled=false;lock(true);$('cancel').hidden=false;$('bar').hidden=false;$('bar').value=0
  let sink
  try{
- const name='Kai-Lantern-Delta-'+(short?'Short':'S2E01')+'.mp4'
+ const name='Kai-Outpost-17-'+(short?'Short':'S2E01')+'.mp4'
  if(!window.VideoEncoder||!window.AudioEncoder)throw Error('Cần Chrome hoặc Edge hỗ trợ H.264 và âm thanh WebCodecs.')
  if(!short&&window.showSaveFilePicker&&window.top===window.self){
  try{
@@ -129,7 +129,7 @@ $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exi
 $('film').onclick=()=>{if(short){short=false;rebuild()}}
 $('short').onclick=()=>{if(!short){short=true;rebuild()}}
 $('save').onclick=download;$('cancel').onclick=()=>{cancelled=true}
-$('get').onclick=()=>save(new Blob([JSON.stringify(story,null,2)],{type:'application/json'}),'Lantern-Delta.json')
+$('get').onclick=()=>save(new Blob([JSON.stringify(story,null,2)],{type:'application/json'}),'Outpost-17.json')
 $('reset').onclick=()=>{story=defaultStory;rebuild();message('Đã khôi phục tập gốc.')}
 $('load').onclick=()=>$('json').click()
 $('json').onchange=async e=>{
@@ -137,7 +137,7 @@ $('json').onchange=async e=>{
  try{
  if(f.size>65536)throw Error('Tệp JSON tối đa 64 KB.')
  const incoming=parseStory(JSON.parse(await f.text()))
- story=incoming;rebuild();message('Đã nhập kịch bản '+story.title+'.')
+ story=incoming;rebuild();$('cover').hidden=true;show(9.5*60,true);message('Đã nhập kịch bản '+story.title+'.')
  }catch(e){message('Chưa nhập được. '+e.message)}
 }
 document.addEventListener('keydown',e=>{
@@ -148,7 +148,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause()})
 lock(true)
 try{
- let flags=new Image();flags.src='flags.png'
- await Promise.all([flags.decode(),document.fonts.load('700 36px "Barlow Condensed"')])
- art=prepareArt(make,flags);rebuild();lock(false);volume();message('')
+ let flags=new Image(),terrain=new Image();flags.src='flags.png';terrain.src='terrain.webp'
+ await Promise.all([terrain.decode(),flags.decode(),document.fonts.load('700 36px "Barlow Condensed"')])
+ art=prepareArt(make,flags,terrain);rebuild();lock(false);volume();message('')
 }catch(e){message('Chưa mở được phim. '+e.message);console.error(e)}

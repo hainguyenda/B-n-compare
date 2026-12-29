@@ -1,120 +1,159 @@
-import {c,ink,deep,gold,cream,sea,cos,sin,PI,tau,max,min,abs,atan2,hypot,ease,mix,clamp,at,end,rect,dot,oval,poly,line,curve,arc,ring,grad,glow,screw,flag,spark,star,txt} from './art.mjs'
-import {setContext} from './art.mjs'
-import {ground,station,bridge} from './map.mjs'
-import {builtAt,stations,levels} from './levels.mjs'
-import {tram} from './sim.mjs'
-import {burst} from './animation.mjs'
-import {jewel} from './actors.mjs'
-// Render the fixed terrain once. Buildings and the bridge occupy separate surfaces.
-export function sceneArt(make){
- let base=make(2900,1900),ctx=base.getContext('2d')
- setContext(ctx);ground()
- const parts=stations.map(([x,y,owner,name],j)=>{
- let m=make(480,360);setContext(m.getContext('2d'));station([240,180,owner,name],j)
- return [m,x-240,y-180,builtAt[j]]
- })
- let m=make(560,440);setContext(m.getContext('2d'));c.translate(-1040,-1150);bridge();parts.push([m,1040,1150,8])
- return {base,parts}
+import {c,setContext,ink,deep,gold,cream,sea,cos,sin,PI,tau,max,min,abs,floor,atan2,hypot,ease,mix,clamp,at,end,rect,dot,oval,poly,line,curve,arc,ring,grad,glow,screw,flag,spark,star,txt,seed,fabric} from './art.mjs'
+import {bag,crate,wreck} from './map.mjs'
+import {levels,teams} from './levels.mjs'
+import {stamp} from './actors.mjs'
+const rust='#934b38',olive='#777451',pale='#d7c394',steel='#52535a'
+function pad(w,h,f){
+ rect(-w/2+7,-h/2+7,w,h,'#28212969',null,7)
+ rect(-w/2,-h/2,w,h,f,ink,6,3)
+ for(let i of [-1,1]){
+ line([-w/2+7,i*(h/2-5),w/2-7,i*(h/2-5)],i<0?'#e6d9a488':'#231a2855',3)
+ for(let j of [-1,1])screw(i*(w/2-6),j*(h/2-6),2)}
 }
-function overlay(img,x,y,h){
- if(h<=0)return
- if(h<1){
- let height=img.height*h
- c.drawImage(img,0,img.height-height,img.width,height,x,y+img.height-height,img.width,height)
- line([x+80,y+img.height-height,x+img.width-80,y+img.height-height],gold,2.7)
- for(let j=0;j<9;j++)spark(x+85+j*38,y+img.height-height+sin(h*31+j*3)*12,6+cos(j+h*20)*3,cream)
- }else c.drawImage(img,x,y)
+function vent(x,y){
+ rect(x-19,y-14,38,28,'#383337',ink,3)
+ for(let i=-15;i<=15;i+=5)line([x+i,y-10,x+i,y+10],'#918778',2.5)
 }
-function rail(t){
- let [x,y]=tram(t)
+function hut(w,h,f){
+ pad(w+10,h+10,steel)
  for(let j of [-1,1]){
- let pts=[];for(let k=0;k<=32;k++){let u=k/32;pts.push(804+1210*u,1080-85*sin(PI*u)+j*23)}
- line(pts,ink,9);line(pts,'#d7aa7a',4)
- }
- for(let k=0;k<39;k++){let u=k/38;at(804+1210*u,1080-85*sin(PI*u),-.2*cos(PI*u));rect(-5,-34,10,68,'#956143',ink,2);end()}
- at(x,y,-.22*cos(PI*(x-804)/1210))
- rect(-76,-37,163,92,'#1725366b',null,22)
- rect(-77,-45,154,90,'#a34336',ink,16,4);rect(-70,-38,140,76,'#e3a049',ink,13,3)
+ at(0,0,0,1,j);rect(-w/2,0,w,h*.5,f,ink,1,2)
+ for(let k=-w/2+4;k<w/2-2;k+=8)line([k,3,k,h*.5-3],'#392d343f',2)
+ poly([-w/2,0,-w/2,h*.5,-w*.32,0],'#251e2e3f',ink,1.2)
+ if(j>0)rect(-w/2,0,w,h/2,'#30212f40',null);end()}
+ line([-w/2,0,w/2,0],ink,6);line([-w/2+2,-1,w/2-2,-1],pale,2)
+}
+function mast(r){
+ dot(0,0,r,steel,ink,3);dot(0,0,r*.8,'#778080',ink)
+ for(let j=0;j<4;j++){at(0,0,PI*j/2)
+ poly([-r*.8,r*.54,0,-7,-3,5],pale,ink,2);end()}
+ dot(0,0,r*.33,'#e6d6ae',ink);dot(0,0,r*.19,rust)
+}
+export function structure(id){
+ if(id===8){
+ pad(159,408,'#584940')
+ for(let j=-193;j<196;j+=16)rect(-74,j,148,15,j%3?'#9b8260':'#ac9067','#4a3c36',1,1.5)
+ for(let j of [-1,1]){rect(j*77-5,-207,10,415,steel);rect(j*36-9,-202,18,404,'#251a2455',null)
+ for(let n=-200;n<212;n+=40)rect(j*78-8,n,16,10,pale,ink,2)}
+ return}
+ if(id===0){
+ // Hardened dispatch hall straddling the junction.
+ pad(236,202,'#645c47')
  for(let j of [-1,1]){
- rect(j*53-10,-25,20,50,'#386175',ink,6,2)
- line([j*53-7,-7,j*53+7,-17],sea,3);dot(j*76,0,7,gold,ink)
+ at(j*100,0);hut(53,153,olive);vent(0,-42);vent(0,37);end()
+ for(let y of [-1,1]){at(74*j,87*y);mast(22);end()}}
+ pad(148,154,'#8f896c');for(let i=-60;i<66;i+=9)line([i,-70,i,70],'#564b424d',2)
+ dot(0,0,61,'#565643',ink,3);dot(0,0,54,null,pale,2)
+ txt('17',0,-6,87,'#ffe4a2','center',undefined,4)
+ txt('OUTPOST',0,32,15,cream,'center')
+ for(let i=-2;i<=2;i++)for(let s of [-1,1])bag(i*27,s*112,.03*i,.95)
+ return}
+ if(id===1){hut(106,68,'#956349');vent(-24,2);rect(30,-45,27,88,olive);for(let i=-35;i<=38;i+=12)rect(33,i,20,5,pale,null)
+ for(let k=0;k<3;k++)crate(-64+k*22,41,.1,.65)}
+ if(id===2||id===7){
+ pad(96,103,'#77634d');for(let i=-35;i<=38;i+=8)line([i,-45,i,45],'#3f302f',1.5)
+ if(id===2){at(0,0);mast(37);end();rect(-4,-49,8,47,rust)}
+ else{dot(0,0,38,'#424847',ink,3);dot(0,0,28,'#91835f');for(let j=0;j<8;j++){at(0,0,j*PI/4);bag(0,34,0,.85);end()}vent(0,0)}
  }
- rect(-35,-39,70,78,'#285862',ink,9);for(let i=-2;i<3;i++)line([-27,i*13,27,i*13],'#51918f',5)
- flag('DE',0,0,49);glow(76,0,50,gold,.4);end()
+ if(id===3){for(let j of [-1,1])for(let k=-2;k<3;k++)bag(k*29,19*j,0,1.05)
+ rect(-65,-12,130,24,'#473f3c');for(let x=-60;x<48;x+=21)poly([x,-9,x+9,-9,x+20,9,x+11,9],gold,null)}
+ if(id===4){pad(118,96,'#726b55');mast(38);vent(40,24)}
+ if(id===5){hut(133,91,'#beb093');rect(-28,-10,56,20,rust,null);rect(-10,-29,20,58,rust,null);crate(-72,36,.35,.86)}
+ if(id===6||id===11){
+ hut(153,102,id===6?'#697050':'#796256')
+ for(let j of [-1,1]){vent(49*j,0);rect(j*40-22,43,44,13,steel);for(let u=-17;u<19;u+=7)rect(j*40+u,46,2,8,pale,null)}
+ if(id===11)for(let q=0;q<5;q++)crate(q*26-52,69,0,.76)
+ else{dot(0,-6,23,'#857b63');txt('M',0,-8,27,cream,'center')}
+ }
+ if(id===9){pad(163,73,'#927557');for(let j=-74;j<=74;j+=10)line([j,-31,j,31],'#433936',1.4)
+ for(let j of [-1,1]){crate(47*j,5,.02,.95);dot(j*69,32,12,'#484247');dot(j*69,32,6,'#897f6a')}}
+ if(id===10){pad(136,136,'#63655a');dot(0,0,55,null,cream,4);txt('H',0,0,79,cream,'center')
+ for(let i of [-1,1])for(let j of [-1,1])dot(i*56,j*56,5,'#f3ae48')}
+ if(id===12){pad(87,95,steel);mast(38);for(let j of [-1,1]){at(44*j,4);vent(0,0);end()}}
+ if(id===13){pad(134,105,'#72725e');for(let s of [-1,1])for(let j=-2;j<=2;j++)bag(j*25,43*s,0,.89)
+ dot(0,0,35,steel);dot(0,0,29,'#64634f');vent(0,0)}
+ if(id===14){pad(129,111,'#545552')
+ for(let j of [-1,1]){rect(-51,j*24-19,102,38,olive,ink,11);vent(-26,j*24);dot(30,j*24,14,steel);dot(30,j*24,8,rust);line([22,j*24,38,j*24],gold,3)}}
+ if(id===15){hut(122,102,steel);mast(35);crate(-66,-40,.18,.84);crate(64,38,.22,.92)}
+ if(id!==8){at(0,-55);rect(-24,-12,48,26,'#4a4337',ink,3);flag(teams[id*2-2],0,0,31);end()}
 }
-function kite(x,y,t,h,j){
- let X=x+(135+24*sin(t*2+j))*h,Y=y-(214+45*sin(t*1.7+j))*h
- curve([x,y,x+70*h,y-15*h,X-20,Y+128*h,X,Y],ink,6)
- curve([x,y,x+70*h,y-15*h,X-20,Y+128*h,X,Y],cream,2)
- at(X,Y,.23*sin(t*2+j)+.33,h)
- poly([-49,0,0,-64,49,0,0,84],j?sea:gold,ink,4)
- poly([-49,0,0,-64,0,0,49,0,0,84,0,0],j?'#2e6482':'#c54f3e',ink,2)
- line([0,-61,0,76],cream,2);dot(0,0,19,'#272b40',ink,2);star(0,0,15,gold);end()
+function passenger(kind){
+ if(kind===0){wreck(0,0,0,2,'#b09456');return}
+ if(kind===1){wreck(0,0,0,1,'#d5d2b7');rect(-24,-5,24,8,rust,null);rect(-16,-13,8,24,rust,null);return}
+ if(kind===2){
+ pad(168,54,'#594d41');rect(-76,-21,152,42,rust,ink,2);for(let j=-70;j<=76;j+=8)line([j,-20,j,20],'#613b30',2)
+ rect(34,-23,35,46,steel);vent(51,0);vent(-50,0);txt('K 17',0,0,21,cream,'center');return}
+ if(kind===3){
+ poly([-65,-26,34,-26,67,-4,67,5,34,26,-65,26],olive,ink,4);rect(-44,-19,65,38,'#483f3c',ink,4);vent(-15,0);dot(35,0,12,pale);return}
+ // Medical airlift.
+ poly([-88,-6,-36,-11,-9,-27,27,-24,51,-9,52,9,26,24,-12,27,-39,13,-88,7],olive,ink,3)
+ rect(-82,-20,11,40,olive,ink,4);oval(28,0,16,19,'#45565b',ink,2);line([27,-17,27,17],ink,2.4)
+ for(let j of [-1,1])line([-28,j*30,35,j*30],ink,5);vent(-14,0)
 }
-export function terrain(art,id,t,T){
- for(let [im,x,y,at] of art.parts)if(id>=at)overlay(im,x,y,id===at&&id>1?ease(t,1,4.45):1)
- if(id>=2){
- let h=id===2?ease(t,1.5,6.1):1
- for(let j of [-1,1]){
- line([1330,810,1290,810+j*34,1290-588*h,810+j*34],ink,9)
- line([1330,810,1290,810+j*34,1290-588*h,810+j*34],'#dc9151',5)
- if(h>0)for(let k=0;k<6;k++){let x=1290-((T*79+98*k)%588)*h;dot(x,810+j*34,3.5,cream,null)}
+export function props(make){
+ return {builds:[0,...levels.map(d=>d.id)].map(i=>stamp(make,i===0?330:265,i===8?460:i===0?284:205,()=>structure(i),1.8)),
+ rides:[0,1,2,3,4].map(i=>stamp(make,245,112,()=>passenger(i),1.5))}
+}
+export function construction(art,n,t,T){
+ for(let d of levels){
+ if(d.id>n)break
+ let active=d.id===n,stage=active?ease(t,.7,4.47):1
+ at(d.bx,d.by)
+ if(stage<1){
+ let r=d.id===8?205:68
+ rect(-77,-r,154,2*r,'#47372970','#ffda8f',3,1.7)
+ for(let k=-2;k<=2;k++){
+ let yy=r*.4*k
+ line([-76,yy,76,yy],'#503b34',5)
+ line([-76,yy,76,yy],'#dbb471',2.2)}
+ for(let k of [-1,1]){line([k*65,-r,k*65,r],ink,6);line([k*65,-r,k*65,r],steel,3)}
  }
+ if(stage>0){
+ c.save()
+ if(stage<1){c.beginPath();c.rect(-125,-240,250,480*stage);c.clip()}
+ c.drawImage(...art.builds[d.id]);c.restore()
  }
- if(id>=3)for(let j=0;j<3;j++){
- let x=724+87*j,y=810+cos(T*3+j)*6
- at(x,y,0,id===3?ease(t,.7+j*.5,2+j*.5):1)
- ring(8,34,'#bf6a45',ink,3);ring(8,26,'#334a54');arc(0,0,19,T,T+4.9,gold,4);spark(0,0,12,sea);end()
+ if(stage<1&&stage>.1){
+ for(let k=0;k<8;k++){let a=T*16+k*7.3;let y=(stage-.5)*(d.id===8?389:123)
+ oval(cos(a)*73,y+sin(a*1.4)*12,9,8,'#f5d69b62',null);spark(61*cos(a*.7),y+14*sin(a),4+4*sin(a),cream)}
  }
- if(id>=4){
- for(let j=0;j<4;j++){
- let x=1690+j*142,y=810+(j%2?1:-1)*67
- at(x,y,.31*sin(T+j)+j*.76,id===4?ease(t,.65*j,2.5+.65*j):1)
- ring(6,29,'#2b4659',ink,3);rect(-7,-32,14,64,sea,ink,4);line([-3,-22,-3,20],cream,3)
- poly([9,0,128,18,133,48],grad(0,0,135,0,'#fff9b469','#fff9b400'),null);end()
+ if(stage===1){
+ if(d.id===2||d.id===12||d.id===15){
+ let x=d.id===2?0:8
+ dot(x,-4,6,sin(T*6)>0?'#fddc7f':'#be4139');glow(x,-4,19,'#ef6948',.46+.35*sin(T*6))}
+ if(d.id===4||d.id===7){at(0,0,T*1.17)
+ poly([0,0,106,-39,110,14],'#ead98a2b',null)
+ rect(-15,-27,23,54,'#aea58b',ink,7);line([-7,-24,-7,23],steel,2)
+ line([2,0,25,0],ink,3);dot(25,0,4,cream);end()}
  }
+ end()
  }
- if(id>=5)for(let j=0;j<2;j++)kite(1730+j*282,1050,T,id===5?ease(t,.2+j,4+j):1,j)
- if(id>=7){
- for(let j of [-1,1])for(let n=0;n<3;n++){
- let h=id===7?ease(t,n*.65,n*.65+4):1,x=1430+j*(84+n*93)*h,y=641-335*h
- let path=[1430+j*39,652,1430+j*183,548,1370+j*78,469,x,y]
- curve(path,ink,9);curve(path,'#61aa72',5);curve(path,'#f9dd88',1.5)
- if(id>=10)for(let k=0;k<4;k++){
- let a=k*1.8+sin(T+k)*.16
- at(x+cos(a)*41,y+sin(a)*31,a,id===10?ease(t,k*.54,2.4+k*.54):1)
- oval(11,0,35,17,k%2?'#499c74':'#91ac51',ink,2);line([-10,0,39,0],'#f4d288',2)
- jewel(0,0,.53,gold);end()
+ c.drawImage(art.builds[0][0],2000-165,1450-142,330,284)
+}
+export function convoy(art,d,t,T){
+ const {id,len}=d,p=ease(t,len-6.3,len-.05)
+ if(id===8||id===9){
+ let x=2410-900*ease(t,5,len-2)
+ at(x,2235+sin(t)*13,PI+cos(t)*.12)
+ for(let i=0;i<5;i++)for(let j of [-1,1])line([-45-i*20,j*(19+5*i),-60-i*20,j*(23+6*i)],'#cce8d9a2',3)
+ c.drawImage(...art.rides[3]);end()
+ if(abs(x-2000)<285){at(2000,2220);c.drawImage(...art.builds[8]);end()}
  }
+ if(id===10||id===13){
+ let a=ease(t,3,11),b=ease(t,16,25)
+ let x=2220+910*(1-a)-800*b,y=975+230*(1-a)+422*b
+ oval(x+20+65*(1-a+b),y+28,86,39,'#1a1c2350',null)
+ at(x,y,PI+.4*capture(t));c.drawImage(...art.rides[4]);at(0,0,23*t)
+ for(let k=0;k<4;k++){at(0,0,k*PI/2);line([3,0,87,0],'#21242b95',8);line([76,0,87,0],'#ffdf9899',6);end()}end();end()
  }
- }
- if(id>=9)for(let j=0;j<9;j++){
- let a=T*.48+j*tau/9
- let x=1973+181*cos(a),y=1355+66*sin(a)
- oval(x,y,31,12,null,'#97e4e3',2)
- poly([x-23,y,x+21,y,x+11,y+10,x-11,y+10],'#ab5731',ink,2)
- jewel(x,y-7,.42,sea)
- }
- if(id>=11)rail(id===11?t:25)
- if(id>=12)for(let j=0;j<8;j++){
- let a=j*2.4,x=1020+120*sin(a),y=422+87*cos(a),s=id===12?ease(t,j*.43,2.4+j*.43):1
- at(x,y,0,s)
- poly([0,-29,14,-5,0,24,-13,0],'#2d957c',ink,2);spark(0,-11,9,gold);end()
- }
- if(id>=13)for(let j=0;j<4;j++){
- let u=id===13?ease(t,j*.65,3+j*.65):1
- at(1430,810,j*PI/2)
- line([112,0,112+410*u,0],'#11233395',12);line([112,0,112+410*u,0],j%2?sea:gold,3)
- for(let k=0;k<4;k++)spark(112+((85*T+102.5*k)%410)*u,0,9,cream);end()
- }
- if(id>1&&id<=15){
- let d=levels[id-1];burst(d.bx,d.by,t-3.54,sea,1.6)
+ if(id===11||id===15||id===2){
+ let u=id===11?ease(t,3,len-2):p
+ let x=-80+u*5200
+ for(let i=0;i<6;i++){at(x-i*176,1745);c.drawImage(...art.rides[2]);if(!i)glow(79,0,74,'#ffe69e',.8);end()}}
+ else if(t>=len-6.3&&id!==10){
+ let a=d.a+PI
+ let x=d.x+cos(d.a)*(1120-2090*p),y=d.y+sin(d.a)*(1120-2090*p)
+ at(x,y,a);c.drawImage(...art.rides[id===5||id===14?1:0]);glow(76,0,95,'#ffe79a',.48);end()
  }
 }
-export function relay(d,t,st){
- if(d.id===1||d.id>=13)return
- at(d.x,d.y,t*.52)
- ring(8,55,'#995438',ink,3);ring(8,47,gold);ring(8,42,'#213748',ink)
- for(let j=0;j<4;j++)arc(0,0,32,j*1.57,j*1.57+1.2,sea,4)
- end();jewel(d.x,d.y,.82+sin(t*5)*.07,gold)
-}
+function capture(t){return sin(t*.63)}

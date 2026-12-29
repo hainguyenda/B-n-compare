@@ -1,25 +1,37 @@
-import {min,max,ease,mix,cos,sin} from './art.mjs'
-import {levels} from './levels.mjs'
-export function camera(i,t,portrait=false){
- let pts
- if(i===-1)pts=[[0,1430,810,3.3],[2.35,1430,810,2.74],[2.36,1430,1400,2.2],[5.16,1430,1210,1.43],[5.17,1231,836,2.4],[7.38,1381,813,1.86],[9.25,1440,808,2.77],[11,1440,808,2.55]]
- else if(i===15)pts=[[0,1430,830,1.05],[7,1430,830,1.05],[16,1430,816,.82],[29,1440,810,1.56]]
+import {mix,ease,cos,sin,min,max,clamp,PI} from './art.mjs'
+import {levels,hub,gates} from './levels.mjs'
+import {loc} from './sim.mjs'
+export function camera(i,t,vert=false){
+ let x,y,z
+ if(i<0){
+ let p=ease(t,0,3.7),h=ease(t,3.7,7.4),d=ease(t,7.4,11)
+ x=1350-252*p-78*h+560*d;y=1440+41*p-21*h;z=(vert?2.35:2.9)-.66*p-.52*h-.46*d
+ }else if(i===15){x=2000;y=1450;z=.73+.04*cos(t*.6)}
  else{
- let d=levels[i],{id,x,y,bx,by,a,len,boss}=d
- let start=id===1?[1410,810,2.16]:[bx,by,1.87]
- let focus=boss?220:id===8?97:117,dx=cos(a)*focus,dy=sin(a)*focus
- let z=id===8?1.06:boss?1.27:id>=13?1.01:1.36
- pts=[[0,...start],[3.3,bx,by,2.27],[6.8,x,y,1.58],[10.4,x+dx,y+dy,z],
- [len*.58,x+dx*.84,y+dy*.84,z+.16],[len-7.4,x+dx*1.42,y+dy*1.42,boss?1.52:z-.12],
- [len-4.6,x+dx,y+dy,z],[len,1430,843,.87]]
- if(id===1)pts[1]=[3.3,1430,810,2.42]
- if(id===11)pts.splice(1,4,[3,804,1080,1.64],[12,2014,995,1.36],[14,2014,995,1.5],[21,804,1080,1.29])
- if(id===15)pts.splice(-2,2,[len-5,1860,815,1.32],[len,1430,834,1.05])
+ let d=levels[i],n=d.id,wide=d.lanes.length>1,open=ease(t,0,1.66),battle=ease(t,4.1,7.4),ret=ease(t,d.len-6,d.len-.6)
+ let [u,v]=loc(d.lanes[0],302+49*sin(.46*t),43*sin(t*.54))
+ let to=wide&&n!==15
+ if(to||n===15){
+ let h=ease(t,8,11)*(1-ease(t,d.len-10,d.len-7))
+ let order=n===11?[0,1]:d.lanes,phase=clamp((t-9)/(d.len-17))
+ let a=(order.length-1)*phase,j=Math.floor(a),k=Math.min(order.length-1,j+1)
+ let A=loc(order[j],190,0),B=loc(order[k],190,0)
+ let px=mix(A[0],B[0],ease(a-j,.24,.83)),py=mix(A[1],B[1],ease(a-j,.24,.83))
+ if(n===15){h=1-ease(t,13,16)+ease(t,21,25);px=u;py=v}
+ u=mix(2000,px,h);v=mix(1450,py,h)
+ z=mix(.714,n===15?1.36:1.04,h)
+ }else z=d.lanes[0]>1?.99+.076*cos(t*.65):1.27+.13*cos(t*.43)
+ if(d.boss){
+ let focus=ease(t,6.4,8.4)*(1-ease(t,10.3,13.4))
+ let [a,b]=loc(d.lanes[0],718-206*ease(t,7,11),0)
+ u=mix(u,a,focus);v=mix(v,b,focus);z=mix(z,1.86,focus)}
+ x=mix(d.bx-86*(1-open),u,battle);y=mix(d.by+38*(1-open),v,battle);z=mix(1.85+.65*open,z,battle)
+ if(i<14){
+ let b=levels[i+1],r=ease(t,d.len-2.89,d.len-.15)
+ x=mix(x,b.bx-86,r);y=mix(y,b.by+38,r)
+ z=mix(mix(z,.9,ret),1.85,r*r)
+ }else{x=mix(x,2000,ret);y=mix(y,1450,ret);z=mix(z,.77,ret)}
  }
- let k=pts.findIndex(p=>p[0]>t);if(k<0)k=pts.length-1
- let [u,x,y,z]=pts[max(0,k-1)],[v,X,Y,Z]=pts[k],h=ease(t,u,v)
- x=mix(x,X,h);y=mix(y,Y,h);z=mix(z,Z,h)
- if(portrait)z*=1.13
- let w=(portrait?540:960)/z,hf=(portrait?960:540)/z
- return [max(w,min(2900-w,x)),max(hf,min(1900-hf,y)),z]
+ const rx=(vert?540:960)/z,ry=(vert?960:540)/z
+ return [max(rx+1,min(3999-rx,x)),max(ry+1,min(2899-ry,y)),z]
 }

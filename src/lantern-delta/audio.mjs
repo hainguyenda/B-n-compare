@@ -3,6 +3,19 @@ import {DURATION} from './levels.mjs'
 export const tracks=['24s','89s','87s','88s','4.5s']
 export const rate=48000
 export function soundtrack(bank,sims,short=false){
+ // Short, deterministic bursts of filtered noise for the flash, hull hit and engine.
+ const effects=[.16,.4,.72].map((duration,index)=>{
+ let noise=309399+index,lo=0,mid=0
+ let a=Float32Array.from({length:Math.ceil(rate*duration)},(_,i)=>{
+ noise=(Math.imul(noise,1664525)+1013904223)>>>0
+ let n=noise/2147483648-1,t=i/rate
+ lo+=.026*(n-lo);mid+=.24*(n-mid)
+ let sound=index===0?(.26*n+.8*mid+lo):index===1?lo*2+.22*mid:lo*1.3
+ return sound*Math.exp(-t*(index===0?27:index===1?11:6))*Math.min(1,i/42)
+ })
+ return [a,a]
+ })
+ bank=bank.concat(effects)
  const cues=[]
  const add=(file,start,len,offset,gain,speed=1,fade=.75,pan=0)=>{
  const src=bank[file];if(!src)return
@@ -18,7 +31,7 @@ export function soundtrack(bank,sims,short=false){
  [3,156.5,195.8,1,.98],[1,194.5,252.8,23,1.04],[3,251.4,290.7,39,1.08],
  [2,289.4,344.6,29,.98],[3,343.5,382.8,11,1.05],[1,381.4,409.7,58,1],
  [0,408.55,428,1,.97],[3,426.8,510,4,.99]]){
- add(f,start,end-start,at,[.87,1.49,.82,1.18][f],speed,1.12)
+ add(f,start,end-start,at,[.86,1.36,.79,1.08][f],speed,1.12)
  }
  for(let s of sims){
  let start=s.d.start,last=-1,lastCast=-1
@@ -27,16 +40,18 @@ export function soundtrack(bank,sims,short=false){
  if(s.boss){fx(start+7,true,.43,.53);fx(start+7.16,true,.28,.42)}
  for(let a of s.shots){
  if(a.t-lastCast<.33)continue
- fx(start+a.t,false,.084,1.34+.09*(a.k%5),.36*Math.sin(a.k))
+ add(5,start+a.t,.147,0,.22,.92+.026*(a.k%7),.003,.34*Math.sin(a.k))
  lastCast=a.t
  }
  for(let e of s.events){
- if(e.kind==='save'&&e.t-last<.215)continue
+ if(e.kind==='release'||(e.kind==='save'&&e.t-last<.215))continue
  let boss=e.kind==='shell',loss=e.kind==='drain'
  let pan=Math.max(-.65,Math.min(.65,(e.x-s.d.x)/850))
  fx(start+e.t,boss||loss,boss?.3:loss?.35:.17,loss?.54:boss?.8+e.k%4*.07:.83+.09*(e.k%6),pan)
  last=e.t
  }
+ if(s.boss&&Number.isFinite(s.boss.hit))add(6,start+s.boss.hit,.58,0,.77,.68,.005)
+ add(7,start+s.d.len-4.6,1,0,.42,.59,.06)
  if(s.boss)for(let n=0;n<5;n++)fx(start+s.boss.hit+.124*n,n===0,.34,.63+.23*n)
  fx(start+s.d.len-4.56,false,.28,1.42)
  }
@@ -64,7 +79,7 @@ export function soundtrack(bank,sims,short=false){
 }
 export async function loadBank(ctx){
  return Promise.all(tracks.map(async key=>{
- const res=await fetch(new URL(key+'.mp3',import.meta.url))
+ const res=await fetch(globalThis.kaiOfflineAudio?.[key] ?? new URL(key+'.mp3',import.meta.url))
  if(!res.ok)throw Error('Không tải được nhạc nền '+key)
  const buf=await ctx.decodeAudioData(await res.arrayBuffer())
  return [buf.getChannelData(0),buf.getChannelData(1)]
