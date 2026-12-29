@@ -1,4 +1,4 @@
-export const FPS=60,seedValue=27282,HOOK=11,END=29
+export const FPS=60,seedValue=27282,HOOK=9.5,END=50.5
 export const teams="VN JP FR DE ID SE US GB IN TH KR PH FI BR CA AU MX AR IT TR ZA EG CO NG PL DK NL UA BE SA".split(" ")
 export const countryNames="Vietnam,Japan,France,Germany,Indonesia,Sweden,United States,United Kingdom,India,Thailand,South Korea,Philippines,Finland,Brazil,Canada,Australia,Mexico,Argentina,Italy,Turkey,South Africa,Egypt,Colombia,Nigeria,Poland,Denmark,Netherlands,Ukraine,Belgium,Saudi Arabia".split(",")
 
@@ -6,26 +6,26 @@ export const countryNames="Vietnam,Japan,France,Germany,Indonesia,Sweden,United 
 export const hub=[2000,1450], gates=[[1390,1450,Math.PI],[2610,1450,0],[2000,985,-Math.PI/2],[2000,1920,Math.PI/2]]
 export const river=x=>2230+30*Math.sin((x-1850)/190)+15*Math.sin(x/71)
 const script=[
- ["CHECKPOINT 17",26,"REOPEN THE WEST ROAD","Guard the first evacuation convoy","The first coach made it through",1450,1250,"gate","0"],
- ["THE SWITCH YARD",28,"START THE SIGNAL TOWER","Keep the rails clear for the rescue train","The railway is back online",1635,1630,"tower","0"],
- ["THE RAM",38,"ANCHOR THE ROADBLOCK","Stop the plated ram before it reaches the gate","The west gate holds",1370,1650,"barrier","0"],
- ["RELAY EAST",27,"DEPLOY FIELD RADAR","Pick up the second convoy on the east road","The east road is open",2465,1245,"radar","1"],
- ["MEDICAL RUN",27,"OPEN THE FIELD CLINIC","Keep the ambulance route clear","The last stretcher is aboard",2570,1650,"clinic","1"],
- ["THE BROOD TRAM",38,"BRING THE GARAGE ONLINE","Break the armored carrier before it unloads","The carrier is down",2315,1640,"garage","1"],
- ["THE PINE CUT",27,"RAISE THE NORTH WATCH","Cover the crew in the pine clearing","The forest trail is marked",1795,945,"watch","2"],
- ["SOUTH FERRY",30,"LOWER THE BRIDGE","Hold the crossing for the south convoy","The convoy has crossed",2000,2220,"bridge","3"],
- ["RUST JAWS",38,"LAUNCH THE PATROL BOAT","Intercept the river brute at the ferry","The south bank is secure",2250,2010,"dock","3"],
- ["THE AIRLIFT",27,"CLEAR THE LANDING PAD","Protect the final supply drop","Supplies have landed",2220,975,"pad","2"],
- ["LAST FREIGHT",27,"UNLOCK THE FREIGHT DEPOT","Escort the train between both checkpoints","The freight train is through",1690,1260,"depot","01"],
- ["THE BELL KEEPER",38,"ASSEMBLE THE RADIO MAST","Stop the giant calling the horde","The forest falls silent",2180,1180,"mast","2"],
- ["FOUR FRONT LINES",27,"FINISH THE PERIMETER","Keep all four routes open","All four roads are clear",1815,1810,"bunker","0123"],
- ["BLACK START",26,"RESTART THE GENERATORS","Guard the convoy in the blackout","Emergency power restored",2175,1795,"power","3201"],
- ["THE LAST SIREN",46,"SEND THE EVACUATION CALL","Keep the siren away from the final train","The last train escaped",1820,1150,"dispatch","0132"]]
+ ["CHECKPOINT 17",71,"REOPEN THE WEST ROAD","Guard the first evacuation convoy","The first coach made it through",1450,1250,"gate","0"],
+ ["THE SWITCH YARD",72,"START THE SIGNAL TOWER","Keep the rails clear for the rescue train","The railway is back online",1635,1630,"tower","0"],
+ ["THE RAM",90,"ANCHOR THE ROADBLOCK","Stop the plated ram before it reaches the gate","The west gate holds",1370,1650,"barrier","0"],
+ ["THE WEST BASTION",75,"DEPLOY FIELD RADAR","Reinforce the western perimeter","The west rampart is online",1500,1020,"radar","0"],
+ ["MEDICAL RUN",77,"OPEN THE FIELD CLINIC","Keep the ambulance route clear","The last stretcher is aboard",2570,1650,"clinic","1"],
+ ["THE BROOD TRAM",98,"BRING THE GARAGE ONLINE","Break the armored carrier before it unloads","The carrier is down",2315,1640,"garage","1"],
+ ["THE SKY PATROL",78,"RAISE THE NORTH WATCH","Cover the western air patrol","The patrol returns",1770,945,"watch","0"],
+ ["SOUTH FERRY",80,"LOWER THE BRIDGE","Hold the crossing for the south convoy","The convoy has crossed",2000,2220,"bridge","3"],
+ ["RUST JAWS",102,"LAUNCH THE PATROL BOAT","Intercept the river brute at the ferry","The south bank is secure",2250,2010,"dock","3"],
+ ["THE AIRLIFT",82,"CLEAR THE LANDING PAD","Protect the final supply drop","Supplies have landed",2220,975,"pad","2"],
+ ["LAST FREIGHT",83,"UNLOCK THE FREIGHT DEPOT","Escort the train between both checkpoints","The freight train is through",2840,1180,"depot","1"],
+ ["THE BELL KEEPER",104,"ASSEMBLE THE RADIO MAST","Stop the giant calling the horde","The highway falls silent",2390,1190,"mast","1"],
+ ["FOUR FRONT LINES",88,"FINISH THE PERIMETER","Keep all four routes open","All four roads are clear",1815,1810,"bunker","0123"],
+ ["BLACK START",88,"RESTART THE GENERATORS","Guard the convoy in the blackout","Emergency power restored",2175,1795,"power","3201"],
+ ["THE LAST SIREN",152,"SEND THE EVACUATION CALL","Keep the siren away from the final train","The last train escaped",1820,1150,"dispatch","0132"]]
 let cursor=HOOK
 export const levels=script.map(([name,len,task,challenge,done,bx,by,build,roads],i)=>{
  const id=i+1,start=cursor;cursor+=len
  const lanes=[...roads].map(Number),[x,y,a]=gates[lanes[0]]
- return {name,len,task,challenge,done,x,y,a,bx,by,build,lanes,id,start,teams:teams.slice(0,2*id),boss:id%3===0}
+ return {name,len,bossAt:[0,39,39,39,39,50][id/3],task,challenge,done,x,y,a,bx,by,build,lanes,id,start,teams:teams.slice(0,2*id),boss:id%3===0}
 })
 export const END_AT=cursor,DURATION=cursor+END
 export const defaultStory={version:1,title:"OUTPOST 17",seed:seedValue,levels:levels.map(({id,name,task,challenge,done})=>({id,name,task,challenge,done}))}

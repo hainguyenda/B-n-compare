@@ -23,15 +23,15 @@ export function director(context,art,story=defaultStory){
  function draw(frame){
  setContext(context);c.imageSmoothingQuality='low'
  let T=min(DURATION-1/60,max(0,Math.round(frame)/60))
- let i=T<HOOK?-1:T>=END_AT?15:levels.findLastIndex(d=>T>=d.start)
+ let i=vertical||T<HOOK?-1:T>=END_AT?15:levels.findLastIndex(d=>T>=d.start)
  let hook=i<0,done=i===15,s=sims[hook?0:min(i,14)],d=s.d
- let t=hook?T:done?T-END_AT:T-d.start,h=hook?T+8:t
+ let t=hook?T:done?T-END_AT:T-d.start,h=hook?T+26.8:t
  let [x,y,z]=camera(i,t,vertical)
- let st=state(s,h),id=done?(t<2.67?0:15):d.id
+ let st=state(s,h),id=done?(t<10.75?0:15):d.id
  c.save();c.setTransform(1,0,0,1,0,0);c.scale(context.canvas.width/W,context.canvas.height/H)
  c.drawImage(art.base,x-W*.5/z,y-H*.5/z,W/z,H/z,0,0,W,H)
  at(W*.5-z*x,H*.5-z*y,0,z)
- construction(art,id,done?70:h,T)
+ construction(art,id,done?160:h,T)
  if(!done){convoy(art,d,h,T);beforeFight(art,s,h);monster(s,h,st)}
  nightfall(art,id,done?46:h,T)
  if(!done)afterFight(art,s,h)
@@ -40,7 +40,7 @@ export function director(context,art,story=defaultStory){
  if(hook)hookTitle(t,story.title,vertical)
  else if(done)ending(t,sums)
  else ui(i,t,d,s,st)
- let rim=hook?ease(t,10.62,11):done?.66*(1-ease(abs(t-2.67),0,.24)):i===0?1-ease(t,0,.29):0
+ let rim=hook?ease(t,vertical?10.62:9.18,vertical?11:9.5):done?.66*(1-ease(abs(t-10.75),0,.24)):i===0?1-ease(t,0,.29):0
  if(rim>0){c.globalAlpha=rim;rect(0,0,W,H,ink,null)}
  c.restore()
  return {i,t,st}

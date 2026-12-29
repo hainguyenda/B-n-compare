@@ -1,7 +1,7 @@
 import {c,setContext,ink,deep,gold,cream,sea,cos,sin,PI,tau,max,min,abs,floor,atan2,hypot,ease,mix,clamp,at,end,rect,dot,oval,poly,line,curve,arc,ring,grad,glow,screw,flag,spark,star,txt,seed,fabric} from './art.mjs'
 import {target} from './sim.mjs'
 import {gates} from './levels.mjs'
-const hide='#798365',rib='#ded2a6',iron='#56505a',red='#a34b36'
+const hide='#889961',rib='#ded2a6',iron='#56505a',red='#a34b36'
 function skull(r,damage,t){
  at(0,0,.06*sin(4*t),r/30)
  poly([-31,-13,-16,-27,8,-29,26,-17,33,-6,31,14,13,26,-6,27,-27,18],hide,ink,3)
@@ -24,10 +24,33 @@ export function monster(s,t,st){
  let {id}=s.d,h=t-e.start,dt=t-e.hit,dead=dt>=0
  let [x,y]=target(e,min(t,e.hit)),loss=st.hits/e.limit
  let jolt=max(0,1-(t-e.marks[st.hits-1])/.14)||0
- at(x,y,gates[e.lane][2]+PI+.05*sin(h*3)+ease(dt,0,1)*.48,id===15?1.26:1)
+ at(x,y,gates[e.lane][2]+PI+.05*sin(h*3)+ease(dt,0,1)*.48,id===15?1.92:id===3?1.34:1.22)
  if(dead)c.globalAlpha=1-ease(dt,1.6,3.6)
  oval(0,10,116,88,'#17132166',null)
  let u=dead?0:t
+ if(id===3){
+ plate(-22,0,163,133,'#b67d38')
+ for(let j of [-1,1]){plate(3,j*68,164,26,'#4e514d')
+ for(let k=0;k<13;k++)line([-73+k*12,58*j,-73+k*12,78*j],'#9f8461',4)
+ at(88,j*49,j*.23);plate(0,0,24,107,'#bf9a63');for(let m=-43;m<50;m+=18)poly([-9,m,11,m+10,11,m+17,-9,m+7],ink,null);end()}}
+ if(id===6){
+ for(let m=8;m>1;m--){at(-48*m,52*sin(u*1.6-m*.5),.3*cos(u*1.6-.5*m))
+ for(let j of [-1,1]){line([-12,j*28,8,j*54,24,j*56],ink,10);line([-12,j*28,8,j*54,24,j*56],rib,6)}
+ oval(0,0,34,41,m%2?'#8c3b58':'#6a414e',ink,3);poly([-25,-21,-8,-8,21,0,-6,8,-25,21,-15,0],rib,ink);dot(-3,0,6,'#a4bf54');end()}}
+ if(id===12){for(let k=0;k<5;k++){
+ let a=k*1.256+.42*u
+ at(106*cos(a),81*sin(a),a)
+ plate(0,0,49,23,k%2?'#9a5e4f':'#837089');dot(11,0,6,'#c6a654');end()}}
+ if(id===15){
+ for(let k=0;k<12;k++){let a=k*PI/6+.1*sin(u*2+k)
+ at(0,0,a);oval(12,92,21,48,'#713653',ink,2.4)
+ poly([0,113,16,147,21,112],rib,ink,2)
+ for(let m=0;m<3;m++)dot(15+m*3,103-13*m,6-m,'#aad153',ink,1.3);end()}
+ oval(-22,0,103,91,'#864160',ink,4)
+ for(let j of [-1,1])for(let k=0;k<6;k++){
+ at(-89+k*25,j*(54+8*sin(k)),j*.16)
+ poly([-11,0,0,-j*24,13,1,10,j*21,-10,j*19],rib,ink,2);line([-8,0,0,j*15,7,j*5], '#ab946f',1.6);end()}}
+ 
  // Distinct articulations tied to the armor states.
  for(let j of [-1,1]){
  at(0,0,0,1,j)
@@ -81,7 +104,7 @@ export function monster(s,t,st){
  if(id===15){at(-58,0,u*.55)
  ring(10,48,'#70392e',ink,4,0,36);dot(0,0,31,'#251f2b',ink,3)
  for(let m=0;m<5;m++){at(0,0,m*tau/5);rect(12,-4,25,8,red,ink,2);end()}
- dot(0,0,17,'#ff8846');glow(0,0,65,'#ff7e41',.55+.37*sin(7*u));end()}
+ dot(0,0,17,'#d0ec59');glow(0,0,65,'#cceb3a',.55+.37*sin(7*u));end()}
  end()
  if(dead){
  for(let k=0;k<35;k++){

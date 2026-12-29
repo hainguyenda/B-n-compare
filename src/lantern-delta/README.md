@@ -1,6 +1,6 @@
 # Outpost 17 · Countries By Kai
 
-Tập đầu Mùa 2 dài 08:30, gồm mở đầu 11 giây, 15 màn và kết quả. Phiên bản dọc chỉ phát 11 giây mở đầu. Mỗi màn có hai đồng đội mới. Năm boss xuất hiện ở màn 3, 6, 9, 12 và 15.
+Tập đầu Mùa 2 dài 23:20, gồm 9,5 giây mở đầu, 15 màn trên cùng bản đồ và 50,5 giây tổng kết từ 22:29,5. Phiên bản dọc chỉ phát 11 giây mở đầu. Mỗi màn có hai đồng đội mới. Năm boss xuất hiện ở màn 3, 6, 9, 12 và 15.
 
 ## Xem trên máy
 
@@ -10,7 +10,7 @@ Mở trình phát bằng Chrome hoặc Edge mới. Bấm vào cảnh để tua, 
 
 ## Kiểm tra
 
-Chạy `node tools/check-outpost-17.mjs` từ thư mục gốc với Node 22 trở lên. Bài kiểm tra xác nhận 30.600 khung camera trong phạm vi bản đồ, 30 đội có điểm, 5 boss hết giáp do va chạm, sự kiện không bị tính đôi, giữ điểm qua các màn và đối chứng khi tắt hỏa lực. Mỗi lượt kiểm có 15 dòng kết quả, gồm số lần thủng phòng tuyến và máu sau sửa chữa.
+Chạy `node tools/check-outpost-17.mjs` từ thư mục gốc với Node 22 trở lên. Bài kiểm tra xác nhận 84.000 khung camera trong phạm vi bản đồ, 30 đội có điểm, 5 boss hết giáp do va chạm, sự kiện không bị tính đôi, giữ điểm qua các màn và đối chứng khi tắt hỏa lực. Mỗi lượt kiểm có 15 dòng kết quả, gồm số lần thủng phòng tuyến và máu sau sửa chữa.
 
 ## Thay kịch bản
 

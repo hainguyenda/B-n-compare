@@ -48,6 +48,10 @@ export function makeMap(ctx){
  let p=[];for(let j=0;j<n;j++){let a=j*tau/n,d=r*(.71+rnd(.59));p.push(x+cos(a)*d,y+sin(a)*d)}poly(p,fill,stroke,w)}
  rect(0,0,W,H,grad(0,0,470,H,'#505540','#78784e','#967957','#707053','#615e4b'),null)
  for(let i=0;i<840;i++)glow(rnd(W),rnd(H),between(45,420),['#35383a','#b9a369','#656d42','#806846','#373f32'][int(5)],.09+rnd(.32))
+ for(let j=0;j<980;j++){
+ let x=rnd(W),y=rnd(H),r=24+rnd(151)
+ rndShape(x,y,r,['#e2ac7847','#54353146','#c6c57346','#89834a42','#7750385a'][int(5)],'#59363630',15,1.8)
+}
  for(let j=0;j<18000;j++){
  let x=rnd(W),y=rnd(H),r=2+rnd(40)
  oval(x,y,r,r*.52,j%2?'#2f282a0d':'#ffe6b40c',null,0,rnd(4))}
@@ -59,13 +63,13 @@ export function makeMap(ctx){
  for(let j of [-1,1])for(let k=0;k<len;k+=23){
  let y=j*(125+between(-8,12));oval(k,y,42,20,'#503e3b26',null);oval(k,y,31,15,'#cca57a29',null)}
  rect(-4,-110,len+8,220,'#67594f','#373038',2,4)
- rect(-4,-101,len+8,202,grad(0,-105,0,105,'#5d5858','#87807b','#787472','#837d75','#555258'),null)
+ rect(-4,-101,len+8,202,grad(0,-105,0,105,'#756964','#aba39a','#99938d','#a39d90','#6a6562'),null)
  for(let j of [-1,1]){
  for(let x=0;x<len;x+=34){
  rect(x,104*j-4,33,8,rng()>.17?'#b4a795':'#887a6f','#373137',1.2,1.5)
  line([x+2,104*j-3,x+29,104*j-3],'#ece0c2aa',1.4)}
  line([0,j*90,len,j*90],'#e0d5b460',2)}
- for(let x=4;x<len;x+=80){rect(x,-2.6,40,5.2,'#ddb66d',null);rect(x+4,-1,4,2,'#9a805d',null)}
+ for(let x=4;x<len;x+=80){rect(x,-2.6,40,5.2,'#edc569',null);rect(x+4,-1,4,2,'#9a805d',null)}
  for(let j=0;j<len/5;j++){
  let x=rnd(len),y=between(-99,99)
  oval(x,y,4+rnd(29),2+rnd(14),rng()<.4?'#fff8d70c':'#3a324016',null,0,rnd(6))
@@ -122,9 +126,9 @@ export function makeMap(ctx){
  else dot(0,0,11,'#644c39')
  end()
  }
- for(let i=0;i<1650;i++){
+ for(let i=0;i<1200;i++){
  let x=rnd(W),y=rnd(H)
- if(abs(x-2000)<340||abs(y-1450)<350||abs(y-1745)<100||abs(y-river(x))<206)continue
+ if(abs(x-2000)<340||abs(y-1450)<432||abs(y-1745)<100||abs(y-river(x))<206)continue
  if(abs(x-2000)<730&&y>730&&y<2080)continue
  tree(x,y,between(.45,1.5),rng()<.16)
  }
@@ -142,14 +146,14 @@ export function makeMap(ctx){
  for(let j of [-1,1]){
  for(let k=0;k<6;k++)bag(9,j*(84+k*28),PI/2+.07*sin(k))
  for(let k=0;k<3;k++)bag(-17-k*28,j*224,k*.08)
- for(let k=0;k<7;k++)bag(32-k*31,j*(79+2*sin(k)),.09*cos(k))
- for(let k=0;k<5;k++){
- at(245+k*69,j*114)
+ for(let k=0;k<3;k++)bag(14-k*31,j*(79+2*sin(k)),.09*cos(k))
+ for(let k=0;k<3;k++){
+ at(349+k*69,j*114)
  rect(-31,-5,62,11,'#a49c89',ink,2)
  for(let l=0;l<3;l++)poly([-29+l*20,-4,-20+l*20,-4,-15+l*20,4,-24+l*20,4],'#3d3840',null)
  end()}
- for(let k=0;k<8;k++){
- let x=145+k*37,y=j*(147+rnd(23))
+ for(let k=0;k<3;k++){
+ let x=477+k*37,y=j*(147+rnd(23))
  at(x,y,.15*cos(k));line([-13,-10,12,10],ink,6);line([-14,10,12,-10],ink,7);line([-14,8,12,-12],'#8a7c63',3);screw(0,0);end()}
  for(let k=0;k<4;k++)crate(-120-rnd(120),j*(109+rnd(36)),rnd(.5),between(.66,.88))
  }
@@ -171,6 +175,50 @@ export function makeMap(ctx){
  txt('17',0,1,16,ink,'center');end()}
  for(let x of [1510,2490]){
  for(let j of [-1,1]){at(x,1450+j*46);line([-19,-13,0,0,-19,13],'#f3dba799',4);line([-36,-13,-17,0,-36,13],'#f3dba799',4);end()}}
+ // Rusting yard, utility lines, drainage and old wheel ruts.
+ for(let j of [-1,1]){
+ for(let k=0;k<5;k++){
+ let X=1990+j*(213+k*296),y=1450+(k%2?1:-1)*319
+ at(X,y,0)
+ rect(-6,-39,12,78,'#6a5042');dot(0,0,10,'#937555')
+ for(let a of [-28,-16,16,28])dot(0,a,4,'#b4bdb7')
+ end()
+ for(let a of [-28,-16,16,28]){
+ let yy=1450-323+a
+ curve([X,yy,X-j*119,yy+20,X-j*204,yy+28,X-j*296,yy],'#241d29c9',1.6)}
+ }
+ for(let a of [-18,0,18])curve([1720+a,975,1755+a,1180,1766+a,1640,1720+a,1930],'#231d27cb',1.8)
+ for(let n=0;n<2;n++){
+ let X=2000+j*265,Y=1450+(n?1:-1)*178
+ at(X,Y,.09*j);rect(-72,-40,151,93,'#1916226a',null,7)
+ rect(-70,-44,140,88,'#736663',ink,3)
+ for(let k of [-1,1]){
+ let y=20*k
+ rect(-65,y-19,132,37,k===1?'#a25640':'#69805e',ink,2)
+ for(let i=-60;i<64;i+=7)line([i,y-14,i,y+15],'#27242f58',2)
+ line([-63,y-15,62,y-15],'#e8cf9a',1.5)
+ for(let i of [-62,62])screw(i,y,2)}
+ end()
+ }
+ }
+ for(let [x,y,r] of [[1180,1580,317],[2380,1320,287],[1820,1510,488],[2775,1450,230]]){
+ for(let i=0;i<114;i++)for(let j of [r,r-48]){
+ let a=i*.015+1.26
+ at(x+j*cos(a),y+j*sin(a),a);rect(-6,-2,12,4,'#251e2a3d',null);end()}
+ }
+ for(let m=0;m<50;m++){
+ let x=between(380,3600),y=between(990,2040)
+ if(abs(y-1450)<120||abs(y-1745)<36||abs(x-2000)<128)continue
+ at(x,y,rnd(5))
+ if(m%3===0){oval(0,0,43,26,'#48353463',null);oval(-2,-5,29,16,'#46404a','#312a2e',1.5);line([-18,-7,1,-11,17,-7],'#878076',2.5)}
+ else if(m%4){dot(0,0,14,'#39383d');dot(0,0,8,'#77654e');arc(0,0,10,0,2,'#96928c',2);for(let j=0;j<5;j++)dot(12+rnd(21),rnd(20),2,'#ad9a78',ink,1)}
+ else{rect(-20,-18,49,35,'#49413e');for(let j=0;j<6;j++)rect(-19+j*8,-19,7,38,'#a5835a',ink,0,1.2)}
+ end()}
+ for(let [x,y] of [[820,1280],[2920,1615],[1830,828],[1840,2577]]){
+ at(x,y,.1);rect(-2,0,6,30,'#55505b')
+ rect(-30,-15,60,34,'#406658','#241d29',4)
+ rect(-27,-12,54,28,null,'#d0d2bc',3,1.6)
+ txt('DEPOT   17',0,0,13,'#eeeee2','center');end()}
  const bitmap=c.getImageData(0,0,W,H),data=bitmap.data
  for(let i=0;i<data.length;i+=4){
  let n=(rng()+rng()-1)*14

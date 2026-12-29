@@ -7,53 +7,53 @@ export function role(d,k){
 }
 export function crew(i,t,k){
  let d=levels[i],{lane,row,vehicle}=role(d,k),u=row<2?0:1+floor((row-2)/4)
- let side=(row%2?1:-1),v=row===1?0:row===7?153:row===14?-151:side*(51+((row>>1)%2)*70)
- let movement=sin(t*1.78+k*2.22),run=ease(t,2.9,6.6)
- let [x,y]=loc(lane,(row===1?55:row===0?34:-u*74)+(vehicle?33:13)*movement,(row===1?14:8)*sin(1.53*t+k)+v)
- if(k<2*d.id-2||t>6.6)return [x,y]
- let j=k%2?1:-1,dist=170-62*ease(t,0,2.1)+7*sin(t*4+k)
- return [mix(d.bx+j*dist,x,run),mix(d.by+48+cos(5*t+k)*13,y,run)]
+ const side=(row%2?1:-1),v=row===1?0:side*(80+(floor(row/2)%4)*43)
+ const run=ease(t,11.8,16.8)
+ const dash=sin(t*.56+k*.9)*sin(t*.27+k)
+ let advance=vehicle?42*dash:14*sin(t*1.1+k*2)+22*dash
+ if(row===1)advance+=132*ease(t,28,33)*(1-ease(t,38,43))+86*ease(t,d.len-25,d.len-19)*(1-ease(t,d.len-14,d.len-10))
+ let [x,y]=loc(lane,(row===1?-80:row===0?-20:-u*62)+advance,v+(vehicle?15:13)*sin(.78*t+k))
+ if(k<2*d.id-2||t>16.8)return [x,y]
+ let j=k%2?1:-1,dist=155-47*ease(t,1,5.3)+7*sin(t*3+k)
+ return [mix(d.bx+j*dist,x,run),mix(d.by+sin(t*1.1+k)*44,y,run)]
 }
 export function target(e,t){
  let h=max(0,t-e.start),q=clamp(h/e.travel)
  if(e.boss){
- let v=sin(h*.9)*39+sin(h*1.8)*6
- let u=842-352*ease(h,0,4.7)-192*ease(h,5,e.travel)+sin(3*h)*12
+ let v=sin(h*.47)*52+sin(h*1.5)*9
+ let u=915-360*ease(h,0,6.7)-198*ease(h,8,e.travel)+sin(1.4*h)*23+50*sin(.39*h)
  return loc(e.lane,u,v)
  }
- let u=e.r*(1-q),v=e.shift*(1-.56*q)+sin(8*q+e.phase)*e.amp
- if(e.lane===3)v*=.46
- if(e.lane===0){
-   let cut=ease(u,140,355)
-   let radius=v>0?106:104
-   v=mix(v,radius*Math.tanh(v/radius),cut)
- }
- if(e.lane===1)v=101*Math.tanh(v/101)
- if(e.lane===2)v=110*Math.tanh(v/110)
+ let u=e.r*(1-q),v=e.shift*(1-.82*q*q*q)+sin(9*q+e.phase)*e.amp
+ if(e.lane===3 && abs(v)<75)v*=.65
+ if(e.lane===0||e.lane===1)v+=sin(e.phase)*44*ease(u,95,305)
  return loc(e.lane,u,v)
 }
 export function socket(e,t){
- let [x,y]=target(e,t),a=gates[e.lane][2],s=e.boss?(e.d.id===15?106:77):0
+ let [x,y]=target(e,t),a=gates[e.lane][2],s=e.boss?(e.d.id===15?159:e.d.id===3?129:95):0
  return [x-s*cos(a),y-s*sin(a)]
 }
 export function simulate(i,{enabled=true,seed:base=seedValue}={}){
  let d=levels[i],{id,len}=d,n=id*2,rand=seed(base+197*i)
  let enemies=[],shots=[],events=[],active=[],live=[],boss=null,wave=null
- let start=1.05,stop=len-8.6,count=Math.round((stop-start)*(8.7+id*1.21))
+ const start=12.5,stop=len-17.7,count=[278,333,354,388,473,459,495,478,570,530,554,602,890,805,1350][i]
  for(let j=0;j<count;j++){
  let p=j/count,q=rand(),lane=d.lanes[j%d.lanes.length],f=rand()
- let st=start+(stop-start)*(p-.027*sin(p*6*PI))
- let travel=4.6+1.4*rand()+(id===1?.8:0)
- let e={d,id:j,lane,start:st,r:(lane>1?737:856)+q*106,travel,phase:rand()*6.28,amp:6+16*f,
-  shift:(rand()-.5)*(lane>1?301:402),size:14+q*7,variant:floor(rand()*8),hit:Infinity}
- if(j%13===4&&id>=3){e.size*=1.34;e.variant=7;e.travel*=.82}
+ let m=id===15?6:id>=7?4:3
+ let st=start+(stop-start)*(p-.84*sin(p*2*m*PI)/(2*m*PI))
+ let travel=9+3.4*rand()+.7*sin(j*2.3)
+ let e={d,id:j,lane,start:st,r:(lane>1?755:861)+q*127,travel,phase:rand()*6.28,amp:10+24*f,
+  shift:(rand()-.5)*(lane>1?548:626),size:12+q*6,variant:floor(rand()*8),hit:Infinity}
+ if(j%13===4&&id>=3){e.size*=1.35;e.variant=7;e.travel*=.81}
+ if(j%[31,27,48,75,31,46,55,48,52,49,41,44,95,50,44][i]===8&&j>48){
+ e.runner=true;e.travel*=.56;e.variant=6;e.size*=1.16}
  enemies.push(e)
  }
  if(d.boss){
- let limit=[0,33,46,64,72,101][id/3]
- boss={d,boss:true,id:-1,lane:d.lanes[0],start:6.4,limit,hp:limit,travel:len-13,marks:[],hit:Infinity}
+ let limit=[0,27,43,57,69,120][id/3]
+ boss={d,boss:true,id:-1,lane:d.lanes[0],start:d.bossAt,limit,hp:limit,travel:len-d.bossAt-11,marks:[],hit:Infinity}
  }
- let free=Array.from({length:n},(_,k)=>4.9+rand()*.42+(k>=n-2?1.32:0)),cursor=0
+ let free=Array.from({length:n},(_,k)=>16.5+rand()*.42),cursor=0
  let roles=d.teams.map((_,k)=>role(d,k))
  let cycled=0,queued=0
  for(let f=0;f<len*FPS;f++){
@@ -74,12 +74,13 @@ export function simulate(i,{enabled=true,seed:base=seedValue}={}){
  let k=(j+cycled)%n
  if(t<free[k]||((t+k*.13)%5.1<.48))continue
  let {lane,row,vehicle}=roles[k],[x,y]=crew(i,t,k),enemy,best=1e8
- if(boss&&boss.hp>queued&&lane===boss.lane&&t>=7.3+(boss.limit-boss.hp+queued)*(len-14.6)/boss.limit)enemy=boss
+ if(boss&&boss.hp>queued&&lane===boss.lane&&t>=boss.start+2+(boss.limit-boss.hp+queued)*(len-boss.start-(id===15?14:10))/boss.limit)enemy=boss
  if(!enemy){
  for(let e of live){
  if(e.lane!==lane||e.hit<=t||e.locked)continue
  let r=hypot(e.x-x,e.y-y)
- if(r>(id===8||id===9?276:307)+floor((row+2)/4)*72+45*sin(t*.8+lane))continue
+ if(r>(id===8||id===9?252:290)+floor((row+2)/4)*64+80*sin(t*.47+lane)+52*cos(e.phase*2))continue
+ if(e.runner&&r>107)continue
  let priority=(e.travel+e.start-t)*110+r*.38+abs(e.shift-(k%2?68:-68))*.14
  if(priority<best){best=priority;enemy=e}
  }}
@@ -88,7 +89,7 @@ export function simulate(i,{enabled=true,seed:base=seedValue}={}){
  let s={t,owner:teams[k],k,e:enemy,ang:a,path:[[x+offset*cos(a),y+offset*sin(a)]],end:Infinity}
  shots.push(s);active.push(s)
  if(enemy.boss)queued++;else enemy.locked=true
- free[k]=t+(.185+min(.71,.044*(id-1)))*(vehicle?.72:1.02)+rand()*.055
+ free[k]=t+(.222+min(1.6,.11*(id-1)))*(vehicle?.74:1.02)+rand()*.075
  }
  if(f%6===0)cycled++
  for(let j=active.length-1;j>=0;j--){
@@ -112,8 +113,8 @@ export function state(sim,t){
  if(e.kind==='drain')drains++
  if(e.owner){if(e.kind==='shell')hits++;saves[e.owner]=(saves[e.owner]||0)+1;total++}
  }
- let hp=max(1,sim.charge-drains*4)
- return {saves,drains,total,hits,hp:min(100,hp+Math.round(14*ease(t,sim.d.len-3,sim.d.len-.2)))}
+ let hp=max(1,sim.charge-Math.round(drains*(sim.d.id===1?5:sim.d.id<13?3:.75)))
+ return {saves,drains,total,hits,hp:min(100,hp+Math.round(29*ease(t,sim.d.len-5,sim.d.len-.2)))}
 }
 export function timeline(story){
  let sums=Object.fromEntries(teams.map(code=>[code,0])),charge=100

@@ -65,7 +65,7 @@ function seek(f){
 }
 function rebuild(){
  pause();chapter=-2
- seconds=short?HOOK:DURATION
+ seconds=short?11:DURATION
  canvas.width=short?1080:1920;canvas.height=short?1920:1080
  $('studio').classList.toggle('vertical',short)
  $('film').setAttribute('aria-pressed',String(!short));$('short').setAttribute('aria-pressed',String(short))
@@ -82,12 +82,12 @@ function rebuild(){
  let num=document.createElement('span'),time=document.createElement('span')
  num.textContent=i===-1?'▶':i===15?'✦':String(i+1).padStart(2,'0')
  time.textContent=fmt(t)
- el.append(num,document.createTextNode(name),time);el.onclick=()=>seek((t+(i>=0?.43:0))*60)
+ el.append(num,document.createTextNode(name),time);el.onclick=()=>seek(t*60)
  $('chapters').append(el)
  if(t>0){let tick=document.createElement('i');tick.style.left=100*t/seconds+'%';$('ticks').append(tick)}
  }
  show(0,true);$('cover').hidden=false
- $('cover').style.background=short?'#08182229':'linear-gradient(#1315110d,#13151122),url(cover.webp?v=17) center/cover'
+ $('cover').style.background=short?'#08182229':'linear-gradient(#1315110d,#13151122),url(cover.webp?v=2320) center/cover'
 }
 async function download(){
  if(busy)return

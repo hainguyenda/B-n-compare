@@ -37,16 +37,28 @@ export function structure(id){
  for(let n=-200;n<212;n+=40)rect(j*78-8,n,16,10,pale,ink,2)}
  return}
  if(id===0){
- // Hardened dispatch hall straddling the junction.
- pad(236,202,'#645c47')
+ // Two maintenance bays flank a tiled motor pool.
+ pad(289,230,'#88837e')
  for(let j of [-1,1]){
- at(j*100,0);hut(53,153,olive);vent(0,-42);vent(0,37);end()
- for(let y of [-1,1]){at(74*j,87*y);mast(22);end()}}
- pad(148,154,'#8f896c');for(let i=-60;i<66;i+=9)line([i,-70,i,70],'#564b424d',2)
- dot(0,0,61,'#565643',ink,3);dot(0,0,54,null,pale,2)
- txt('17',0,-6,87,'#ffe4a2','center',undefined,4)
- txt('OUTPOST',0,32,15,cream,'center')
- for(let i=-2;i<=2;i++)for(let s of [-1,1])bag(i*27,s*112,.03*i,.95)
+ at(j*111,0)
+ hut(51,176,j<0?'#547068':'#697077')
+ vent(-1,-49);vent(0,28);rect(-17,53,34,23,'#b19d70');line([-12,60,11,60],ink,2)
+ for(let y of [-110,105]){
+ at(0,y);rect(-22,-14,44,29,'#5b5a4a');dot(0,0,12,'#9d4940');rect(-6,-5,12,10,'#ddc175');end()}
+ end()
+ for(let n=-2;n<=2;n++){
+ at(n*27,j*99)
+ rect(-12,-14,24,29,'#493e37');rect(-10,-10,20,17,'#b24d38');rect(-5,-6,10,7,'#c9c989');end()}}
+ pad(178,170,'#8b4134')
+ rect(-79,-75,158,150,'#c5b48e',ink,2)
+ for(let m=-3;m<=3;m++){
+ line([m*21,-74,m*21,74],'#6b5247',1.3);line([-78,m*21,78,m*21],'#715949',1.3)}
+ for(let v of [-1,1])for(let k of [-1,1]){
+ at(v*57,k*56);vent(0,0);dot(-11,1,4,'#c7b783');end()}
+ rect(-78,-20,156,40,'#9d4034')
+ dot(0,0,41,'#643834',ink,2.8);dot(0,0,36,'#b54a37','#f7dfb7',3)
+ txt('17',0,-3,49,'#fff2c7','center',undefined,3)
+ txt('OUTPOST',0,19,12,cream,'center')
  return}
  if(id===1){hut(106,68,'#956349');vent(-24,2);rect(30,-45,27,88,olive);for(let i=-35;i<=38;i+=12)rect(33,i,20,5,pale,null)
  for(let k=0;k<3;k++)crate(-64+k*22,41,.1,.65)}
@@ -90,14 +102,68 @@ function passenger(kind){
  rect(-82,-20,11,40,olive,ink,4);oval(28,0,16,19,'#45565b',ink,2);line([27,-17,27,17],ink,2.4)
  for(let j of [-1,1])line([-28,j*30,35,j*30],ink,5);vent(-14,0)
 }
+function sinkhole(k){
+ let R=seed(213+k)
+ oval(1,4,37,32,'#37212355',null)
+ for(let j=0;j<33;j++){
+ let a=j*2.39,r=31+R()*10
+ oval(cos(a)*r,sin(a)*r*.91,1.4+R()*3,1.5+R()*2,j%2?'#967455':'#c6a875','#37252b',.9,a)}
+ dot(0,0,32,'#614439',ink,1.8);dot(0,0,28,'#221d28','#513a34',1.8)
+ for(let j=0;j<7;j++){
+ let a=j*2.39,r=j?17:0
+ at(r*cos(a),r*sin(a),-.45+R()*.93)
+ poly([-5,8,1,-16,7,10],j%2?'#989552':'#b3a569',ink,1.6)
+ line([1,-13,2,7],'#f9dd88',1.4);line([-4,5,5,5],ink,1.2);end()}
+}
+function emplaced(k){
+ pad(122,125,'#958873')
+ for(let j=0;j<10;j++)line([-56,-52+j*11,56,-52+j*11],'#54423d',1.5)
+ for(let i=0;i<12;i++){at(0,0,i*PI/6);bag(0,49,0,.85);end()}
+ dot(0,0,39,'#4d4a46');dot(0,0,31,'#817659')
+ for(let j of [-1,1]){rect(-11,10*j-6,68,12,'#5f6161',ink,2);rect(42,10*j-7,16,14,'#968975',ink,2)}
+ dot(-3,0,23,'#57574f');dot(-4,-3,15,'#8f8866')
+ for(let n=0;n<5;n++)screw(19*cos(n*1.257),19*sin(n*1.257),2)
+}
+function fieldworks(id){
+ const a=seed(478+id)
+ rect(-104,-83,208,166,'#57463977','#40313b',3,2)
+ for(let j of [-1,1]){
+ rect(-102,77*j-4,204,8,'#9b9080',ink,1)
+ for(let x=-91;x<100;x+=25)screw(x,77*j,2)
+ for(let m=-3;m<=3;m++)rect(j*98-4,m*21-9,8,18,'#8a8071',ink,1,1.3)
+ }
+ for(let n=0;n<5;n++){let x=n%2?78:-88,y=25*floor(n/2)-28
+ if(n%3===0){dot(x,y,10,'#554d47');dot(x,y,7,'#874534');line([x-4,y,x+4,y],pale,1)}
+ else if(id!==6)crate(x,y,a()*.21,.49)}
+ structure(id)
+ at(39,69);rect(-53,-10,106,20,'#302e32');txt(levels[id-1].build.toUpperCase()+'  /  '+('0'+id).slice(-2),0,-1,13,cream,'center');end()
+}
 export function props(make){
- return {builds:[0,...levels.map(d=>d.id)].map(i=>stamp(make,i===0?330:265,i===8?460:i===0?284:205,()=>structure(i),1.8)),
+ return {pits:[0,1,2].map(k=>stamp(make,95,95,()=>sinkhole(k),1.8)),turret:stamp(make,147,148,()=>emplaced(2),1.8),
+ builds:[0,...levels.map(d=>d.id)].map(i=>stamp(make,i===0?330:265,i===8?460:i===0?284:205,()=>i===0||i===8?structure(i):fieldworks(i),2)),
  rides:[0,1,2,3,4].map(i=>stamp(make,245,112,()=>passenger(i),1.5))}
 }
 export function construction(art,n,t,T){
+ if(n>=1){
+ for(let j of [-1,1])for(let k=0;k<9;k++){
+ let i=k*2+(j>0?1:0),p=n===1?ease(t,4+i*.52,4.6+i*.52):1
+ if(!p)continue
+ let x=1038+k%3*76,y=1450+j*(125+floor(k/3)*76+(k%3===1?33:0))
+ at(x,y,0,.91*p);c.drawImage(...art.pits[k%3]);end()}
+ }
+ if(n>=2)for(let j of [-1,1]){
+ let p=n===2?ease(t,7,11):1
+ if(p){at(1297,j*194+1450,PI+.2*sin(T*.8+j),.85*p);c.drawImage(...art.turret);end()}}
+ if(n>=4){
+ for(let j of [-1,1]){
+ let count=n===4?floor(10*ease(t,4,12)):10
+ for(let k=0;k<count;k++){
+ at(1389,1450+j*(78+k*27));rect(-16,-14,32,28,'#827764',ink,2)
+ rect(-11,-12,17,24,'#bdb09e','#47383b',1,1.4);screw(9,0,3);end()}
+ }}
  for(let d of levels){
  if(d.id>n)break
- let active=d.id===n,stage=active?ease(t,.7,4.47):1
+ let active=d.id===n,stage=active?ease(t,4.55,12.05):1
  at(d.bx,d.by)
  if(stage<1){
  let r=d.id===8?205:68
@@ -110,7 +176,7 @@ export function construction(art,n,t,T){
  }
  if(stage>0){
  c.save()
- if(stage<1){c.beginPath();c.rect(-125,-240,250,480*stage);c.clip()}
+ if(stage<1){c.beginPath();let hh=d.id===8?218:88;c.rect(-125,-hh,250,hh*2*stage);c.clip()}
  c.drawImage(...art.builds[d.id]);c.restore()
  }
  if(stage<1&&stage>.1){
@@ -133,17 +199,18 @@ export function construction(art,n,t,T){
 export function convoy(art,d,t,T){
  const {id,len}=d,p=ease(t,len-6.3,len-.05)
  if(id===8||id===9){
- let x=2410-900*ease(t,5,len-2)
+ let x=2595-1040*ease(t,23,len-6)+64*sin(t*.4)
  at(x,2235+sin(t)*13,PI+cos(t)*.12)
  for(let i=0;i<5;i++)for(let j of [-1,1])line([-45-i*20,j*(19+5*i),-60-i*20,j*(23+6*i)],'#cce8d9a2',3)
- c.drawImage(...art.rides[3]);end()
+ c.drawImage(...art.rides[3]);rect(-13,-17,37,34,'#a75345');flag(teams[id*2-1],0,0,29)
+ at(27,0,cos(t)*.65);rect(0,-5,37,10,steel,ink,2);dot(0,0,10,'#777751');end();end()
  if(abs(x-2000)<285){at(2000,2220);c.drawImage(...art.builds[8]);end()}
  }
- if(id===10||id===13){
- let a=ease(t,3,11),b=ease(t,16,25)
- let x=2220+910*(1-a)-800*b,y=975+230*(1-a)+422*b
+ if(id===10||id===13||id===7){
+ let a=ease(t,16,29),b=ease(t,30,56)
+ let x=2220+910*(1-a)-800*b,y=975+230*(1-a)+422*b;if(id===7){x=1770+450*(1-a)-1200*b;y=960+120*(1-a)+555*b}
  oval(x+20+65*(1-a+b),y+28,86,39,'#1a1c2350',null)
- at(x,y,PI+.4*capture(t));c.drawImage(...art.rides[4]);at(0,0,23*t)
+ at(x,y,PI+.4*capture(t));c.drawImage(...art.rides[4]);flag(teams[id*2-2],-22,0,26);at(0,0,23*t)
  for(let k=0;k<4;k++){at(0,0,k*PI/2);line([3,0,87,0],'#21242b95',8);line([76,0,87,0],'#ffdf9899',6);end()}end();end()
  }
  if(id===11||id===15||id===2){

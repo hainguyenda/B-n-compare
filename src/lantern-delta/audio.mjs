@@ -22,22 +22,27 @@ export function soundtrack(bank,sims,short=false){
  cues.push({src,start:Math.round(start*rate),stop:Math.round((start+len)*rate),at:Math.round(offset*rate),gain,speed,edge:fade*rate,pan})
  }
  const fx=(t,low,v,speed=1,p=0)=>add(4,t,.25/speed,low?2.035:.004,v,speed,.009,p)
- add(0,0,short?11:11.7,0,1,1,.35)
+ add(0,0,short?11:10.2,0,1,1,.35)
  for(let [t,low] of [[.56,0],[2.39,1],[3.13,1],[5.18,0],[7.58,0],[8.22,0],[9.1,1]])fx(t,low,.38,low?.68:1.19)
  if(!short){
- // Crossfade the three regional themes at the changes in the action.
- for(let [f,start,end,at,speed] of [
- [1,10.45,65.62,0,1],[3,64.5,103.7,32,1],[2,102.4,157.6,0,1],
- [3,156.5,195.8,1,.98],[1,194.5,252.8,23,1.04],[3,251.4,290.7,39,1.08],
- [2,289.4,344.6,29,.98],[3,343.5,382.8,11,1.05],[1,381.4,409.7,58,1],
- [0,408.55,428,1,.97],[3,426.8,510,4,.99]]){
- add(f,start,end-start,at,[.86,1.36,.79,1.08][f],speed,1.12)
+ // The project themes overlap at scene changes. No sound from the reference.
+ let next=9.1
+ const cuesByLevel=[1,2,3,2,1,3,1,2,3,2,1,3,1,2,3,1]
+ for(let i=0;i<16;i++){
+ const last=i===15?DURATION:sims[i].d.start+sims[i].d.len+.54
+ let f=cuesByLevel[i],span=last-next
+ if(span>85){
+ const lead=span>115?75:19.8,extra=span>115?2:0
+ add(extra,next,lead,0,extra?.82:.89,.98,.89);next+=lead-1.12}
+ const at=Math.max(0,(85-(last-next))*(i%4)/4)
+ add(f,next,last-next,at,[.86,1.33,.79,1.08][f],.991,.98)
+ next=last-1.18
  }
  for(let s of sims){
  let start=s.d.start,last=-1,lastCast=-1
  fx(start+.09,true,.33,.77)
- for(let n of [1,1.58,2.37,3.36,4.38])fx(start+n,n<3,.29, .95+n*.09)
- if(s.boss){fx(start+7,true,.43,.53);fx(start+7.16,true,.28,.42)}
+ for(let n of [1,2.28,4.94,6.24,7.5,8.67,9.6,10.8,12.14])fx(start+n,n<3,.29, .95+n*.09)
+ if(s.boss){fx(start+s.boss.start,true,.43,.53);fx(start+s.boss.start+.16,true,.28,.42)}
  for(let a of s.shots){
  if(a.t-lastCast<.33)continue
  add(5,start+a.t,.147,0,.22,.92+.026*(a.k%7),.003,.34*Math.sin(a.k))
@@ -55,10 +60,11 @@ export function soundtrack(bank,sims,short=false){
  if(s.boss)for(let n=0;n<5;n++)fx(start+s.boss.hit+.124*n,n===0,.34,.63+.23*n)
  fx(start+s.d.len-4.56,false,.28,1.42)
  }
- for(let t of [483.67,487.6,502.5])fx(t,false,.28,1.17)
+ for(let t of [1360.25,1364.5,1380.5,1391])fx(t,false,.28,1.17)
  }
  const length=rate*(short?11:DURATION)
- const perSec=Array.from({length:length/rate+1},(_,s)=>cues.filter(a=>a.stop>s*rate&&a.start<(s+2)*rate))
+ const perSec=Array.from({length:length/rate+1},()=>[])
+ for(const a of cues)for(let k=Math.max(0,Math.floor(a.start/rate)-1);k<perSec.length&&k*rate<a.stop;k++)perSec[k].push(a)
  function read(off,len,data,volume=1){
  const list=len<=rate?perSec[Math.floor(off/rate)]:cues
  for(let a of list){

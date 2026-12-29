@@ -4,7 +4,7 @@ import {loc,target,crew} from './sim.mjs'
 import {soldier,zombie,stamp} from './actors.mjs'
 export function fxStamps(make){
  return {
- lamp:stamp(make,310,310,()=>{glow(0,0,154,'#ffcd70',.27);glow(0,0,48,'#ffd690',.66);glow(0,0,16,'#fff4b3')},1),
+ lamp:stamp(make,310,310,()=>{glow(0,0,154,'#ffe3a6',.36);glow(0,0,48,'#ffdd95',.68);glow(0,0,16,'#fff4b3')},1),
  blast:stamp(make,172,172,()=>{glow(0,0,84,'#ffb840',.5);glow(0,0,38,'#ffdc72',.88);glow(0,0,12,'#fff3ce')},1),
  stain:Array.from({length:6},(_,k)=>stamp(make,66,61,()=>{
  const rng=seed(k+83);oval(0,3,18,12,'#23182591',null,0,k)
@@ -17,21 +17,24 @@ export function beforeFight(art,s,t){
  for(let h of s.events){
  let age=t-h.t
  if(age<0)break
- if(h.kind==='shell'||age>10)continue
- if(age>3&&h.id%3)continue
- at(h.x,h.y,h.id,1-ease(age,6,11)*.45);c.globalAlpha*=.98-.7*ease(age,1,8)
+ if(h.kind==='shell'||age>14)continue
+ if(age>6&&h.id%2)continue
+ at(h.x,h.y,h.id,(1+.15*sin(h.id))*(1-ease(age,6,14)*.45));c.globalAlpha*=.98*(1-ease(age,2,h.id%2?6:14))
  c.drawImage(...art.stain[h.id%6])
  if(age<.49){at(-age*20,0,age*3,1-age*1.8);c.globalAlpha*=1-age*1.8;zombie(art,h.e,h.t);end()}
  end()}
  for(let e of s.enemies){if(t<e.start)break
  if(t>=e.hit)continue
  let [x,y]=target(e,t)
- at(x,y);c.globalAlpha*=ease(t,e.start,e.start+.3);zombie(art,e,t);end()}
+ at(x,y);c.globalAlpha*=ease(t,e.start,e.start+.3)
+ if(e.lane===3&&y>2120&&y<2348&&abs(x-2000)>74){oval(0,2,18+6*sin(e.phase+t*5),21+sin(4*t)*8,null,'#e4f3e679',1.8);c.globalAlpha*=.8}
+ zombie(art,e,t);if(e.runner)line([-4,-7,5,7],'#c46134',2)
+ end()}
 }
 export function afterFight(art,s,t){
  for(let k=0;k<s.crewCount;k++){
  let role=s.roles[k]
- if(role.vehicle&&role.row===1){
+ if(role.vehicle&&role.row===1&&t>=13){
  let [x,y]=crew(s.d.id-1,t,k)
  at(x,y,gates[role.lane][2]+PI)
  for(let j of [-1,1]){at(-306,j*21,.10*j);c.drawImage(...art.beam);end()}
@@ -65,16 +68,16 @@ export function afterFight(art,s,t){
  end()}
 }
 export function nightfall(art,id,t,T){
- let level=id===14?.2+.49*ease(t,4,7)*(1-ease(t,19,21.5)):id===15?.35*(1-ease(t,28,39)):.10+.08*sin(.054*T)
+ let level=id===14?.18+.55*ease(t,37,39)*(1-ease(t,72,75)):id===15?.24*(1-ease(t,94,135)):.06+.112*ease(t,15,26)*(1-ease(t,60,68))
  c.fillStyle='rgba(20,20,48,'+level+')';c.fillRect(0,0,4000,2900)
  for(let i=0;i<4;i++){
  if(id<[1,4,7,8][i])continue
  for(let j of [-1,1])for(let k=0;k<3;k++){
- let [x,y]=loc(i,k*264-185,j*(k%2?120:185))
+ let [x,y]=loc(i,k*286-188,j*(k%2?146:208))
  at(x,y)
- rect(-5,-17,10,34,ink,null,3);dot(0,5,9,'#807c70',ink,2)
+ rect(-4,-21,8,51,'#635955',ink,2);rect(-9,-22,18,18,'#8c888c',ink,2);screw(0,-13,5)
  if(id!==14||k===1||level<.39){
- c.drawImage(...art.lamp);rect(-5,-12,10,17,'#fffcdb','#d5b278',4)}
+ c.drawImage(...art.lamp);rect(-6,4,12,27,'#fffce6','#b6a57c',4)}
  end()}
  }
  for(let j=0;j<3;j++){

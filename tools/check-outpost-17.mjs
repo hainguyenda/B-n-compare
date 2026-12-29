@@ -3,8 +3,8 @@ import {levels,DURATION,HOOK,FPS,teams,defaultStory,parseStory,END_AT} from '../
 import {timeline,state,simulate,socket} from '../src/lantern-delta/sim.mjs'
 import {camera} from '../src/lantern-delta/camera.mjs'
 let {sims,sums}=timeline(defaultStory)
-assert.equal(DURATION*FPS,30600)
-assert.equal(HOOK,11)
+assert.equal(DURATION*FPS,84000)
+assert.equal(HOOK,9.5)
 assert.equal(teams.length,30)
 assert.equal(new Set(teams).size,30)
 assert.deepEqual(parseStory(JSON.parse(JSON.stringify(defaultStory))),defaultStory)

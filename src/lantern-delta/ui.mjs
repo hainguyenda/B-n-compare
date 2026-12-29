@@ -25,68 +25,107 @@ function bar(x,y,w,h,v,col){
  for(let k=1;k<10;k++)line([x+k*w/10,y+1,x+k*w/10,y+h-1],'#251f2877',1.7)
 }
 export function ui(i,t,d,s,st){
- tape(87,56,336,93)
- txt('LEVEL  '+d.id,109,84,42,ink)
- txt('/ 15',268,88,27,brown)
- fit(d.name,109,124,27,296,brown,'left')
- tape(735,56,450,62)
- txt('BASE',758,86,27,ink);bar(836,74,238,25,st.hp/100,st.hp>45?'#7e9853':'#c37c3b')
- txt(st.hp+'%',1166,85,26,ink,'right')
- tape(1603,56,226,93)
- txt('TOTAL HITS',1625,82,24,brown);txt(String(Object.values(st.saves).reduce((p,v)=>p+v,0)),1625,118,45,ink)
+ const sum=Object.values(st.saves).reduce((p,v)=>p+v,0)
+ tape(47,37,241,71)
+ txt('LEVEL '+d.id,61,58,36,ink);txt('/ 15',188,61,21,brown)
+ fit(d.name,61,89,21,215,brown,'left')
+ tape(768,37,384,48)
+ txt('OUTPOST',785,61,22,ink);bar(874,50,194,22,st.hp/100,st.hp>45?'#86a858':'#c54835')
+ txt(st.hp+'%',1136,61,22,ink,'right')
+ tape(1660,37,213,71)
+ txt('CONFIRMED HITS',1674,56,19,brown);txt(sum.toLocaleString('en-US'),1674,84,39,ink)
  if(s.boss&&t>=s.boss.start&&t<s.boss.hit+1.3){
  let hp=s.boss.limit-st.hits
- plate(731,130,458,76)
- txt(hp===0?'BOSS DOWN':d.name,960,153,26,cream,'center');bar(750,173,420,17,hp/s.boss.limit,'#ce6147')}
- let q=2*d.id,page=t<6?floor((q-1)/10):floor((t-6)/3)%Math.ceil(q/10)
- let list=d.teams.slice(10*page,10*page+10),w=list.length*121+32
- tape(960-w/2,954,w,66)
- list.forEach((code,k)=>{
- let x=960-w/2+50+k*121
- flag(code,x,987,51);txt(String(st.saves[code]),x+36,986,27,ink)})
- let final=t>d.len-4.5
- let msg=t<4.6?d.task:final?d.done:d.challenge
- let a=t<4.6?ease(t,.08,.4)*(1-ease(t,4,4.55)):final?ease(t,d.len-4.5,d.len-4)*(1-ease(t,d.len-.9,d.len-.16)):ease(t,4.6,5)*(1-ease(t,8.5,9.15))
- if(a>0){
- at(960,884+12*(1-a));c.globalAlpha=a
- let w=t>=4.6&&!final?896:700
- tape(-w/2,-32,w,64)
- fit(msg,0,-1,35,w-45,ink)
- if(t<4.6){let pair=d.teams.slice(-2)
- for(let k=0;k<2;k++){
- let x=(k-.5)*327
- plate(x-159,-107,318,63);flag(pair[k],x-111,-75,51)
- fit(countryNames[teams.indexOf(pair[k])],x+26,-74,28,197,cream)
- }}
+ tape(747,103,426,42)
+ fit(hp===0?'BOSS DOWN':d.name,817,124,21,114,brown);bar(885,113,271,21,hp/s.boss.limit,'#bd3835')}
+ const q=d.id*2,each=min(129,1770/q),w=q*each+24,small=q>18
+ tape(960-w/2,small?962:982,w,small?84:58)
+ d.teams.forEach((code,k)=>{
+ let x=960-w/2+12+each*(k+.5)
+ flag(code,x-(small?0:each*.219),small?985:1011,small?43:min(52,each*.46))
+ txt(String(st.saves[code]),x+(small?0:each*.22),small?1023:1012,small?24:25,ink,'center')})
+ let pair=d.teams.slice(-2)
+ if(t<12.9){
+  at(960,885+14*ease(t,12,12.9));c.globalAlpha=ease(t,1.1,1.47)*(1-ease(t,12.05,12.9))
+  for(let k=0;k<2;k++){
+   let x=(k-.5)*367
+   tape(x-179,-29,358,86);flag(pair[k],x-119,13,76)
+   fit(countryNames[teams.indexOf(pair[k])].toUpperCase(),x+44,-4,31,215,ink)
+   fit(k===0?jobs[i][0]:jobs[i][1],x+44,28,24,226,brown)
+  }
+  end()
+ }
+ let cues=[[3.2,7.3,d.task],[15.2,18.5,d.challenge],[d.len-6.8,d.len-2.2,d.done]]
+ if(d.boss)cues.push([d.bossAt-.9,d.bossAt+2.2,'BOSS   /   '+d.name])
+ if(d.id===1)cues.push([29,33,'WHICH COUNTRY IS YOURS?'])
+ if(d.id===14)cues.push([37.5,41.5,'POWER FAILURE    /    BACKUP LIGHTS'])
+ if(d.id===15)cues.push([82,85,'HOLD THE EAST FLANK'],[119,123,'THE LAST TRAIN IS MOVING'])
+ if(i!==13&&i!==14)cues.push([d.len*.6,d.len*.6+3.25,jobs[i][2]])
+ for(let [a,b,msg] of cues)if(t>=a&&t<b){
+  let u=ease(t,a,a+.31)*(1-ease(t,b-.38,b)),w=min(980,max(486,msg.length*18.5))
+  at(960,t<13?169:892+(1-u)*18);c.globalAlpha=u
+  if(msg===jobs[i][2]){plate(-w/2,-43,w,86);fit(msg,0,-11,35,w-26,cream);fit(countryNames[teams.indexOf(pair[0])].toUpperCase(),0,19,22,w-28,gold)}
+  else{tape(-w/2,-27,w,54);fit(msg.toUpperCase(),0,0,31,w-30,ink)}
+  end()
+ }
+ if(t<1.94){
+ let lift=ease(t,.93,1.94)
+ for(let j of [-1,1]){
+ at(960+960*j*lift,540,0,j,1)
+ rect(0,-550,976,1100,'#393932',ink,1,7)
+ for(let k=0;k<8;k++){
+ rect(22,k*142-555,941,136,k%2?'#55564a':'#59594a',ink,3,4)
+ line([30,k*142-545,956,k*142-545],'#89856a',3)
+ for(let x of [78,920])screw(x,k*142-484,10)}
+ rect(0,-550,43,1100,'#29272c',ink)
+ for(let k=-11;k<12;k++)poly([1,k*59,42,k*59-35,42,k*59-8,1,k*59+27],'#e6ba60',null)
  end()}
+ if(lift<.75){at(960,540,0,1+lift*.12);c.globalAlpha=1-lift/.75
+ tape(-424,-123,848,246);txt('LEVEL   '+d.id,0,-55,65,brown,'center');fit(d.name,0,41,100,772,ink);end()}}
 }
+const jobs=[
+ ['ARMORED LEAD','FIELD ENGINEER','TRACKED ESCORT'],
+ ['TOWER CREW','SPOTTER','SIGNAL RANGE UP'],
+ ['BARRIER CREW','HEAVY ESCORT','RAM SHIELD CRACKED'],
+ ['RADAR UNIT','WALL CREW','REINFORCED BASTION'],
+ ['MEDIC','RESCUE DRIVER','AMBULANCE ON CALL'],
+ ['ARMOR SHOP','PATROL LEAD','REAR CARS DETACHED'],
+ ['AIR PATROL','FLIGHT CREW','AIR SUPPORT'],
+ ['BRIDGE CREW','FERRY GUARD','PATROL BOAT'],
+ ['RIVER PILOT','DOCK CREW','HARBOR WATCH'],
+ ['PILOT','SUPPLY CREW','AIRLIFT'],
+ ['RAIL GUARD','ENGINE CREW','FREIGHT EXPRESS'],
+ ['RADIO CREW','SIGNAL GUARD','BEACON ONLINE'],
+ ['GATE CREW','FIELD ENGINEER','ALL GATES ACTIVE'],
+ ['GRID CREW','NIGHT GUARD','BLACKOUT'],
+ ['DISPATCH','RESCUE UNIT','FINAL CONVOY']]
 export function hookTitle(t,title,v){
  const x=v?540:960,y=v?1460:910
- if(t<8.22){
+ if(t<6.42){
  let lines=['THE LAST ROAD IS BLOCKED.','30 COUNTRIES. ONE OUTPOST.','CAN THE CONVOY GET THROUGH?']
  let msg=lines[t<3?0:t<5.85?1:2]
- at(x,y);tape(-405,-47,810,94);fit(msg,0,-1,52,740,ink);end()
+ if(v){at(x,y);tape(-405,-47,810,94);fit(msg,0,-1,52,740,ink);end()}
  }else{
- at(x,v?960:540);c.globalAlpha=ease(t,8.22,8.54)
+ at(x,v?960:540);c.globalAlpha=ease(t,6.42,6.85)
  rect(-990,-985,1980,1970,'#161919ac',null)
  at(0,0,-.023);tape(v?-460:-645,-113,v?920:1290,226)
  fit(title,0,-10,v?151:190,v?850:1180,ink)
  txt('COUNTRIES BY KAI',0,-178,46,cream,'center',undefined,6)
  txt('SEASON  2      /      EPISODE  01',0,183,39,gold,'center',undefined,6)
- end();end()}
+ if(!v)teams.forEach((code,k)=>flag(code,39*(k-14.5),261,34));end();end()}
 }
 export function ending(t,sums){
- if(t<6.5){plate(715,887,490,79);txt(t<2.67?'BEFORE':'AFTER   /   15 LEVELS',960,925,42,gold,'center');return}
+ if(t<14.95){plate(715,887,490,79);txt(t<6?'MISSION COMPLETE':t<10.75?'BEFORE':'AFTER   /   15 LEVELS',960,925,42,gold,'center');return}
  let hits=Object.values(sums).reduce((a,b)=>a+b,0)
- if(t<21.4){
- at(0,0);c.globalAlpha=ease(t,6.5,7.1)*(1-ease(t,20.85,21.4))
+ if(t<30.6){
+ at(0,0);c.globalAlpha=ease(t,14.95,15.6)*(1-ease(t,30,30.6))
  plate(111,69,1698,937)
  txt('EVACUATION COMPLETE',960,149,83,cream,'center')
  txt('30 COUNTRIES     /     '+hits+' HITS     /     5 BOSSES DEFEATED',960,223,35,gold,'center')
  let rows=Object.entries(sums).sort((a,b)=>b[1]-a[1])
  rows.forEach(([team,n],k)=>{
  let x=164+Math.floor(k/10)*552,y=305+(k%10)*65
- let u=ease(t,7+.046*k,7.65+.046*k)
+ let u=ease(t,15.4+.145*(29-k),16+.145*(29-k))
  at(x,y);c.globalAlpha*=u
  rect(0,-28,493,56,k%2?'#353a34':'#424539',null,5)
  txt(String(k+1).padStart(2,'0'),19,0,24,gold)
@@ -97,7 +136,15 @@ export function ending(t,sums){
  })
  end();return
  }
- at(0,0);c.globalAlpha=ease(t,21.4,22.06)
+ at(0,0);c.globalAlpha=ease(t,30.6,31.35)
+ if(t<39.4){
+ let a=ease(t,30.6,31.6)*(1-ease(t,38.7,39.4))
+ c.globalAlpha=a
+ tape(410,399,1100,263)
+ txt('WHO SHOULD LEAD THE NEXT CONVOY?',960,474,58,ink,'center')
+ for(let i=0;i<10;i++)flag(teams[(i+floor(t*2))%30],510+100*i,574,81)
+ end();return}
+ c.globalAlpha=ease(t,39.4,39.9)
  plate(208,231,1504,612)
  txt('COUNTRIES BY KAI',319,357,57,gold)
  txt('Who should lead',318,476,95,cream)

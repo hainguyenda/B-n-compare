@@ -6,7 +6,7 @@ const seasons=Object.freeze([
 ]);
 const worlds=Object.freeze([
  {id:'sea',season:1,tag:'01 · BIỂN',name:'Sea King',link:'survival.html?episode=71',short:'Biển · Vua Biển',detail:'Giữ căn cứ qua các đợt zombie trên bờ, trên không và dưới biển.',badge:'TẬP 71',art:'sea'},
- {id:'outpost17',season:2,tag:'TẬP 01 · TIỀN ĐỒN',name:'Outpost 17',link:'lantern-delta/',short:'Tiền đồn 17',detail:'30 quốc gia giữ bốn cổng, mở đường qua sông và bảo vệ chuyến tàu sơ tán cuối cùng.',badge:'8:30 · 15 MÀN · 5 BOSS',art:'sea',cover:'lantern-delta/cover.webp?v=17'},
+ {id:'outpost17',season:2,tag:'TẬP 01 · TIỀN ĐỒN',name:'Outpost 17',link:'lantern-delta/',short:'Tiền đồn 17',detail:'30 quốc gia giữ bốn cổng, mở đường qua sông và bảo vệ chuyến tàu sơ tán cuối cùng.',badge:'23:20 · 15 MÀN · 5 BOSS',art:'sea',cover:'lantern-delta/cover.webp?v=2320'},
  {id:'city',season:2,tag:'THÀNH PHỐ',name:'City Blackout',link:'survival-city.html',short:'Thành phố mất điện',detail:'Sửa ga trên cao, mở tuyến và đưa cả đội lên chuyến tàu cuối.',badge:'MẪU 44 GIÂY',art:'city'},
  {id:'desert',season:2,tag:'SA MẠC',name:'The Last Water Run',link:'survival-desert.html',short:'Sa mạc · Chuyến nước cuối',detail:'Đưa đủ ba bồn nước qua bão cát và cầu gãy tới trạm Oasis.',badge:'MẪU 34 GIÂY',art:'desert'},
  {id:'snow',season:2,tag:'NÚI TUYẾT',name:'The Road to Snow Haven',link:'survival-snow.html',short:'Núi tuyết · Cứu hộ',detail:'Kéo hai bạn bị kẹt lên cáng và đưa cả sáu về trạm sưởi.',badge:'MẪU 36 GIÂY',art:'snow'},
