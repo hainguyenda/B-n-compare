@@ -199,12 +199,29 @@ export function construction(art,n,t,T){
 export function convoy(art,d,t,T){
  const {id,len}=d,p=ease(t,len-6.3,len-.05)
  if(id===8||id===9){
- let x=2595-1040*ease(t,23,len-6)+64*sin(t*.4)
- at(x,2235+sin(t)*13,PI+cos(t)*.12)
- for(let i=0;i<5;i++)for(let j of [-1,1])line([-45-i*20,j*(19+5*i),-60-i*20,j*(23+6*i)],'#cce8d9a2',3)
- c.drawImage(...art.rides[3]);rect(-13,-17,37,34,'#a75345');flag(teams[id*2-1],0,0,29)
- at(27,0,cos(t)*.65);rect(0,-5,37,10,steel,ink,2);dot(0,0,10,'#777751');end();end()
- if(abs(x-2000)<285){at(2000,2220);c.drawImage(...art.builds[8]);end()}
+ let x=2595-1095*ease(t,23,len-6)+17*sin(t*.4)
+ let crew=id===8?teams[15]:teams[16]
+ c.save();c.beginPath();c.rect(0,0,4000,2900);c.rect(1918,2018,164,404);c.clip('evenodd')
+ at(x,2228+sin(t*.63)*23,PI-.14+.10*cos(t*.82),1.28)
+ for(let j of [-1,1]){
+ for(let i=0;i<13;i++){
+ let z=(i+t*11)%13,w=1-z/13,y=j*(22+2*z)+3*sin(i+t*6)
+ oval(-55-z*9,y,14*w+3,6*w+2,'#dbf7e9a0',null)
+ line([-56-z*9,y-3*j,-68-z*9,y+2*j],'#f3fff5ac',1+w*2)}
+ line([15,j*32,44,j*28,67,j*9],'#f2fcf1cc',3)}
+ oval(2,6,75,35,'#0c1a2a69',null)
+ c.drawImage(...art.rides[3])
+ for(let j of [-1,1]){
+ rect(-66,j*27-6,108,12,'#9a9b8a',ink,3)
+ for(let k=-56;k<42;k+=15)rect(k,j*27-4,8,8,'#545950',ink,1)
+ dot(-59,j*22,4,j===1?'#ef7163':'#99f191',ink,1.5)
+ line([42,j*26,69,j*6],cream,2)}
+ rect(-52,-16,13,32,steel,ink,2)
+ for(let k=-11;k<13;k+=5)line([-50,k,-40,k],ink,1)
+ at(-14,0,-PI);rect(-24,-18,48,36,'#353330',ink,4);flag(crew,0,0,42);end()
+ at(30,0,.9*sin(t*.72));rect(-3,-6,43,12,steel,ink,2)
+ rect(35,-7,10,14,'#565945',ink,2);dot(0,0,15,'#8c8a67',ink,3);screw(0,0,7);end();end()
+ c.restore()
  }
  if(id===10||id===13||id===7){
  let a=ease(t,16,29),b=ease(t,30,56)

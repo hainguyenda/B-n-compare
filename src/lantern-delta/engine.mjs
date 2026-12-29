@@ -32,7 +32,7 @@ export function director(context,art,story=defaultStory){
  c.drawImage(art.base,x-W*.5/z,y-H*.5/z,W/z,H/z,0,0,W,H)
  at(W*.5-z*x,H*.5-z*y,0,z)
  construction(art,id,done?160:h,T)
- if(!done){convoy(art,d,h,T);beforeFight(art,s,h);monster(s,h,st)}
+ if(!done){const boat=id===8||id===9;if(!boat)convoy(art,d,h,T);beforeFight(art,s,h);if(boat)convoy(art,d,h,T);monster(s,h,st)}
  nightfall(art,id,done?46:h,T)
  if(!done)afterFight(art,s,h)
  end()

@@ -60,11 +60,11 @@ export function ui(i,t,d,s,st){
  if(d.id===1)cues.push([29,33,'WHICH COUNTRY IS YOURS?'])
  if(d.id===14)cues.push([37.5,41.5,'POWER FAILURE    /    BACKUP LIGHTS'])
  if(d.id===15)cues.push([82,85,'HOLD THE EAST FLANK'],[119,123,'THE LAST TRAIN IS MOVING'])
- if(i!==13&&i!==14)cues.push([d.len*.6,d.len*.6+3.25,jobs[i][2]])
+ if(i!==13&&i!==14){let cue=d.id===8?42.2:d.id===9?54:d.len*.6;cues.push([cue,cue+3.25,jobs[i][2]])}
  for(let [a,b,msg] of cues)if(t>=a&&t<b){
   let u=ease(t,a,a+.31)*(1-ease(t,b-.38,b)),w=min(980,max(486,msg.length*18.5))
   at(960,t<13?169:892+(1-u)*18);c.globalAlpha=u
-  if(msg===jobs[i][2]){plate(-w/2,-43,w,86);fit(msg,0,-11,35,w-26,cream);fit(countryNames[teams.indexOf(pair[0])].toUpperCase(),0,19,22,w-28,gold)}
+  if(msg===jobs[i][2]){plate(-w/2,-43,w,86);fit(msg,0,-11,35,w-26,cream);fit(countryNames[teams.indexOf(pair[d.id===8?1:0])].toUpperCase(),0,19,22,w-28,gold)}
   else{tape(-w/2,-27,w,54);fit(msg.toUpperCase(),0,0,31,w-30,ink)}
   end()
  }
