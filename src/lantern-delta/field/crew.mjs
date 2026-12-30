@@ -3,7 +3,7 @@ import {pose} from './artillery.mjs'
 import {c,setContext,ink,deep,gold,cream,sea,cos,sin,PI,tau,max,min,abs,floor,atan2,hypot,ease as E,mix as M,clamp,at,end,rect as R,dot as D,oval as O,poly as P,line as L,curve as C,arc as A,ring as G,grad as gr,glow,screw as bolt,flag,spark,star,txt as tx,seed,fabric} from '../art.mjs'
 import {teams} from '../levels.mjs'
 import {stamp} from '../actors.mjs'
-import {hero,armed,tankPos,tanks,air,hit,smash,bounce} from './action.mjs'
+import {hero,armed,roll,tankPos,tanks,air,hit,smash,bounce} from './action.mjs'
 import {stripes} from './fort.mjs'
 const pale='#d2c191',steel='#676960',cool='#52676c'
 function tankBody(v){
@@ -54,13 +54,25 @@ function turret(v,k,a,r,t){
  for(let j=0;j<8;j++)bolt(26*cos(j*PI/4),26*sin(j*PI/4),2)
  at(0,0,-a);flag(teams[k],0,0,35);end();end()
 }
-export function armor(t,art,shots){
+export function armor(t,art,shots,d){
  for(let [i,[v,y,k]] of tanks.entries()){
  if(!shots["tank"+i]?.length)continue
- let [x,Y]=tankPos(i,t)
+ let born=roll(d,i);if(t<born)continue
+ let [x,Y]=tankPos(i,t,d)
  let [heading,kick,last,next]=pose(shots['tank'+i],t)
  let r=kick*1.72
  at(x+5*r,Y,.019*sin(t*.86+i))
+ if(t-born<1){
+  let p=E(t-born,0,1)
+  R(-104,-59,208,118,'#222523',ink,8,4)
+  for(let j of [-1,1]){
+   at(0,j*(30+p*59));R(-103,-29,206,58,'#686959',ink,2,3)
+   for(let z=-20;z<=20;z+=10)L([-100,z,100,z],'#464a42',3)
+   stripes(-101,-j*21-4,202,8);end()
+  }
+  for(let s of [-1,1])stripes(-104,s*60-4,208,8)
+  c.beginPath();c.rect(-110,-61*p,220,122*p);c.clip()
+ }
  O(8,9,90,51,'#20162291',null);at(0,0,PI);c.drawImage(...art.treads[v]);end()
  for(let j of [-1,1]){
  glow(-54,24*j,48,'#ffe786',.45)
@@ -103,11 +115,13 @@ function airframe(type){
  R(-43,-15,58,30,'#39403b',ink,3);flag('JP',-16,0,34)
  }
 }
-export function flight(t,art,above){
+export function flight(t,art,above,d){
  for(let i=0;i<=3;i++){
- let [x,y,a]=air(t,i)
+ let age=i?t-(i===3?31:24.4)-(i===2?2.9:0):t-9
+ if(age<0||i&&d.id<10||!i&&age>12.5||i&&age>4.72)continue
+ let [x,y,a]=air(t,i,d)
  if(x>1310||x<-1390||!i&&x>1300)continue
- at(x+(above?0:51),y+(above?0:84),a)
+ let lift=E(age,.32,1.9);at(x+(above?0:51*lift),y+(above?0:84*lift),a,.55+.45*lift);c.globalAlpha=E(age,0,.39)
  if(!above){O(0,0,140,57,'#17142268',null);if(!i)D(25,0,123,'#17142225',null);end();continue}
  if(i)for(let s of [-1,1]){
  at(-97,21*s)

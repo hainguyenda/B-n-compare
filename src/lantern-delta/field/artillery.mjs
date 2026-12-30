@@ -1,5 +1,6 @@
 import {marks,key,trace,contact} from './marks.mjs'
 import {c,ink,gold,cream,cos,sin,PI,tau,max,min,abs,floor,atan2,hypot,ease as E,mix as M,clamp,at,end,rect as R,dot as D,oval as O,poly as P,line as L,curve as C,arc as A,ring as G,grad as gr,glow,screw as bolt,flag,spark,star,txt as tx} from '../art.mjs'
+import {postTech} from '../levels.mjs'
 import {mount,front,smash,tanks} from './action.mjs'
 
 export function pose(list,t){
@@ -18,6 +19,7 @@ function vent(x,y,scale,lit){
 }
 export function guns(t,sim){
  for(let k=0;k<6;k++){
+ if(sim.d.id===postTech[k]&&t<sim.d.ready+.55)continue
  if(sim.d.id===3&&k===1&&t>=51&&t<56)continue
  if(!sim.batteries["post"+k]?.length)continue
  let [x,y]=front[k],[a,kick,last,next]=pose(sim.batteries['post'+k],t)
@@ -75,7 +77,7 @@ export function airflash(t,sim){
  for(let q of sim.heavy){
  if(q.t>t+.09)break
  if((q.source!=='jet'&&q.source!=='heli')||q.t<t-.32)continue
- let [x,y,a]=mount(q.source,q.k,t-q.t+q.clock),jet=q.source==='jet'
+ let [x,y,a]=mount(q.source,q.k,t-q.t+q.clock,sim.d),jet=q.source==='jet'
  let u=jet?54:36,v=q.wing*(jet?72:76)
  flash(x+u*cos(a)-v*sin(a),y+u*sin(a)+v*cos(a),a,t-q.t,jet?.86:.67,q.cold)
  }
@@ -85,7 +87,7 @@ export function ports(t,sim){
  if(q.t>t+.13)break
  if(q.t<t-.37||q.source==='jet'||q.source==='heli')continue
  
- let [x,y]=mount(q.source,q.k,t),[u,v]=mount(q.source,q.k,q.t),d=t-q.t
+ let [x,y]=mount(q.source,q.k,t,sim.d),[u,v]=mount(q.source,q.k,q.t,sim.d),d=t-q.t
  let s=q.source==='post'?1.03:q.k<4?.87:.76
  let kick=E(d,0,.045)*(1-E(d,.045,.34))*(q.source==="post"?15:22)
  flash(q.x+x-u-kick*cos(q.heading),q.y+y-v-kick*sin(q.heading),q.heading,d,s,q.cold,key(q))

@@ -56,7 +56,7 @@ export function soundtrack(bank,sims,short=false){
   }
   for(let o of s.passes??[0]){
    for(let j=0;j<68;j++)if(o+13+j*.113<span)add(boom,t0+o+13+j*.113,.2,0,.071,1.3,.008,.66-j*.018)
-   for(let a of [27.5,27.83,34.1])if(o+a<span)for(let j=0;j<19;j++)add(deep,t0+o+a-.75+j*.077,.54,0,.104*Math.sin(j*.165),1.7-j*.06,.064,.87-.095*j)
+   if(!s.d||s.d.id>=10)for(let a of [27.5,s.d?30.4:27.83,34.1])if(o+a<span)for(let j=0;j<19;j++)add(deep,t0+o+a-.75+j*.077,.54,0,.104*Math.sin(j*.165),1.7-j*.06,.064,.87-.095*j)
   }
  }
  function rescue(t0,span){
@@ -66,14 +66,19 @@ export function soundtrack(bank,sims,short=false){
   for(let v of [2.65,8.48,16.55,29.36,36])if(v<span)add(deep,t0+v,1.3,0,.84,.75,.004)
   if(span>14)for(let beat of [11.85,12.37,12.91,13.56,14.32])add(shimmer,t0+beat,.09,0,.126,1.32,.004)
  }
- rescue(0,11)
+ add(0,0,11.5,0,.78,1,.45)
+ for(let j=0;j<21;j++)add(j%4?pop:boom,4+j*.285,.25,0,.13,.8+(j%4)*.13,.006,.23*Math.sin(j))
  if(!short){
  for(let s of sims){
   let {id,start,len,bossAt}=s.d,end=id===12?35:len
   let file=[1,2,3,2,1,3,1,2,3,2,1,3,2,1,3][id-1],v=[1,.84,1.06,.83][file]
   if(id===15){add(0,start-.32,17,0,.81,1,.46);add(file,start+15.7,84.6,1,v,1,.74)}
   else add(file,start-.39,end+.66,Math.max(0,(84-end)*((id*3)%8)/8),v,.995,.56)
-  for(let j=0;j<21;j++)add(j%3?pop:boom,start+2+j*.304,.25,0,j%3?.127:.235,.8+(j%4)*.13,.006,.47*Math.sin(j))
+  for(let j=0;j<21;j++)add(j%3?pop:boom,start+s.d.dig+j*.284,.25,0,j%3?.127:.235,.8+(j%4)*.13,.006,.47*Math.sin(j))
+  for(let t of s.impacts.filter((v,i,a)=>!i||i%9===0).slice(0,8))add(boom,start+t,.63,0,.25,.9,.008,-.41)
+  for(let i=0;i<3;i++)add(shimmer,start+s.d.arrival-1.73+i*.47,.37,0,.21,1,.01)
+  add(deep,start+s.d.ready,1.18,0,.38,.81,.01)
+  if(id===1)for(let i=0;i<34;i++)add(pop,start+i*.19,.14,0,.13,.7+i%4*.13,.01)
   volley(s,start,end)
   if(id===12){rescue(start+35,40);add(0,start+75,10.5,10,.8,1,.21)}
   if(s.d.boss){

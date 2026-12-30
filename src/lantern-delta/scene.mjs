@@ -40,24 +40,10 @@ export function view(d,t){
  for(let h of [d.len-7.2,...({3:[40,51,61],6:[36,44,52,60,66],9:[42,56,67],15:[48,61,74]}[q]||[])])if(t>=h&&d.boss)j+=12*Math.exp(-5*(t-h))
  return [a+j*sin(112*t)+4*sin(t*.87),b+j*cos(87*t)+5*cos(t*.74),m]
 }
-export function builders(d,t,art){
- let n=d.id*2
- let [x,y]=local(d)
- for(let sign of [-1,1]){
-  let k=n-(sign===1?1:2),[X,Y]=hero(k,t,n),p=E(t,7.63,10.4)
-  at(M(x+sign*(151-54*E(t,0,3)),X,p),M(y+29*sin(t*2+sign),Y,p),.08*sin(11*t),1.15)
-  O(0,9,28,20,'#1f182a86',null)
-  at(0,0,0,-sign,1);c.drawImage(...art.bodies[k][Number(sin(4*t+k)>.992)]);end()
-  at(-20*sign,5,sign*(.8*sin(t*14)-.4),-sign,1)
-  R(0,-4,30,8,'#c68642',ink,3);R(26,-13,10,26,'#a6b6ae',ink,3)
-  if(t>2.4&&t<8)for(let j=0;j<4;j++)spark(38+12*cos(j*8+t),23*sin(t*19+j),7,gold)
-  end();flag(teams[k],0,-42,34);end()
- }
-}
 export function squad(t,art,s){
  for(let k=0;k<s.n;k++){
   let newPair=k>=s.n-2
-  if(newPair&&t<10.4)continue
+  if(newPair&&t<(s.d.id===1&&k===0?8.8:s.d.deploy))continue
   let [x,y]=hero(k,t,s.n),q=s.lanes[k].findLast(v=>v.t<=t)
   let sc=newPair?1.18:1,down=jam(s.d,t,k)
   let kick=pulse(t,q,art,k,sc,x,y,!down&&t<s.d.len-5)

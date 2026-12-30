@@ -28,7 +28,11 @@ export function beforeFight(art,s,t){
  let [x,y]=e.local?e.local(t):target(e,t)
  at(x,y);c.globalAlpha*=ease(t,e.start,e.start+.3)
  if(e.lane===3&&y>2120&&y<2348&&abs(x-2000)>74){oval(0,2,18+6*sin(e.phase+t*5),21+sin(4*t)*8,null,'#e4f3e679',1.8);c.globalAlpha*=.8}
- zombie(art,e,t);if(e.runner)line([-4,-7,5,7],'#c46134',2)
+ zombie(art,e,t)
+ if(e.plated&&t<(e.contact??Infinity)){
+  arc(0,0,e.size+4,-1.6,1.6,ink,9);arc(0,0,e.size+4,-1.6,1.6,'#c88551',5)
+ }else if(e.plated&&t-e.contact<.31){glow(6,0,51,'#ff8543',.82);star(7,0,15,cream,7)}
+ if(e.runner)line([-4,-7,5,7],'#c46134',2)
  end()}
 }
 export function afterFight(art,s,t){

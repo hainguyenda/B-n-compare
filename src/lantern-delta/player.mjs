@@ -73,7 +73,7 @@ function rebuild(){
  $('format').textContent=canvas.width+' × '+canvas.height+' · 60 fps'
  $('count').textContent=short?'9:16':'15 MÀN'
  film=director(ctx,art,story);document.querySelector('h1').textContent=story.title
- let chapters=[[-1,0,'Mở đầu']]
+ let chapters=[[-1,0,'Việt Nam dựng trại']]
  if(!short)chapters.push(...film.sims.map(({d},i)=>[i,d.start,d.name.toLowerCase().replace(/\b[a-z]/g,v=>v.toUpperCase())]),[15,END_AT,'Kết quả'])
  $('chapters').replaceChildren();$('ticks').replaceChildren()
  for(let [i,t,name] of chapters){
@@ -94,7 +94,7 @@ async function download(){
  pause();busy=true;cancelled=false;lock(true);$('cancel').hidden=false;$('bar').hidden=false;$('bar').value=0
  let sink
  try{
- const name='Kai-Outpost-17-'+(short?'Short':'S2E01')+'.mp4'
+ const name='Kai-Outpost-17-'+(short?'Short':'Build-17')+'.mp4'
  if(!window.VideoEncoder||!window.AudioEncoder)throw Error('Cần Chrome hoặc Edge hỗ trợ H.264 và âm thanh WebCodecs.')
  if(!short&&window.showSaveFilePicker&&window.top===window.self){
  try{

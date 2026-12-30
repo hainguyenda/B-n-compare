@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import {levels,teams,defaultStory,parseStory,END_AT,DURATION,HOOK} from './levels.mjs'
-import {choreograph} from './field/action.mjs'
+import {levels,teams,garrison,tankTech,postTech,defaultStory,parseStory,END_AT,DURATION,HOOK} from './levels.mjs'
+import {choreograph,roll,tankPos,outlet} from './field/action.mjs'
 import {choreograph as rescue} from './prism/action.mjs'
 import {marks,key} from './field/marks.mjs'
 import {view} from './scene.mjs'
@@ -18,6 +18,28 @@ for(let d of levels){
  assert.equal(d.start,cursor)
  cursor+=d.len
  assert.equal(s.n,2*d.id)
+ assert.ok(d.bx>1490&&d.bx<2510&&d.by>980&&d.by<1920)
+ assert.ok(d.arrival<d.dig&&d.dig<d.ready&&d.ready<d.deploy)
+ assert.ok(s.impacts.some(v=>v<d.arrival))
+ assert.equal(garrison(d,d.arrival-.01),d.id===1?1:2*d.id-2)
+ assert.equal(garrison(d,d.arrival),s.n)
+ assert.ok(s.enemies.every(e=>isFinite(e.hit)))
+ if(d.id===1){
+  assert.equal(garrison(d,-11),0)
+  assert.ok(s.enemies.every(e=>e.start>=7))
+  assert.equal(s.shots[0].source,'guard')
+  assert.ok(s.shots.every(q=>q.source!=='guard'||q.k!==1||q.t>=d.deploy))
+ }
+ for(let q of s.shots){
+  assert.ok(q.owner<garrison(d,q.t))
+  if(q.source==='post')assert.ok(d.id>postTech[q.k]||d.id===postTech[q.k]&&q.t>=d.ready)
+  if(q.source==='tank'){
+   assert.ok(d.id>=tankTech[q.k]&&q.t>=roll(d,q.k)+4.37)
+   if(d.id===tankTech[q.k])assert.deepEqual(tankPos(q.k,roll(d,q.k),d),outlet(d,[5,6].includes(q.k)?6:2))
+  }
+  if(q.source==='heli')assert.ok(d.id>7||d.id===7&&q.t>=d.ready)
+  if(q.source==='jet')assert.ok(d.id>10||d.id===10&&q.t>=d.ready)
+ }
  let claims=s.events.filter(q=>q.kind==='save')
  assert.equal(new Set(claims.map(q=>q.id)).size,claims.length)
  assert(claims.every(q=>q.distance<=q.range))

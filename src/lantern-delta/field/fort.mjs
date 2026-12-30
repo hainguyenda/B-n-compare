@@ -50,7 +50,7 @@ export function post(s){
  end()
  for(let j of [-1,1]){L([76,24*j,105,49*j],ink,2);D(105,49*j,3,gold);bolt(-63,29*j)}
 }
-function shed(x,y,k){
+export function shed(x,y,k){
  at(x,y)
  R(-119,-73,271,181,'#221c268a',null,11)
  R(-133,-91,266,182,'#45433e',ink,7,4)
@@ -69,7 +69,7 @@ function shed(x,y,k){
  for(let j=0;j<4;j++){R(-118+j*65,75,38,12,'#33302d',ink,2);R(-115+j*65,77,19,3,'#f5d79a',null)}
  R(112,-67,31,44,'#575851',ink,5);D(128,-46,11,'#cfc8a0');end()
 }
-function silo(x,y){
+export function silo(x,y){
  at(x,y);D(7,9,54,'#20162483',null);G(12,53,'#555844',ink,3);D(0,0,44,'#b2a47c')
  D(0,0,38,'#776e54','#37312c',2)
  for(let i=-2;i<=2;i++)L([-29,i*10,28,i*10],'#a3936b',3)
