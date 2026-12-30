@@ -22,9 +22,9 @@ export function monster(s,t,st){
  const e=s.boss
  if(!e||t<e.start||t>e.hit+4)return
  let {id}=s.d,h=t-e.start,dt=t-e.hit,dead=dt>=0
- let [x,y]=target(e,min(t,e.hit)),loss=st.hits/e.limit
+ let [x,y]=e.local(min(t,e.hit)),loss=st.hits/e.limit
  let jolt=max(0,1-(t-e.marks[st.hits-1])/.14)||0
- at(x,y,gates[e.lane][2]+PI+.05*sin(h*3)+ease(dt,0,1)*.48,id===15?1.92:id===3?1.34:1.22)
+ at(x,y,0+.05*sin(h*3)+ease(dt,0,1)*.48,id===15?1.56:id===3?1.48:1.37)
  if(dead)c.globalAlpha=1-ease(dt,1.6,3.6)
  oval(0,10,116,88,'#17132166',null)
  let u=dead?0:t

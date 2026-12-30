@@ -25,7 +25,7 @@ export function beforeFight(art,s,t){
  end()}
  for(let e of s.enemies){if(t<e.start)break
  if(t>=e.hit)continue
- let [x,y]=target(e,t)
+ let [x,y]=e.local?e.local(t):target(e,t)
  at(x,y);c.globalAlpha*=ease(t,e.start,e.start+.3)
  if(e.lane===3&&y>2120&&y<2348&&abs(x-2000)>74){oval(0,2,18+6*sin(e.phase+t*5),21+sin(4*t)*8,null,'#e4f3e679',1.8);c.globalAlpha*=.8}
  zombie(art,e,t);if(e.runner)line([-4,-7,5,7],'#c46134',2)

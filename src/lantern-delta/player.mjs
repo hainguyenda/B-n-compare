@@ -82,12 +82,12 @@ function rebuild(){
  let num=document.createElement('span'),time=document.createElement('span')
  num.textContent=i===-1?'▶':i===15?'✦':String(i+1).padStart(2,'0')
  time.textContent=fmt(t)
- el.append(num,document.createTextNode(name),time);el.onclick=()=>seek(t*60)
+ el.append(num,document.createTextNode(name),time);el.onclick=()=>seek(t*60+(i>=0&&i<15?24:0))
  $('chapters').append(el)
  if(t>0){let tick=document.createElement('i');tick.style.left=100*t/seconds+'%';$('ticks').append(tick)}
  }
  show(0,true);$('cover').hidden=false
- $('cover').style.background=short?'#08182229':'linear-gradient(#1315110d,#13151122),url(cover.webp?v=2320) center/cover'
+ $('cover').style.background=short?'#08182229':'linear-gradient(#1315110d,#13151122)'
 }
 async function download(){
  if(busy)return
@@ -137,7 +137,7 @@ $('json').onchange=async e=>{
  try{
  if(f.size>65536)throw Error('Tệp JSON tối đa 64 KB.')
  const incoming=parseStory(JSON.parse(await f.text()))
- story=incoming;rebuild();$('cover').hidden=true;show(9.5*60,true);message('Đã nhập kịch bản '+story.title+'.')
+ story=incoming;rebuild();$('cover').hidden=true;show(11*60+24,true);message('Đã nhập kịch bản '+story.title+'.')
  }catch(e){message('Chưa nhập được. '+e.message)}
 }
 document.addEventListener('keydown',e=>{

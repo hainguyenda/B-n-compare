@@ -2,11 +2,11 @@ import {c,setContext,ink,deep,gold,cream,sea,cos,sin,PI,tau,max,min,abs,floor,at
 import {teams,countryNames} from './levels.mjs'
 import {QR} from './qr.mjs'
 const paper='#ecdfba',brown='#733d30',green='#434c30'
-function plate(x,y,w,h){
+export function plate(x,y,w,h){
  rect(x+6,y+8,w,h,'#16132192',null,9);rect(x,y,w,h,'#222728f7',ink,8,4)
  rect(x+7,y+7,w-14,h-14,null,'#9a9268',5,1.5)
 }
-function tape(x,y,w,h){
+export function tape(x,y,w,h){
  at(x,y,-.005)
  rect(5,6,w,h,'#13132278',null,6)
  poly([0,1,w*.25,-1,w*.75,2,w-2,0,w,h*.47,w-3,h,w*.64,h-2,4,h+1,1,h*.67,4,h*.54],paper,ink,3)
@@ -14,7 +14,7 @@ function tape(x,y,w,h){
  for(let j=17;j<w;j+=22)line([j,2,j,h-3],'#87603628',.86)
  at(w*.5,1,-.05);poly([-29,-7,32,-7,29,7,-30,8],'#c6ac73df','#83684288',1.1);end();end()
 }
-function fit(str,x,y,size,width,f,align='center'){
+export function fit(str,x,y,size,width,f,align='center'){
  c.font='bold '+size+'px "Barlow Condensed", sans-serif'
  let len=c.measureText(str).width
  txt(str,x,y,min(size,size*width/max(1,len)),f,align)
@@ -114,7 +114,7 @@ export function hookTitle(t,title,v){
  txt('SEASON  2      /      EPISODE  01',0,183,39,gold,'center',undefined,6)
  if(!v)teams.forEach((code,k)=>flag(code,39*(k-14.5),261,34));end();end()}
 }
-export function ending(t,sums){
+export function ending(t,sums){t=t*50.5/38
  if(t<14.95){plate(715,887,490,79);txt(t<6?'MISSION COMPLETE':t<10.75?'BEFORE':'AFTER   /   15 LEVELS',960,925,42,gold,'center');return}
  let hits=Object.values(sums).reduce((a,b)=>a+b,0)
  if(t<30.6){

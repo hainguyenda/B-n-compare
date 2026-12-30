@@ -143,18 +143,18 @@ export function props(make){
  builds:[0,...levels.map(d=>d.id)].map(i=>stamp(make,i===0?330:265,i===8?460:i===0?284:205,()=>i===0||i===8?structure(i):fieldworks(i),2)),
  rides:[0,1,2,3,4].map(i=>stamp(make,245,112,()=>passenger(i),1.5))}
 }
-export function construction(art,n,t,T){
- if(n>=1){
+export function construction(art,n,t,T,angle=0){
+ if(false){
  for(let j of [-1,1])for(let k=0;k<9;k++){
  let i=k*2+(j>0?1:0),p=n===1?ease(t,4+i*.52,4.6+i*.52):1
  if(!p)continue
  let x=1038+k%3*76,y=1450+j*(125+floor(k/3)*76+(k%3===1?33:0))
  at(x,y,0,.91*p);c.drawImage(...art.pits[k%3]);end()}
  }
- if(n>=2)for(let j of [-1,1]){
+ if(false)for(let j of [-1,1]){
  let p=n===2?ease(t,7,11):1
  if(p){at(1297,j*194+1450,PI+.2*sin(T*.8+j),.85*p);c.drawImage(...art.turret);end()}}
- if(n>=4){
+ if(false){
  for(let j of [-1,1]){
  let count=n===4?floor(10*ease(t,4,12)):10
  for(let k=0;k<count;k++){
@@ -164,7 +164,7 @@ export function construction(art,n,t,T){
  for(let d of levels){
  if(d.id>n)break
  let active=d.id===n,stage=active?ease(t,4.55,12.05):1
- at(d.bx,d.by)
+ at(d.bx,d.by,d.id===8?0:angle)
  if(stage<1){
  let r=d.id===8?205:68
  rect(-77,-r,154,2*r,'#47372970','#ffda8f',3,1.7)
@@ -194,7 +194,7 @@ export function construction(art,n,t,T){
  }
  end()
  }
- c.drawImage(art.builds[0][0],2000-165,1450-142,330,284)
+ 
 }
 export function convoy(art,d,t,T){
  const {id,len}=d,p=ease(t,len-6.3,len-.05)

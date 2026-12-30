@@ -1,6 +1,7 @@
 // The preview, MP4 exporter and offline renderer read the same stereo sample timeline.
 import {DURATION} from './levels.mjs'
 export const tracks=['24s','89s','87s','88s','4.5s']
+if(globalThis.kaiOfflineAudio?.['prism/mix'])tracks.push('prism/mix')
 export const rate=48000
 export function soundtrack(bank,sims,short=false){
  // Short, deterministic bursts of filtered noise for the flash, hull hit and engine.
@@ -22,45 +23,73 @@ export function soundtrack(bank,sims,short=false){
  cues.push({src,start:Math.round(start*rate),stop:Math.round((start+len)*rate),at:Math.round(offset*rate),gain,speed,edge:fade*rate,pan})
  }
  const fx=(t,low,v,speed=1,p=0)=>add(4,t,.25/speed,low?2.035:.004,v,speed,.009,p)
- add(0,0,short?11:10.2,0,1,1,.35)
- for(let [t,low] of [[.56,0],[2.39,1],[3.13,1],[5.18,0],[7.58,0],[8.22,0],[9.1,1]])fx(t,low,.38,low?.68:1.19)
+ const chunks=[]
+ function noise(len,low,hi,speed){
+  const v=new Float32Array(Math.round(rate*len))
+  let seed=890,phase=0,l=0,h=0
+  for(let i=0;i<v.length;i++){
+   seed=(1664525*seed+1013904223)>>>0
+   let n=seed/2147483648-1,t=i/rate
+   l+=low*(n-l);h+=hi*(n-h)
+   phase+=6.283*(51+speed*Math.exp(-t*31))/rate
+   v[i]=(Math.sin(phase)*.49+3.24*l+.43*h)*Math.exp(-t*4.8/len)*Math.min(i/57,1)
+  }
+  return bank.push([v,v])-1
+ }
+ const boom=noise(.85,.026,.41,207),pop=noise(.19,.23,.63,807),shimmer=noise(.41,.11,.75,1730),deep=noise(1.41,.019,.34,122)
+ function volley(s,t0,span,offset=0){
+  let last=-1
+  for(let q of s.shots){
+   if(q.t<0||q.t>=span)continue
+   let t=t0+q.t,pan=Math.min(.78,Math.max(-.8,q.x/920)),hit=Math.min(.62,Math.max(-.81,q.X/880))
+   if(q.source==='guard'){
+    if(q.t-last<.033)continue
+    last=q.t
+    add(pop,t,.186,0,.097,.89+q.k%6*.076,.001,pan)
+    if(q.k%4===2)add(shimmer,t,.17,0,.035,1.3,.002,pan)
+   }else if(q.cost){
+    let v=q.lead?.29:.157
+    add(q.source==='post'?deep:boom,t,.69,0,v,.9+q.k*.035,.003,pan)
+    add(q.cold?shimmer:pop,t,.24,0,v*.77,.87+q.k*.035,.002,pan)
+    if(q.landing<span)add(boom,t0+q.landing,.69,0,v*.79,.83+.071*(q.k%4),.004,hit)
+   }
+  }
+  for(let o of s.passes??[0]){
+   for(let j=0;j<68;j++)if(o+13+j*.113<span)add(boom,t0+o+13+j*.113,.2,0,.071,1.3,.008,.66-j*.018)
+   for(let a of [27.5,27.83,34.1])if(o+a<span)for(let j=0;j<19;j++)add(deep,t0+o+a-.75+j*.077,.54,0,.104*Math.sin(j*.165),1.7-j*.06,.064,.87-.095*j)
+  }
+ }
+ function rescue(t0,span){
+  if(tracks.length===6){add(5,t0,span,0,.99,1,.042);return}
+  add(1,t0,span,14,.83,1,.22)
+  volley(sims[11].rescue,t0,span)
+  for(let v of [2.65,8.48,16.55,29.36,36])if(v<span)add(deep,t0+v,1.3,0,.84,.75,.004)
+  if(span>14)for(let beat of [11.85,12.37,12.91,13.56,14.32])add(shimmer,t0+beat,.09,0,.126,1.32,.004)
+ }
+ rescue(0,11)
  if(!short){
- // The project themes overlap at scene changes. No sound from the reference.
- let next=9.1
- const cuesByLevel=[1,2,3,2,1,3,1,2,3,2,1,3,1,2,3,1]
- for(let i=0;i<16;i++){
- const last=i===15?DURATION:sims[i].d.start+sims[i].d.len+.54
- let f=cuesByLevel[i],span=last-next
- if(span>85){
- const lead=span>115?75:19.8,extra=span>115?2:0
- add(extra,next,lead,0,extra?.82:.89,.98,.89);next+=lead-1.12}
- const at=Math.max(0,(85-(last-next))*(i%4)/4)
- add(f,next,last-next,at,[.86,1.33,.79,1.08][f],.991,.98)
- next=last-1.18
- }
  for(let s of sims){
- let start=s.d.start,last=-1,lastCast=-1
- fx(start+.09,true,.33,.77)
- for(let n of [1,2.28,4.94,6.24,7.5,8.67,9.6,10.8,12.14])fx(start+n,n<3,.29, .95+n*.09)
- if(s.boss){fx(start+s.boss.start,true,.43,.53);fx(start+s.boss.start+.16,true,.28,.42)}
- for(let a of s.shots){
- if(a.t-lastCast<.33)continue
- add(5,start+a.t,.147,0,.22,.92+.026*(a.k%7),.003,.34*Math.sin(a.k))
- lastCast=a.t
+  let {id,start,len,bossAt}=s.d,end=id===12?35:len
+  let file=[1,2,3,2,1,3,1,2,3,2,1,3,2,1,3][id-1],v=[1,.84,1.06,.83][file]
+  if(id===15){add(0,start-.32,17,0,.81,1,.46);add(file,start+15.7,84.6,1,v,1,.74)}
+  else add(file,start-.39,end+.66,Math.max(0,(84-end)*((id*3)%8)/8),v,.995,.56)
+  for(let j=0;j<21;j++)add(j%3?pop:boom,start+2+j*.304,.25,0,j%3?.127:.235,.8+(j%4)*.13,.006,.47*Math.sin(j))
+  volley(s,start,end)
+  if(id===12){rescue(start+35,40);add(0,start+75,10.5,10,.8,1,.21)}
+  if(s.d.boss){
+   let hit=id===12?75:s.boss.hit
+   for(let q of [0,.21,.36])add(deep,start+bossAt+q,1.38,0,.41,.64,.007)
+   for(let j=0;j<7;j++)add(j%2?boom:deep,start+hit+.114*j,1.22,0,.58-j*.04,.68+j*.047,.004,sinPan(j))
+   for(let a of ({3:[10,21,31],6:[7,15,23,31,37],9:[6,12,18,26,31,37],12:[],15:[9,22,35]})[id]){
+    add(deep,start+bossAt+a,1.28,0,.7,.61,.012)
+    if(id===15)for(let j=0;j<23;j++)add(shimmer,start+bossAt+a+.18*j,.19,0,.16,.42+.14*Math.sin(j),.007,sinPan(j))
+   }
+  }
+  fx(start+len-4.7,false,.36,1.19)
  }
- for(let e of s.events){
- if(e.kind==='release'||(e.kind==='save'&&e.t-last<.215))continue
- let boss=e.kind==='shell',loss=e.kind==='drain'
- let pan=Math.max(-.65,Math.min(.65,(e.x-s.d.x)/850))
- fx(start+e.t,boss||loss,boss?.3:loss?.35:.17,loss?.54:boss?.8+e.k%4*.07:.83+.09*(e.k%6),pan)
- last=e.t
- }
- if(s.boss&&Number.isFinite(s.boss.hit))add(6,start+s.boss.hit,.58,0,.77,.68,.005)
- add(7,start+s.d.len-4.6,1,0,.42,.59,.06)
- if(s.boss)for(let n=0;n<5;n++)fx(start+s.boss.hit+.124*n,n===0,.34,.63+.23*n)
- fx(start+s.d.len-4.56,false,.28,1.42)
- }
- for(let t of [1360.25,1364.5,1380.5,1391])fx(t,false,.28,1.17)
+ function sinPan(j){return Math.sin(j*2)*.46}
+ add(1,DURATION-38.41,38.41,49,.88,1,1.24)
+ for(let a of [0,11.6,23.2,29.8])fx(DURATION-38+a,true,.48,1)
  }
  const length=rate*(short?11:DURATION)
  const perSec=Array.from({length:length/rate+1},()=>[])
