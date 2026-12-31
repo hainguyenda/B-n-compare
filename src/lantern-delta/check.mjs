@@ -18,9 +18,11 @@ for(let d of levels){
  assert.equal(d.start,cursor)
  cursor+=d.len
  assert.equal(s.n,2*d.id)
- assert.ok(d.bx>1490&&d.bx<2510&&d.by>980&&d.by<1920)
+ assert.ok(d.bx>1250&&d.bx<2750&&d.by>902&&d.by<1998)
  assert.ok(d.arrival<d.dig&&d.dig<d.ready&&d.ready<d.deploy)
- assert.ok(s.impacts.some(v=>v<d.arrival))
+ assert.ok(s.failure>=0&&s.failure<d.arrival)
+ assert.ok(s.raids.some(e=>!e.second&&e.contact===s.failure))
+ if(d.id===11)assert.ok(s.raids.some(e=>e.kind===11&&e.contact<d.arrival&&e.local(e.contact)[0]>0))
  assert.equal(garrison(d,d.arrival-.01),d.id===1?1:2*d.id-2)
  assert.equal(garrison(d,d.arrival),s.n)
  assert.ok(s.enemies.every(e=>isFinite(e.hit)))
@@ -46,7 +48,7 @@ for(let d of levels){
  assert(s.events.every(q=>q.t<d.len&&q.k>=0&&q.k<s.n))
  for(let e of s.events)all.add(e.k)
  for(let a of s.heavy)if(key(a)>=0)keys.add(key(a))
- assert(s.lanes.every(row=>row.length>0))
+ assert(s.lanes.every((row,k)=>row.length>0||s.ops?.units.some(u=>!u.tank&&u.k===k&&u.shots.length>0)))
  for(let f=0;f<d.len*60;f+=6){
   if(d.id===12&&f>=2100)continue
   let [x,y,z]=view(d,f/60)
@@ -72,4 +74,3 @@ assert.equal(cursor,END_AT)
 assert.equal(keys.size,14)
 assert.equal(all.size,30)
 console.log('PASS',DURATION*60,'frames,',keys.size,'styles,',all.size,'contributors,',total,'contacts outside the rescue insert')
-

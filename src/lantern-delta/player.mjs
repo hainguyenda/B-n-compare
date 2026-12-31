@@ -1,9 +1,9 @@
-import {prepareArt,director} from './engine.mjs'
-import {defaultStory,levels,END_AT,HOOK,DURATION,FPS,parseStory} from './levels.mjs'
+import {readyArt,director,warmup} from './engine.mjs'
+import {defaultStory,levels,roster,END_AT,HOOK,DURATION,FPS,parseStory} from './levels.mjs'
 import {PlayerSound,soundtrack} from './audio.mjs'
 const $=s=>document.getElementById(s),canvas=$('canvas'),ctx=canvas.getContext('2d',{alpha:false})
 const sound=new PlayerSound(),make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h})
-let film,art,story=defaultStory,short=false,seconds=DURATION,frame=0,playing=false,muted=false,busy=false,cancelled=false,epoch=0,chapter=-2,queued=0
+let flags,terrain,film,art,story=defaultStory,short=false,seconds=DURATION,frame=0,playing=false,muted=false,busy=false,cancelled=false,epoch=0,chapter=-2,queued=0
 let btns=[...document.querySelectorAll('button,input,select')].filter(b=>b.id!=='cancel')
 function lock(on){for(let b of btns)b.disabled=on}
 function message(s){$('message').textContent=s}
@@ -65,16 +65,18 @@ function seek(f){
 }
 function rebuild(){
  pause();chapter=-2
- seconds=short?11:DURATION
+ seconds=short?11:49+story.levels.reduce((total,d)=>total+d.seconds,0)
  canvas.width=short?1080:1920;canvas.height=short?1920:1080
  $('studio').classList.toggle('vertical',short)
  $('film').setAttribute('aria-pressed',String(!short));$('short').setAttribute('aria-pressed',String(short))
  $('seek').max=seconds*60-1
- $('format').textContent=canvas.width+' × '+canvas.height+' · 60 fps'
+ $('format').textContent=canvas.width+' × '+canvas.height+' · '+($('fps').value||60)+' fps'
+ $('runtime').textContent=fmt(49+story.levels.reduce((total,d)=>total+d.seconds,0))
+ $('join').disabled=short
  $('count').textContent=short?'9:16':'15 MÀN'
  film=director(ctx,art,story);document.querySelector('h1').textContent=story.title
  let chapters=[[-1,0,'Việt Nam dựng trại']]
- if(!short)chapters.push(...film.sims.map(({d},i)=>[i,d.start,d.name.toLowerCase().replace(/\b[a-z]/g,v=>v.toUpperCase())]),[15,END_AT,'Kết quả'])
+ if(!short)chapters.push(...film.sims.map(({d},i)=>[i,film.clock.spans[i+1].at,d.name.toLowerCase().replace(/\b[a-z]/g,v=>v.toUpperCase())]),[15,film.clock.outro,'Kết quả'])
  $('chapters').replaceChildren();$('ticks').replaceChildren()
  for(let [i,t,name] of chapters){
  let el=document.createElement('button');el.dataset.i=i
@@ -94,7 +96,8 @@ async function download(){
  pause();busy=true;cancelled=false;lock(true);$('cancel').hidden=false;$('bar').hidden=false;$('bar').value=0
  let sink
  try{
- const name='Kai-Outpost-17-'+(short?'Short':'Build-17')+'.mp4'
+ const fps=Number($('fps').value)||FPS
+ const name='Kai-Outpost-17-'+(short?'Short':'V2.1')+'-'+fps+'fps.mp4'
  if(!window.VideoEncoder||!window.AudioEncoder)throw Error('Cần Chrome hoặc Edge hỗ trợ H.264 và âm thanh WebCodecs.')
  if(!short&&window.showSaveFilePicker&&window.top===window.self){
  try{
@@ -112,12 +115,12 @@ async function download(){
  const exp=director(cv.getContext('2d',{alpha:false}),art,story)
  function chk(){if(cancelled)throw new DOMException('Đã huỷ xuất.','AbortError')}
  const progress=(p,label)=>{$('bar').value=p;message(label+' · '+Math.round(p*100)+'%')}
- let out=await window.renderSurvival({cv,draw:time=>exp.draw(Math.round(time*FPS)),track,FPS,N:seconds*FPS,prog:progress,chk,vol:100,sink})
+ let out=await window.renderSurvival({cv,draw:time=>exp.draw(Math.round(time*FPS)),track,FPS:fps,N:seconds*fps,prog:progress,chk,vol:100,sink})
  chk()
  if(sink){await sink.close();sink=null}else save(out.blob,name)
- message('Đã xuất '+name+' · '+seconds*FPS+' khung hình.'+(out.warn||''))
+ message('Đã xuất '+name+' · '+seconds*fps+' khung hình.'+(out.warn||''))
  }catch(e){if(sink)await sink.abort().catch(()=>{});message(e.name==='AbortError'?'Đã huỷ xuất.':'Chưa xuất được phim. '+e.message)}
- finally{busy=false;lock(false);$('bar').hidden=true;$('cancel').hidden=true}
+ finally{busy=false;lock(false);$('join').disabled=short;$('bar').hidden=true;$('cancel').hidden=true}
 }
 $('play').onclick=$('cover').onclick=play
 canvas.onclick=()=>{if(!busy)play()}
@@ -128,16 +131,38 @@ $('mute').onclick=()=>{muted=!muted;volume()}
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('studio').requestFullscreen()}catch{message('Thiết bị chưa hỗ trợ toàn màn hình.')}}
 $('film').onclick=()=>{if(short){short=false;rebuild()}}
 $('short').onclick=()=>{if(!short){short=true;rebuild()}}
+$('fps').onchange=()=>{$('format').textContent=canvas.width+' × '+canvas.height+' · '+$('fps').value+' fps'}
+$('join').onclick=()=>{
+ if(short||busy)return
+ const gate=film.clock.spans.slice(2).find(s=>s.at>frame/60+.1)??film.clock.spans[2]
+ const resume=playing
+ seek((gate.at-8)*60)
+ if(!resume)play()
+}
 $('save').onclick=download;$('cancel').onclick=()=>{cancelled=true}
 $('get').onclick=()=>save(new Blob([JSON.stringify(story,null,2)],{type:'application/json'}),'Outpost-17.json')
-$('reset').onclick=()=>{story=defaultStory;rebuild();message('Đã khôi phục tập gốc.')}
+const progress=i=>message('Đang chuẩn bị màn '+i+' / 15…')
+async function applyStory(next){
+ pause();busy=true;lock(true)
+ const previous=story
+ try{
+  await warmup(next,progress)
+  if(previous.levels.flatMap(v=>v.countries).join()!==next.levels.flatMap(v=>v.countries).join()){
+   roster(next);art=await readyArt(make,flags,terrain)
+  }
+  story=next;rebuild()
+ }catch(e){
+  roster(previous);story=previous;art=await readyArt(make,flags,terrain);rebuild();throw e
+ }finally{busy=false;lock(false);$('join').disabled=short}
+}
+$('reset').onclick=async()=>{await applyStory(defaultStory);message('Đã khôi phục tập gốc.')}
 $('load').onclick=()=>$('json').click()
 $('json').onchange=async e=>{
  let f=e.target.files[0];e.target.value='';if(!f)return
  try{
  if(f.size>65536)throw Error('Tệp JSON tối đa 64 KB.')
  const incoming=parseStory(JSON.parse(await f.text()))
- story=incoming;rebuild();$('cover').hidden=true;show(11*60+24,true);message('Đã nhập kịch bản '+story.title+'.')
+ await applyStory(incoming);$('cover').hidden=true;show(11*60+24,true);message('Đã nhập kịch bản '+story.title+'.')
  }catch(e){message('Chưa nhập được. '+e.message)}
 }
 document.addEventListener('keydown',e=>{
@@ -148,7 +173,8 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause()})
 lock(true)
 try{
- let flags=new Image(),terrain=new Image();flags.src='flags.png';terrain.src='terrain.webp'
+ flags=new Image();terrain=new Image();flags.src='flags.png';terrain.src='terrain.webp'
  await Promise.all([terrain.decode(),flags.decode(),document.fonts.load('700 36px "Barlow Condensed"')])
- art=prepareArt(make,flags,terrain);rebuild();lock(false);volume();message('')
+ await warmup(story,progress);message('Đang nạp hình ảnh…');art=await readyArt(make,flags,terrain);rebuild();lock(false);volume();message('')
 }catch(e){message('Chưa mở được phim. '+e.message);console.error(e)}
+

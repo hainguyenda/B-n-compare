@@ -2,9 +2,9 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Outpost 17 · Mùa 2 | Bản Đồ Studio</title>
+<title>Outpost 17 · V2.1 · Mùa 2 | Bản Đồ Studio</title>
 <meta name="theme-color" content="#141915">
-<link rel="stylesheet" href="studio.css?v=build17">
+<link rel="stylesheet" href="studio.css?v=salvo21">
 <link rel="preload" href="BarlowCondensed_700Bold.ttf" as="font" type="font/ttf" crossorigin>
 </head>
 <body><main>
@@ -12,9 +12,9 @@
  <nav><a href="../">Bản Đồ Studio</a><span>›</span><a href="../survival-worlds.html#mua-2">Country Survival</a><span>›</span><b>Mùa 2</b></nav>
  <div class="channel"><i>★</i> COUNTRIES BY KAI</div>
 </header>
-<div class="title"><div><p class="kicker">MÙA 2 &nbsp; / &nbsp; TẬP 01 &nbsp; / &nbsp; XÂY THÀNH</p><h1>Outpost 17</h1></div>
+<div class="title"><div><p class="kicker">MÙA 2 &nbsp; / &nbsp; TẬP 01 &nbsp; / &nbsp; XÂY THÀNH · V2.1</p><h1>Outpost 17</h1></div>
  <div class="tabs" role="group" aria-label="Chế độ phim">
- <button id="film" aria-pressed="true">Tập đầy đủ <small>17:40</small></button><button id="short" aria-pressed="false">Short <small>00:11</small></button></div>
+ <button id="film" aria-pressed="true">Tập đầy đủ <small id="runtime">17:40</small></button><button id="short" aria-pressed="false">Short <small>00:11</small></button></div>
 </div>
 <div class="layout">
  <section id="studio" aria-label="Xem và xuất phim">
@@ -23,7 +23,7 @@
    <button id="cover" aria-label="Phát phim"><span id="triangle">▶</span></button>
   </div>
   <div class="controls">
-   <div class="scrub"><input type="range" id="seek" aria-label="Tua phim" min="0" max="30599" value="0" step="1"><div id="ticks"></div></div>
+   <div class="scrub"><input type="range" id="seek" aria-label="Tua phim" min="0" max="63599" value="0" step="1"><div id="ticks"></div></div>
    <div class="row">
     <button id="play" class="gold" title="Phím cách">▶ Phát</button>
     <button id="back" title="Lùi 5 giây (←)" aria-label="Lùi 5 giây">−5s</button>
@@ -42,14 +42,19 @@
 </div>
 <section class="desk">
  <div class="export"><div><b id="format">1920 × 1080 · 60 fps</b><small>MP4 có nhạc và hiệu ứng, không kèm bảng điều khiển.</small></div>
- <button id="save" class="primary">↓ &nbsp;Xuất MP4</button><button id="cancel" hidden>Huỷ xuất</button></div>
+ <div class="row"><button id="join" title="Xem từ 8 giây trước màn kế tiếp">Xem đoạn nối</button>
+ <select id="fps" aria-label="Tốc độ khung hình xuất"><option value="60">60 fps</option><option value="30">30 fps</option></select>
+ <button id="save" class="primary">↓ &nbsp;Xuất MP4</button><button id="cancel" hidden>Huỷ xuất</button></div></div>
  <progress id="bar" max="1" value="0" hidden></progress>
  <p id="message" role="status">Đang chuẩn bị tiền đồn…</p>
  <details><summary>Kịch bản JSON &nbsp; · &nbsp; Tùy chỉnh tập</summary>
- <p>Đổi tiêu đề, tên màn, nhiệm vụ, câu kết và seed của đợt zombie. Mỗi màn thêm hai quốc gia. Các mốc thời gian và đội hình được giữ cố định. Bản nhập chỉ áp dụng trong thẻ này.</p>
+ <p>Tải JSON mẫu, sửa các màn rồi nhập lại. Bản nhập chỉ áp dụng trong thẻ này. Hỗ trợ cả tệp từ V1.7.</p>
+ <p><b>countries</b> đổi thứ tự các nước từ màn 2, mỗi mã chỉ xuất hiện một lần. <b>seconds</b> giảm tối đa 8 giây hoặc tăng 15 giây mỗi màn, điều chỉnh đồng thời tốc độ hình và tiếng. <b>incidentOffset</b> dịch sự cố và viện quân −1, 0 hoặc 1 giây.</p>
+ <p><b>flanks</b> chọn cổng phụ west, east, north hoặc river. Giữ số cổng và tránh trùng với cổng chính. <b>extraWave</b> chọn none, runner, armored, stalker, bat, jumper hoặc digger.</p>
+ <p><b>buildingModule</b> chọn none, scanner để tăng tầm ngắm hoặc barrier để giảm sát thương cổng. <b>bossArmor</b> chọn standard, light hoặc reinforced ở năm màn boss.</p>
  <div class="row"><button id="get">Tải JSON</button><button id="load">Nhập JSON</button><button id="reset">Dùng bản gốc</button><input type="file" id="json" accept=".json,application/json" hidden></div>
  </details>
 </section>
 </main>
 <script src="export.js"></script>
-<script type="module" src="player.mjs?v=build17"></script></body></html>
+<script type="module" src="player.mjs?v=salvo21"></script></body></html>

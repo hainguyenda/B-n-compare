@@ -196,6 +196,7 @@ export function construction(art,n,t,T,angle=0){
  }
  
 }
+import {trainProgress} from './encounters.mjs'
 export function convoy(art,d,t,T){
  const {id,len}=d,p=ease(t,len-6.3,len-.05)
  if(id===8||id===9){
@@ -231,7 +232,7 @@ export function convoy(art,d,t,T){
  for(let k=0;k<4;k++){at(0,0,k*PI/2);line([3,0,87,0],'#21242b95',8);line([76,0,87,0],'#ffdf9899',6);end()}end();end()
  }
  if(id===11||id===15||id===2){
- let u=id===11?ease(t,20,len-2):p
+ let u=id===11?ease(t,20,len-2):trainProgress(d,t)
  let x=-80+u*5200
  for(let i=0;i<6;i++){at(x-i*176,1450);c.drawImage(...art.rides[2]);if(!i)glow(79,0,74,'#ffe69e',.8);end()}}
  else if(t>=len-6.3&&id!==10){
@@ -241,3 +242,4 @@ export function convoy(art,d,t,T){
  }
 }
 function capture(t){return sin(t*.63)}
+

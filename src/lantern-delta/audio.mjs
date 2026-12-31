@@ -1,7 +1,6 @@
 // The preview, MP4 exporter and offline renderer read the same stereo sample timeline.
-import {DURATION} from './levels.mjs'
+import {DURATION,schedule} from './levels.mjs'
 export const tracks=['24s','89s','87s','88s','4.5s']
-if(globalThis.kaiOfflineAudio?.['prism/mix'])tracks.push('prism/mix')
 export const rate=48000
 export function soundtrack(bank,sims,short=false){
  // Short, deterministic bursts of filtered noise for the flash, hull hit and engine.
@@ -47,6 +46,9 @@ export function soundtrack(bank,sims,short=false){
     last=q.t
     add(pop,t,.186,0,.097,.89+q.k%6*.076,.001,pan)
     if(q.k%4===2)add(shimmer,t,.17,0,.035,1.3,.002,pan)
+   }else if(q.source==='counter'){
+    add(q.upgraded?shimmer:pop,t,.18,0,.14,1.12,.003,pan)
+    add(boom,t0+q.landing,.42,0,.13,1.12,.01,hit)
    }else if(q.cost){
     let v=q.lead?.29:.157
     add(q.source==='post'?deep:boom,t,.69,0,v,.9+q.k*.035,.003,pan)
@@ -60,13 +62,21 @@ export function soundtrack(bank,sims,short=false){
   }
  }
  function rescue(t0,span){
-  if(tracks.length===6){add(5,t0,span,0,.99,1,.042);return}
+  
   add(1,t0,span,14,.83,1,.22)
   volley(sims[11].rescue,t0,span)
   for(let v of [2.65,8.48,16.55,29.36,36])if(v<span)add(deep,t0+v,1.3,0,.84,.75,.004)
   if(span>14)for(let beat of [11.85,12.37,12.91,13.56,14.32])add(shimmer,t0+beat,.09,0,.126,1.32,.004)
  }
- add(0,0,11.5,0,.78,1,.45)
+ add(0,0,11.5,0,.78,1,.15)
+ for(const q of sims[14].shots){
+  const offset=q.t-85.2
+  if(offset>=0&&offset<3.2&&(q.cost||q.k%4===0)){
+   add(q.cost?boom:pop,offset,.21,0,q.cost?.26:.08,1.09,.004,.26)
+   if(q.cost)add(deep,offset+q.span,.61,0,.17,.96,.01,-.37)
+  }
+ }
+ fx(3.17,false,.52,.87)
  for(let j=0;j<21;j++)add(j%4?pop:boom,4+j*.285,.25,0,.13,.8+(j%4)*.13,.006,.23*Math.sin(j))
  if(!short){
  for(let s of sims){
@@ -76,11 +86,20 @@ export function soundtrack(bank,sims,short=false){
   else add(file,start-.39,end+.66,Math.max(0,(84-end)*((id*3)%8)/8),v,.995,.56)
   for(let j=0;j<21;j++)add(j%3?pop:boom,start+s.d.dig+j*.284,.25,0,j%3?.127:.235,.8+(j%4)*.13,.006,.47*Math.sin(j))
   for(let t of s.impacts.filter((v,i,a)=>!i||i%9===0).slice(0,8))add(boom,start+t,.63,0,.25,.9,.008,-.41)
-  for(let i=0;i<3;i++)add(shimmer,start+s.d.arrival-1.73+i*.47,.37,0,.21,1,.01)
+  for(let i=0;i<3;i++)add(shimmer,start+s.failure+i*.47,.37,0,.21,1,.01)
   add(deep,start+s.d.ready,1.18,0,.38,.81,.01)
   if(id===1)for(let i=0;i<34;i++)add(pop,start+i*.19,.14,0,.13,.7+i%4*.13,.01)
   volley(s,start,end)
-  if(id===12){rescue(start+35,40);add(0,start+75,10.5,10,.8,1,.21)}
+  for(const q of s.ops?.shots??[]){
+   let pan=Math.max(-.8,Math.min(.8,(s.ops.gates.find(g=>g.shots.includes(q)).a[0]-410)/900))
+   if(q.tank||q.turret)add(q.tank?boom:pop,start+q.t,.31,0,q.tank?.12:.067,1.26,.005,pan)
+  }
+  for(const g of s.ops?.gates??[])if(Number.isFinite(g.fallen)){
+   add(deep,start+g.fallen,1,0,.49,.77,.01)
+   for(let a=2;a<6;a+=.38)add(pop,start+g.fallen+a,.11,0,.104,1.4,.003)
+   add(shimmer,start+g.restored,.22,0,.24,1.5,.004)
+  }
+  if(id===12){for(let j=0;j<9;j++)add(deep,start+29.73+.56*j,.79,0,.13+.038*j,.73,.014,-.73+.05*j);rescue(start+35,40);add(0,start+75,10.5,10,.8,1,.21)}
   if(s.d.boss){
    let hit=id===12?75:s.boss.hit
    for(let q of [0,.21,.36])add(deep,start+bossAt+q,1.38,0,.41,.64,.007)
@@ -90,7 +109,13 @@ export function soundtrack(bank,sims,short=false){
     if(id===15)for(let j=0;j<23;j++)add(shimmer,start+bossAt+a+.18*j,.19,0,.16,.42+.14*Math.sin(j),.007,sinPan(j))
    }
   }
-  fx(start+len-4.7,false,.36,1.19)
+  if(id!==15){
+   const at=start+len
+   fx(at-4.11,false,.25,1.16)
+   add([2,6,8,9,14].includes(id)?pop:shimmer,at-3.13,.35,0,.29,1.15,.006,.36)
+   for(let t of [-1.39,-1.15])fx(at+t,true,.34,1.57)
+   add(deep,at-.16,.56,0,.24,.87,.08)
+  }else fx(start+96.7,false,.47,1.14)
  }
  function sinPan(j){return Math.sin(j*2)*.46}
  add(1,DURATION-38.41,38.41,49,.88,1,1.24)
@@ -115,11 +140,33 @@ export function soundtrack(bank,sims,short=false){
  }
  for(let i=0;i<len*2;i++)data[i]=.96*Math.tanh(data[i]*1.27)
  }
- return {length,sampleRate:rate,read}
+ const normal={length,sampleRate:rate,read}
+ const clock=schedule(sims)
+ if(short||clock.spans.every(p=>p.ratio===1))return normal
+ return {length:clock.seconds*rate,sampleRate:rate,read(off,n,out,gain=1){
+  let j=0
+  while(j<n){
+   const pos=off+j,seg=clock.spans.findLast(p=>p.at*rate<=pos)
+   const block=Math.min(n-j,seg.end*rate-pos,rate/2)
+   if(block<=0)break
+   const start=seg.source*rate+(pos-seg.at*rate)*seg.ratio,base=Math.floor(start)
+   const count=Math.ceil(block*seg.ratio)+2,buf=new Float32Array(2*count)
+   read(base,count,buf,gain)
+   for(let i=0;i<block;i++){
+    const u=start-base+i*seg.ratio,k=Math.floor(u),a=u-k
+    for(let ch=0;ch<2;ch++){
+     const index=k+ch*count
+     out[j+i+ch*n]=buf[index]*(1-a)+buf[index+1]*a
+    }
+   }
+   j+=block
+  }
+ }}
+
 }
 export async function loadBank(ctx){
  return Promise.all(tracks.map(async key=>{
- const res=await fetch(globalThis.kaiOfflineAudio?.[key] ?? new URL(key+'.mp3',import.meta.url))
+ const res=await fetch(new URL(key+'.mp3',import.meta.url))
  if(!res.ok)throw Error('Không tải được nhạc nền '+key)
  const buf=await ctx.decodeAudioData(await res.arrayBuffer())
  return [buf.getChannelData(0),buf.getChannelData(1)]
@@ -156,3 +203,4 @@ export class PlayerSound{
  fill();this.timer=setInterval(fill,180)
  }
 }
+

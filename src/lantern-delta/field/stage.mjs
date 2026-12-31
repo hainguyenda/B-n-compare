@@ -18,7 +18,7 @@ export function burst(x,y,d,size,ice=false){
 export function effects(t,a,sim){
  for(let q of sim.shots){
  if(q.t>t)break
- if(q.cost)continue
+ if(q.cost||q.source==='counter')continue
  if(q.landing+.64<t)continue
  let d=t-q.t,k=clamp(d/q.span),s=q.source,cold=s==='arc'||s==='jet'||s==='tank'&&q.k===2,heavy=q.cost
  let {x,y,X,Y}=q,dx=X-x,dy=Y-y
@@ -48,3 +48,4 @@ export function effects(t,a,sim){
  for(let i=0;i<4;i++){c.rotate(1.57);L([10+p*21,0,19+p*23,0],gold,2.4)}end()}
  }
 }
+

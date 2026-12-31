@@ -1,3 +1,4 @@
+import {offline} from '../encounters.mjs'
 import {marks,key,trace,contact} from './marks.mjs'
 import {c,ink,gold,cream,cos,sin,PI,tau,max,min,abs,floor,atan2,hypot,ease as E,mix as M,clamp,at,end,rect as R,dot as D,oval as O,poly as P,line as L,curve as C,arc as A,ring as G,grad as gr,glow,screw as bolt,flag,spark,star,txt as tx} from '../art.mjs'
 import {postTech} from '../levels.mjs'
@@ -23,6 +24,11 @@ export function guns(t,sim){
  if(sim.d.id===3&&k===1&&t>=51&&t<56)continue
  if(!sim.batteries["post"+k]?.length)continue
  let [x,y]=front[k],[a,kick,last,next]=pose(sim.batteries['post'+k],t)
+ if(sim.d.id===12&&t<=35)a=M(a,PI,E(t,33,34.9))
+ if(offline(sim.d,t,k)){
+  at(x,y);G(8,45,'#4c4140',ink,4);R(-54,-7,56,14,'#736558',ink,3)
+  D(0,0,21,'#271e2a',ink,3);L([-10,-10,10,10],'#ff7951',6);L([10,-10,-10,10],'#ff7951',6);end();continue
+ }
  let twin=k>=2,cold=k>=4
  at(x,y,a)
  O(-2,6,46,39,'#22182763',null)
@@ -41,7 +47,7 @@ export function guns(t,sim){
  A(0,0,twin?39:34,0,tau,'#b9ad84',3)
  for(let j=0;j<8;j++)bolt(30*cos(j*PI/4),30*sin(j*PI/4),2.5)
  vent(-35,0,.59,kick>.2)
- at(0,0,-a)
+ at(0,0,-a-[0,PI,PI/2,-PI/2][sim.d.lanes[0]])
  flag(['JP','VN','GB','US','SE','FR'][k],0,0,twin?40:36)
  end();end()
  }
@@ -139,7 +145,7 @@ export function streaks(t,sim,inAir){
   end()}
  end()}
 }
-export function detonation(q,t){
+export function detonation(q,t,scale=1){
  let d=t-q.landing
  if(d<0||d>.88)return
  let {source:s,cold}=q
@@ -150,7 +156,7 @@ export function detonation(q,t){
  let col=cold?'#32e9ff':'#ff9829',edge=cold?'#215299':'#bb3924',light=cold?'#beffff':'#ffe693'
  let id=key(q)
  if(id>=0){[, ,col,edge,light]=marks[id];cold=[2,3,5,7,10,12,13].includes(id)}
- at(q.X,q.Y,q.t*33,a)
+ at(q.X,q.Y,q.t*33,a*scale)
  if(d<.5){
  c.globalAlpha=1-E(d,.065,.48)
  glow(0,0,154,col,.84)
@@ -221,3 +227,4 @@ export function support(t){
  for(let j of [-1,1]){glow(j*100,-66,32,'#ff8726',.58+.36*sin(t*10));D(j*100,-66,5,'#ffef97',ink)}
  end()
 }
+

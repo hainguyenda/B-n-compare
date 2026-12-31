@@ -1,6 +1,7 @@
 import {c,setContext,ink,deep,gold,cream,sea,cos,sin,PI,tau,max,min,abs,floor,atan2,hypot,ease as E,mix as M,clamp,at,end,rect as R,dot as D,oval as O,poly as P,line as L,curve as C,arc as A,ring as G,grad as gr,glow,screw as bolt,flag,spark,star,txt as tx,seed,fabric} from '../art.mjs'
 import {teams} from '../levels.mjs'
 import {stamp} from '../actors.mjs'
+import {weakSpot} from '../phases.mjs'
 import {target} from '../sim.mjs'
 export const FPS=60,LENGTH=40,hit=2.65,smash=8.48,bounce=29.36
 export const progress=(t,a,b)=>clamp((t-a)/(b-a))
@@ -9,7 +10,7 @@ export function path(t,keys){
  return a.slice(1).map((v,j)=>M(v,b[j+1],f))
 }
 export function boar(t){
- let [x,y,r]=path(t,[[0,-510,12,0],[1.1,-463,0,0],[2.94,-130,2,0],[3.6,-185,0,0],[5.8,-71,-8,-.06],[7.15,-157,-44,-.67],[8.6,-44,-182,-.53],[9.5,-103,-120,-.35],[11.8,-53,-91,.12],[14,44,-22,.12],[15.7,60,4,0],[17.7,-86,17,0],[19.4,-218,17,.08],[21.6,-380,5,-.14],[24,-366,-4,0],[26.65,-496,8,0],[27,-518,0,0],[29.54,-114,0,0],[30.12,-140,-5,0],[31.65,-380,15,.19],[33.6,-310,16,-.12],[35.85,-250,-6,0],[37.8,-482,8,.11],[40,-407,13,-.09]])
+ let [x,y,r]=path(t,[[-5.6,-1610,0,0],[-4.2,-1250,5,0],[-1.8,-708,9,0],[0,-510,12,0],[1.1,-463,0,0],[2.94,-130,2,0],[3.6,-185,0,0],[5.8,-71,-8,-.06],[7.15,-157,-44,-.67],[8.6,-44,-182,-.53],[9.5,-103,-120,-.35],[11.8,-53,-91,.12],[14,44,-22,.12],[15.7,60,4,0],[17.7,-86,17,0],[19.4,-218,17,.08],[21.6,-380,5,-.14],[24,-366,-4,0],[26.65,-496,8,0],[27,-518,0,0],[29.54,-114,0,0],[30.12,-140,-5,0],[31.65,-380,15,.19],[33.6,-310,16,-.12],[35.85,-250,-6,0],[37.8,-482,8,.11],[40,-407,13,-.09]])
  let pounding=1+E(t,1,2)*(1-E(t,2.8,3.4))+E(t,27,28)*(1-E(t,29.5,29.8))
  return [x+3*sin(t*7),y+5*sin(t*5.6),r+.026*sin(t*10)*pounding]
 }
@@ -40,14 +41,14 @@ export function air(t,i){
  let u=(t-(i===3?33:26.4))-(i===2?.27:0)
  return [1260-u*945, (i===3?-1:1)*(-335+u*278)+(i===2?218:0),PI+(i===3?.285:-.285)]
 }
-export const pos=(e,t)=>{let [x,y]=target(e,t);return [x-1390,y-1450]}
+export const pos=(e,t)=>{let [x,y]=target(e,t);return [x-1250,y-1450]}
 export function armed(k,t){
  if(k>1)return true
  if(t>19.94&&t<25.8)return false
  return k===1?(t<hit-.08||t>=15.96):(t<3.57||t>=16.18)
 }
 // Animation marks are in seconds. The light bursts and impact rings live in map space.
-export const front=[[-8,-184],[-8,184],[3,-340],[3,340],[984,-169],[984,169]]
+export const front=[[-8,-184],[-8,184],[-49,-310],[-49,310],[39,-435],[39,435]]
 export const radius=[113,95,104,89]
 export function mount(source,k,t){
  if(source==='tank')return tankPos(k,t)
@@ -101,7 +102,8 @@ export function choreograph(){
  const shoot=(source,k,t,x,y,dest,band,cost,span)=>{
  let e={source,k,t,x,y,dest,band,cost,span,landing:t+span}
  let [X,Y]=dest==='boar'?boar(e.landing):pos(dest,e.landing)
- if(dest==='boar'){X+=123*cos(e.t*8.6);Y+=83*sin(e.t*8.6)}
+ if(dest==='boar'&&e.landing>=bounce)[X,Y]=weakSpot(12,e.landing,t,boar(e.landing),k)
+ else if(dest==='boar'){X+=123*cos(e.t*8.6);Y+=83*sin(e.t*8.6)}
  e.X=X;e.Y=Y;shots.push(e);active.push(e)
  }
  let lanes=Array.from({length:12},()=>[]),marks=[]
@@ -114,12 +116,12 @@ export function choreograph(){
  s.done=true
  for(let e of live){
  let dist=hypot(e.x-s.X,e.y-s.Y)
- if(e.hit<=t||dist>s.band+e.size)continue
- e.hit=t;events.push({t,kind:'save',id:e.id,x:e.x+1390,y:e.y+1450,e,source:s.source,distance:dist,range:s.band+e.size})}
+ if(e.pending&&s.target!==e&&s.dest!==e||e.hit<=t||dist>s.band+e.size)continue
+ e.hit=t;events.push({t,kind:'save',id:e.id,x:e.x+1250,y:e.y+1450,e,source:s.source,distance:dist,range:s.band+e.size})}
  }
  active=active.filter(q=>!q.done)
- for(let e of live)if(e.x>=-24&&e.hit>t&&!e.contact){
- e.contact=true;shoot('rim',0,t,-8,e.y,e,48,0,.065)}
+ for(let e of live)if(e.x>=-24&&e.hit>t&&!e.contact&&!e.pending){
+ e.contact=true;e.pending=true;shoot('rim',0,t,-8,e.y,e,48,0,.065)}
  if(f<0&&f%7===0){
  let options=live.filter(e=>e.x>-290-210*rng()&&e.hit>t&&!e.pending)
  if(options.length){
@@ -135,21 +137,20 @@ export function choreograph(){
   if(!armed(k,t)||beat%6||beat>(k<6?24:18))continue
   let [x,y]=hero(k,t),side=k%2?1:-1,aim=marks[k]
   let ttl=(k<2?9:12)/60
-  if(!beat||!aim||t-aim.when>.5){
-   let pool=live.filter(e=>e.hit>t&&!e.pending&&e.x>-496&&Math.sign(e.y)===side&&abs(e.y-y)<170)
-   let a=pool[floor(rng()*pool.length)]
-   let boss=k<2||k<4&&(!a||rng()<.6)
-   let [X,Y]=boss?boar(t+ttl):a?pos(a,t+ttl):[-390+108*sin(t*8+k),y+68*sin(t*3)]
-   if(!boss&&a)a.pending=true
-   aim=marks[k]={X,Y,boss,when:t}
-  }
-  let [X,Y]=aim.boss?boar(t+ttl):[aim.X,aim.Y]
-  if(aim.boss){X+=76+31*cos(t*7+k);Y+=44*side+24*sin(t*10+k)}
-  else{X+=beat*.67*cos(17*t);Y+=beat*.55*sin(23*t)}
+  const options=live.filter(e=>e.hit>t&&!e.pending&&e.x>-650&&Math.sign(e.y)===side&&abs(e.y-y)<210)
+  let enemy=options[floor(rng()*options.length)]
+  const attack=k<2||!enemy||k<4&&rng()<.6
+  if(attack)enemy=null
+  else enemy.pending=true
+  aim={boss:attack}
+  let [X,Y]=attack?boar(t+ttl):pos(enemy,t+ttl)
+  if(aim.boss&&t+ttl>=bounce)[X,Y]=weakSpot(12,t+ttl,t,boar(t+ttl),k)
+  else if(aim.boss){X+=76+31*cos(t*7+k);Y+=44*side+24*sin(t*10+k)}
+
   let sc=k<2?1.17:1
-  let v=y+11*sc,angle=PI+atan2(v-Y,max(45,x-X))
+  let v=y+11*sc,angle=PI+atan2(v-Y,x-X)
   let tip=55*sc,ex=x+tip*cos(angle),ey=v+tip*sin(angle)
-  let q={source:'guard',k,t,x:ex,y:ey,X,Y,angle,dest:aim.boss?'boar':'pulse',band:beat?2:9,cost:0,span:ttl,landing:t+ttl}
+  let q={source:'guard',target:enemy,k,t,x:ex,y:ey,X,Y,angle,dest:aim.boss?'boar':'pulse',band:beat?2:9,cost:0,span:ttl,landing:t+ttl}
   lanes[k].push(q);shots.push(q);active.push(q)
  }
  for(let {source,k,n,lead} of beats.get(f)||[]){
@@ -159,7 +160,8 @@ export function choreograph(){
   let span=jet?.43:heli?.4:post?(k>3?.72:k>=2?.51:.36):k>3?.61:.39
   let boss=jet||heli||post&&k<2&&(t<8||n%3===1)||source==='tank'&&(k<4||t>34.72&&t<36.4)||post&&k>3
   let [X,Y]=boar(t+span)
-  X+=62*cos(7*t+k)+26;Y+=flank*(45+24*sin(5.4*t+k))
+  if(boss&&t+span>=bounce)[X,Y]=weakSpot(12,t+span,t,boar(t+span),k)
+  else X+=62*cos(7*t+k)+26;Y+=flank*(45+24*sin(5.4*t+k))
   let dest='boar'
   if(!boss){
    let px=(post&&k<=3?-447:-602)+sin(n*17+k)*87,py=flank*(256+91*sin(n*13.87+k))
@@ -168,14 +170,14 @@ export function choreograph(){
     let delta=abs(e.x-px)+abs(e.y-py)
     if(delta<best){best=delta;choice=e}
    }
-   if(choice&&best<225){dest=choice;choice.pending=true;[X,Y]=pos(choice,t+span)}else{X=px;Y=py;dest='earth'}
+   if(choice&&best<225){dest=choice;choice.pending=true;[X,Y]=pos(choice,t+span)}else [X,Y]=boar(t+span)
   }
   let heading=PI+atan2(v-Y,u-X)
   let arm=post?(k<2?111:146):source==='tank'?radius[tanks[k][0]]:jet?54:36
   let lateral=jet?wing*72:heli?wing*76:post&&k>=2?wing*13:source==='tank'&&tanks[k][0]===1?wing*13:0
   let a=flying?rot:heading
   let x=u+arm*cos(a)-lateral*sin(a),y=v+arm*sin(a)+lateral*cos(a)
-  let q={source,k,n,t,x,y,X,Y,heading,wing,lead,cold,span,landing:t+span,dest,band:boss?34:57,cost:1}
+  let q={source,target:boss||dest==="boar"?null:dest,k,n,t,x,y,X,Y,heading,wing,lead,cold,span,landing:t+span,dest,band:boss?34:57,cost:1}
   shots.push(q);active.push(q)
  }
  }
@@ -185,3 +187,4 @@ export function choreograph(){
  if(events.some(h=>h.distance>h.range)||new Set(events.map(h=>h.id)).size!==events.length)throw Error('impact mismatch')
  return result
 }
+

@@ -1,6 +1,7 @@
+import {phaseStrip,impact,damageTrack} from '../phases.mjs'
 import {guns,ports,airflash,streaks,detonation,support} from './artillery.mjs'
 import {c,setContext,ink,deep,gold,cream,sea,cos,sin,PI,tau,max,min,abs,floor,atan2,hypot,ease as E,mix as M,clamp,at,end,rect as R,dot as D,oval as O,poly as P,line as L,curve as C,arc as A,ring as G,grad as gr,glow,screw as bolt,flag,spark,star,txt as tx,seed,fabric} from '../art.mjs'
-import {teams} from '../levels.mjs'
+import {teams,baseOrder} from '../levels.mjs'
 import {stamp} from '../actors.mjs'
 import {setFlags} from '../art.mjs'
 import {sprites} from '../actors.mjs'
@@ -10,7 +11,7 @@ import {monster} from './tusker.mjs'
 import {vehicles,armor,people,flight,ward} from './crew.mjs'
 import {camera,boar,hit,smash,bounce,choreograph} from './action.mjs'
 export function init(make,world,flags){
- setFlags(flags,teams);let base=terrain(make,world)
+ setFlags(flags,baseOrder);let base=terrain(make,world)
  let v=make(960,540);setContext(v.getContext('2d'))
  let g=c.createRadialGradient(480,270,80,480,270,568)
  g.addColorStop(0,'#10132900');g.addColorStop(.6,'#1e142318');g.addColorStop(1,'#151025b0')
@@ -101,22 +102,23 @@ function overlay(t,sim){
  let danger=1-E(t,8,12)
  if(danger>0){let a=.12+.08*sin(t*12)
  R(0,0,1920,244,gr(0,0,0,234,'rgba(255,50,22,'+a*danger+')','#ff432100'),null)}
- const hp=t<hit?62:t<smash?37:t<24.5?21:21+floor(26*E(t,24.5,25.45))
- const hd=sim.shots.reduce((n,q)=>q.dest==='boar'&&q.landing<=t?n+(q.source==='guard'?.041:.46):n,0)
- let boss=max(1,100-.66*hd-17*E(t,bounce,bounce+.37))
+ const hp=t<hit?100:t<smash?37:t<24.5?21:21+floor(26*E(t,24.5,25.45))
+ const n=sim.contacts.findLastIndex(q=>q.landing<=t)+1
+ let boss=100-100*sim.damage[n]
+ phaseStrip(12,t,108)
  function label(x,y,w,h){
  R(x+5,y+5,w,h,'#18142166',null,3)
  R(x,y,w,h,'#efe0b9',ink,4,3)
  for(let i=12;i<h;i+=10)L([x+3,y+i,x+w-3,y+i],'#8261412c',1)
  for(let j of [9,w-9])bolt(x+j,y+8,3)}
- label(68,47,232,79);tx('WEST GATE',85,76,34,ink);tx('OUTPOST   /   17',86,105,21,'#70452a')
- label(1554,47,294,65);tx('BASE',1572,79,24,ink)
+ label(68,47,232,79);tx('WEST GATE',85,76,34,ink);tx('24 COUNTRIES',86,105,21,'#70452a')
+ label(1554,47,294,65);tx('GATE',1572,79,24,ink)
  R(1627,68,143,23,'#393337',ink,1);R(1629,70,139*hp/100,19,hp>42?'#7b9645':'#cf4a36',null)
  tx(hp+'%',1831,79,22,ink,'right')
  R(710,46,500,61,'#25252ae9',ink,5,3);tx('THE TUSKER',733,76,29,cream)
  R(876,65,316,23,'#46323b',ink,4);R(879,68,310*boss/100,17,'#e15637',null)
  for(let i=1;i<8;i++)L([879+i*38.75,68,879+i*38.75,84],ink,1.5)
- let lines=[[0,2.42,'INCOMING!','WEST GATE'],[2.97,6.48,'PULL HIM OUT!','GATE BREACHED'],[8.77,10.15,'BUNKER LOST','FALL BACK'],[10.32,12.28,'GET JAPAN INSIDE','FIELD HOSPITAL'],[14.27,15.67,'BACK ON YOUR FEET','JAPAN'],[15.67,17.65,'AIR COVER','WEST GATE'],[17.83,19.54,'SOUTH BUNKER','HOLD THE LINE'],[19.8,23.6,'REBUILD THE LINE','SHOCK GATE'],[24.8,26.45,'SHIELD ONLINE','GATE 17'],[26.84,28.12,'SKY PATROL','FIRST PASS'],[28.32,29.24,'BRACE!','SECOND CHARGE'],[30.3,32.36,'ARMOR CRACKED','COUNTERPUSH'],[33.85,35.92,'ALL UNITS','COUNTERATTACK'],[36.86,39.81,'IT’S STILL MOVING','HOLD THE LINE']]
+ let lines=[[0,2.42,'BRACE FOR IMPACT!','WEST GATE'],[2.97,6.48,'PULL HIM OUT!','GATE BREACHED'],[8.77,10.15,'BUNKER LOST','FALL BACK'],[10.32,12.28,'GET JAPAN INSIDE','FIELD HOSPITAL'],[14.27,15.67,'BACK ON YOUR FEET','JAPAN'],[15.67,17.65,'AIR COVER','WEST GATE'],[17.83,19.54,'SOUTH BUNKER','HOLD THE LINE'],[19.8,23.6,'REBUILD THE LINE','SHOCK GATE'],[24.8,26.45,'SHIELD ONLINE','GATE 17'],[26.84,28.12,'SKY PATROL','FIRST PASS'],[28.32,29.24,'BRACE!','SECOND CHARGE'],[30.3,32.36,'ARMOR CRACKED','COUNTERPUSH'],[33.85,35.92,'ALL UNITS','COUNTERATTACK'],[36.86,39.81,'IT’S STILL MOVING','HOLD THE LINE']]
  for(let [a,b,l,s] of lines)if(t>=a&&t<b){
  let f=(a===0?1:E(t,a,a+.19))*(1-E(t,b-.22,b))
  at(960,908+(1-f)*47);c.globalAlpha=f
@@ -124,25 +126,28 @@ function overlay(t,sim){
  R(-w*.5,-31,w,69,'#22262bef',ink,5,3)
  R(-w*.5,-31,8,69,a>=19&&a<27?'#57e5cf':'#e85234',null)
  tx(l,1,-6,36,cream,'center');tx(s,1,22,18,gold,'center');end()}
- label(578,978,764,57)
- for(let k=0;k<12;k++){
- let shot=sim.lanes[k].findLast(s=>s.t<=t)
- let x=616+62.5*k
- flag(teams[k],x,1006,44)
+ label(405,978,1110,57)
+ for(let k=0;k<24;k++){
+ let shot=sim.lanes[k]?.findLast(s=>s.t<=t)
+ let x=442+45*k
+ flag(teams[k],x,1006,37)
  if(shot&&t-shot.t<.25){
   let pulse=1-E(t-shot.t,.035,.25)
   R(x-20,1023,40,5,'#49372b',null,1);R(x-20,1023,40*pulse,5,'#f08424',null,1)
  }}
 }
-export function movie(ctx,art){
+export function movie(ctx,art,armorMode){
  const sim=choreograph();sim.heavy=sim.shots.filter(s=>s.cost)
+ sim.contacts=sim.shots.filter(q=>q.dest==='boar'&&q.landing<=40).sort((a,b)=>a.landing-b.landing)
+ sim.contacts.push({landing:40,cost:1,finish:true})
+ sim.damage=damageTrack(sim.contacts.map(q=>impact(12,q.landing,q,armorMode)))
  function draw(f,clean=false){
  let t=clamp(f/2400)*40,[x,y,z]=camera(t)
  setContext(ctx);c.resetTransform();c.imageSmoothingQuality='low'
  c.drawImage(art.base,x+1360-960/z,y+795-540/z,1920/z,1080/z,0,0,1920,1080)
  at(960-z*x,540-z*y,0,z)
- defenses(t);support(t);guns(t,sim)
- at(-1390,-1450);beforeFight(art,sim,t);end()
+ defenses(t);guns(t,sim)
+ at(-1250,-1450);beforeFight(art,sim,t);end()
  armor(t,art,sim.batteries)
  flight(t,art,false)
  monster(t,art,sim.shots)
@@ -159,3 +164,4 @@ export function movie(ctx,art){
  }
  return {draw,sim}
 }
+

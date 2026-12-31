@@ -24,3 +24,5 @@ aside{position:relative;display:flex;flex-direction:column}h2{margin:0;font-size
 @media(max-width:640px){.channel,#vol,.stretch,.tabs small{display:none}header{font-size:12px;padding:17px 0}nav{gap:6px}.title{align-items:flex-start;flex-direction:column;gap:14px}.tabs{width:100%}.tabs button{flex:1}#chapters{display:block}.controls,.desk{padding:10px}button,select,.row button,.row select{font-size:13px;padding:6px 9px}#time{font-size:12px}.row{gap:5px}.export{flex-wrap:wrap}#triangle{height:54px;width:54px;font-size:21px}.gold{min-width:65px}.frame{max-width:100%}}
 
 .vertical .frame{aspect-ratio:9/16}#studio.vertical:fullscreen .frame{height:calc(100dvh - 123px);max-height:none}#chapters button{min-height:48px}
+
+.export .row{flex-wrap:wrap}#join{color:var(--mint)}#fps{min-width:86px}

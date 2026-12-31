@@ -1,4 +1,7 @@
 import {c,setContext,ink,gold,cream,sea,cos,sin,PI,tau,max,min,abs,floor,atan2,hypot,ease as E,mix as M,clamp,at,end,rect as R,dot as D,oval as O,poly as P,line as L,arc as A,ring as G,grad as gr,glow,screw as bolt,flag,spark,star,txt as tx,seed} from './art.mjs'
+import {buildCrew,operate,fieldService} from './works.mjs'
+import {tier,fortArt,flank,canopy} from './defenses.mjs'
+import {damage} from './encounters.mjs'
 import {levels,teams,available,garrison,tankTech,postTech} from './levels.mjs'
 import {post,stripes,shed,silo} from './field/fort.mjs'
 import {stamp} from './actors.mjs'
@@ -31,6 +34,17 @@ export function vacant(make,raw){
   R(0,0,1880,1370,g,null)
  }
  setContext(cv.getContext('2d'));c.drawImage(raw,0,0);c.drawImage(dirt,1060,730)
+ for(let bank of [-1,1]){
+  at(2000,2223+bank*191,0,1,bank)
+  for(let j=0;j<7;j++)R(-107,-72+j*13,214,14,'#816447',ink,2,2)
+  for(let j of [-1,1]){
+   for(let k=0;k<2;k++){D(j*102,-64+62*k,10,'#433a2b',ink,2);D(j*102,-65+62*k,5,'#cdb792')}
+   R(j*136-13,-31,26,66,'#585750',ink,3);stripes(j*136-10,-27,20,56)
+  }
+  end()
+ }
+ at(1770,2023);R(-97,-23,194,46,'#314c49',ink,4,4)
+ R(-90,-17,180,34,null,'#c1cdba',2,2);tx('SOUTH FERRY  →',0,0,23,cream,'center');end()
  if(saved)setContext(saved);return cv
 }
 function pad(kind){
@@ -59,6 +73,7 @@ function unit(i){
 }
 export function baseArt(make){
  return {
+  ...fortArt(make),
   lots:levels.map(d=>stamp(make,308,286,()=>unit(d.id),2)),
   hardpoint:stamp(make,268,268,()=>post(1),1.5),
   panel:stamp(make,60,50,()=>{
@@ -66,28 +81,28 @@ export function baseArt(make){
    L([-23,8,-23,-17,24,-17],'#cdbd96',3);R(-16,-8,33,14,'#474c43',ink,2)
    for(let k of [-21,21])bolt(k,0,2)
   }),
-  paving:stamp(make,1220,1096,()=>{
+  paving:stamp(make,1500,1096,()=>{
    let rng=seed(123)
-   for(let i=0;i<20;i++)for(let j=0;j<18;j++){
-    let x=i*61-610,y=j*61-548
+   for(let i=0;i<24;i++)for(let j=0;j<18;j++){
+    let x=i*62.5-750,y=j*61-548
     let road=abs(y+30)<118||abs(x+30)<92
-    R(x,y,61,61,road?'#6c6559':rng()<.5?'#857c65':'#807963','#564e43',3,1)
+    R(x,y,62.5,61,road?'#6c6559':rng()<.5?'#857c65':'#807963','#564e43',3,1)
     L([x+2,y+52,x+2,y+2,x+57,y+2],'#b9ac8b88',1.6)
     if(rng()<.28)L([x+22,y,x+21,y+14,x+34,y+23,x+27,y+28],'#3a312c80',1.4)
    }
-   for(let i=0;i<8200;i++)D(1220*rng()-610,1096*rng()-548,rng()*2.5,i%2?'#20151c33':'#ead5aa29',null)
+   for(let i=0;i<8200;i++)D(1500*rng()-750,1096*rng()-548,rng()*2.5,i%2?'#20151c33':'#ead5aa29',null)
    for(let s of [-1,1]){
-    for(let j=-575;j<573;j+=34)if(abs(j)>113)L([j,116*s,j+19,116*s],cream,3)
+    for(let j=-713;j<713;j+=34)if(abs(j)>113)L([j,116*s,j+19,116*s],cream,3)
     for(let j=-450;j<478;j+=34)if(abs(j)>133)L([90*s,j,90*s,j+19],cream,3)
-    for(let k of [37,72,152,201])for(let j=-550;j<561;j+=11)L([j,k*s,j+5,k*s+3],'#28202144',5)
+    for(let k of [37,72,152,201])for(let j=-712;j<712;j+=11)L([j,k*s,j+5,k*s+3],'#28202144',5)
    }
   },1)
  }
 }
 const wall=[]
-for(let j=0;j<22;j++)wall.push([27+55.5*j,-533,0])
-for(let j=0;j<19;j++)wall.push([1210,-496+55*j,PI/2])
-for(let j=0;j<22;j++)wall.push([1193-55.5*j,533,PI])
+for(let j=0;j<27;j++)wall.push([27+55.5*j,-533,0])
+for(let j=0;j<19;j++)wall.push([1490,-496+55*j,PI/2])
+for(let j=0;j<27;j++)wall.push([1473-55.5*j,533,PI])
 for(let j=0;j<19;j++)wall.push([10,496-55*j,-PI/2])
 function dust(x,y,t,r=1){
  at(x,y,0,r)
@@ -113,33 +128,86 @@ export function work(art,id,T,p,w,h){
  c.drawImage(...art.lots[id-1]);end()
  if(p<1){
   R(-w-6,y-5,2*w+12,10,'#514433',ink,3);stripes(-w,y-4,2*w,8)
+  buildCrew(id,T,p,w,h)
   dust(w*.76*cos(12*T),y,T)
   R(-68,-h-34,136,17,ink,ink,4)
   R(-65,-h-31,130*p,11,'#95e2aa',null,2)
  }
 }
-export function compound(art,d,t,T,r,active=true){
+import {vitality,pathAt} from './operations.mjs'
+export function compound(art,d,t,T,r,active=true,ops){
  const i=d.id,age=i===1?t:60
- at(1390,1450)
+ at(1250,1450)
  const pave=E(age,-.2,6.8)
  if(pave){
-  at(610,0);if(pave<1){c.beginPath();c.rect(-610,-548,1220,1096*pave);c.clip()}
+  at(750,0);if(pave<1){c.beginPath();c.rect(-750,-548,1500,1096*pave);c.clip()}
   c.drawImage(...art.paving);end()
+ }
+ if(available(d,t,11)){
+  at(750,0)
+  let r=i===11?E(t,d.ready,d.deploy):1
+  if(r<1){c.beginPath();c.rect(-970,-46,1940*r,92);c.clip()}
+  for(let j=-958;j<968;j+=32)R(j,-37,11,74,'#70523b',ink,2)
+  for(let side of [-1,1]){L([-970,side*23,970,side*23],ink,9);L([-970,side*23,970,side*23],'#b0b1a1',4)}
+  end()
+ }
+ const rank=tier(d,t)
+ for(const [j,[x,y,a]] of sectors.entries()){
+  at(x-1250,y-1450,a)
+  flank(art,rank,d,t,T,j<2?533:746,j===3)
+  end()
+ }
+ canopy(T,d,t)
+ // Empty, individually numbered foundations share the same survey marks as the buildings.
+ for(const b of levels){
+  if(age<6.8||b.id<i||b.id===i&&t>=d.dig)continue
+  at(b.bx-1250,b.by-1450)
+  c.globalAlpha*=E(age,6.8,8.5)
+  const w=[106,135,60,85,135,105,132,94,60,132,103,74,82,82,97][b.id-1],h=[90,102,59,70,99,87,132,82,59,132,89,67,69,68,79][b.id-1]
+  R(-w,-h,2*w,2*h,'#33342f39',null)
+  for(let a of [-1,1])for(let k of [-1,1])L([a*(w-24),k*h,a*w,k*h,a*w,k*(h-24)],'#e3d7aeae',4)
+  tx(String(b.id).padStart(2,'0'),0,0,31,'#e6d4a29c','center')
+  end()
  }
  const n=wall.length*E(age,-1,6.6)
  for(let k=0;k<n;k++){
   let [x,y,a]=wall[k],q=clamp(n-k)
-  if(abs(y)<119&&x===10||abs(y)<119&&x===1210||abs(x-610)<115&&abs(y)>520)continue
-  at(x,y,a,1,q);c.drawImage(...art.panel);end()
+  if(abs(y)<119&&x===10||abs(y)<119&&x===1490||abs(x-750)<115&&abs(y)>520)continue
+  const grow=i%2&&i>1?E(t,d.ready+k*.023,d.ready+k*.023+.4):1
+  at(x,y,a,1,q);c.drawImage(...art.walls[max(0,rank-1-Number(grow<.5&&t>=d.ready))]);end()
+  if(grow>0&&grow<1)dust(x,y,T,.7)
   if(q<1)dust(x,y,T)
  }
  if(age>=1){
   for(let [j,[x,y,a]] of sectors.entries()){
    if(active&&j===d.lanes[0])continue
+   // Towers stay installed at the gate they protect, even after the camera leaves.
+   at(x-1250,y-1450,a)
+   for(let k=0;k<6;k++){
+    let level=postTech[k]
+    if(!available(d,t,level))continue
+    const [u,v]=front[k],scale=d.id===level?E(t,d.ready,d.deploy):1
+    if(!scale)continue
+    at(u,v,0,scale)
+    if(k>1){at(0,0,0,.76);c.drawImage(...art.hardpoint);end()}
+    G(8,k<2?62:44,'#6d6959',ink,4);G(8,36,'#404743',ink,3)
+    R(-86,-7,78,14,'#7f8986',ink,3);R(-89,-10,18,20,'#4a5252',ink,3)
+    D(0,0,21,'#71817e',ink,3);D(0,0,9,'#8dd5c8',ink,2)
+    end()
+   }
+   end()
    let back=(j^1)===d.lanes[0]
    let open=back?E(t,d.arrival-1,d.arrival)*(1-E(t,d.arrival+1.2,d.arrival+2.1)):0
    let q=E(age,4,7)*(1-open)
-   if(q>0){at(x-1390,y-1450,a,1,q);gate(art,T,0,0,age>30,false);end()}
+   if(i===15&&t>91&&t<100&&j===1)q*=1-E(t,91.5,93)*(1-E(t,97,98))
+   const g=ops?.gates.find(g=>g.gate===j)
+   let dmg=0
+   if(g){
+    const state=pathAt(g,t)
+    if(state.down)q*=state.repair
+    dmg=(1-vitality(g,t)/100)*.96
+   }
+   if(q>0){at(x-1250,y-1450,a,1,q);gate(art,T,dmg,0,age>=30,true);end()}
   }
  }
  for(let b of levels){
@@ -147,9 +215,10 @@ export function compound(art,d,t,T,r,active=true){
   let p=b.id<i?1:b.id===1?clamp((t+7)/5.9):clamp((t-d.dig)/(d.ready-d.dig))
   if(!p)continue
   let id=b.id,w=[107,135,57,72,135,104,124,89,57,124,97,64,77,77,89][id-1],h=[89,99,57,76,99,84,124,78,57,124,78,56,74,72,79][id-1]
-  at(b.bx-1390,b.by-1450,r,abs(r)===PI/2&&[2,5].includes(id)?.87:1)
+  at(b.bx-1250,b.by-1450)
   work(art,id,T,p,w,h)
   if(p===1){
+   operate(id,T,d,t,w,h)
    if(id===1)flag('VN',0,-74,38)
    if(id===4||id===12||id===15){
     at(0,0,T*2);P([0,0,79,-33,88,0],'#8dffc753',null);L([0,0,88,0],'#96ffd6',3);end()
@@ -171,7 +240,12 @@ export function compound(art,d,t,T,r,active=true){
  }
  if(available(d,t,8)){
   let q=i===8?E(t,d.ready,d.deploy):1
-  at(610,755);c.beginPath();c.rect(-116,-222,232,444*q);c.clip();c.drawImage(...art.builds[8]);end()
+  at(750,775)
+  for(let j of [-1,1]){
+   at(0,0,0,1,j);c.beginPath();c.rect(-116,-222,232,222*q);c.clip();c.drawImage(...art.builds[8]);end()
+   if(q>0&&q<1)dust(0,j*(222-222*q),T)
+  }
+  end()
  }
  end()
 }
@@ -200,8 +274,10 @@ export function guardLine(art,s,t,T){
  if(a<4)return
  let p=E(a,4,7),damage=pressure(s,t)
  at(0,0,0,1,p||.001)
+ if(d.id===15&&t>91&&t<99)c.scale(1,max(.001,1-E(t,91.5,93.4)*(1-E(t,96.2,97.2))))
  gate(art,T,damage,E(a,25,31),a>=30)
  end()
+ fieldService(s,t,T)
  if(d.id===1&&t>=d.dig&&t<d.ready){
   for(let j of [-1,1])dust(33,j*184,T)
  }
@@ -231,8 +307,8 @@ export function guardLine(art,s,t,T){
   }
  }
  if(d.id===3&&t>=51&&t<56)return
- if(available(d,t,3)){
-  let p=d.id===3?E(t,56,59):1
+ if(available(d,t,3)&&!(d.id===15&&t>91.7&&t<97)){
+  let p=d.id===3?E(t,56,59):d.id===12&&t<=35?1-E(t,33.7,35):1
   if(p){at(30,0);c.globalAlpha=.66*p
    for(let j of [-1,1]){D(0,j*104,16,'#54cbce',ink,4);glow(0,j*104,48,'#67ffff')}
    P([0,-100,0,100,-37,0],'#57f6fc3e','#8efaff',3)
@@ -240,13 +316,10 @@ export function guardLine(art,s,t,T){
  }
 }
 export function pressure(s,t){
- const d=s.d
- const hits=s.impacts.filter(u=>u<=t).length
- const last=d.id===3?E(t,50,51)*(1-E(t,55,58)):0
- return max(last,min(1,hits/9)*(1-E(t,d.ready,d.deploy)))
+ return damage(s,t)
 }
-function worker(art,k,x,y,t,dir,mode){
- at(x,y+abs(4*sin(10*t)),.063*sin(t*11),1.31)
+function worker(art,k,x,y,t,dir,mode,r=0){
+ at(x,y+abs(4*sin(10*t)),-r+.063*sin(t*11),1.31)
  O(0,10,30,22,'#21152380',null)
  at(0,0,0,dir,1);c.drawImage(...art.bodies[k][Number(sin(t*5+k)>.99)])
  if(mode===1){
@@ -271,9 +344,9 @@ export function workCrew(art,s,t){
    const u=(wall.length-1)*E(t,-1,6.6),j=floor(u)
    let [wx,wy]=wall[j], [xx,yy]=wall[min(wall.length-1,j+1)]
    let f=E(t,-1.1,-.46),g=E(t,6.6,8.8)
-   a=M(M(292,M(wx,xx,u-j)*.897+63,f),hero(0,t,n)[0],g)
+   a=M(M(292,M(wx,xx,u-j)*.897+77,f),hero(0,t,n)[0],g)
    b=M(M(-340,M(wy,yy,u-j)*.88,f),v,g)
-   dir=wx>610?1:-1
+   dir=wx>750?1:-1
   }
   worker(art,0,a,b,t,dir,t< -7?0:t<6.6?1:2);return
  }
@@ -290,25 +363,29 @@ export function workCrew(art,s,t){
   if(t>=d.ready&&d.id!==1){
    ;[u,v]=path(t-d.ready,[[0,a,b],[1.15,a,y+(y>0?-1:1)*min(167,abs(y))],[2.25,max(95,x-197),side*49],[4,hx,hy]])
   }
-  worker(art,k,u,v,t,t<d.dig||u>x?-1:1,t<d.dig?0:t<d.ready?1:2)
+  worker(art,k,u,v,t,t<d.dig||u>x?-1:1,t<d.dig?0:t<d.ready?1:2,sectors[d.lanes[0]][2])
  }
 }
 export function survey(d,t,normal){
  const id=d.id,[mx]=local(d,2000,1450)
- if(id===1)return path(t,[[-11,601,0,.85],[-10,697,-58,1.19],[-7,230,-308,2.14],[-4,197,-334,2.7],[-1.5,217,-315,2.23],[1.3,594,0,.83],[5.8,610,0,.82],[8.8,110,0,1.42],[11.9,-412,-76,1.59],[14.4,-204,35,1.66],[17.8,-47,48,2.15],[20,-36,0,1.68],[21.45,990,-28,1.09],[22.6,941,-31,1.8],[24,91,-162,1.92],[27,45,-90,2.16],[29.5,47,127,1.97],[31.4,31,0,1.62],[35,-201,0,1.45],[39,-110,-123,1.93],[44,-290,47,1.27],[48,146,0,1.17],[51.4,610,0,.81]])
+ if(id===1)return path(t,[[-11,750,125,.64],[-10,750,95,.69],[-7,230,-308,2.14],[-4,197,-334,2.7],[-1.5,217,-315,2.23],[1.3,750,110,.63],[4.45,750,104,.64],[5.9,750,0,.78],[8.8,110,0,1.42],[11.9,-323,0,1.68],[14.4,-239,0,1.65],[17.8,-47,48,2.15],[20,-36,0,1.68],[21.45,990,-28,1.09],[22.6,941,-31,1.8],[24,91,-162,1.92],[27,45,-90,2.16],[29.5,47,127,1.97],[31.4,31,0,1.62],[35,-201,0,1.45],[39,-110,-123,1.93],[44,-290,47,1.27],[48,146,0,1.17],[51.4,750,0,.81]])
  const {arrival:a,dig:b,ready:r,deploy:e}=d,[x,y]=local(d)
- let keys=[[0,155,0,1.07],[a-4,-305,21,1.26],[a-1,-54,0,1.89],[a+.43,2*mx-315,0,1.09],[a+1.53,2*mx-172,0,1.71],[b+.12,x,y,1.94],[b+2.7,x,y,2.41],[r-.35,x,y,2.09]]
- if(id===2)keys.push([r+1,833,-307,2.32],[r+2.6,741,-41,1.84],[e+.55,417,14,1.51],[e+2,-30,0,1.23])
+ const focus=[0,0,-80,-55,87,-70,0,93,-176,-51,77,80,-152,127,-64,-91][id]
+ const fy=id===3?135:id===5?-220:id===4?98:0
+ let keys=[[0,155,0,1.07],[d.breach-2.3,-305,21,1.39],[d.breach-.24,focus,fy,1.83],[a-1,focus,fy,1.69],[a+.43,2*mx-315,0,1.09],[a+1.53,2*mx-172,0,1.71],[b+.12,x,y,1.94],[b+2.7,x,y,2.41],[r-.35,x,y,2.09]]
+ if(id===2)keys.push([r+1,1024,-327,2.32],[r+2.6,741,-41,1.84],[e+.55,417,14,1.51],[e+2,-30,0,1.23])
  else if(id===7||id===10)keys.push([r+1.5,x,y,1.84],[e,x*.75,y*.59,1.34],[e+2,45,0,1.02])
  else if(id===8)keys.push([r+2,-124,0,1.27],[e+1,-221,0,1.67])
  else if(tankTech.includes(id)){
-  let [u,v]=local(d,2227,1097)
-  if(id===6)[u,v]=[140,-345]
+  let [u,v]=local(d,2274,1088)
+  if(id===6)[u,v]=local(d,2541,1795)
   keys.push([r+1.1,u,v,1.48],[e,272,0,1.15],[e+1,23,0,1.27])
  }else keys.push([r+1,x,y,1.47],[e,43,0,1.14])
- const edge=e+3.8
+ keys.push([e+2.6,id===8?-190:-58,fy,1.51])
+ const edge=e+4.45
  if(t>=edge)return normal
  keys.push([edge,...normal])
  return path(t,keys)
 }
+
 

@@ -3,8 +3,10 @@ import {jam,hero,path,threat} from './field/action.mjs'
 import {teams,levels} from './levels.mjs'
 import {pulse} from './field/crew.mjs'
 import {burst} from './field/stage.mjs'
+import {broodVent} from './phases.mjs'
 import {monster} from './boss.mjs'
-export const sectors=[[1390,1450,0],[2610,1450,PI],[2000,902,PI/2],[2000,1998,-PI/2]]
+import {bounds,mobilized} from './operations.mjs'
+export const sectors=bounds
 export function local(d,x=d.bx,y=d.by){
  let [h,v,r]=sectors[d.lanes[0]]
  return [(x-h)*cos(r)+(y-v)*sin(r),(y-v)*cos(r)-(x-h)*sin(r)]
@@ -34,22 +36,29 @@ export function view(d,t){
   let v={3:[[0,-520,0,1.21],[6,-291,0,1.83],[10,-60,0,2.15],[15,43,-130,1.49],[21,-77,90,2.1],[25,65,56,1.27],[30,-123,15,1.56],[34,-183,0,1.24]],6:[[0,-507,0,1.27],[6,-555,137,1.52],[11,-170,-64,1.35],[15,-347,-149,1.99],[21,47,12,1.14],[24,-152,106,1.56],[30,-190,-105,1.35],[34,121,0,1.05],[38,-278,14,1.68]],9:[[0,-457,8,1.61],[6,-326,-50,2],[12,-80,88,1.27],[17,-295,50,1.98],[21,145,2,1.19],[26,-326,-101,1.48],[31,-200,169,1.54],[37,-28,5,1.11],[41,-313,14,1.57]],15:[[0,-485,0,1.18],[5,-563,0,1.46],[10,-149,39,1.19],[14,-110,-49,1.28],[18,-349,-111,1.36],[22,-191,0,1.09],[26,-105,26,1.24],[31,-379,111,1.53],[35,-98,0,1.09],[40,134,-44,1.39],[44,-103,34,1.03],[48,-302,-30,1.62],[51,-138,0,1.09]]}[q]
   for(let [h,...r] of v)keys.push([d.bossAt+h,...r])
  }
- if(q===12)keys.push([35,-204,7,1.83])
+ if(q===15)keys.push([92.8,-195,0,1.31],[94.2,-106,0,1.18],[95.15,377,0,.89],[95.9,1021,0,1.03],[97.5,1160,0,1.13],[99.5,750,0,.68])
+ else if(q===12)keys.push([35,-204,7,1.83])
  else keys.push([d.len-7.3,-217,0,1.39],[d.len-5.3,-127,9,1.35],[d.len-1,mx,my,.84])
  let [a,b,m]=path(t,keys),j=0
  for(let h of [d.len-7.2,...({3:[40,51,61],6:[36,44,52,60,66],9:[42,56,67],15:[48,61,74]}[q]||[])])if(t>=h&&d.boss)j+=12*Math.exp(-5*(t-h))
  return [a+j*sin(112*t)+4*sin(t*.87),b+j*cos(87*t)+5*cos(t*.74),m]
 }
+import {pair} from './relay.mjs'
 export function squad(t,art,s){
+ const a=pair(s.d,t)
  for(let k=0;k<s.n;k++){
+  if(a&&(a.left===k||a.right===k)||mobilized(s.ops,k,t))continue
   let newPair=k>=s.n-2
   if(newPair&&t<(s.d.id===1&&k===0?8.8:s.d.deploy))continue
+  if(s.d.id===5&&k===0&&t>=s.d.breach&&t<s.d.deploy+3)continue
   let [x,y]=hero(k,t,s.n),q=s.lanes[k].findLast(v=>v.t<=t)
-  let sc=newPair?1.18:1,down=jam(s.d,t,k)
+  if(a&&x<380)y=M(y,(k%2?1:-1)*(174+abs(y)*.61),a.close)
+  let sc=M(newPair?1.18:1,k<2?1.17:1,s.d.id===12&&t<=35?E(t,32,34.9):0),down=jam(s.d,t,k)||s.d.id===14&&t>=s.d.breach&&t<44&&k%4===2
+  let r=sectors[s.d.lanes[0]][2]
   let kick=pulse(t,q,art,k,sc,x,y,!down&&t<s.d.len-5)
-  at(x+kick*3,y,.038*sin(t*9+k),sc*(1-.04*kick),sc*(1+.03*kick))
+  at(x+kick*3,y,-r+.038*sin(t*9+k),sc*(1-.04*kick),sc*(1+.03*kick))
   O(0,9,27,20,'#22152388',null)
-  at(0,0,0,-1,1);c.drawImage(...art.bodies[k][2+Number(sin(4*t+k)>.993||down)]);end()
+  at(0,0,0,q&&t-q.t<.33&&cos(q.angle+r)>0?1:-1,1);c.drawImage(...art.bodies[k][2+Number(sin(4*t+k)>.993||down)]);end()
   if(down){G(6,31,'#3c285788','#e7a5ff',3,t);tx('!',0,-38,24,gold,'center')}
   else if(newPair)flag(teams[k],0,-41,33)
   end()
@@ -58,7 +67,7 @@ export function squad(t,art,s){
 export function enemy(s,t){
  if(!s.boss)return
  let d=s.d,h=t-d.bossAt,b=s.boss
- if(h<0)return
+ if(h<0){if(h>=-3.5)monster(s,t,{hits:0});return}
  let [x,y]=b.local(min(b.hit,t))
  if(t<b.hit){
  if(d.id===3){
@@ -75,7 +84,7 @@ export function enemy(s,t){
  if(d.id===6)for(let beat of [7,15,23,31,37]){
   let p=h-beat;if(p< -1.8||p>2.5)continue
   let [a,b]=threat(d,beat)
-  at(a+34,b,0,1);c.globalAlpha=1-E(p,.45,2.5)
+  let [dx,dy]=broodVent(beat);at(a+dx,b+dy,0,1);c.globalAlpha=1-E(p,.45,2.5)
   for(let j=0;j<7;j++){at(80*E(p,-.5,.8),19*(j-3),p*j*.2)
    O(0,0,20,14,'#773a69',ink,3);D(2,1,9,'#c9ed63',null);end()}
   if(p>=0)D(0,0,60+65*p,null,'#d2f865',4)
@@ -98,6 +107,7 @@ export function enemy(s,t){
   glow(x,y,307,'#db61ff',.72)
   if(a<0){D(x,y,100-81*a,null,'#fbb6ff',5);continue}
   for(let k=i;k<s.n;k+=3){
+   if(mobilized(s.ops,k,t))continue
    let [u,v]=hero(k,t,s.n),m=(x+u)/2
    let pts=[x,y,m-60,M(y,v,.4)+19*sin(t*28+k),m+34,M(y,v,.53)-26,m+27,M(y,v,.58)+17,u,v]
    L(pts,'#992ce463',7);L(pts,'#ffcdffb0',2)
@@ -108,4 +118,5 @@ export function enemy(s,t){
  monster(s,t,{hits})
  if(t>=b.hit)for(let j=0;j<6;j++)burst(x+90*cos(j*2.4),y+79*sin(j*2.4),t-b.hit-.12*j,125,j===4)
 }
+
 

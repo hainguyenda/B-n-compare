@@ -1,6 +1,7 @@
 import {c,setContext,ink,deep,gold,cream,sea,cos,sin,PI,tau,max,min,abs,floor,atan2,hypot,ease as E,mix as M,clamp,at,end,rect as R,dot as D,oval as O,poly as P,line as L,curve as C,arc as A,ring as G,grad as gr,glow,screw as bolt,flag,spark,star,txt as tx,seed,fabric} from '../art.mjs'
 import {teams} from '../levels.mjs'
 import {stamp} from '../actors.mjs'
+import {shell} from '../phases.mjs'
 import {boar,hit,smash,bounce} from './action.mjs'
 const flesh='#824954',skin='#673b4c',rim='#472c3e',rust='#ba6036',acid='#cefa54',bone='#fae6ad',bronze='#ab8560',steel='#5c5a57'
 function tusk(j,broken){
@@ -102,7 +103,9 @@ export function monster(t,art,shots){
  end()
  if(stun>0)for(let j=0;j<3;j++){let a=2.09*j+t*4;star(60+cos(a)*82,sin(a)*74,stun*16,gold,5,ink)}
  end()
+ shell(12,t)
  if(shock>0)glow(52,0,156,'#ff9b3a',.35*shock)
  if(charge>.05)for(let j of [-1,1]){at(-148,56*j,PI);c.globalAlpha=charge*.65;P([0,-8,124+43*sin(t*71),0,0,8],gr(0,0,170,0,'#faffbe','#c4ef4c00'),null);end()}
  end()
 }
+

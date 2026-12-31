@@ -115,7 +115,7 @@ export function hookTitle(t,title,v){
  if(!v)teams.forEach((code,k)=>flag(code,39*(k-14.5),261,34));end();end()}
 }
 export function ending(t,sums){t=t*50.5/38
- if(t<14.95){plate(715,887,490,79);txt(t<6?'MISSION COMPLETE':t<10.75?'BEFORE':'AFTER   /   15 LEVELS',960,925,42,gold,'center');return}
+ if(t<14.95){plate(715,887,490,79);txt(t<6?'30 / 30 COUNTRIES SAFE':t<10.75?'BEFORE':'AFTER   /   15 LEVELS',960,925,42,gold,'center');return}
  let hits=Object.values(sums).reduce((a,b)=>a+b,0)
  if(t<30.6){
  at(0,0);c.globalAlpha=ease(t,14.95,15.6)*(1-ease(t,30,30.6))
@@ -141,7 +141,7 @@ export function ending(t,sums){t=t*50.5/38
  let a=ease(t,30.6,31.6)*(1-ease(t,38.7,39.4))
  c.globalAlpha=a
  tape(410,399,1100,263)
- txt('WHO SHOULD LEAD THE NEXT CONVOY?',960,474,58,ink,'center')
+ txt('WHO SAVED THE CONVOY?',960,474,58,ink,'center')
  for(let i=0;i<10;i++)flag(teams[(i+floor(t*2))%30],510+100*i,574,81)
  end();return}
  c.globalAlpha=ease(t,39.4,39.9)
@@ -156,3 +156,4 @@ export function ending(t,sums){t=t*50.5/38
  QR.forEach((r,i)=>[...r].forEach((v,j)=>{if(v==='1')c.fillRect(x+(4+j)*s,y+(4+i)*s,s,s)}))
  txt('@CountriesByKai',1425,775,36,cream,'center');end()
 }
+

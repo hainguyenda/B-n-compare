@@ -36,7 +36,7 @@ function tankBody(v){
 export function vehicles(make){
  return {treads:[0,1,2,3].map(k=>stamp(make,200,114,()=>tankBody(k),2)),tilt:stamp(make,382,239,()=>airframe(0),2),falcon:stamp(make,359,290,()=>airframe(1),2)}
 }
-function turret(v,k,a,r,t){
+export function turret(v,k,a,r,t,turn=0){
  at(0,0,a)
  for(let j of v===1?[-1,1]:v===2?[-1,0,1]:[0]){
  at(-r*9,j*(v===2?10:13))
@@ -52,13 +52,18 @@ function turret(v,k,a,r,t){
  else if(v===3){R(-32,-29,64,58,'#79735e',ink,7,3);stripes(-29,-25,9,50)}
  else {G(v===1?8:10,34,v===1?'#a18b66':'#717451',ink,3);D(0,0,26,'#524d42',ink,2)}
  for(let j=0;j<8;j++)bolt(26*cos(j*PI/4),26*sin(j*PI/4),2)
- at(0,0,-a);flag(teams[k],0,0,35);end();end()
+ at(0,0,-a-turn);flag(teams[k],0,0,35);end();end()
 }
-export function armor(t,art,shots,d){
+import {mobilized} from '../operations.mjs'
+export function armor(t,art,shots,d,ops){
  for(let [i,[v,y,k]] of tanks.entries()){
- if(!shots["tank"+i]?.length)continue
+ if(mobilized(ops,i,t,true)||!shots["tank"+i]?.length)continue
  let born=roll(d,i);if(t<born)continue
  let [x,Y]=tankPos(i,t,d)
+ if(d.id<15&&x<435){
+  const h=t-d.len+5.55
+  x+=235*E(h,0,1.16)*(1-E(h,3.53,5.35))
+ }
  let [heading,kick,last,next]=pose(shots['tank'+i],t)
  let r=kick*1.72
  at(x+5*r,Y,.019*sin(t*.86+i))
@@ -73,14 +78,15 @@ export function armor(t,art,shots,d){
   for(let s of [-1,1])stripes(-104,s*60-4,208,8)
   c.beginPath();c.rect(-110,-61*p,220,122*p);c.clip()
  }
- O(8,9,90,51,'#20162291',null);at(0,0,PI);c.drawImage(...art.treads[v]);end()
+ O(8,9,90,51,'#20162291',null);const turn=t<3.1?atan2(tankPos(i,t+.04,d)[1]-Y,tankPos(i,t+.04,d)[0]-x):PI
+ at(0,0,turn);c.drawImage(...art.treads[v]);end()
  for(let j of [-1,1]){
  glow(-54,24*j,48,'#ffe786',.45)
  if(i<4){at(-195,24*j,.045*j,.56,.37);c.drawImage(...art.beam);end()}
  if(t>10&&t<15||t>30&&t<35){for(let n=0;n<6;n++){let b=((t*1.7+n/6)%1);O(68+b*64,25*j+sin(n)*7,5+16*b,5+9*b,'#a4987a30',null)}}}
  R(34,-17,22,34,'#30302d',ink,3)
  for(let j=-2;j<=2;j++)L([38,j*6,53,j*6],pale,2)
- turret(v,k,heading-.019*sin(t*.86+i),r,t)
+ turret(v,k,heading-.019*sin(t*.86+i),r,t,[0,PI,PI/2,-PI/2][d.lanes[0]])
  if(last&&t-last.t<.39){
  let p=E(t,last.t,last.t+.39)
  for(let j of [-1,1]){
@@ -102,7 +108,7 @@ function airframe(type){
  star(-14,88,16,cream,5,ink);end()}
  P([-110,-8,51,-25,158,0,51,25,-110,8,-84,0],'#8c9ca0',ink,3)
  O(52,0,43,15,gr(40,-14,49,18,'#203539','#76c4c8','#3d555f'),ink,3)
- L([40,-12,36,0,40,12],ink,4);L([103,0,145,0],cream,3);flag('FR',-34,0,41)
+ L([40,-12,36,0,40,12],ink,4);L([103,0,145,0],cream,3);flag(teams[2],-34,0,41)
  }else{
  P([-162,-8,-44,-27,-28,-38,16,-44,75,-36,103,-23,119,-5,119,8,92,33,19,43,-26,37,-49,24,-162,8],gr(-64,-38,18,49,'#898c63','#636845','#414537'),ink,4)
  R(-158,-48,26,92,steel,ink,7,3);stripes(-130,-9,21,17)
@@ -216,7 +222,7 @@ export function ward(t){
 export function pulse(t,q,art,k,scale,x,y,active){
  let d=q?t-q.t:9,angle=q?q.angle:PI
  let kick=d<.14?sin(PI*clamp(d/.135))**2:0
- let a=PI+(angle-PI)*(1-E(d,.18,.49))+.031*sin(t*5+k)-.07*kick
+ let a=PI+(angle-PI)*(1-E(d,.18,.49))+.031*sin(t*5+k)*E(d,.14,.24)
  if(active){
   at(x,y+11*scale,a,scale)
 
@@ -292,3 +298,4 @@ export function people(t,art,lanes){
  end()}
  }
 }
+

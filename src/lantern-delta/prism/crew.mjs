@@ -89,7 +89,7 @@ function airframe(type){
  star(-14,88,16,cream,5,ink);end()}
  P([-110,-8,51,-25,158,0,51,25,-110,8,-84,0],'#8c9ca0',ink,3)
  O(52,0,43,15,gr(40,-14,49,18,'#203539','#76c4c8','#3d555f'),ink,3)
- L([40,-12,36,0,40,12],ink,4);L([103,0,145,0],cream,3);flag('FR',-34,0,41)
+ L([40,-12,36,0,40,12],ink,4);L([103,0,145,0],cream,3);flag(teams[2],-34,0,41)
  }else{
  P([-162,-8,-44,-27,-28,-38,16,-44,75,-36,103,-23,119,-5,119,8,92,33,19,43,-26,37,-49,24,-162,8],gr(-64,-38,18,49,'#898c63','#636845','#414537'),ink,4)
  R(-158,-48,26,92,steel,ink,7,3);stripes(-130,-9,21,17)
@@ -201,7 +201,7 @@ export function ward(t){
 function pulse(t,q,art,k,scale,x,y,active){
  let d=q?t-q.t:9,angle=q?q.angle:PI
  let kick=d<.14?sin(PI*clamp(d/.135))**2:0
- let a=PI+(angle-PI)*(1-E(d,.18,.49))+.031*sin(t*5+k)-.07*kick
+ let a=PI+(angle-PI)*(1-E(d,.18,.49))+.031*sin(t*5+k)*E(d,.14,.24)
  if(active){
   at(x,y+11*scale,a,scale)
 
@@ -277,3 +277,4 @@ export function people(t,art,lanes){
  end()}
  }
 }
+

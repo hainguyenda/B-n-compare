@@ -13,21 +13,36 @@ export function fxStamps(make){
  beam:stamp(make,512,242,()=>{poly([-255,-118,252,-4,252,4,-255,118],grad(-255,0,246,0,'#fff5ae00','#fff6ce32','#fff6ce8a'),null)},1)
  }
 }
-export function beforeFight(art,s,t){
- for(let h of s.events){
+import {raider} from './raiders.mjs'
+export function beforeFight(art,s,t,view){
+ const [cx,cy,z,vertical]=view||[0,0,.05],rx=(vertical?540:960)/z+94,ry=(vertical?960:540)/z+94
+ const off=(x,y)=>abs(x-cx)>rx||abs(y-cy)>ry
+ if(!s.frameLists){
+  const len=s.d?.len??41,index=()=>Array.from({length:len+2},()=>[])
+  let events=index(),enemies=index()
+  for(let [data,table] of [[s.events,events],[s.enemies,enemies]])for(let e of data){
+   const a=table===events?e.t:e.start,b=table===events?a+14:e.hit
+   for(let j=max(0,floor(a));j<=min(len,floor(b));j++)table[j].push(e)
+  }
+  s.frameLists={events,enemies}
+ }
+ const i=max(0,floor(t))
+ for(let h of s.frameLists.events[i]??[]){
  let age=t-h.t
  if(age<0)break
- if(h.kind==='shell'||age>14)continue
+ if(h.kind==='shell'||age>14||off(h.x,h.y))continue
  if(age>6&&h.id%2)continue
  at(h.x,h.y,h.id,(1+.15*sin(h.id))*(1-ease(age,6,14)*.45));c.globalAlpha*=.98*(1-ease(age,2,h.id%2?6:14))
  c.drawImage(...art.stain[h.id%6])
  if(age<.49){at(-age*20,0,age*3,1-age*1.8);c.globalAlpha*=1-age*1.8;zombie(art,h.e,h.t);end()}
  end()}
- for(let e of s.enemies){if(t<e.start)break
+ for(let e of s.frameLists.enemies[i]??[]){if(t<e.start)break
  if(t>=e.hit)continue
  let [x,y]=e.local?e.local(t):target(e,t)
+ if(!e.kind&&off(x,y))continue
  at(x,y);c.globalAlpha*=ease(t,e.start,e.start+.3)
  if(e.lane===3&&y>2120&&y<2348&&abs(x-2000)>74){oval(0,2,18+6*sin(e.phase+t*5),21+sin(4*t)*8,null,'#e4f3e679',1.8);c.globalAlpha*=.8}
+ if(e.kind){raider(art,e,t);end();continue}
  zombie(art,e,t)
  if(e.plated&&t<(e.contact??Infinity)){
   arc(0,0,e.size+4,-1.6,1.6,ink,9);arc(0,0,e.size+4,-1.6,1.6,'#c88551',5)
@@ -89,3 +104,4 @@ export function nightfall(art,id,t,T){
  if(id===14&&level>.4){at(x,y,T*1.2+j*tau/3);c.translate(-251,0);c.drawImage(...art.beam);end()}
  }
 }
+
