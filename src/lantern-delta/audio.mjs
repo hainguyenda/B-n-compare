@@ -96,7 +96,7 @@ export function soundtrack(bank,sims,short=false){
  for(let s of sims){
   let {id,start,len,bossAt}=s.d,end=id===12?35:len
   let file=[1,2,3,2,1,3,1,2,3,2,1,3,2,1,3][id-1],v=[1,.84,1.06,.83][file]
-  if(id===15){add(0,start-.32,17,0,.81,1,.46);add(file,start+15.7,74.2,1,v,1,1.1);add(1,start+IMPACT-.1,len-IMPACT+1.2,8,.98,1,.3)}
+  if(id===15){add(0,start-.32,17,0,.81,1,.46);add(file,start+15.7,74.2,1,v,1,1.1);add(1,start+IMPACT-.1,len-IMPACT+1.2,8,1.35,1,.3)}
   else add(file,start-.39,end+.66,Math.max(0,(84-end)*((id*3)%8)/8),v,.995,.56)
   add(boom,start+.06,.8,0,.5,.72,.004);add(deep,start+.06,1.1,0,.42,.8,.006)
   for(let j=0;j<21;j++)add(j%3?pop:boom,start+s.d.dig+j*.284,.25,0,j%3?.127:.235,.8+(j%4)*.13,.006,.47*Math.sin(j))
@@ -135,7 +135,10 @@ export function soundtrack(bank,sims,short=false){
    for(let j=0;j<9;j++)add(j%3?pop:boom,start+31.3+j*.27,.24,0,.17,.7+(j%4)*.1,.006)
    add(deep,start+34.05,.9,0,.6,1.1,.004)
    add(shimmer,start+GRAB,.4,0,.3,1.4,.004)
-   add(fwee,start+BLOW,1.75,0,.72,1,.004)
+   // The breath: two heartbeats and a long pull of air, then the note.
+   for(const [v,g] of [[90.25,.5],[90.95,.6],[91.5,.7]])add(deep,start+v,.6,0,g,.55,.01)
+   for(let j=0;j<12;j++)add(chuff,start+90.35+j*.12,.2,0,.05+.022*j,1.2+j*.09,.05)
+   add(fwee,start+BLOW,1.75,0,.62,1,.004)
    for(let j=0;j<9;j++)add(shimmer,start+CRACK+j*.09,.4,0,.24,1.5-j*.1,.004,sinPan(j))
    add(fwee,start+ENTER+.35,.8,0,.34,.75,.05,-.5)
    for(const [v,g] of [[0,.95],[.12,.7],[.3,.5]])add(deep,start+IMPACT+v,1.4,0,g,.6,.004)
