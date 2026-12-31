@@ -301,7 +301,7 @@ export function director(ctx,art,story=defaultStory){
   D(74,80,12,sin(q*8)>-.3?'#ff4f3d':'#5a2a2a',ink,3);tx('LIVE   /   THE LAST TRAIN',102,81,44,cream,'left',undefined,8)
   const w=max(1-q/.16,E(q,4.72,4.85));if(w>0){at(0,0);c.globalAlpha=w;R(0,0,1920,1080,'#dff8ff',null);end()}
  }
- return {draw,sims,sums,story,clock,rescue:p.sim}
+ return {draw,sims,sums,story,clock,rescue:p.sim,voicesInfo:()=>speech}
 }
 
 

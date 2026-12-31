@@ -157,7 +157,7 @@ export function flankBattle(s,t,art){
 const mixView=(a,b,p)=>a.map((v,i)=>M(v,b[i],p))
 function tour(s){
  const {ops:o,d}=s,list=[{at:o.start-.5,view:[center(d),0,.8]}]
- const look=g=>[...point(g.a,-26,0),1.3]
+ const look=g=>[...point(g.a,g.gate>1?-140:-26,0),1.3]
  if(d.boss&&d.id!==15&&d.id!==12)list.push({at:o.start+1.5,view:null},{at:o.gates[0].fallen-3.6,view:look(o.gates[0])},{at:Math.min(o.end-1,o.gates[0].fallen+7.4),view:null})
  else{
   let last=null

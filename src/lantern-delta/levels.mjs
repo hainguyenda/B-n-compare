@@ -103,7 +103,7 @@ export function schedule(list){
  return {spans,source,seconds:cursor+END,outro:cursor}
 }
 // Level 1 opens as a fast-forward: [seconds on screen, seconds in the level]. It slows down once, for the whistle.
-const OPEN=[[0,-10],[1.5,-7.2],[4.2,-1.3],[6.4,-1.1],[9.4,6.8],[10.6,8.6],[14,14]]
+const OPEN=[[0,-10],[1.5,-7.2],[4.2,-1.3],[6.9,-1.1],[9.6,6.8],[10.8,8.6],[14,14]]
 const bend=(t,a,b)=>{
  if(t>=OPEN.at(-1)[a])return t
  let i=0;while(i<OPEN.length-2&&t>=OPEN[i+1][a])i++

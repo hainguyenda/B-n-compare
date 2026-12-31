@@ -20,21 +20,23 @@ export function loc(e,t){
  if(e.air)v+=34*sin(t*3+e.phase)
  return [-u,v]
 }
+// The camera now stays with these gates, so the crowd is thicker. Damage and fire are scaled to keep the same story.
+const THICK=2,RANGE=240
 function rush(d,gate,start,end,idx,rng,heavy){
  const a=relative(d,gate),waves=[],wall=[],shots=[]
  const rate=d.id<7?3.3:d.id<13?4.4:5.9
- const count=Math.floor((end-start-7.3)*rate*(heavy?1.52:1))
+ const count=Math.floor((end-start-7.3)*rate*THICK*(heavy?1.52:1))
  for(let j=0;j<count;j++){
-  const p=j/count,phase=rng()*6.28,fast=j%9===0
+  const p=j/count,phase=rng()*6.28,fast=j%(9*THICK)===0
   const st=start+(end-start-7.3)*(p-.69*sin(4*PI*p)/(4*PI))
   const river=gate===3
   waves.push({id:j,start:st,phase,travel:j===0?3.15:fast?3.85:4.5+rng()*1.5,dist:470+220*rng(),
    spread:j===0?0:(rng()-.5)*390,stop:21+25*rng(),side:j%2?1:-1,river,swim:river&&j%4===2,air:gate===2&&d.id>=7&&j%5===2,
-   variant:fast?7:Math.floor(rng()*7),lane:0,size:fast?25:17+6*rng(),hit:Infinity,contact:null,plated:j%13===0})
+   variant:fast?7:Math.floor(rng()*7),lane:0,size:fast?25:17+6*rng(),hit:Infinity,contact:null,plated:j%(13*THICK)===0})
  }
  // A small second rush tests the repaired sentries just before recall.
- if(heavy)for(let k=0;k<9;k++){
-  waves.push({...waves[k],id:waves.length,start:end-4.65+.09*k,spread:170*(k%3-1),
+ if(heavy)for(let k=0;k<9*THICK;k++){
+  waves.push({...waves[k],id:waves.length,start:end-4.65+.09*(k%9)+(k<9?0:.85),spread:170*(k%3-1),
    travel:3.2,dist:316+48*(k%4),plated:false})
  }
  return {gate,a,start,end,idx,waves,wall,shots,heavy,fallen:Infinity,restored:Infinity}
@@ -87,7 +89,7 @@ export function operations(d,base){
     if(x>=-48&&e.contact===null){
      e.contact=t
      if(t<g.fallen){
-      let loss=e.plated?(g.heavy?42:12):g.heavy?17:8
+      let loss=e.plated?(g.heavy?42:12):(g.heavy?17:8)/THICK
       hp-=loss;g.wall.push({t,x,y,loss})
       if(hp<=0){
        g.fallen=t;g.restored=t+6.25
@@ -107,7 +109,8 @@ export function operations(d,base){
    }
    function fire(unit,turret=false){
     const tank=unit.tank
-    let list=live.filter(e=>e.hit>t&&!e.reserved&&(!e.plated||e.contact!==null||t>end-6.7))
+    // Hold fire until they are close. The road fills up and every hit lands in view.
+    let list=live.filter(e=>e.hit>t&&!e.reserved&&(e.x>-RANGE||t>end-6.2)&&(!e.plated||e.contact!==null||t>end-6.7))
     let e=list.sort((a,b)=>b.x-a.x)[0]
     if(!e)return
     const landing=t+(tank?.35:.2),[x,y]=loc(e,landing)
@@ -116,14 +119,18 @@ export function operations(d,base){
     e.reserved=true;pending.push(q);g.shots.push(q);shots.push(q)
     if(!turret)unit.shots.push(q)
    }
+   // A unit fresh from hospital goes first, then the sentries, then everyone else.
+   const fresh=u=>ops.casualty?.unit===u&&t>=ops.casualty.back
+   const serve=u=>{
+    if(t<u.arrive||t>=u.recall-.4)return
+    if(ops.casualty?.unit===u&&t>=ops.casualty.at&&t<ops.casualty.back)return
+    if(!u.shots.length||t-u.shots.at(-1).t+1e-6>=(u.tank?.79:.29)/THICK)fire(u)
+   }
+   for(const u of team)if(fresh(u))serve(u)
    if(t>=hold&&!(t>=g.fallen&&t<g.restored)&&t<end-.4){
-    fire({k:turn++%2,tank:false},true);hold=t+(t>end-5.6?.1:.76)
+    fire({k:turn++%2,tank:false},true);hold=t+(t>end-5.6?.05:.76/THICK)
    }
-   for(const u of team){
-    if(t<u.arrive||t>=u.recall-.4)continue
-    if(ops.casualty?.unit===u&&t>=ops.casualty.at&&t<ops.casualty.back)continue
-    if(!u.shots.length||t-u.shots.at(-1).t>=(u.tank?.79:.29))fire(u)
-   }
+   for(const u of team)if(!fresh(u))serve(u)
   }
  }
  shots.sort((a,b)=>a.t-b.t);events.sort((a,b)=>a.t-b.t)

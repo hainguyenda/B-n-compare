@@ -5,7 +5,7 @@ export const defaultLines=[
   [1.9,"VN","Nice and quiet here."],
   [4.4,"VN","Huh. An old whistle."],
   [5.7,"VN","Broken. Keeping it."],
-  [8.2,"VN","Fence done. Nap time."],
+  [8.9,"VN","Fence done. Nap time."],
   [12.6,"VN","That is not a tour bus."],
   [16.4,"VN","One rifle. Fine."],
   [19.4,"VN","NOT fine!"],

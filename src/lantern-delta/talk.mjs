@@ -45,7 +45,7 @@ function place(s,l,clock,project,busy){
  l.w=width(l.text)+(l.radio?84:0)
  const frame=([x,y])=>[x-l.w/2,y-H/2,x+l.w/2,y+H/2]
  const crew=us.map(u=>faces(s,l,clock(u),u,project))
- const taken=[[30,30,395,158],[1580,30,1890,120],...(s.boss||s.d.id===12?[[640,24,1280,112]]:[]),...busy]
+ const taken=[[30,30,395,158],[640,925,1280,1040],[1580,30,1890,120],...(s.boss||s.d.id===12?[[640,24,1280,112]]:[]),...busy]
  const cands=l.radio?[[60+l.w/2,905],[1860-l.w/2,905],[60+l.w/2,250],[1860-l.w/2,250],[960,905]]
   :[[0,-1],[.34,-1],[-.34,-1],[0,1],[.34,1],[-.34,1],[.62,-.35],[-.62,-.35],[.3,-1.9],[-.3,-1.9]]
  let best=null
