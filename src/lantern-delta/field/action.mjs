@@ -94,7 +94,7 @@ export function threat(d,h){
   if(d.id===9)return [x,y]
   return [x-885*E(-h,0,3.5),y]
  }
- let l=d.len-7-d.bossAt,a=h/l
+ let l=(d.id===15?100:d.len)-7-d.bossAt,a=h/l
  switch(d.id){
  case 3:return path(h,[[0,-1000,68],[6,-406,0],[8,-500,0],[10,-126,-4],[14,-295,31],[18,-414,87],[21,-91,82],[24,-165,82],[28,-431,0],[31,-178,0],[l,-371,0]])
  case 6:return [-810+543*E(h,0,19)+77*sin(h*.55),179*sin(h*.34)*E(h,0,6)]
@@ -104,7 +104,7 @@ export function threat(d,h){
  return [-400,0]
 }
 export const jam=(d,t,k)=>d.id===15&&[9,22,35].some((x,i)=>t-d.bossAt>=x&&t-d.bossAt<x+4.6&&k%3===i)||d.id===9&&t>=42&&t<48&&k%2===1||d.id===3&&t>=51&&t<56&&k===0
-export const windowEnd=d=>d.id===12?34.85:d.len-6.2
+export const windowEnd=d=>d.id===12?34.85:d.id===15?93.8:d.len-6.2
 export function choreograph(d,base){
  const ops=operations(d,base)
  const {id,len}=d,n=id*2,rng=seed(base+id*451),stop=windowEnd(d)
@@ -323,6 +323,7 @@ export function choreograph(d,base){
   }
   for(let k=0;k<n;k++){
    if(mobilized(ops,k,t))continue
+   if(id===15&&k<2&&t>=84)continue
    if((id===5&&k===0&&t>=d.breach&&t<d.deploy+3)||(id===14&&powerOff(d,t)&&k%4===2))continue
    if(k>=n-2&&t<(id===1&&k===0?12:d.deploy))continue
    let cycle=[38,42,51,49,55,52][k%6]+(k>=10?24:0),beat=(f+13*k)%cycle
@@ -332,7 +333,7 @@ export function choreograph(d,base){
    if(!attack&&!e)continue
    let [X,Y]=attack?boss.local(t+span):e.local(t+span)
    if(attack&&phase(id,h+span)===2)[X,Y]=weakSpot(id,h+span,t,[X,Y],k)
-   else if(attack){X+=60+45*cos(t+k);Y+=58*sin(t*3+k)}
+   else if(attack){X+=-34+30*cos(t+k);Y+=58*sin(t*3+k)}
    let sc=k>=n-2?1.18:1,v=y+11*sc,angle=PI+atan2(v-Y,x-X)
    fire({source:'guard',target:e||boss,t,k,owner:k,angle,x:x+55*sc*cos(angle),y:v+55*sc*sin(angle),X,Y,span,band:id===1&&t<d.ready?5:15,dest:attack?'boar':'pulse'})
   }
@@ -348,7 +349,7 @@ export function choreograph(d,base){
    if(!strike&&!e)continue
    let [X,Y]=strike?boss.local(t+span):e.local(t+span)
    if(strike&&phase(id,h+span)===2)[X,Y]=weakSpot(id,h+span,t,[X,Y],k)
-   else if(strike){X+=finish?0:35*cos(k+j*2);Y+=finish?0:61*sin(j+t)}
+   else if(strike){X+=finish?0:-44+32*cos(k+j*2);Y+=finish?0:61*sin(j+t)}
    let heading=PI+atan2(v-Y,u-X),a=flying?r:heading
    let arm=post?(k<2?111:146):source==='tank'?radius[tanks[k][0]]:jet?54:36
    let lateral=jet?wing*72:heli?wing*76:post&&k>=2||source==='tank'&&tanks[k][0]===1?wing*13:0
@@ -356,6 +357,8 @@ export function choreograph(d,base){
    fire({source,target:e||boss,t,k,n:j,lead,finish,clock,x,y,X,Y,wing,heading,span,band:52,cost:1,dest:strike?'boar':'wave',cold:jet||post&&k>=4||source==='tank'&&[2,5].includes(k),owner:post?postCodes[k]:flying?(heli?1:k===1?2:6):tanks[k][2]})
   }
  }
+ // Shells alone leave the Siren standing. The whistle takes the last third.
+ if(boss&&id===15)boss.weights[boss.weights.length-1]=.52*boss.weights.slice(0,-1).reduce((a,b)=>a+b,0)
  if(boss){boss.limit=boss.marks.length;boss.damage=damageTrack(boss.weights);if(!isFinite(boss.hit)||boss.limit<2)throw Error('Boss contact missing '+id)}
  const failure=raids.find(e=>!e.second&&e.contact<d.arrival)?.contact
  if(failure==null)throw Error('No breach before reinforcement '+id)

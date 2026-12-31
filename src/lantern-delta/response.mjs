@@ -5,6 +5,7 @@ import {hero,tanks,tankPos,outlet,path} from './field/action.mjs'
 import {turret} from './field/crew.mjs'
 import {zombie} from './actors.mjs'
 import {burst} from './field/stage.mjs'
+import {damage} from './encounters.mjs'
 const red='#ff6848',amber='#ffce6b',blue='#77eaff',green='#79f5bf',metal='#637076'
 const center=d=>d.lanes[0]<2?750:548
 function travel(from,to,h,q){
@@ -17,7 +18,7 @@ export function position(s,u,t){
  const [x,y]=travel(from,u.pos,center(s.d),p)
  return [x,y,p]
 }
-function medicXY(s,t){
+export function medicXY(s,t){
  const {unit:u,at:start}=s.ops.casualty,DT=t-start
  const clinic=outlet(s.d,5),p=DT<2.1?1-E(DT,.05,2.1):E(DT,2.8,5.6)
  return travel(u.pos,clinic,center(s.d),p)
@@ -154,23 +155,37 @@ export function flankBattle(s,t,art){
  if(o.casualty)casualty(art,s,t)
 }
 const mixView=(a,b,p)=>a.map((v,i)=>M(v,b[i],p))
+function tour(s){
+ const {ops:o,d}=s,list=[{at:o.start-.5,view:[center(d),0,.8]}]
+ const look=g=>[...point(g.a,-26,0),1.3]
+ if(d.boss&&d.id!==15&&d.id!==12)list.push({at:o.start+1.5,view:null},{at:o.gates[0].fallen-3.6,view:look(o.gates[0])},{at:Math.min(o.end-1,o.gates[0].fallen+7.4),view:null})
+ else{
+  let last=null
+  for(let at=o.start+1.7;at<o.end-2.4;at+=4.1){
+   const m=at+2.4,score=[[null,(d.id===15?58:26)+60*damage(s,m)-(last===null&&at>o.start+2?44:0)],...o.gates.map(g=>[g,102-vitality(g,m)+(Math.abs(m-g.fallen)<3?40:0)-(last===g?38:0)])]
+   last=score.sort((a,b)=>b[1]-a[1])[0][0]
+   list.push({at,view:last&&look(last)})
+  }
+  list.push({at:o.end-1.3,view:null})
+ }
+ return list
+}
 export function wideView(s,t,orig){
  const {ops:o,d}=s
  if(!o||t<o.start-.8||t>o.end+1.8)return orig
- const g=o.gates[0],x=center(d),w=[x,0,.575],h=t-o.start
+ const g=o.gates[0]
  let v=orig
  function focus(target,a,b,r=.95){
   const weight=E(t,a-r,a)*(1-E(t,b,b+r))
   if(weight>0)v=mixView(v,target,weight)
  }
- focus(w,o.start+.8,o.start+4.8,1.3)
- if(!d.boss||d.id===15||d.id===12){
-  focus(w,o.start+5,o.end-1,1.55)
-  if(o.gates.length===1)focus([g.a[0],g.a[1],1.24],o.start+6.4,g.fallen-.8)
- }else if(d.id===6||d.id===9)focus(w,o.start+6,o.start+10)
- if(d.id===15){
-  focus([-118,0,1.07],62.7,66.8,1.5)
-  focus([-183,0,1.29],75.4,85.5,1.25)
+ // Go where the trouble is: one gate at a time, close enough to read a face.
+ const list=o.tour??=tour(s),i=list.findLastIndex(q=>q.at<=t)
+ if(i>=0){
+  const from=i?list[i-1].view??orig:orig,to=list[i].view??orig,p=E(t,list[i].at,list[i].at+1.25)
+  v=mixView(from,to,p)
+  const far=hypot(from[0]-to[0],from[1]-to[1])
+  if(far>600)v[2]*=1-.27*sin(PI*p)
  }
  if(Number.isFinite(g.fallen)){
   let z=t-g.fallen
@@ -194,16 +209,17 @@ export function opLabel(s,t){
  if(t<o.start+4.1)return ['REINFORCE THE '+name+' GATE',o.gates.length+1+' FRONTS   /   RESERVES MOVING']
  return null
 }
+// Only the gates that are in trouble get a line, under the level card.
 export function gateReadout(s,t){
  const o=s.ops
  if(!o||t<o.start||t>=o.end)return
- let gates=o.gates
- at(78,180);R(0,0,230,44+56*gates.length,'#171c20ed',ink,8,3)
- txt('OTHER GATES',16,23,24,gold)
- gates.forEach((g,i)=>{
-  const v=vitality(g,t),y=60+56*i,col=v<36?red:v<70?amber:green
-  txt(gateNames[g.gate],16,y,24,cream);txt(v+'%',211,y,24,col,'right')
-  R(16,y+18,196,7,'#3f4544',null);R(16,y+18,1.96*v,7,col,null)
- })
- end()
+ let y=172
+ for(const g of o.gates){
+  const v=vitality(g,t)
+  if(v>62)continue
+  const col=v<36?red:amber
+  R(48,y,300,46,'#1b1e25ee',ink,9,3);txt(gateNames[g.gate],64,y+24,30,cream)
+  R(160,y+15,108,16,'#3f4544',null,3);R(160,y+15,1.08*v,16,col,null,3);txt(v+'%',338,y+24,27,col,'right')
+  y+=52
+ }
 }

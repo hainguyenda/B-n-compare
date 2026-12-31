@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {levels,parseStory,defaultStory,scenario,roster,schedule,teams,DURATION,HOOK,END_AT,garrison} from './levels.mjs'
+import {levels,parseStory,defaultStory,scenario,roster,schedule,teams,DURATION,HOOK,END_AT,garrison,openClock,openScreen} from './levels.mjs'
 import {choreograph} from './field/action.mjs'
 import {view} from './scene.mjs'
 import {survey} from './compound.mjs'
@@ -8,10 +8,31 @@ import {wideView} from './response.mjs'
 import {vitality,mobilized} from './operations.mjs'
 import {camera,choreograph as rescue} from './prism/action.mjs'
 import {soundtrack,rate} from './audio.mjs'
+import {finaleCam} from './train.mjs'
 import {impact,phase} from './phases.mjs'
 import {escaped,offline} from './encounters.mjs'
+const finale=(d,t,v)=>d.id===15?finaleCam(t,v):v
 const story=parseStory(defaultStory)
 assert.deepEqual(parseStory({...story,version:1}),story)
+// A V2.1 file has no dialogue and a 100 second last level. It still loads and gets both.
+const old={...structuredClone(story),version:2}
+for(const d of old.levels)delete d.lines
+old.levels[14].seconds=100
+assert.deepEqual(parseStory(old),story)
+for(const bad of [[{at:-1,who:'VN',text:'No.'}],[{at:3,who:'XX',text:'No.'}],[{at:3,who:'VN',text:''}],'none']){
+ const data=structuredClone(story);data.levels[1].lines=bad
+ assert.throws(()=>parseStory(data))
+}
+for(const d of scenario(story)){
+ assert.ok(d.lines.length>=12)
+ for(const [k,l] of d.lines.entries()){
+  assert.ok(l.text.split(' ').length<=8,l.text)
+  assert.ok(l.who==='TRAIN'||d.teams.includes(l.who),d.id+l.who)
+  assert.ok(!k||l.at-d.lines[k-1].at>=1.2,JSON.stringify([d.id,l]))
+  if(d.id<15)assert.ok(l.at<d.len-6.4,JSON.stringify([d.id,l]))
+ }
+}
+for(let u=0;u<20;u+=.01)assert.ok(Math.abs(openClock(openScreen(openClock(u)))-openClock(u))<1e-6&&openClock(u+.01)>openClock(u))
 const tweak=structuredClone(story)
 tweak.levels[2].bossArmor='reinforced'
 tweak.levels[1].countries.reverse()
@@ -62,7 +83,7 @@ for(let seed of [story.seed,0,2147483647]){
  const clock=schedule(sims)
  let count=0,rescues=0,joined=0,peaks=[],bosses=[]
  assert.equal(clock.seconds,1060)
- assert.equal(clock.outro,1022)
+ assert.equal(clock.outro,1030)
  for(const s of sims){
   const {d,ops:o,boss}=s
   assert.ok(s.failure>=0&&s.failure<d.arrival)
@@ -102,7 +123,7 @@ for(let seed of [story.seed,0,2147483647]){
    assert.equal(new Set(v.shots.filter(q=>q.dest==='boar').map(q=>phase(12,q.landing))).size,3)
    bosses.push(12)
   }
-  if(d.id===15)assert.ok(!escaped(d,95)&&escaped(d,97))
+  if(d.id===15)assert.ok(!escaped(d,97)&&escaped(d,105))
   let prev=null,largest=[0,0]
   const a=pair(d,d.len-3)
   if(a){
@@ -115,7 +136,7 @@ for(let seed of [story.seed,0,2147483647]){
    const source=clock.source(d.start+t)
    assert.equal(Math.round(source*60),d.start*60+f)
    if(d.id===12&&t>=75){count++;continue}
-   const v=d.id===12&&t>=35?camera(t-35):framing(s,t,wideView(s,t,survey(d,t,view(d,t))))
+   const v=d.id===12&&t>=35?camera(t-35):finale(d,t,framing(s,t,wideView(s,t,survey(d,t,view(d,t)))))
    assert.ok(v.every(Number.isFinite)&&v[2]>0)
    if(prev){
     let diff=Math.hypot(prev[0]-v[0],prev[1]-v[1])*v[2]+Math.abs(prev[2]-v[2])*500

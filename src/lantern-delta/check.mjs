@@ -6,9 +6,10 @@ import {marks,key} from './field/marks.mjs'
 import {view} from './scene.mjs'
 assert.equal(parseStory(defaultStory).levels.length,15)
 assert.throws(()=>parseStory({...defaultStory,levels:[]}))
+assert.equal(DURATION-END_AT,30)
 assert.equal(HOOK,11)
 assert.equal(DURATION,1060)
-assert.equal(END_AT,1022)
+assert.equal(END_AT,1030)
 assert.equal(teams.length,30)
 assert.equal(new Set(teams).size,30)
 assert.equal(new Set(marks.map(m=>m[1])).size,14)

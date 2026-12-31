@@ -28,7 +28,7 @@ export function offline(d,t,k){
 }
 export function clearRail(d,t,y){
  if(d.id!==15)return y
- let p=E(t,92.8,94.1)*(1-E(t,96.4,98))
+ let p=E(t,92.8,94.1)
  return M(y,(y<0?-1:1)*(80+.81*abs(y)),p)
 }
 // All positions use the active gate's coordinate space. The second wave
@@ -96,4 +96,5 @@ export function damage(s,t){
  return min(.98,barrier*max(ram,(strike+loaded*.94)*(1-repair)+min(.26,late)))
 }
 export const trainProgress=(d,t)=>E(t,d.len-7.1,d.len-2.6)
-export const escaped=(d,t)=>-80+5200*trainProgress(d,t)-5*176-90>2650
+// The rear deck of the last train has cleared the east gate.
+export const escaped=(d,t)=>-360+430*(t-95.6)-1760>1500

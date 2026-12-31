@@ -136,7 +136,7 @@ export function streaks(t,sim,inAir){
   end()}
  end()}
 }
-export function detonation(q,t){
+export function detonation(q,t,scale=1){
  let d=t-q.landing
  if(d<0||d>.88)return
  let {source:s,cold}=q
@@ -147,7 +147,7 @@ export function detonation(q,t){
  let col=cold?'#32e9ff':'#ff9829',edge=cold?'#215299':'#bb3924',light=cold?'#beffff':'#ffe693'
  let id=key(q)
  if(id>=0){[, ,col,edge,light]=marks[id];cold=[2,3,5,7,10,12,13].includes(id)}
- at(q.X,q.Y,q.t*33,a)
+ at(q.X,q.Y,q.t*33,a*scale)
  if(d<.5){
  c.globalAlpha=1-E(d,.065,.48)
  glow(0,0,154,col,.84)

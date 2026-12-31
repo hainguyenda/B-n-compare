@@ -30,9 +30,11 @@ export function monster(s,t,st){
   for(let i=0;i<4;i++)oval(x,y,50+112*rise+19*i,25+72*rise+14*i,null,'#d4f8ff9d',3)
   if(rise<=0)return
  }
- at(x,y,0+.05*sin(h*3)+ease(dt,0,1)*.48,id===15?1.56:id===3?1.48:1.37)
+ // The Siren is only stunned by the note. The train does the clearing.
+ const last=id===15&&dead,kicked=last?max(0,dt-2.8):0
+ at(x+(last?430*kicked+6*sin(dt*40)*(1-ease(dt,.2,1.2)):0),y-(last?760*kicked:0),last?.05*sin(h*3)+.1*ease(dt,0,.6)*sin(dt*7)+7*kicked:.05*sin(h*3)+ease(dt,0,1)*.48,id===15?1.56:id===3?1.48:1.37)
  if(h<0&&id===9)c.globalAlpha=ease(h,-2.2,0)
- if(dead)c.globalAlpha=1-ease(dt,1.6,3.6)
+ if(dead)c.globalAlpha=last?1-ease(kicked,.95,1.2):1-ease(dt,1.6,3.6)
  oval(0,10,116,88,'#17132166',null)
  let u=dead?0:t
  if(id===3){
@@ -118,7 +120,7 @@ export function monster(s,t,st){
  end()
  if(!dead)shell(id,h)
  if(dead){
- for(let k=0;k<35;k++){
+ for(let k=0;k<(last?14:35);k++){
  let a=k*2.37,v=ease(dt,k*.009,k*.009+1.6)
  at(cos(a)*v*204,sin(a)*v*193,a+v*6);c.globalAlpha*=1-v
  rect(-11,-7,22,14,k%3?iron:gold,ink,3);end()}

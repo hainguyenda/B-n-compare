@@ -19,101 +19,32 @@ export function fit(str,x,y,size,width,f,align='center'){
  let len=c.measureText(str).width
  txt(str,x,y,min(size,size*width/max(1,len)),f,align)
 }
-function bar(x,y,w,h,v,col){
- rect(x,y,w,h,'#453f36',ink,2,2)
- rect(x+2,y+2,(w-4)*clamp(v),h-4,col,null)
- for(let k=1;k<10;k++)line([x+k*w/10,y+1,x+k*w/10,y+h-1],'#251f2877',1.7)
+// The frame keeps two corners. A boss adds one slim bar.
+export function corners(d,n,gate){
+ const names=['WEST GATE','EAST GATE','NORTH WALL','RIVER GATE'],col=gate>.6?'#7f9a4e':gate>.35?'#d8952f':'#d8402f'
+ tape(48,40,306,112)
+ txt('LEVEL '+d.id,68,69,43,ink);txt('/ 15',334,71,28,'#8a6a4d','right')
+ fit(names[d.lanes[0]],68,107,26,130,'#614531','left');txt(Math.round(gate*100)+'%',334,107,27,ink,'right')
+ rect(66,125,270,13,'#453f36',ink,3,2);rect(68,127,266*clamp(gate),9,col,null,2)
+ tape(1610,40,262,62);txt(n+(n===1?' COUNTRY':' COUNTRIES'),1741,72,36,ink,'center')
 }
-export function ui(i,t,d,s,st){
- const sum=Object.values(st.saves).reduce((p,v)=>p+v,0)
- tape(47,37,241,71)
- txt('LEVEL '+d.id,61,58,36,ink);txt('/ 15',188,61,21,brown)
- fit(d.name,61,89,21,215,brown,'left')
- tape(768,37,384,48)
- txt('OUTPOST',785,61,22,ink);bar(874,50,194,22,st.hp/100,st.hp>45?'#86a858':'#c54835')
- txt(st.hp+'%',1136,61,22,ink,'right')
- tape(1660,37,213,71)
- txt('CONFIRMED HITS',1674,56,19,brown);txt(sum.toLocaleString('en-US'),1674,84,39,ink)
- if(s.boss&&t>=s.boss.start&&t<s.boss.hit+1.3){
- let hp=s.boss.limit-st.hits
- tape(747,103,426,42)
- fit(hp===0?'BOSS DOWN':d.name,817,124,21,114,brown);bar(885,113,271,21,hp/s.boss.limit,'#bd3835')}
- const q=d.id*2,each=min(129,1770/q),w=q*each+24,small=q>18
- tape(960-w/2,small?962:982,w,small?84:58)
- d.teams.forEach((code,k)=>{
- let x=960-w/2+12+each*(k+.5)
- flag(code,x-(small?0:each*.219),small?985:1011,small?43:min(52,each*.46))
- txt(String(st.saves[code]),x+(small?0:each*.22),small?1023:1012,small?24:25,ink,'center')})
- let pair=d.teams.slice(-2)
- if(t<12.9){
-  at(960,885+14*ease(t,12,12.9));c.globalAlpha=ease(t,1.1,1.47)*(1-ease(t,12.05,12.9))
-  for(let k=0;k<2;k++){
-   let x=(k-.5)*367
-   tape(x-179,-29,358,86);flag(pair[k],x-119,13,76)
-   fit(countryNames[teams.indexOf(pair[k])].toUpperCase(),x+44,-4,31,215,ink)
-   fit(k===0?jobs[i][0]:jobs[i][1],x+44,28,24,226,brown)
-  }
-  end()
- }
- let cues=[[3.2,7.3,d.task],[15.2,18.5,d.challenge],[d.len-6.8,d.len-2.2,d.done]]
- if(d.boss)cues.push([d.bossAt-.9,d.bossAt+2.2,'BOSS   /   '+d.name])
- if(d.id===1)cues.push([29,33,'WHICH COUNTRY IS YOURS?'])
- if(d.id===14)cues.push([37.5,41.5,'POWER FAILURE    /    BACKUP LIGHTS'])
- if(d.id===15)cues.push([82,85,'HOLD THE EAST FLANK'],[119,123,'THE LAST TRAIN IS MOVING'])
- if(i!==13&&i!==14){let cue=d.id===8?42.2:d.id===9?54:d.len*.6;cues.push([cue,cue+3.25,jobs[i][2]])}
- for(let [a,b,msg] of cues)if(t>=a&&t<b){
-  let u=ease(t,a,a+.31)*(1-ease(t,b-.38,b)),w=min(980,max(486,msg.length*18.5))
-  at(960,t<13?169:892+(1-u)*18);c.globalAlpha=u
-  if(msg===jobs[i][2]){plate(-w/2,-43,w,86);fit(msg,0,-11,35,w-26,cream);fit(countryNames[teams.indexOf(pair[d.id===8?1:0])].toUpperCase(),0,19,22,w-28,gold)}
-  else{tape(-w/2,-27,w,54);fit(msg.toUpperCase(),0,0,31,w-30,ink)}
-  end()
- }
- if(t<1.94){
- let lift=ease(t,.93,1.94)
- for(let j of [-1,1]){
- at(960+960*j*lift,540,0,j,1)
- rect(0,-550,976,1100,'#393932',ink,1,7)
- for(let k=0;k<8;k++){
- rect(22,k*142-555,941,136,k%2?'#55564a':'#59594a',ink,3,4)
- line([30,k*142-545,956,k*142-545],'#89856a',3)
- for(let x of [78,920])screw(x,k*142-484,10)}
- rect(0,-550,43,1100,'#29272c',ink)
- for(let k=-11;k<12;k++)poly([1,k*59,42,k*59-35,42,k*59-8,1,k*59+27],'#e6ba60',null)
- end()}
- if(lift<.75){at(960,540,0,1+lift*.12);c.globalAlpha=1-lift/.75
- tape(-424,-123,848,246);txt('LEVEL   '+d.id,0,-55,65,brown,'center');fit(d.name,0,41,100,772,ink);end()}}
+export function bossBar(name,left,phase){
+ rect(650,36,620,66,'#1b1e25ee',ink,11,4)
+ fit(name,664,69,36,220,cream,'left')
+ rect(894,53,356,24,'#3b2b30',ink,4,3);rect(896,55,352*clamp(left),20,'#e8553a',null,3)
+ for(let i=0;i<3;i++)rect(896+i*22,83,17,8,i<=phase?gold:'#4c4745',null,2)
 }
-const jobs=[
- ['ARMORED LEAD','FIELD ENGINEER','TRACKED ESCORT'],
- ['TOWER CREW','SPOTTER','SIGNAL RANGE UP'],
- ['BARRIER CREW','HEAVY ESCORT','RAM SHIELD CRACKED'],
- ['RADAR UNIT','WALL CREW','REINFORCED BASTION'],
- ['MEDIC','RESCUE DRIVER','AMBULANCE ON CALL'],
- ['ARMOR SHOP','PATROL LEAD','REAR CARS DETACHED'],
- ['AIR PATROL','FLIGHT CREW','AIR SUPPORT'],
- ['BRIDGE CREW','FERRY GUARD','PATROL BOAT'],
- ['RIVER PILOT','DOCK CREW','HARBOR WATCH'],
- ['PILOT','SUPPLY CREW','AIRLIFT'],
- ['RAIL GUARD','ENGINE CREW','FREIGHT EXPRESS'],
- ['RADIO CREW','SIGNAL GUARD','BEACON ONLINE'],
- ['GATE CREW','FIELD ENGINEER','ALL GATES ACTIVE'],
- ['GRID CREW','NIGHT GUARD','BLACKOUT'],
- ['DISPATCH','RESCUE UNIT','FINAL CONVOY']]
-export function hookTitle(t,title,v){
- const x=v?540:960,y=v?1460:910
- if(t<6.42){
- let lines=['THE LAST ROAD IS BLOCKED.','30 COUNTRIES. ONE OUTPOST.','CAN THE CONVOY GET THROUGH?']
- let msg=lines[t<3?0:t<5.85?1:2]
- if(v){at(x,y);tape(-405,-47,810,94);fit(msg,0,-1,52,740,ink);end()}
- }else{
- at(x,v?960:540);c.globalAlpha=ease(t,6.42,6.85)
- rect(-990,-985,1980,1970,'#161919ac',null)
- at(0,0,-.023);tape(v?-460:-645,-113,v?920:1290,226)
- fit(title,0,-10,v?151:190,v?850:1180,ink)
- txt('COUNTRIES BY KAI',0,-178,46,cream,'center',undefined,6)
- txt('SEASON  2      /      EPISODE  01',0,183,39,gold,'center',undefined,6)
- if(!v)teams.forEach((code,k)=>flag(code,39*(k-14.5),261,34));end();end()}
+export function note(str,sub,u,len=2.4){
+ if(u<0||u>len)return
+ const q=ease(u,0,.18)*(1-ease(u,len-.22,len))
+ c.font='bold 44px "Barlow Condensed", sans-serif'
+ const w=Math.min(1100,Math.max(420,c.measureText(str).width+80))
+ at(960,972+(1-q)*26);c.globalAlpha=q
+ rect(-w/2,-43,w,86,'#1b1e25f2',ink,12,4);rect(-w/2,-43,10,86,'#e8553a',null,4)
+ fit(str,0,sub?-12:1,44,w-50,cream);if(sub)fit(sub,0,24,26,w-50,gold);end()
 }
+// The recap runs a little faster than it did, so the train gets the time.
+export const recap=t=>{const k=[[0,0],[11.25,11.25],[19.2,23],[22.6,29.65],[30,38]];let i=k.findLastIndex(q=>q[0]<=t);i=Math.max(0,min(i,3));return k[i][1]+(t-k[i][0])*(k[i+1][1]-k[i][1])/(k[i+1][0]-k[i][0])}
 export function ending(t,sums){t=t*50.5/38
  if(t<14.95){plate(715,887,490,79);txt(t<6?'30 / 30 COUNTRIES SAFE':t<10.75?'BEFORE':'AFTER   /   15 LEVELS',960,925,42,gold,'center');return}
  let hits=Object.values(sums).reduce((a,b)=>a+b,0)

@@ -19,7 +19,10 @@ export function arc(x,y,r,a,b,l,w=2){c.beginPath();c.arc(x,y,r,a,b);paint(null,l
 export function ring(n,r,f,l=ink,w=2,a=PI/n,inner=0){let p=[];for(let i=0;i<(inner?2*n:n);i++){let t=a+tau*i/(inner?2*n:n),d=(inner&&i%2)?inner:r;p.push(d*cos(t),d*sin(t))}poly(p,f,l,w)}
 export function star(x,y,r,f=gold,n=5,l=null){at(x,y);ring(n,r,f,l,1,-PI/2,r*.425);end()}
 export function grad(x,y,X,Y,...colors){let g=c.createLinearGradient(x,y,X,Y);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
-export function glow(x,y,r,color,alpha=1){if(alpha<=0)return;c.save();c.globalAlpha*=min(1,alpha);let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.restore()}
+// Black silhouettes are drawn without light.
+let lights=true
+export const setLights=v=>{lights=v}
+export function glow(x,y,r,color,alpha=1){if(alpha<=0||!lights)return;c.save();c.globalAlpha*=min(1,alpha);let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.restore()}
 export function txt(str,x,y,size,color=cream,align="left",family="Barlow Condensed",stroke=0){c.font='bold '+size+'px "'+family+'", sans-serif';c.textAlign=align;c.textBaseline="middle";if(stroke){c.strokeStyle=ink;c.lineWidth=stroke;c.strokeText(str,x,y)}c.fillStyle=color;c.fillText(str,x,y)}
 export function screw(x,y,r=3){dot(x,y,r,'#eac793',ink,1);line([x-r*.6,y+r*.4,x+r*.6,y-r*.4],ink,.9)}
 export function spark(x,y,s,f){at(x,y,0,s,s);poly([0,-1,.17,-.19,.7,0,.17,.19,0,1,-.17,.19,-.7,0,-.17,-.19],f,null);end()}

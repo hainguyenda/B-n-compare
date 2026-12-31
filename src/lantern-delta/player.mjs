@@ -1,5 +1,5 @@
 import {readyArt,director,warmup} from './engine.mjs'
-import {defaultStory,levels,roster,END_AT,HOOK,DURATION,FPS,parseStory} from './levels.mjs'
+import {defaultStory,levels,roster,END,END_AT,HOOK,DURATION,FPS,parseStory} from './levels.mjs'
 import {PlayerSound,soundtrack} from './audio.mjs'
 const $=s=>document.getElementById(s),canvas=$('canvas'),ctx=canvas.getContext('2d',{alpha:false})
 const sound=new PlayerSound(),make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h})
@@ -65,17 +65,17 @@ function seek(f){
 }
 function rebuild(){
  pause();chapter=-2
- seconds=short?11:49+story.levels.reduce((total,d)=>total+d.seconds,0)
+ seconds=short?HOOK:HOOK+END+story.levels.reduce((total,d)=>total+d.seconds,0)
  canvas.width=short?1080:1920;canvas.height=short?1920:1080
  $('studio').classList.toggle('vertical',short)
  $('film').setAttribute('aria-pressed',String(!short));$('short').setAttribute('aria-pressed',String(short))
  $('seek').max=seconds*60-1
  $('format').textContent=canvas.width+' × '+canvas.height+' · '+($('fps').value||60)+' fps'
- $('runtime').textContent=fmt(49+story.levels.reduce((total,d)=>total+d.seconds,0))
+ $('runtime').textContent=fmt(HOOK+END+story.levels.reduce((total,d)=>total+d.seconds,0))
  $('join').disabled=short
  $('count').textContent=short?'9:16':'15 MÀN'
  film=director(ctx,art,story);document.querySelector('h1').textContent=story.title
- let chapters=[[-1,0,'Việt Nam dựng trại']]
+ let chapters=[[-1,0,'Mở đầu']]
  if(!short)chapters.push(...film.sims.map(({d},i)=>[i,film.clock.spans[i+1].at,d.name.toLowerCase().replace(/\b[a-z]/g,v=>v.toUpperCase())]),[15,film.clock.outro,'Kết quả'])
  $('chapters').replaceChildren();$('ticks').replaceChildren()
  for(let [i,t,name] of chapters){
@@ -84,7 +84,7 @@ function rebuild(){
  let num=document.createElement('span'),time=document.createElement('span')
  num.textContent=i===-1?'▶':i===15?'✦':String(i+1).padStart(2,'0')
  time.textContent=fmt(t)
- el.append(num,document.createTextNode(name),time);el.onclick=()=>seek(t*60+(i>=0&&i<15?24:0))
+ el.append(num,document.createTextNode(name),time);el.onclick=()=>seek(t*60+(i>=0&&i<15?48:0))
  $('chapters').append(el)
  if(t>0){let tick=document.createElement('i');tick.style.left=100*t/seconds+'%';$('ticks').append(tick)}
  }
@@ -97,7 +97,7 @@ async function download(){
  let sink
  try{
  const fps=Number($('fps').value)||FPS
- const name='Kai-Outpost-17-'+(short?'Short':'V2.1')+'-'+fps+'fps.mp4'
+ const name='Kai-Outpost-17-'+(short?'Short':'V3')+'-'+fps+'fps.mp4'
  if(!window.VideoEncoder||!window.AudioEncoder)throw Error('Cần Chrome hoặc Edge hỗ trợ H.264 và âm thanh WebCodecs.')
  if(!short&&window.showSaveFilePicker&&window.top===window.self){
  try{
@@ -160,9 +160,9 @@ $('load').onclick=()=>$('json').click()
 $('json').onchange=async e=>{
  let f=e.target.files[0];e.target.value='';if(!f)return
  try{
- if(f.size>65536)throw Error('Tệp JSON tối đa 64 KB.')
+ if(f.size>262144)throw Error('Tệp JSON tối đa 256 KB.')
  const incoming=parseStory(JSON.parse(await f.text()))
- await applyStory(incoming);$('cover').hidden=true;show(11*60+24,true);message('Đã nhập kịch bản '+story.title+'.')
+ await applyStory(incoming);$('cover').hidden=true;show(HOOK*60+60,true);message('Đã nhập kịch bản '+story.title+'.')
  }catch(e){message('Chưa nhập được. '+e.message)}
 }
 document.addEventListener('keydown',e=>{

@@ -9,6 +9,10 @@ import {bag,crate} from './map.mjs'
 import {structure} from './scenery.mjs'
 import {hero,path,front} from './field/action.mjs'
 import {local,sectors} from './scene.mjs'
+import {whistle} from './train.mjs'
+// Silhouettes in the opening leave out the ground.
+let bare=false
+export const setBare=v=>{bare=v}
 
 // Terrain has old checkpoints painted into the intersection. Lay an empty
 // clearing here, feathered into the original forest and approach roads.
@@ -138,12 +142,12 @@ import {vitality,pathAt} from './operations.mjs'
 export function compound(art,d,t,T,r,active=true,ops){
  const i=d.id,age=i===1?t:60
  at(1250,1450)
- const pave=E(age,-.2,6.8)
+ const pave=bare?0:E(age,-.2,6.8)
  if(pave){
   at(750,0);if(pave<1){c.beginPath();c.rect(-750,-548,1500,1096*pave);c.clip()}
   c.drawImage(...art.paving);end()
  }
- if(available(d,t,11)){
+ if(available(d,t,11)&&!bare){
   at(750,0)
   let r=i===11?E(t,d.ready,d.deploy):1
   if(r<1){c.beginPath();c.rect(-970,-46,1940*r,92);c.clip()}
@@ -160,7 +164,7 @@ export function compound(art,d,t,T,r,active=true,ops){
  canopy(T,d,t)
  // Empty, individually numbered foundations share the same survey marks as the buildings.
  for(const b of levels){
-  if(age<6.8||b.id<i||b.id===i&&t>=d.dig)continue
+  if(bare||age<6.8||b.id<i||b.id===i&&t>=d.dig)continue
   at(b.bx-1250,b.by-1450)
   c.globalAlpha*=E(age,6.8,8.5)
   const w=[106,135,60,85,135,105,132,94,60,132,103,74,82,82,97][b.id-1],h=[90,102,59,70,99,87,132,82,59,132,89,67,69,68,79][b.id-1]
@@ -199,7 +203,7 @@ export function compound(art,d,t,T,r,active=true,ops){
    let back=(j^1)===d.lanes[0]
    let open=back?E(t,d.arrival-1,d.arrival)*(1-E(t,d.arrival+1.2,d.arrival+2.1)):0
    let q=E(age,4,7)*(1-open)
-   if(i===15&&t>91&&t<100&&j===1)q*=1-E(t,91.5,93)*(1-E(t,97,98))
+   if(i===15&&t>96&&j===1)q*=1-E(t,96.4,97.6)*(1-E(t,105.6,106.6))
    const g=ops?.gates.find(g=>g.gate===j)
    let dmg=0
    if(g){
@@ -219,7 +223,7 @@ export function compound(art,d,t,T,r,active=true,ops){
   work(art,id,T,p,w,h)
   if(p===1){
    operate(id,T,d,t,w,h)
-   if(id===1)flag('VN',0,-74,38)
+   if(id===1){flag(teams[0],0,-74,38);if(!bare&&(i>1&&!(i===15&&t>86.4)||i===1&&t>-1.08)){dangling(T)}}
    if(id===4||id===12||id===15){
     at(0,0,T*2);P([0,0,79,-33,88,0],'#8dffc753',null);L([0,0,88,0],'#96ffd6',3);end()
     glow(0,0,36,'#a1ffd2',.58)
@@ -249,6 +253,8 @@ export function compound(art,d,t,T,r,active=true,ops){
  }
  end()
 }
+// The broken whistle from the first morning hangs on the command post all day.
+function dangling(T){D(66,-52,5,'#4a4337',ink,2);at(66,-46,.16*sin(T*1.7));whistle(0,42,.78,.12,max(0,sin(T*.9))**8);end()}
 export function gate(art,T,damage,upgrade,steel,frontline=true){
  for(let j=-4;j<=4;j++){
   let fractured=damage>0&&abs(j)<4
@@ -274,7 +280,7 @@ export function guardLine(art,s,t,T){
  if(a<4)return
  let p=E(a,4,7),damage=pressure(s,t)
  at(0,0,0,1,p||.001)
- if(d.id===15&&t>91&&t<99)c.scale(1,max(.001,1-E(t,91.5,93.4)*(1-E(t,96.2,97.2))))
+ if(d.id===15&&t>93)c.scale(1,max(.001,1-E(t,93.1,94.4)*(1-E(t,102.6,103.6))))
  gate(art,T,damage,E(a,25,31),a>=30)
  end()
  fieldService(s,t,T)
@@ -307,7 +313,7 @@ export function guardLine(art,s,t,T){
   }
  }
  if(d.id===3&&t>=51&&t<56)return
- if(available(d,t,3)&&!(d.id===15&&t>91.7&&t<97)){
+ if(available(d,t,3)&&!(d.id===15&&t>92.8&&t<103.6)){
   let p=d.id===3?E(t,56,59):d.id===12&&t<=35?1-E(t,33.7,35):1
   if(p){at(30,0);c.globalAlpha=.66*p
    for(let j of [-1,1]){D(0,j*104,16,'#54cbce',ink,4);glow(0,j*104,48,'#67ffff')}
@@ -335,44 +341,58 @@ function worker(art,k,x,y,t,dir,mode,r=0){
  end()
  flag(teams[k],0,-42,35);end()
 }
-export function workCrew(art,s,t){
- const {d,n}=s, [x,y]=d.id===1?[0,0]:local(d)
- if(d.id===1&&t>=-10&&t<8.8){
+const foundAt=-1.3,hungAt=-1.1
+// Where a builder or a newcomer is, or null once the country has joined the line.
+export function workerAt(s,t,k){
+ const {d,n}=s
+ if(d.id===1&&k===0&&t>=-10&&t<8.8){
   let [u,v]=hero(0,t,n),[a,b]=path(t,[[-10,901,-75],[-7,302,-324],[-1.1,292,-340],[.6,270,-456],[3.4,792,-128],[5,560,321],[7,105,155],[8.8,u,v]])
-  let dir=-1
   if(t>=-1.1){
    const u=(wall.length-1)*E(t,-1,6.6),j=floor(u)
    let [wx,wy]=wall[j], [xx,yy]=wall[min(wall.length-1,j+1)]
    let f=E(t,-1.1,-.46),g=E(t,6.6,8.8)
    a=M(M(292,M(wx,xx,u-j)*.897+77,f),hero(0,t,n)[0],g)
    b=M(M(-340,M(wy,yy,u-j)*.88,f),v,g)
-   dir=wx>750?1:-1
+   return [a,b,wx>750?1:-1]
   }
-  worker(art,0,a,b,t,dir,t< -7?0:t<6.6?1:2);return
+  return [a,b,-1]
  }
- if(t<d.arrival||t>=d.deploy)return
- let [mx]=local(d,2000,1450)
+ const early=d.id===1?1.3:0
+ if(k<(d.id===1?1:n-2)||k>=n||t<d.arrival-early||t>=d.deploy)return null
+ const [x,y]=d.id===1?[0,0]:local(d),[mx]=local(d,2000,1450)
+ let side=k%2?1:-1,offset=d.id===1?78:[0,165,96,114,166,140,154,129,101,154,132,105,124,124,132][d.id-1]
+ let [hx,hy]=hero(k,t,n),a=d.id===1?91:clamp((x+side*offset-52)/(2*mx-104))*(2*mx-104)+52
+ let b=d.id===1?M(-184,184,E(t,d.dig+2.2,d.dig+4.8)):y+side*8
+ if(d.id===6||d.id===11||d.id===13||d.id===14){a=x+offset;b=y+side*49}
+ let [u,v]=path(t,[[d.arrival-early,2*mx+222,d.id===1?0:side*39],[d.dig-1.35,max(a,2*mx-244),side*47],[d.dig,a,b],[d.ready,a,b],[d.deploy,hx,hy]])
+ // Japan is already sprinting before the camera finds him.
+ if(d.id===1&&t<d.dig)[u,v]=path(t,[[d.arrival-early,1190,-6],[d.arrival+.3,420,-20],[d.arrival+1.7,236,-60],[d.dig,a,b]])
+ if(t>=d.ready&&d.id!==1)[u,v]=path(t-d.ready,[[0,a,b],[1.15,a,y+(y>0?-1:1)*min(167,abs(y))],[2.25,max(95,x-197),side*49],[4,hx,hy]])
+ return [u,v,t<d.dig||u>x?-1:1]
+}
+export function workCrew(art,s,t,beat=t){
+ const {d,n}=s
+ if(d.id===1&&t>=-10&&t<8.8){
+  const [a,b,dir]=workerAt(s,t,0),found=t>=foundAt&&t<=hungAt
+  worker(art,0,a,b,beat,dir,found?2:t< -7?0:t<6.6?1:2)
+  if(found)whistle(a-8,b-86+3*sin(beat*5),1.1,-.12+.07*sin(beat*6),.6+.4*sin(beat*8))
+  return
+ }
  for(let k=d.id===1?1:n-2;k<n;k++){
-  let side=k%2?1:-1,offset=d.id===1?78:[0,165,96,114,166,140,154,129,101,154,132,105,124,124,132][d.id-1]
-  let [hx,hy]=hero(k,t,n),a=d.id===1?91:clamp((x+side*offset-52)/(2*mx-104))*(2*mx-104)+52
-  let b=d.id===1?M(-184,184,E(t,d.dig+2.2,d.dig+4.8)):y+side*8
-  if(d.id===6||d.id===11||d.id===13||d.id===14){
-   a=x+offset;b=y+side*49
-  }
-  let [u,v]=path(t,[[d.arrival,2*mx+222,d.id===1?0:side*39],[d.dig-1.35,max(a,2*mx-244),side*47],[d.dig,a,b],[d.ready,a,b],[d.deploy,hx,hy]])
-  if(t>=d.ready&&d.id!==1){
-   ;[u,v]=path(t-d.ready,[[0,a,b],[1.15,a,y+(y>0?-1:1)*min(167,abs(y))],[2.25,max(95,x-197),side*49],[4,hx,hy]])
-  }
-  worker(art,k,u,v,t,t<d.dig||u>x?-1:1,t<d.dig?0:t<d.ready?1:2,sectors[d.lanes[0]][2])
+  const p=workerAt(s,t,k)
+  if(p)worker(art,k,p[0],p[1],t,p[2],t<d.dig?0:t<d.ready?1:2,sectors[d.lanes[0]][2])
  }
 }
 export function survey(d,t,normal){
  const id=d.id,[mx]=local(d,2000,1450)
- if(id===1)return path(t,[[-11,750,125,.64],[-10,750,95,.69],[-7,230,-308,2.14],[-4,197,-334,2.7],[-1.5,217,-315,2.23],[1.3,750,110,.63],[4.45,750,104,.64],[5.9,750,0,.78],[8.8,110,0,1.42],[11.9,-323,0,1.68],[14.4,-239,0,1.65],[17.8,-47,48,2.15],[20,-36,0,1.68],[21.45,990,-28,1.09],[22.6,941,-31,1.8],[24,91,-162,1.92],[27,45,-90,2.16],[29.5,47,127,1.97],[31.4,31,0,1.62],[35,-201,0,1.45],[39,-110,-123,1.93],[44,-290,47,1.27],[48,146,0,1.17],[51.4,750,0,.81]])
+ if(id===1)return path(t,[[-11,750,125,.64],[-10,820,10,.92],[-7,252,-308,2.14],[-4,226,-334,2.5],[-1.35,262,-352,2.75],[-1.08,262,-352,2.75],[1.3,750,-40,.9],[4.45,750,60,.9],[5.9,700,40,.94],[8.8,60,30,1.42],[11.9,-323,0,1.68],[14.4,-239,0,1.65],[17.8,-47,48,2.15],[20,-36,0,1.68],[21.5,165,-10,1.5],[22.8,170,-60,1.62],[24,91,-150,1.92],[27,45,-90,2.16],[29.5,47,127,1.97],[31.4,31,0,1.62],[35,-201,0,1.45],[39,-110,-123,1.93],[44,-290,47,1.27],[48,146,0,1.17],[51.4,750,0,.81]])
  const {arrival:a,dig:b,ready:r,deploy:e}=d,[x,y]=local(d)
  const focus=[0,0,-80,-55,87,-70,0,93,-176,-51,77,80,-152,127,-64,-91][id]
  const fy=id===3?135:id===5?-220:id===4?98:0
- let keys=[[0,155,0,1.07],[d.breach-2.3,-305,21,1.39],[d.breach-.24,focus,fy,1.83],[a-1,focus,fy,1.69],[a+.43,2*mx-315,0,1.09],[a+1.53,2*mx-172,0,1.71],[b+.12,x,y,1.94],[b+2.7,x,y,2.41],[r-.35,x,y,2.09]]
+ // Meet the reinforcements on the run instead of waiting over an empty yard.
+ const duo=t=>{const s={d,n:2*id},[p,q]=[2*id-2,2*id-1].map(k=>workerAt(s,t,k));return [(p[0]+q[0])/2-70,(p[1]+q[1])/2]}
+ const follow=[[a+.5,...duo(a+.5),1.62],[a+1.5,...duo(a+1.5),1.95]]
+ let keys=[[0,155,0,1.07],[d.breach-2.3,-305,21,1.39],[d.breach-.24,focus,fy,1.83],[a-1,focus,fy,1.69],...follow,[b+.12,x,y,1.94],[b+2.7,x,y,2.41],[r-.35,x,y,2.09]]
  if(id===2)keys.push([r+1,1024,-327,2.32],[r+2.6,741,-41,1.84],[e+.55,417,14,1.51],[e+2,-30,0,1.23])
  else if(id===7||id===10)keys.push([r+1.5,x,y,1.84],[e,x*.75,y*.59,1.34],[e+2,45,0,1.02])
  else if(id===8)keys.push([r+2,-124,0,1.27],[e+1,-221,0,1.67])

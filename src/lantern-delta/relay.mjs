@@ -1,7 +1,7 @@
 import {c,ink,cream,gold,cos,sin,PI,abs,min,ease as E,mix as M,at,end,rect as R,dot as D,oval as O,poly as P,line as L,arc as A,glow,star,flag,txt} from './art.mjs'
 import {teams} from './levels.mjs'
 import {hero} from './field/action.mjs'
-import {gateNames,bounds} from './operations.mjs'
+import {bounds} from './operations.mjs'
 import {plate,fit} from './ui.mjs'
 // World positions and cast for the breathing room just after the last shot.
 const scenes=[null,
@@ -27,7 +27,7 @@ export function pair(d,t){
 }
 const blend=(a,b,p)=>a.map((v,i)=>M(v,b[i],p))
 export function framing(s,t,v){
- const d=s.d,m=pair(d,t),wide=[d.lanes[0]>1?548:750,0,.79]
+ const d=s.d,m=pair(d,t),wide=[d.lanes[0]>1?548:750,0,.92]
  if(m){
   let {x,y,h}=m,move=E(h,1.2,3.45)
   v=blend(v,[x+(move-.5)*24*cos(d.id),y-7,2.49+.36*move+.19*sin(d.id)],E(h,0,1.25)*(1-E(h,3.56,5.45)))
@@ -140,23 +140,10 @@ export function interaction(art,s,t){
  }
  end()
 }
-export function handover(s,next,t){
+export function handover(s,t){
  const d=s.d,m=pair(d,t)
  if(m&&m.h>.84&&m.h<3.75){
   at(0,0);c.globalAlpha=E(m.h,.84,1.12)*(1-E(m.h,3.3,3.75))
   plate(666,790,588,81);fit(m.line,960,830,38,546,cream);end()
  }
- const target=t<1.6&&d.id>1?d:next,dt=target===d?t:t-d.len
- if(!target||dt< -1.83||dt>1.6)return
- const a=E(dt,-1.83,-1.28)*(1-E(dt,1.03,1.6)),g=target.lanes[0]
- at(0,0);c.globalAlpha=a;plate(600,795,720,136)
- const angle=[PI,0,-PI/2,PI/2][g]
- at(683,863);D(0,0,50,'#122729','#6a8780',2);D(0,0,31,null,'#528c7a',1.4)
- for(let j=0;j<4;j++){at(0,0,j*PI/2);L([11,0,47,0],'#649686',1);end()}
- R(-12,-10,24,20,'#69957f',cream,2);at(0,0,angle)
- for(let j=0;j<3;j++){let r=42+4*sin(dt*7+j*2);D(r,12*(j-1),4.5,'#ff6f45',null)}
- end();A(0,0,46,dt*3,dt*3+.74,cyan,3);end()
- fit('LV '+String(target.id).padStart(2,'0')+'    /    '+gateNames[g]+' GATE',1006,838,35,520,gold)
- fit(target.type.toUpperCase()+' ZOMBIES INBOUND',1006,885,31,523,cream)
- end()
 }

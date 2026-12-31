@@ -1,5 +1,6 @@
 import {planFor} from './encounters.mjs'
-export const FPS=60,seedValue=27282,HOOK=11,END=38
+import {defaultLines} from './script.mjs'
+export const FPS=60,seedValue=27282,HOOK=11,END=30
 export const teams="VN JP FR DE ID SE US GB IN TH KR PH FI BR CA AU MX AR IT TR ZA EG CO NG PL DK NL UA BE SA".split(" ")
 export const countryNames="Vietnam,Japan,France,Germany,Indonesia,Sweden,United States,United Kingdom,India,Thailand,South Korea,Philippines,Finland,Brazil,Canada,Australia,Mexico,Argentina,Italy,Turkey,South Africa,Egypt,Colombia,Nigeria,Poland,Denmark,Netherlands,Ukraine,Belgium,Saudi Arabia".split(",")
 
@@ -22,7 +23,7 @@ const script=[
  ['THE TUSKER',85,0,1300,-176,'Rescue relay','The west watch has gone silent','Japan made it home','Hospital link'],
  ['NORTH RESERVE',63,2,170,-174,'Reserve bunker','The north flank is falling','The reserves held','Reserve guard'],
  ['BLACK START',64,3,169,174,'Backup power','The grid is failing','Emergency power restored','Backup lights'],
- ['THE LAST SIREN',100,0,1277,165,'Dispatch center','The last train has no signal','The last train escaped','Evacuation signal']]
+ ['THE LAST SIREN',108,0,1277,165,'Dispatch center','The last train has no signal','The last train escaped','Evacuation signal']]
 let cursor=HOOK
 export const levels=script.map(([name,len,lane,ox,oy,build,challenge,done,unlock],i)=>{
  const start=cursor,id=i+1,[x,y,a]=gates[lane]
@@ -38,20 +39,24 @@ export const END_AT=cursor,DURATION=cursor+END
 export const baseOrder=teams.slice(),baseNames=countryNames.slice()
 export const routes=[[],[],[],[],[0],[2],[0],[1],[0],[2],[0,1],[2,3],[1,2],[1,3,0],[2,0,1],[2,1,3]]
 export const headings=['west','east','north','river']
-export const defaultStory={version:2,title:'OUTPOST 17',seed:seedValue,levels:levels.map(d=>({
+export const defaultStory={version:3,title:'OUTPOST 17',seed:seedValue,levels:levels.map(d=>({
  id:d.id,name:d.name,task:d.task,challenge:d.challenge,done:d.done,seconds:d.len,
  countries:baseOrder.slice(d.id*2-2,d.id*2),flanks:routes[d.id].map(i=>headings[i]),
- extraWave:'none',buildingModule:'none',incidentOffset:0,bossArmor:d.boss?'standard':null
+ extraWave:'none',buildingModule:'none',incidentOffset:0,bossArmor:d.boss?'standard':null,
+ lines:defaultLines[d.id-1].map(([at,who,text])=>({at,who,text}))
 }))}
 export function parseStory(data){
- if(!data||![1,2].includes(data.version)||!Number.isInteger(data.seed)||data.seed<0||data.seed>2147483647||!Array.isArray(data.levels)||data.levels.length!==15)throw Error('Cần JSON phiên bản 1 hoặc 2, seed nguyên và đủ 15 màn.')
+ if(!data||![1,2,3].includes(data.version)||!Number.isInteger(data.seed)||data.seed<0||data.seed>2147483647||!Array.isArray(data.levels)||data.levels.length!==15)throw Error('Cần JSON phiên bản 1, 2 hoặc 3, seed nguyên và đủ 15 màn.')
  function str(s,n){if(typeof s!=='string'||!s.trim()||s.length>n||/[\x00-\x1f]/.test(s))throw Error('Kiểm tra chữ và giới hạn '+n+' ký tự.');return s.trim()}
  const cast=new Set()
- return {version:2,title:str(data.title,24),seed:data.seed,levels:data.levels.map((v,k)=>{
+ return {version:3,title:str(data.title,24),seed:data.seed,levels:data.levels.map((v,k)=>{
   const d=levels[k],src=defaultStory.levels[k]
   function bad(field){throw Error('Màn '+d.id+' sai '+field+'.')}
   if(!v||v.id!==k+1)bad('id')
-  const a=data.version===1?src:{...src,...v}, {countries,flanks,seconds,incidentOffset,extraWave,buildingModule,bossArmor}=a
+  const a=data.version===1?{...src}:{...src,...v}
+  // Files from V2.1 were written for a 100 second final level. The train now needs eight more.
+  if(data.version===2&&d.id===15&&Number.isInteger(a.seconds))a.seconds+=8
+  const {countries,flanks,seconds,incidentOffset,extraWave,buildingModule,bossArmor}=a
   if(!Array.isArray(countries)||countries.length!==2||!k&&countries.join()!=='VN,JP')bad('countries')
   for(let code of countries){if(!baseOrder.includes(code)||cast.has(code))bad('countries');cast.add(code)}
   if(!Array.isArray(flanks)||flanks.length!==src.flanks.length||new Set(flanks).size!==flanks.length||
@@ -61,8 +66,13 @@ export function parseStory(data){
   if(!['none','scanner','barrier'].includes(buildingModule))bad('buildingModule')
   if(![-1,0,1].includes(incidentOffset))bad('incidentOffset')
   if(d.boss?!['standard','reinforced','light'].includes(bossArmor):bossArmor!==null)bad('bossArmor')
+  if(!Array.isArray(a.lines)||a.lines.length>60)bad('lines')
+  const lines=a.lines.map((l,j)=>{
+   if(!l||typeof l.at!=='number'||!(l.at>=0&&l.at<d.len)||l.hold!=null&&!(l.hold>=.8&&l.hold<=6)||l.who!=='TRAIN'&&!baseOrder.includes(l.who))bad('lines, câu '+(j+1))
+   return {at:l.at,who:l.who,text:str(l.text,44),...(l.hold!=null?{hold:l.hold}:{})}
+  }).sort((p,q)=>p.at-q.at)
   return {id:v.id,name:str(v.name,22),task:str(v.task,36),challenge:str(v.challenge,60),done:str(v.done,50),
-   countries:[...countries],flanks:[...flanks],seconds,incidentOffset,extraWave,buildingModule,bossArmor}
+   countries:[...countries],flanks:[...flanks],seconds,incidentOffset,extraWave,buildingModule,bossArmor,lines}
  })}
 }
 export function roster(story){
@@ -73,7 +83,10 @@ export function roster(story){
 export function scenario(story){
  return levels.map((d,i)=>{
   const a=story.levels[i],dt=a.incidentOffset
-  return {...d,...a,teams:teams.slice(0,2*d.id),routes:a.flanks.map(g=>headings.indexOf(g)),
+  // A line follows its seat: when another country takes over a slot it also takes over the words.
+  const known=teams.slice(0,2*d.id)
+  const lines=a.lines.map(l=>({...l,who:l.who==='TRAIN'||known.includes(l.who)?l.who:teams[Math.min(baseOrder.indexOf(l.who),2*d.id-1)],at:l.at<d.deploy+2?Math.max(0,l.at+dt):l.at}))
+  return {...d,...a,lines,teams:known,routes:a.flanks.map(g=>headings.indexOf(g)),
    breach:d.breach+dt,arrival:d.arrival+dt,dig:d.dig+dt,ready:d.ready+dt,deploy:d.deploy+dt}
  })
 }
@@ -89,3 +102,11 @@ export function schedule(list){
  const source=t=>{let h=spans.findLast(h=>h.at<=t)||spans[0];return h.source+(t-h.at)*h.ratio}
  return {spans,source,seconds:cursor+END,outro:cursor}
 }
+// Level 1 opens as a fast-forward: [seconds on screen, seconds in the level]. It slows down once, for the whistle.
+const OPEN=[[0,-10],[1.5,-7.2],[4.2,-1.3],[6.4,-1.1],[9.4,6.8],[10.6,8.6],[14,14]]
+const bend=(t,a,b)=>{
+ if(t>=OPEN.at(-1)[a])return t
+ let i=0;while(i<OPEN.length-2&&t>=OPEN[i+1][a])i++
+ const p=OPEN[i],q=OPEN[i+1];return p[b]+(t-p[a])*(q[b]-p[b])/(q[a]-p[a])
+}
+export const openClock=u=>bend(u,0,1), openScreen=t=>bend(t,1,0)

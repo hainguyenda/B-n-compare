@@ -2,9 +2,9 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Outpost 17 · V2.1 · Mùa 2 | Bản Đồ Studio</title>
+<title>Outpost 17 · V3 · Mùa 2 | Bản Đồ Studio</title>
 <meta name="theme-color" content="#141915">
-<link rel="stylesheet" href="studio.css?v=salvo21">
+<link rel="stylesheet" href="studio.css?v=salvo30">
 <link rel="preload" href="BarlowCondensed_700Bold.ttf" as="font" type="font/ttf" crossorigin>
 </head>
 <body><main>
@@ -12,7 +12,7 @@
  <nav><a href="../">Bản Đồ Studio</a><span>›</span><a href="../survival-worlds.html#mua-2">Country Survival</a><span>›</span><b>Mùa 2</b></nav>
  <div class="channel"><i>★</i> COUNTRIES BY KAI</div>
 </header>
-<div class="title"><div><p class="kicker">MÙA 2 &nbsp; / &nbsp; TẬP 01 &nbsp; / &nbsp; XÂY THÀNH · V2.1</p><h1>Outpost 17</h1></div>
+<div class="title"><div><p class="kicker">MÙA 2 &nbsp; / &nbsp; TẬP 01 &nbsp; / &nbsp; XÂY THÀNH · V3</p><h1>Outpost 17</h1></div>
  <div class="tabs" role="group" aria-label="Chế độ phim">
  <button id="film" aria-pressed="true">Tập đầy đủ <small id="runtime">17:40</small></button><button id="short" aria-pressed="false">Short <small>00:11</small></button></div>
 </div>
@@ -48,7 +48,8 @@
  <progress id="bar" max="1" value="0" hidden></progress>
  <p id="message" role="status">Đang chuẩn bị tiền đồn…</p>
  <details><summary>Kịch bản JSON &nbsp; · &nbsp; Tùy chỉnh tập</summary>
- <p>Tải JSON mẫu, sửa các màn rồi nhập lại. Bản nhập chỉ áp dụng trong thẻ này. Hỗ trợ cả tệp từ V1.7.</p>
+ <p>Tải JSON mẫu, sửa các màn rồi nhập lại. Bản nhập chỉ áp dụng trong thẻ này. Hỗ trợ cả tệp từ V1.7 và V2.1.</p>
+ <p><b>lines</b> là lời thoại giữa trận của từng màn. Mỗi câu có <b>at</b> (giây tính từ lúc hiện tên màn), <b>who</b> (mã nước, hoặc TRAIN là bác tài) và <b>text</b> (tối đa 44 ký tự, nên dưới 8 từ). Thêm <b>hold</b> nếu muốn câu đứng lâu hơn, từ 0.8 đến 6 giây. Các câu cách nhau ít nhất 1,2 giây. Bong bóng tự né bảng và mép khung.</p>
  <p><b>countries</b> đổi thứ tự các nước từ màn 2, mỗi mã chỉ xuất hiện một lần. <b>seconds</b> giảm tối đa 8 giây hoặc tăng 15 giây mỗi màn, điều chỉnh đồng thời tốc độ hình và tiếng. <b>incidentOffset</b> dịch sự cố và viện quân −1, 0 hoặc 1 giây.</p>
  <p><b>flanks</b> chọn cổng phụ west, east, north hoặc river. Giữ số cổng và tránh trùng với cổng chính. <b>extraWave</b> chọn none, runner, armored, stalker, bat, jumper hoặc digger.</p>
  <p><b>buildingModule</b> chọn none, scanner để tăng tầm ngắm hoặc barrier để giảm sát thương cổng. <b>bossArmor</b> chọn standard, light hoặc reinforced ở năm màn boss.</p>
@@ -57,4 +58,4 @@
 </section>
 </main>
 <script src="export.js"></script>
-<script type="module" src="player.mjs?v=salvo21"></script></body></html>
+<script type="module" src="player.mjs?v=salvo30"></script></body></html>

@@ -1,5 +1,7 @@
 // The preview, MP4 exporter and offline renderer read the same stereo sample timeline.
-import {DURATION,schedule} from './levels.mjs'
+import {DURATION,END,END_AT,schedule,openScreen} from './levels.mjs'
+import {CUTS} from './hook.mjs'
+import {GRAB,BLOW,CRACK,ENTER,IMPACT} from './train.mjs'
 export const tracks=['24s','89s','87s','88s','4.5s']
 export const rate=48000
 export function soundtrack(bank,sims,short=false){
@@ -36,11 +38,26 @@ export function soundtrack(bank,sims,short=false){
   return bank.push([v,v])-1
  }
  const boom=noise(.85,.026,.41,207),pop=noise(.19,.23,.63,807),shimmer=noise(.41,.11,.75,1730),deep=noise(1.41,.019,.34,122)
+ // A steam whistle: three close notes, breath and a little wobble.
+ const pipe=(len,base,air,crack=0)=>{
+  const v=new Float32Array(Math.round(rate*len));let seed=5171,ph=[0,0,0],lo=0
+  for(let i=0;i<v.length;i++){
+   seed=(1664525*seed+1013904223)>>>0
+   const t=i/rate,n=seed/2147483648-1,env=Math.min(1,t/.05,(len-t)/.16)*(crack?(Math.sin(t*61)>.1?1:.12):1)
+   const f=base*(1-.09*Math.exp(-t*16))*(1+.006*Math.sin(t*38));let x=0
+   ;[1,1.26,1.5].forEach((m,j)=>{ph[j]+=6.28318*f*m/rate;x+=Math.sin(ph[j])+.28*Math.sin(ph[j]*2)+.1*Math.sin(ph[j]*3)})
+   lo+=.3*(n-lo);v[i]=env*(x*.24+lo*air)
+  }
+  return bank.push([v,v])-1
+ }
+ const fwee=pipe(1.75,622,.42),weak=pipe(.42,930,.9,1),chuff=noise(.2,.12,.5,90)
  function volley(s,t0,span,offset=0){
+  // Level 1 is shown as a fast-forward, so its sounds are too.
+  const at=s.d?.id===1?openScreen:v=>v
   let last=-1
   for(let q of s.shots){
    if(q.t<0||q.t>=span)continue
-   let t=t0+q.t,pan=Math.min(.78,Math.max(-.8,q.x/920)),hit=Math.min(.62,Math.max(-.81,q.X/880))
+   let t=t0+at(q.t),pan=Math.min(.78,Math.max(-.8,q.x/920)),hit=Math.min(.62,Math.max(-.81,q.X/880))
    if(q.source==='guard'){
     if(q.t-last<.033)continue
     last=q.t
@@ -48,12 +65,12 @@ export function soundtrack(bank,sims,short=false){
     if(q.k%4===2)add(shimmer,t,.17,0,.035,1.3,.002,pan)
    }else if(q.source==='counter'){
     add(q.upgraded?shimmer:pop,t,.18,0,.14,1.12,.003,pan)
-    add(boom,t0+q.landing,.42,0,.13,1.12,.01,hit)
+    add(boom,t0+at(q.landing),.42,0,.13,1.12,.01,hit)
    }else if(q.cost){
     let v=q.lead?.29:.157
     add(q.source==='post'?deep:boom,t,.69,0,v,.9+q.k*.035,.003,pan)
     add(q.cold?shimmer:pop,t,.24,0,v*.77,.87+q.k*.035,.002,pan)
-    if(q.landing<span)add(boom,t0+q.landing,.69,0,v*.79,.83+.071*(q.k%4),.004,hit)
+    if(q.landing<span)add(boom,t0+at(q.landing),.69,0,v*.79,.83+.071*(q.k%4),.004,hit)
    }
   }
   for(let o of s.passes??[0]){
@@ -69,25 +86,24 @@ export function soundtrack(bank,sims,short=false){
   if(span>14)for(let beat of [11.85,12.37,12.91,13.56,14.32])add(shimmer,t0+beat,.09,0,.126,1.32,.004)
  }
  add(0,0,11.5,0,.78,1,.15)
- for(const q of sims[14].shots){
-  const offset=q.t-85.2
-  if(offset>=0&&offset<3.2&&(q.cost||q.k%4===0)){
-   add(q.cost?boom:pop,offset,.21,0,q.cost?.26:.08,1.09,.004,.26)
-   if(q.cost)add(deep,offset+q.span,.61,0,.17,.96,.01,-.37)
-  }
- }
- fx(3.17,false,.52,.87)
- for(let j=0;j<21;j++)add(j%4?pop:boom,4+j*.285,.25,0,.13,.8+(j%4)*.13,.006,.23*Math.sin(j))
+ // The opening: scrabbling hands, a groan of metal, then one deep hit per card.
+ for(let j=0;j<26;j++)add(j%3?pop:boom,.05+j*.146,.24,0,j%3?.12:.17,.62+(j%5)*.09,.006,.5*Math.sin(j*2.3))
+ for(const [t,v] of [[0,.62],[1.55,.5],[2.95,.5]])add(deep,t,1.3,0,v,.7,.01)
+ for(let j=0;j<6;j++)add(shimmer,3.42+j*.07,.2,0,.13,.6-j*.04,.004)
+ for(const t of CUTS.slice(0,4)){add(deep,t,1.4,0,.92,.62,.004);add(boom,t,.8,0,.5,.7,.004)}
+ for(const t of [9.62,10.36])add(deep,t,.5,0,.5,.5,.02)
  if(!short){
  for(let s of sims){
   let {id,start,len,bossAt}=s.d,end=id===12?35:len
   let file=[1,2,3,2,1,3,1,2,3,2,1,3,2,1,3][id-1],v=[1,.84,1.06,.83][file]
-  if(id===15){add(0,start-.32,17,0,.81,1,.46);add(file,start+15.7,84.6,1,v,1,.74)}
+  if(id===15){add(0,start-.32,17,0,.81,1,.46);add(file,start+15.7,74.2,1,v,1,1.1);add(1,start+IMPACT-.1,len-IMPACT+1.2,8,.98,1,.3)}
   else add(file,start-.39,end+.66,Math.max(0,(84-end)*((id*3)%8)/8),v,.995,.56)
+  add(boom,start+.06,.8,0,.5,.72,.004);add(deep,start+.06,1.1,0,.42,.8,.006)
   for(let j=0;j<21;j++)add(j%3?pop:boom,start+s.d.dig+j*.284,.25,0,j%3?.127:.235,.8+(j%4)*.13,.006,.47*Math.sin(j))
   for(let t of s.impacts.filter((v,i,a)=>!i||i%9===0).slice(0,8))add(boom,start+t,.63,0,.25,.9,.008,-.41)
   for(let i=0;i<3;i++)add(shimmer,start+s.failure+i*.47,.37,0,.21,1,.01)
   add(deep,start+s.d.ready,1.18,0,.38,.81,.01)
+  if(id===1)add(weak,start+5.05,.42,0,.3,1,.004)
   if(id===1)for(let i=0;i<34;i++)add(pop,start+i*.19,.14,0,.13,.7+i%4*.13,.01)
   volley(s,start,end)
   for(const q of s.ops?.shots??[]){
@@ -115,11 +131,21 @@ export function soundtrack(bank,sims,short=false){
    add([2,6,8,9,14].includes(id)?pop:shimmer,at-3.13,.35,0,.29,1.15,.006,.36)
    for(let t of [-1.39,-1.15])fx(at+t,true,.34,1.57)
    add(deep,at-.16,.56,0,.24,.87,.08)
-  }else fx(start+96.7,false,.47,1.14)
+  }else{
+   for(let j=0;j<9;j++)add(j%3?pop:boom,start+31.3+j*.27,.24,0,.17,.7+(j%4)*.1,.006)
+   add(deep,start+34.05,.9,0,.6,1.1,.004)
+   add(shimmer,start+GRAB,.4,0,.3,1.4,.004)
+   add(fwee,start+BLOW,1.75,0,.72,1,.004)
+   for(let j=0;j<9;j++)add(shimmer,start+CRACK+j*.09,.4,0,.24,1.5-j*.1,.004,sinPan(j))
+   add(fwee,start+ENTER+.35,.8,0,.34,.75,.05,-.5)
+   for(const [v,g] of [[0,.95],[.12,.7],[.3,.5]])add(deep,start+IMPACT+v,1.4,0,g,.6,.004)
+   for(let j=0;j<52;j++)add(chuff,start+ENTER+j*.236,.2,0,.24*Math.min(1,j/8)*Math.min(1,(52-j)/16),j%2?.92:1.08,.006,-.6+j*.024)
+   for(const t of [98.6,100.9])add(fwee,start+t,.55,0,.16,.75,.05,.3)
+  }
  }
  function sinPan(j){return Math.sin(j*2)*.46}
- add(1,DURATION-38.41,38.41,49,.88,1,1.24)
- for(let a of [0,11.6,23.2,29.8])fx(DURATION-38+a,true,.48,1)
+ add(1,END_AT-.41,END+.41,57,.88,1,1.24)
+ for(let a of [0,11.4,19.3,22.7])fx(END_AT+a,true,.48,1)
  }
  const length=rate*(short?11:DURATION)
  const perSec=Array.from({length:length/rate+1},()=>[])
