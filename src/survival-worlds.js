@@ -24,25 +24,23 @@ const worlds=Object.freeze([
  {id:'train',season:1,tag:'12 · ĐƯỜNG RAY',name:'Zombie Rescue Train',link:'survival-train.html',short:'Tàu cứu hộ',detail:'Một xe goòng nhỏ của Canada lớn thành đầu máy kéo bảy toa qua rừng phong. 25 nước nối tay cứu bạn khi tàu đứt đôi, rồi dụ đoàn tàu ma The Midnight Limited khỏi đường ray.',badge:'12:26',art:'desert',cover:'train/cover.webp'},
  {id:'newyear',season:1,tag:'ĐẶC BIỆT · GIAO THỪA',name:'New Year Fortress',link:'survival-newyear.html',short:'Năm Mới',detail:'Chiếc đồng hồ đường phố bé xíu hoá ra là chóp của một toà tháp chôn dưới quảng trường. 25 nước dựng lại từng tầng trước nửa đêm, rồi dỗ Old 2026 chịu buông kim đồng hồ.',badge:'13:04',art:'moon',cover:'newyear/cover.webp'}
 ]);
+window.SURVIVAL_WORLDS=worlds;
 const nav=document.querySelector('[data-world-nav]');
 if(nav){
- const selected=nav.dataset.worldNav,first=document.createElement('a');
- first.textContent='Tất cả thế giới';first.href='survival-worlds.html';
- if(selected==='all')first.setAttribute('aria-current','page');
- const editor=document.createElement('a');editor.textContent='Chỉnh tập';
- editor.href='survival-episode.html'+(['city','desert','snow'].includes(selected)?'?world='+selected:'');
- if(selected==='episode')editor.setAttribute('aria-current','page');
- nav.replaceChildren(first,...seasons.map(s=>{
+ // Every button opens its film inside the one studio page (survival-hub.js), not a page of its own.
+ const hub=nav.dataset.worldNav==='all'?'':'survival-worlds.html',selected=nav.dataset.worldNav;
+ const link=(id,text)=>{
+  const a=document.createElement('a');a.textContent=text;a.dataset.id=id;a.href=hub+(id==='all'?'#':'#'+id);
+  if(id===selected)a.setAttribute('aria-current','page');
+  return a;
+ };
+ nav.replaceChildren(link('all','Tất cả thế giới'),...seasons.map(s=>{
   const group=document.createElement('div'),label=document.createElement('span');
-  group.className='survival-season'+(s.later?' survival-season--later':'');
+  group.className='survival-season';
   group.setAttribute('role','group');group.setAttribute('aria-label',s.name);
   label.className='survival-worlds__label';label.textContent=s.name;
-  group.append(label,...worlds.filter(w=>w.season===s.id).map(w=>{
-   const a=document.createElement('a');a.textContent=w.short;a.href=w.link;
-   if(w.id===selected)a.setAttribute('aria-current','page');
-   return a;
-  }));
-  if(s.id===2)group.append(editor);
+  group.append(label,...worlds.filter(w=>w.season===s.id).map(w=>link(w.id,w.short)));
+  if(s.id===2)group.append(link('episode','Chỉnh tập'));
   return group;
  }));
 }
@@ -59,7 +57,7 @@ seasons.forEach(s=>{
  if(s.id===2)part.id='mua-2';part.className='season'+(s.later?' season--later':'');title.className='season-title';title.textContent=s.name;cards.className='grid';
  part.append(title,cards);grid.append(part);
  worlds.filter(w=>w.season===s.id).forEach(w=>{
- const a=document.createElement('a');a.className='world-card world-'+w.art;a.href=w.link;
+ const a=document.createElement('a');a.className='world-card world-'+w.art;a.href='#'+w.id;
  const cover=document.createElement('div');cover.className='cover';if(w.id==='plane'||w.cover){
    const img=document.createElement('img');
    img.alt='';img.src=w.cover||'plane-cover.webp?v=season1';img.style.cssText='display:block;width:100%;aspect-ratio:7/4;object-fit:cover';

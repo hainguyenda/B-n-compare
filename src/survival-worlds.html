@@ -1,12 +1,24 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bản Đồ Studio · Thế giới Country Survival</title>
-<link rel="stylesheet" href="survival-worlds.css?v=season1"><link rel="stylesheet" href="survival-studio.css?v=1">
+<link rel="stylesheet" href="survival-worlds.css?v=hub1"><link rel="stylesheet" href="survival-studio.css?v=1">
 <style>.intro{color:var(--soft);max-width:760px;margin:0 0 14px}.season .grid{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:14px;margin-top:14px;align-items:stretch}
 .world-card{display:block;border:1px solid var(--edge);border-radius:17px;background:var(--panel);overflow:hidden;text-decoration:none;color:#f2fbff;transition:border-color .15s,background-color .15s}.world-card:hover{border-color:var(--gold);background:#1a2450}a:focus-visible{outline:3px solid #ffda9c;outline-offset:4px}
-.cover{background:linear-gradient(#31436c,#9b95ab);overflow:hidden}.cover svg{display:block;width:100%;height:auto}.world-city .cover{background:linear-gradient(#262345,#645284)}.world-desert .cover{background:linear-gradient(#67455f,#eea775)}.world-body{padding:16px}.world-name{font-size:clamp(1.2rem,2.3vw,1.65rem);margin:.3em 0}.world-code{margin:0;letter-spacing:.10em;color:var(--gold);font-weight:800;font-size:.73rem}.world-detail{color:#bad0de;line-height:1.46;min-height:3em;margin:.5em 0 1.05em}.world-badge{border:1px solid #485d73;padding:4px 8px;border-radius:12px;color:#e7e5ca;font-size:.69rem;font-weight:800}.season{margin-top:34px}.season-title{font-size:clamp(1.3rem,2.6vw,1.8rem);margin:0;color:var(--gold)}.season .grid{margin-top:14px}.season--later .season-title{color:#a9bccd}.season--later .world-card{border-style:dashed;opacity:.82}.season--later .world-card:hover{opacity:1}.extras a{color:#c9dbe8}.foot{color:#9eb5c9;margin-top:18px;font-size:.9rem}
+.cover{background:linear-gradient(#31436c,#9b95ab);overflow:hidden}.cover svg{display:block;width:100%;height:auto}.world-city .cover{background:linear-gradient(#262345,#645284)}.world-desert .cover{background:linear-gradient(#67455f,#eea775)}.world-body{padding:16px}.world-name{font-size:clamp(1.2rem,2.3vw,1.65rem);margin:.3em 0}.world-code{margin:0;letter-spacing:.10em;color:var(--gold);font-weight:800;font-size:.73rem}.world-detail{color:#bad0de;line-height:1.46;min-height:3em;margin:.5em 0 1.05em}.world-badge{border:1px solid #485d73;padding:4px 8px;border-radius:12px;color:#e7e5ca;font-size:.69rem;font-weight:800}.season{margin-top:34px}.season-title{font-size:clamp(1.3rem,2.6vw,1.8rem);margin:0;color:var(--gold)}.season .grid{margin-top:14px}.season--later .season-title{color:#a9bccd}.season--later .world-card{border-style:dashed;opacity:.82}.season--later .world-card:hover{opacity:1}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.hub{flex:none;width:100%;max-width:1480px;margin:0 auto;padding:10px clamp(12px,3vw,46px) 0}
+.hub .survival-worlds{gap:5px;margin:0;padding:6px 7px;font-size:12.5px}.hub .survival-worlds a{padding:5px 8px;white-space:nowrap;flex:none}
+.hub .survival-worlds .back{border-color:transparent;background:none;color:var(--gold)}.hub .back:hover{text-decoration:underline}
+.hub .survival-season{position:relative;width:100%;gap:4px;padding:4px 7px}.hub .survival-season .survival-worlds__label{margin:0 5px 0 0;letter-spacing:0}
+#view{flex:1;min-height:0}#view iframe{width:100%;height:100%;aspect-ratio:auto;background:transparent}
+#all{flex:1;min-height:0;width:100%;overflow:auto;margin:0;max-width:none;padding-top:16px;padding-inline:max(clamp(12px,3vw,46px),calc((100% - 1388px)/2))}
+@media(max-width:700px){.hub .survival-season{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.hub .survival-season .survival-worlds__label{flex:none}.hub .survival-season a{flex:none!important}}
+.extras a{color:#c9dbe8}.foot{color:#9eb5c9;margin-top:18px;font-size:.9rem}
 </style></head>
-<body><main><header class="top"><a href="./">← Bản Đồ Studio</a><h1>Country Survival · Tất cả thế giới</h1></header>
-<nav class="survival-worlds" aria-label="Bản đồ Country Survival" data-world-nav="all"><a href="survival.html?episode=71">Biển · Vua Biển</a><a href="survival-city.html">Thành phố mất điện</a><a href="survival-desert.html">Sa mạc · Chuyến nước cuối</a></nav>
+<body>
+<div class="hub"><nav class="survival-worlds" aria-label="Bản đồ Country Survival" data-world-nav="all"></nav></div>
+<div id="view" hidden></div>
+<main id="all">
+<header class="top"><h1>Country Survival · Tất cả thế giới</h1></header>
 <p class="intro">Cùng Country Survival, Mùa 1 là loạt thủ thành: Vua Biển, Máy bay, Hầm ngầm, Căn cứ Mặt Trăng, Tàu chiến, tập đặc biệt Noel, Chòi canh, Núi lửa, Tàu ngầm, Đập nước và Trạm vũ trụ. <a style="color:#ffd590" href="#mua-2">Mở Mùa 2 · Outpost 17 ↓</a></p>
 <section id="survivalWorldGrid" aria-label="Các thế giới"></section>
-<p class="extras"><a href="survival-episode.html" style="font-weight:800">Mở trình chỉnh tập →</a> · <a href="survival-city-story.html" style="font-weight:800">Thử hai kết cục Mất Điện →</a> · <a href="city-blackout.html" style="font-weight:800">City Blackout · Full episode (8:00) →</a></p>
-<p class="foot">Tập 71 vẫn mở bằng đường dẫn cũ; các map mẫu không ghi đè kịch bản tập biển.</p></main><script src="survival-worlds.js?v=salvo40"></script></body></html>
+<p class="extras"><a href="#episode" style="font-weight:800">Mở trình chỉnh tập →</a> · <a href="#city-story" style="font-weight:800">Thử hai kết cục Mất Điện →</a> · <a href="#city-full" style="font-weight:800">City Blackout · Full episode (8:00) →</a></p>
+<p class="foot">Tập 71 vẫn mở bằng đường dẫn cũ; các map mẫu không ghi đè kịch bản tập biển.</p></main><script src="survival-worlds.js?v=hub1"></script><script src="survival-hub.js?v=1"></script></body></html>
