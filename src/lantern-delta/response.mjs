@@ -127,7 +127,7 @@ export function flankBattle(s,t,art){
  if(!o||t<o.start||t>=o.end)return
  for(let g of o.gates)front(art,g,t)
  for(let u of o.units){
-  if(o.casualty?.unit===u&&t>=o.casualty.at&&t<o.casualty.back)continue
+  if(o.casualty?.unit===u&&t>=o.casualty.at&&t<o.casualty.back||!u.tank&&s.away?.(u.k,t))continue
   let [x,y,p]=position(s,u,t),[a,b]=position(s,u,t+.05)
   const q=u.shots.findLast(v=>v.t<=t),moving=p<.999
   let angle=moving?atan2(b-y,a-x):u.g.a[2]+PI

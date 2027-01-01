@@ -104,6 +104,10 @@ export function threat(d,h){
  return [-400,0]
 }
 export const jam=(d,t,k)=>d.id===15&&[9,22,35].some((x,i)=>t-d.bossAt>=x&&t-d.bossAt<x+4.6&&k%3===i)||d.id===9&&t>=42&&t<48&&k%2===1||d.id===3&&t>=51&&t<56&&k===0
+const SOFT=7.5
+// The guns are as strong as ever. The horde is bigger and takes more punishment: [crowd, hits to fall, share in armor].
+const HORDE=[[1,1,0],[1.4,2,.25],[1.5,2.3,.3],[1.55,2.9,.35],[1.8,4.3,.4],[1.7,3.6,.4],[1.8,4.8,.4],[2.1,8,.4],[1.8,5.6,.4],[1.9,5.2,.4],[1.9,7,.4],[1.8,5.8,.4],[1.7,4.6,.4],[1.9,7,.4],[1.6,4.6,.4]]
+export const horde=id=>HORDE[id-1]
 export const windowEnd=d=>d.id===12?34.85:d.id===15?93.8:d.len-6.2
 export function choreograph(d,base){
  const ops=operations(d,base)
@@ -112,7 +116,8 @@ export function choreograph(d,base){
  let boss=d.boss&&id!==12?{start,hit:Infinity,marks:[],weights:[],local:t=>threat(d,t-start),lane:0,limit:0}:null
  let count=0,impacts=[]
  function spawn(st,x,v,r,special=false){
-  let e={id:count++,lane:0,start:st,phase:rng()*6.28,hit:Infinity,variant:special?7:floor(rng()*8),size:(special?20:13)+rng()*6,runner:r<8}
+  let e={id:count++,lane:0,start:st,phase:rng()*6.28,hit:Infinity,variant:special?7:floor(rng()*8),size:(special?20:13)+rng()*6,runner:r<8,hp:1}
+  if(!special&&id>1&&st>-3&&st<soft-5){const k=rng();e.hp=max(1,Math.round(tough*(k<armored?1.9:.75)));e.armor=e.hp>=2&&k<armored;if(e.armor)e.size*=1.2}
   const amp=12+rng()*18
   e.local=t=>{
    let p=clamp((t-st-(e.snag!=null?min(e.delay,max(0,t-e.snag)):0))/min(r,stop-st-3.4)),a=x*(1-p)-p*(26+e.id%5*9),b=v*(1-.43*p**3)+amp*sin(e.phase+p*9)*E(p,0,.14)
@@ -124,7 +129,8 @@ export function choreograph(d,base){
   enemies.push(e)
  }
  let waves=3+id%4,maxStart=stop-8
- let quantity=floor((maxStart+8)*(18+.63*id))
+ const [crowd,tough,armored]=horde(id),soft=stop-SOFT
+ let quantity=floor((maxStart+8)*(18+.63*id)*crowd)
  for(let j=0;j<quantity;j++){
   let p=j/quantity,st=-6+(maxStart+6)*(p-.43*sin(p*waves*PI*2)/(2*PI*waves)),fast=j%[21,19,16,8,23,17,11,14,15,8,18,17,6,14,9][id-1]===0
   let flank=(j%2?1:-1)*(25+410*rng())
@@ -301,6 +307,7 @@ export function choreograph(d,base){
       const shield=raids.find(m=>m.kind===15&&m.start<=t&&t<m.hit&&m.x>e.x&&m.x-e.x<138&&abs(m.y-e.y)<54)
       if(shield&&!q.cost&&t<shield.deadline+.5){e.pending=false;continue}
      }
+     if(e.hp>1&&t<soft){e.hp-=q.cost?2:1;if(e.hp>=1){e.dent=t;e.pending=false;(e.dents??=[]).push(t);continue}}
      e.hit=t;events.push({id:e.id,t,x:e.x,y:e.y,kind:'save',e,k:q.owner,distance,range:e.size+q.band})}
    }
   }

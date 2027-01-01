@@ -7,6 +7,8 @@ import {position,medicXY} from './response.mjs'
 import {workerAt} from './compound.mjs'
 import {stage15,engineX,ENTER,shout} from './train.mjs'
 import {gateNames} from './operations.mjs'
+import {patientAt} from './siege.mjs'
+import {fallSpot} from './fall.mjs'
 // Position of a country in the active gate's coordinates, or null while nobody can see it.
 export function whereIs(s,k,t){
  const {d,n,ops:o}=s
@@ -14,6 +16,8 @@ export function whereIs(s,k,t){
  if(d.id===12&&t>=35&&t<75)return k<12?rescueHero(k,t-35):null
  if(d.id===15&&k<2&&t>=84)return stage15(k,t,n)
  if(d.id===5&&k===0&&t>=d.breach&&t<d.deploy+3)return t<d.dig+1?hero(0,d.breach,n):t<d.ready?outlet(d,5):null
+ const hurt=patientAt(s,k,t)
+ if(hurt)return hurt
  const w=workerAt(s,t,k)
  if(w)return w
  if(o&&t>=o.start&&t<o.end){
@@ -27,15 +31,17 @@ const SIZE=47,H=74
 const hits=(a,b,g=0)=>max(0,min(a[2],b[2])+g-max(a[0],b[0]))*max(0,min(a[3],b[3])+g-max(a[1],b[1]))
 function width(str){c.font='bold '+SIZE+'px "Barlow Condensed", sans-serif';return c.measureText(str).width+46}
 // Choose one spot per line, from three moments of the shot, so a bubble never hops around while it is read.
-const anchor=(s,l,t)=>l.who==='TRAIN'?(t>ENTER?[engineX(t)-70,-34]:null):whereIs(s,teams.indexOf(l.who),t)
-function faces(s,l,t,u,project){
+const find=(s,k,{t,q})=>q!=null&&k>=0&&k<s.n?fallSpot(s,k,q):whereIs(s,k,t)
+const anchor=(s,l,m)=>l.who==='TRAIN'?(m.t>ENTER?[engineX(m.t)-70,-34]:null):find(s,teams.indexOf(l.who),m)
+function faces(s,l,m,u,project){
+ const t=m.t
  const out=[]
  for(let k=0;k<s.n;k++){
-  const p=teams[k]!==l.who&&whereIs(s,k,t);if(!p)continue
+  const p=teams[k]!==l.who&&find(s,k,m);if(!p)continue
   const [x,y,z]=project(p,u)
   if(x>-60&&x<1980&&y>-60&&y<1140)out.push([x-24*z,y-30*z,x+24*z,y+24*z])
  }
- if(s.boss&&t>s.boss.start-1&&t<s.boss.hit){const [x,y,z]=project(s.boss.local(t),u);out.push([x-20*z,y-95*z,x+165*z,y+95*z,2])}
+ if(m.q==null&&s.boss&&t>s.boss.start-1&&t<s.boss.hit){const [x,y,z]=project(s.boss.local(t),u);out.push([x-20*z,y-95*z,x+165*z,y+95*z,2])}
  return out
 }
 function place(s,l,clock,project,busy){
@@ -45,8 +51,8 @@ function place(s,l,clock,project,busy){
  l.w=width(l.text)+(l.radio?84:0)
  const frame=([x,y])=>[x-l.w/2,y-H/2,x+l.w/2,y+H/2]
  const crew=us.map(u=>faces(s,l,clock(u),u,project))
- const taken=[[30,30,395,158],[640,925,1280,1040],[1580,30,1890,120],...(s.boss||s.d.id===12?[[640,24,1280,112]]:[]),...busy]
- const cands=l.radio?[[60+l.w/2,905],[1860-l.w/2,905],[60+l.w/2,250],[1860-l.w/2,250],[960,905]]
+ const taken=[[30,30,395,158],[640,872,1280,975],[0,978,1920,1080],[1580,30,1890,150],...(s.boss||s.d.id===12?[[640,24,1280,112]]:[]),...busy]
+ const cands=l.radio?[[60+l.w/2,872],[1860-l.w/2,872],[60+l.w/2,250],[1860-l.w/2,250],[960,872]]
   :[[0,-1],[.34,-1],[-.34,-1],[0,1],[.34,1],[-.34,1],[.62,-.35],[-.62,-.35],[.3,-1.9],[-.3,-1.9]]
  let best=null
  cands.forEach((q,i)=>{
@@ -73,7 +79,7 @@ function offset([x,y,z],[u,v],w){
  if(abs(v)===.35)return [x+Math.sign(u)*(w/2+34*z+20),y-14*z]
  return [x+u*w,v<0?y-up*abs(v):y+down]
 }
-const hold=([x,y],w)=>[min(1886-w/2,max(34+w/2,x)),min(1020,max(162,y))]
+const hold=([x,y],w)=>[min(1886-w/2,max(34+w/2,x)),min(928,max(168,y))]
 function bubble(l,x,y,tip,u){
  const w=l.w,q=E(u,0,.13)*(1-E(u,l.end-l.at-.12,l.end-l.at)),k=.72+.28*q+.07*sin(PI*clamp(u/.22))
  at(x,y,0,k);c.globalAlpha=q
@@ -105,7 +111,7 @@ export function talk(s,list,u,clock,project){
   if(!l.spot)place(s,l,clock,project,list.filter(o=>o!==l&&o.box&&o.end>l.at&&o.at<l.end).map(o=>o.box))
   let x,y,tip=null
   const p=l.radio?null:anchor(s,l,clock(u))
-  if(!l.radio&&!p){l.radio=true;l.w+=84;l.spot=[60+l.w/2,905]}
+  if(!l.radio&&!p){l.radio=true;l.w+=84;l.spot=[60+l.w/2,872]}
   if(l.radio)[x,y]=l.spot
   else{
    const [a,b,z]=project(p,u);[x,y]=hold(offset([a,b,z],l.spot,l.w),l.w)

@@ -92,8 +92,10 @@ export function damage(s,t){
  const repair=E(t,d.ready,d.deploy+1.1)
  const barrier=d.buildingModule==='barrier'&&t>=d.ready?.58:1
  const ram=d.id===3?.79*E(t,50.9,51.15)*(1-E(t,55,58)):0
- const late=t>d.deploy?impacts.filter(v=>v>d.deploy&&v<=t&&t-v<4).reduce((z,v)=>z+.016*(1-E(t-v,1,4)),0):0
- return min(.98,barrier*max(ram,(strike+loaded*.94)*(1-repair)+min(.26,late)))
+ // After the first repair the wall lives on what hit it in the last few seconds.
+ let late=0
+ if(t>d.deploy)for(let i=lo-1;i>=0&&t-impacts[i]<4&&impacts[i]>d.deploy;i--)late+=.02*(1-E(t-impacts[i],1,4))
+ return min(.98,barrier*max(ram,(strike+loaded*.94)*(1-repair)+min(.72,late)))
 }
 export const trainProgress=(d,t)=>E(t,d.len-7.1,d.len-2.6)
 // The rear deck of the last train has cleared the east gate.

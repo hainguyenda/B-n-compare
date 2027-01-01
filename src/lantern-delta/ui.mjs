@@ -20,13 +20,24 @@ export function fit(str,x,y,size,width,f,align='center'){
  txt(str,x,y,min(size,size*width/max(1,len)),f,align)
 }
 // The frame keeps two corners. A boss adds one slim bar.
-export function corners(d,n,gate){
+export function corners(d,n,gate,total){
  const names=['WEST GATE','EAST GATE','NORTH WALL','RIVER GATE'],col=gate>.6?'#7f9a4e':gate>.35?'#d8952f':'#d8402f'
  tape(48,40,306,112)
  txt('LEVEL '+d.id,68,69,43,ink);txt('/ 15',334,71,28,'#8a6a4d','right')
  fit(names[d.lanes[0]],68,107,26,130,'#614531','left');txt(Math.round(gate*100)+'%',334,107,27,ink,'right')
  rect(66,125,270,13,'#453f36',ink,3,2);rect(68,127,266*clamp(gate),9,col,null,2)
- tape(1610,40,262,62);txt(n+(n===1?' COUNTRY':' COUNTRIES'),1741,72,36,ink,'center')
+ tape(1606,40,266,100);txt('ZOMBIES DOWN',1739,65,29,'#614531','center');txt(total.toLocaleString('en-US'),1739,106,55,ink,'center')
+}
+// Every country keeps its own score. A number jumps when it grows.
+export function tally(codes,counts,fresh){
+ const n=codes.length;if(!n)return
+ const w=min(104,1868/n),big=w>80,total=n*w,x0=960-total/2
+ rect(x0-10,984,total+20,88,'#171a20ec',ink,13,4)
+ codes.forEach((code,k)=>{
+  const x=x0+w*(k+.5),u=fresh[k],pop=u<.22?1+(big?.22:.06)*(1-u/.22):1
+  flag(code,x,1008,big?60:min(52,w-9))
+  at(x,1051,0,pop);fit(String(counts[k]),0,0,big?38:30,w-12,u<.22?'#ffdf7a':cream);end()
+ })
 }
 export function bossBar(name,left,phase){
  rect(650,36,620,66,'#1b1e25ee',ink,11,4)
@@ -39,7 +50,7 @@ export function note(str,sub,u,len=2.4){
  const q=ease(u,0,.18)*(1-ease(u,len-.22,len))
  c.font='bold 44px "Barlow Condensed", sans-serif'
  const w=Math.min(1100,Math.max(420,c.measureText(str).width+80))
- at(960,972+(1-q)*26);c.globalAlpha=q
+ at(960,922+(1-q)*26);c.globalAlpha=q
  rect(-w/2,-43,w,86,'#1b1e25f2',ink,12,4);rect(-w/2,-43,10,86,'#e8553a',null,4)
  fit(str,0,sub?-12:1,44,w-50,cream);if(sub)fit(sub,0,24,26,w-50,gold);end()
 }
@@ -52,7 +63,7 @@ export function ending(t,sums){t=t*50.5/38
  at(0,0);c.globalAlpha=ease(t,14.95,15.6)*(1-ease(t,30,30.6))
  plate(111,69,1698,937)
  txt('EVACUATION COMPLETE',960,149,83,cream,'center')
- txt('30 COUNTRIES     /     '+hits+' HITS     /     5 BOSSES DEFEATED',960,223,35,gold,'center')
+ txt('30 COUNTRIES     /     '+hits.toLocaleString('en-US')+' ZOMBIES DOWN     /     5 BOSSES DEFEATED',960,223,35,gold,'center')
  let rows=Object.entries(sums).sort((a,b)=>b[1]-a[1])
  rows.forEach(([team,n],k)=>{
  let x=164+Math.floor(k/10)*552,y=305+(k%10)*65

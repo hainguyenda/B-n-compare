@@ -1,7 +1,7 @@
 import {monster as tusker} from './prism/tusker.mjs'
 import {boar} from './prism/action.mjs'
 import {c,setContext,ink,deep,gold,cream,sea,cos,sin,PI,tau,max,min,abs,floor,atan2,hypot,ease as E,mix as M,clamp,at,end,rect as R,dot as D,oval as O,poly as P,line as L,curve as C,arc as A,ring as G,grad as gr,glow,screw as bolt,flag,spark,star,txt as tx,seed,fabric} from './art.mjs'
-import {roster,schedule,scenario,levels,teams,countryNames,garrison,defaultStory,parseStory,openClock,DURATION,HOOK,END_AT} from './levels.mjs'
+import {roster,schedule,scenario,levels,teams,countryNames,garrison,defaultStory,parseStory,stage,screen as onScreen,openClock,DURATION,HOOK,END_AT} from './levels.mjs'
 import {init,movie,readings} from './prism/stage.mjs'
 import {camera as rescueCam} from './prism/action.mjs'
 import {props,convoy} from './scenery.mjs'
@@ -12,11 +12,13 @@ import {beforeFight} from './animation.mjs'
 import {guns,ports,airflash,streaks,detonation} from './field/artillery.mjs'
 import {flight,armor} from './field/crew.mjs'
 import {effects,burst} from './field/stage.mjs'
-import {ending,plate,corners,bossBar,note,recap} from './ui.mjs'
+import {ending,plate,corners,bossBar,note,recap,tally} from './ui.mjs'
 import {vacant,baseArt,compound,guardLine,workCrew,pressure,survey,setBare} from './compound.mjs'
 import {setLights} from './art.mjs'
 import {trainArt,stranded,strandedCam,say,finaleBack,finaleFront,finaleBoss,finaleOver,finaleCam} from './train.mjs'
 import {hook} from './hook.mjs'
+import {plan as fallPlan,healthAfter,ruinState,fallGround,fallHorde,fallTanks,fallBoss,fallCrew,fallCam,fallTitle,fallNotes,ROUND} from './fall.mjs'
+import {besiege,siegeGround,siegePeople,siegeCam} from './siege.mjs'
 import {talk,prepare,levelTitle} from './talk.mjs'
 export function prepareArt(make,flags,base){
  const raw=vacant(make,base),a=init(make,raw,flags)
@@ -57,14 +59,20 @@ function notes(s){
  add(d.id===15?105.6:d.id===12?79:d.len-7.6,d.done,'')
  return out.sort((a,b)=>a[0]-b[0])
 }
-function hud(t,s,u){
+function hud(t,s,u,q,score){
  const {d,boss}=s,n=garrison(d,t)
  const inset=d.id===12&&t>=35&&t<75,r=inset?readings(t-35,s.rescue):null
- if(n)corners(d,n,r?r.hp/100:1-pressure(s,t))
+ if(n){corners(d,n,q!=null?ruinState({...s.fall,q}).gate:r?r.hp/100:1-pressure(s,t),score.total);tally(teams.slice(0,n),score.each,score.fresh)}
+ if(q!=null){
+  const left=s.boss?1-s.fall.dead:1
+  if(q<11||q>ROUND)bossBar(d.name,q<11?left:left+(1-left)*E(q,ROUND+.2,ROUND+1.5),0)
+  const m=fallNotes(q);if(m)note(m[1],m[2],q-m[0],2.2)
+  return
+ }
  if(r)bossBar(d.name,r.boss,phase(12,t-35))
  else if(boss&&t>=boss.start){
   const hit=boss.marks.findLastIndex(v=>v<=t)+1
-  if(hit<boss.limit)bossBar(d.name,1-boss.damage[hit],phase(d.id,t-boss.start))
+  if(hit<boss.limit)bossBar(d.name,t>s.fall.at?healthAfter(s,1-boss.damage[hit]):1-boss.damage[hit],phase(d.id,t-boss.start))
  }
  gateReadout(s,t)
  if(pair(d,t)&&t>d.len-4.9||u<1.86)return
@@ -85,7 +93,7 @@ function lighting(t,s,x,y,z){
 }
 let cached
 function compile(d,seed){
- const s=choreograph(d,seed)
+ const s=besiege(choreograph(d,seed))
  // The last Siren falls to the whistle, so her scripted finishing shell is never drawn.
  // The guns fall quiet around Vietnam's breath.
  if(d.id===15){
@@ -134,20 +142,38 @@ export function director(ctx,art,story=defaultStory){
  const clock=schedule(sims)
  const p=movie(screen,art,sims[11].d.bossArmor)
  sims[11].rescue=p.sim
+ for(const s of sims)fallPlan(s)
  const speech=sims.map(prepare),quiet=art.make(8,8)
- const sums=Object.fromEntries(teams.map(k=>[k,0]))
- for(let s of sims){for(let e of s.events)sums[teams[e.k]]++;for(let e of s.ops?.events??[])sums[teams[e.k]]++}
- for(let q of p.sim.shots)if(q.dest==='boar'&&q.landing<=40)sums[teams[q.source==='guard'?q.k:q.source==='tank'?tanks[q.k][2]:q.source==='post'?postCodes[q.k]:q.source==='heli'?1:2]]++
+ // One ledger for the counter on screen and the table at the end: [second of the film, country].
+ const ledger=[]
+ const rescueOwner=q=>q.source==='guard'||q.source==='rim'?q.k:q.source==='tank'?tanks[q.k][2]:q.source==='post'?postCodes[q.k]:q.source==='heli'?1:2
+ for(const s of sims){
+  const put=(t,k)=>ledger.push([s.d.start+onScreen(s.d,t),k])
+  for(const e of s.events)if(e.kind==='save'&&!(s.d.id===12&&e.t>=35))put(e.t,e.k)
+  for(const e of s.ops?.events??[])put(e.t,e.k)
+  for(const q of s.fall?.kills??[])ledger.push([s.d.start+s.fall.at+q.q,q.k])
+ }
+ {const by=p.sim.shots.map(rescueOwner),near=p.sim.shots.filter(q=>q.source!=='rim').sort((a,b)=>a.landing-b.landing)
+  for(const e of p.sim.events)if(e.t>=0&&e.t<40){const q=near.find(q=>Math.abs(q.landing-e.t)<1e-6)??near.find(q=>q.landing>=e.t);ledger.push([sims[11].d.start+onScreen(sims[11].d,35+e.t),q?rescueOwner(q):0])}}
+ ledger.sort((a,b)=>a[0]-b[0])
+ const books=teams.map((_,k)=>ledger.filter(q=>q[1]===k).map(q=>q[0])),all=ledger.map(q=>q[0])
+ const upto=(a,t)=>{let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<=t)lo=m+1;else hi=m}return lo}
+ const score=t=>{const each=books.map(b=>upto(b,t));return {each,total:upto(all,t),fresh:each.map((n,k)=>n?t-books[k][n-1]:9)}}
+ const sums=Object.fromEntries(teams.map((c,k)=>[c,books[k].length]))
 // Where the camera is at any second of a level. Bubbles use it to find their speaker.
  function lens(i,u){
-  const s=sims[i],d=s.d,t=i?u:openClock(u),[gx,gy,r]=sectors[d.lanes[0]]
+  const s=sims[i],d=s.d,{t,q}=stage(d,u),[gx,gy,r]=sectors[d.lanes[0]]
   let v
+  if(q!=null){const a=framed(i,t);return {...aim(gx,gy,r,fallCam(s,q,a,a),t),q}}
   if(i===11&&t>=35&&t<75)return {t,gx,gy,r,x:0,y:0,...(([x,y,z])=>({cx:1250+x,cy:1450+y,z}))(rescueCam(min(39.983,t-35)))}
-  if(i===11&&t>=75)v=path(t-75,[[0,-146,9,1.49],[1.1,-278,10,1.71],[4,69,0,1.14],[9,750,0,.92]])
-  else v=wideView(s,t,survey(d,t,view(d,t)))
-  v=framing(s,t,v)
-  if(i===14)v=finaleCam(t,v)
+  if(i===11&&t>=75)v=framing(s,t,path(t-75,[[0,-146,9,1.49],[1.1,-278,10,1.71],[4,69,0,1.14],[9,750,0,.92]]))
+  else v=framed(i,t,true)
   return aim(gx,gy,r,v,t)
+ }
+ function framed(i,t){
+  const s=sims[i],d=s.d
+  const v=framing(s,t,siegeCam(s,t,wideView(s,t,survey(d,t,view(d,t)))))
+  return i===14?finaleCam(t,v):v
  }
  function aim(gx,gy,r,[x,y,z],t){
   // The camera translates and zooms. Only combat coordinates turn with the gate.
@@ -181,13 +207,14 @@ export function director(ctx,art,story=defaultStory){
   const [gx,gy,r]=sectors[sims[i].d.lanes[0]]
   return {gx,gy,r,cx:gx+cos(r)*x-sin(r)*y,cy:gy+sin(r)*x+cos(r)*y}
  }
- function voices(i,u){talk(sims[i],speech[i],u,v=>i?v:openClock(v),project(i))}
+ function voices(i,u){talk(sims[i],speech[i],u,v=>stage(sims[i].d,v),project(i))}
  function draw(f){
   const now=max(0,min(DURATION-1/60,clock.source(Math.round(f)/60)))
   if(now<HOOK){hook(ctx,art,art.make,fort,now);return {i:-1,t:now-HOOK}}
   const i=now>=END_AT?15:levels.findLastIndex(d=>now>=d.start),T=now
-  let s=sims[min(i,14)],d=s.d,u=T-(i===15?END_AT:d.start),t=i===0?openClock(u):i===15?recap(u):u
+  let s=sims[min(i,14)],d=s.d,u=T-(i===15?END_AT:d.start),{t,q:lost}=i===15?{t:recap(u),q:null}:stage(d,u),tab=score(now)
   setContext(screen);c.resetTransform();c.globalAlpha=1
+  if(lost!=null){defeat(i,u,t,lost,T,tab);return {i,t}}
   if(i===11&&t>=35&&t<75){
    const v=t-35
    p.draw(Math.round(min(39.983,v)*60),true);setContext(screen)
@@ -197,7 +224,7 @@ export function director(ctx,art,story=defaultStory){
     L([1110,824,u,w],'#53eaf982',14);L([1110,824,u,w],'#caffff',5)
     star(u,w,25,cream,7)
    }
-   hud(t,s,u);voices(i,u)
+   hud(t,s,u,null,tab);voices(i,u)
    if(v>39.94){c.globalAlpha=E(v,39.94,40);R(0,0,1920,1080,'#fff5d8',null);c.globalAlpha=1}
    return {i,t}
   }
@@ -241,11 +268,13 @@ export function director(ctx,art,story=defaultStory){
       }
       tusker(v,art,[])
      }
+     siegeGround(art,s,t)
      if(d.id===15)finaleBack(art,s,t)
      enemy(s,t);if(d.id===15)finaleBoss(s,t)
      effects(t,art,s);ports(t,s);streaks(t,s,false)
      for(let q of s.visibleHeavy[floor(t)]??[])detonation(q,t,q.dest==='boar'?.48:t<d.arrival||Math.abs(t-s.intercept)<2?.46:1)
      squad(t,art,s);raidEffects(art,s,t);workCrew(art,s,t,i?t:u);flankBattle(s,t,art)
+     siegePeople(art,s,t)
      if(d.id===15)finaleFront(art,s,t)
      for(let o of s.passes)if(t>=o+9&&t<o+36)flight(t-o,art,true,d)
      streaks(t,s,true);airflash(t,s)
@@ -278,7 +307,7 @@ export function director(ctx,art,story=defaultStory){
   c.drawImage(art.v,0,0,1920,1080)
   if(finished){if(!old){at(960-z*x,540-z*y,0,z);guns(d.len,s);armor(d.len,art,s.batteries,d);squad(d.len,art,s);end()}ending(t,sums)}
   else{
-   hud(t,s,u);handover(s,t);voices(i,u);levelTitle(d,u)
+   hud(t,s,u,null,tab);handover(s,t);voices(i,u);levelTitle(d,u)
    if(d.id===15)finaleOver(t)
   }
   if(after&&h<.4){at(0,0);c.globalAlpha=1-E(h,0,.4);R(0,0,1920,1080,'#fff5d8',null);end()}
@@ -287,6 +316,25 @@ export function director(ctx,art,story=defaultStory){
   let fade=finished?E(t,37.1,37.95):0
   if(fade){at(0,0);c.globalAlpha=fade;R(0,0,1920,1080,ink,null);end()}
   return {i,t}
+ }
+ // The lost round: same fort, same people, no battle clock.
+ function defeat(i,u,t,q,T,tab){
+  const s=sims[i],d=s.d,f=s.fall,{gx,gy,r,x,y,z,cx,cy}=lens(i,u),ruin=ruinState({...f,q})
+  c.imageSmoothingQuality='low';R(0,0,1920,1080,'#242c2c',null)
+  c.drawImage(art.raw,cx-960/z,cy-540/z,1920/z,1080/z,0,0,1920,1080)
+  at(960-z*cx,540-z*cy,0,z)
+  compound(art,d,t,T,r,true,null,ruin)
+  at(gx,gy,r)
+  guardLine(art,s,t,T,ruin)
+  if(q<1.5||q>18.9){at(0,0);if(q>2)c.globalAlpha=E(q,18.9,20);guns(t,s);end()}
+  fallGround(art,s,q,T);fallHorde(art,s,q,T);fallTanks(art,s,q,T);fallBoss(art,s,q,T);fallCrew(art,s,q,T)
+  end();end()
+  lighting(t,s,x,y,z)
+  if(ruin.dark>.01){at(0,0);c.globalAlpha=ruin.dark*.46;R(0,0,1920,1080,'#0a0c24',null);end()
+   if(d.id===15&&q>11)for(const o of f.crew.slice(0,12)){const [a,b]=project(i)([...o.work],u);if(q>16)glow(a,b,150*z,'#ffd98a',.5*ruin.dark)}}
+  c.drawImage(art.v,0,0,1920,1080)
+  hud(t,s,u,q,tab);fallTitle(s,q);voices(i,u)
+  for(const k of [11,13.4]){const w=1-abs(q-k)/.13;if(w>0){at(0,0);c.globalAlpha=w;R(0,0,1920,1080,'#fff2d8',null);end()}}
  }
  // Belgium gets one picture through before the Siren arrives.
  function cutaway(q,s,t){

@@ -30,7 +30,7 @@ export function beforeFight(art,s,t,view){
  for(let h of s.frameLists.events[i]??[]){
  let age=t-h.t
  if(age<0)break
- if(h.kind==='shell'||age>14||off(h.x,h.y))continue
+ if(h.kind==='shell'||h.inside||age>14||off(h.x,h.y))continue
  if(age>6&&h.id%2)continue
  at(h.x,h.y,h.id,(1+.15*sin(h.id))*(1-ease(age,6,14)*.45));c.globalAlpha*=.98*(1-ease(age,2,h.id%2?6:14))
  c.drawImage(...art.stain[h.id%6])
@@ -47,6 +47,12 @@ export function beforeFight(art,s,t,view){
  if(e.plated&&t<(e.contact??Infinity)){
   arc(0,0,e.size+4,-1.6,1.6,ink,9);arc(0,0,e.size+4,-1.6,1.6,'#c88551',5)
  }else if(e.plated&&t-e.contact<.31){glow(6,0,51,'#ff8543',.82);star(7,0,15,cream,7)}
+ if(e.armor){
+  // Scrap armor: rings when it is hit, falls off with the last but one shot.
+  const d=e.dents,last=d?.findLast(v=>v<=t),worn=d&&t>=d.at(-1)&&e.hp<=2
+  if(!worn){rect(-e.size*.62,-e.size*.62,e.size*1.05,e.size*1.24,'#6d7780',ink,5,3);line([-e.size*.45,-e.size*.3,e.size*.2,-e.size*.3],'#c9d4d6',2.4);arc(0,0,e.size+3,-1.25,1.25,ink,8);arc(0,0,e.size+3,-1.25,1.25,'#a9b4b8',4.4)}
+  if(last!=null&&t-last<.16){star(e.size*.7,0,13,cream,6)}
+ }else if(e.dents){const last=e.dents.findLast(v=>v<=t);if(last!=null&&t-last<.12)star(e.size*.5,0,9,cream,6)}
  if(e.runner)line([-4,-7,5,7],'#c46134',2)
  end()}
 }

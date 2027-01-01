@@ -10,6 +10,7 @@ import {structure} from './scenery.mjs'
 import {hero,path,front} from './field/action.mjs'
 import {local,sectors} from './scene.mjs'
 import {whistle} from './train.mjs'
+import {gateDown,wreckage,patientAt} from './siege.mjs'
 // Silhouettes in the opening leave out the ground.
 let bare=false
 export const setBare=v=>{bare=v}
@@ -103,6 +104,8 @@ export function baseArt(make){
   },1)
  }
 }
+const LOTW=[107,135,57,72,135,104,124,89,57,124,97,64,77,77,89],LOTH=[89,99,57,76,99,84,124,78,57,124,78,56,74,72,79]
+export const lotSize=id=>[LOTW[id-1],LOTH[id-1]]
 const wall=[]
 for(let j=0;j<27;j++)wall.push([27+55.5*j,-533,0])
 for(let j=0;j<19;j++)wall.push([1490,-496+55*j,PI/2])
@@ -139,7 +142,7 @@ export function work(art,id,T,p,w,h){
  }
 }
 import {vitality,pathAt} from './operations.mjs'
-export function compound(art,d,t,T,r,active=true,ops){
+export function compound(art,d,t,T,r,active=true,ops,ruin){
  const i=d.id,age=i===1?t:60
  at(1250,1450)
  const pave=bare?0:E(age,-.2,6.8)
@@ -175,7 +178,8 @@ export function compound(art,d,t,T,r,active=true,ops){
  }
  const n=wall.length*E(age,-1,6.6)
  for(let k=0;k<n;k++){
-  let [x,y,a]=wall[k],q=clamp(n-k)
+  let [x,y,a]=wall[k],q=clamp(n-k)*(ruin?ruin.wall(k):1)
+  if(q<.02)continue
   if(abs(y)<119&&x===10||abs(y)<119&&x===1490||abs(x-750)<115&&abs(y)>520)continue
   const grow=i%2&&i>1?E(t,d.ready+k*.023,d.ready+k*.023+.4):1
   at(x,y,a,1,q);c.drawImage(...art.walls[max(0,rank-1-Number(grow<.5&&t>=d.ready))]);end()
@@ -217,6 +221,7 @@ export function compound(art,d,t,T,r,active=true,ops){
  for(let b of levels){
   if(b.id>i)break
   let p=b.id<i?1:b.id===1?clamp((t+7)/5.9):clamp((t-d.dig)/(d.ready-d.dig))
+  if(ruin)p*=ruin.lot(b.id)
   if(!p)continue
   let id=b.id,w=[107,135,57,72,135,104,124,89,57,124,97,64,77,77,89][id-1],h=[89,99,57,76,99,84,124,78,57,124,78,56,74,72,79][id-1]
   at(b.bx-1250,b.by-1450)
@@ -275,10 +280,12 @@ export function gate(art,T,damage,upgrade,steel,frontline=true){
  }
 }
 
-export function guardLine(art,s,t,T){
+export function guardLine(art,s,t,T,ruin){
  let d=s.d,a=d.id===1?t:80
  if(a<4)return
- let p=E(a,4,7),damage=pressure(s,t)
+ const flat=ruin?1-ruin.gate:gateDown(s,t)
+ let p=E(a,4,7)*(1-flat),damage=pressure(s,t)
+ if(!ruin)wreckage(T,flat)
  at(0,0,0,1,p||.001)
  if(d.id===15&&t>93)c.scale(1,max(.001,1-E(t,93.1,94.4)*(1-E(t,102.6,103.6))))
  gate(art,T,damage,E(a,25,31),a>=30)
@@ -313,7 +320,7 @@ export function guardLine(art,s,t,T){
   }
  }
  if(d.id===3&&t>=51&&t<56)return
- if(available(d,t,3)&&!(d.id===15&&t>92.8&&t<103.6)){
+ if(available(d,t,3)&&!(d.id===15&&t>92.8&&t<103.6)&&flat<.5){
   let p=d.id===3?E(t,56,59):d.id===12&&t<=35?1-E(t,33.7,35):1
   if(p){at(30,0);c.globalAlpha=.66*p
    for(let j of [-1,1]){D(0,j*104,16,'#54cbce',ink,4);glow(0,j*104,48,'#67ffff')}
@@ -322,7 +329,7 @@ export function guardLine(art,s,t,T){
  }
 }
 export function pressure(s,t){
- return damage(s,t)
+ return max(damage(s,t),gateDown(s,t))
 }
 function worker(art,k,x,y,t,dir,mode,r=0){
  at(x,y+abs(4*sin(10*t)),-r+.063*sin(t*11),1.31)

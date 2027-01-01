@@ -19,7 +19,7 @@ function plate(x,y,w,h,tint=iron){
  for(let j of [-1,1])for(let k of [-1,1])screw((w/2-5)*j,(h/2-5)*k,2.7)
  end()
 }
-export function monster(s,t,st){
+export function monster(s,t,st,beat=t){
  const e=s.boss
  if(!e||t<e.start-3.5||t>e.hit+4)return
  let {id}=s.d,h=t-e.start,dt=t-e.hit,dead=dt>=0
@@ -36,7 +36,7 @@ export function monster(s,t,st){
  if(h<0&&id===9)c.globalAlpha=ease(h,-2.2,0)
  if(dead)c.globalAlpha=last?1-ease(kicked,.95,1.2):1-ease(dt,1.6,3.6)
  oval(0,10,116,88,'#17132166',null)
- let u=dead?0:t
+ let u=dead?0:beat
  if(id===3){
  plate(-22,0,163,133,'#b67d38')
  for(let j of [-1,1]){plate(3,j*68,164,26,'#4e514d')

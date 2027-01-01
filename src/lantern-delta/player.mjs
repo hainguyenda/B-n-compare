@@ -97,7 +97,7 @@ async function download(){
  let sink
  try{
  const fps=Number($('fps').value)||FPS
- const name='Kai-Outpost-17-'+(short?'Short':'V3')+'-'+fps+'fps.mp4'
+ const name='Kai-Outpost-17-'+(short?'Short':'V4')+'-'+fps+'fps.mp4'
  if(!window.VideoEncoder||!window.AudioEncoder)throw Error('Cần Chrome hoặc Edge hỗ trợ H.264 và âm thanh WebCodecs.')
  if(!short&&window.showSaveFilePicker&&window.top===window.self){
  try{

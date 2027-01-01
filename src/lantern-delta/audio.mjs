@@ -1,5 +1,6 @@
 // The preview, MP4 exporter and offline renderer read the same stereo sample timeline.
-import {DURATION,END,END_AT,schedule,openScreen} from './levels.mjs'
+import {DURATION,END,END_AT,schedule,openScreen,falls} from './levels.mjs'
+import {LOST,OUT,BACK,BUILD,ROUND} from './fall.mjs'
 import {CUTS} from './hook.mjs'
 import {GRAB,BLOW,CRACK,ENTER,IMPACT} from './train.mjs'
 export const tracks=['24s','89s','87s','88s','4.5s']
@@ -19,7 +20,10 @@ export function soundtrack(bank,sims,short=false){
  })
  bank=bank.concat(effects)
  const cues=[]
+ // While a level is being laid out, everything after its lost round moves back by the length of that round.
+ let hold=null
  const add=(file,start,len,offset,gain,speed=1,fade=.75,pan=0)=>{
+ if(hold&&start>=hold.at-.001)start+=hold.len
  const src=bank[file];if(!src)return
  cues.push({src,start:Math.round(start*rate),stop:Math.round((start+len)*rate),at:Math.round(offset*rate),gain,speed,edge:fade*rate,pan})
  }
@@ -95,9 +99,17 @@ export function soundtrack(bank,sims,short=false){
  if(!short){
  for(let s of sims){
   let {id,start,len,bossAt}=s.d,end=id===12?35:len
+  const f=falls[id]
+  hold=f?{at:start+f.at,len:f.len}:null
+  // Music stops when the gate goes and picks up where it was for the rematch.
+  const music=(file,a,len,offset,gain,speed,fade)=>{
+   const cut=hold?hold.at-a:-1
+   if(cut<=.5||cut>=len-.5)return add(file,a,len,offset,gain,speed,fade)
+   add(file,a,cut+.5,offset,gain,speed,fade);add(file,hold.at+.01,len-cut,offset+cut*speed,gain,speed,.4)
+  }
   let file=[1,2,3,2,1,3,1,2,3,2,1,3,2,1,3][id-1],v=[1,.84,1.06,.83][file]
-  if(id===15){add(0,start-.32,17,0,.81,1,.46);add(file,start+15.7,74.2,1,v,1,1.1);add(1,start+IMPACT-.1,len-IMPACT+1.2,8,1.35,1,.3)}
-  else add(file,start-.39,end+.66,Math.max(0,(84-end)*((id*3)%8)/8),v,.995,.56)
+  if(id===15){add(0,start-.32,17,0,.81,1,.46);music(file,start+15.7,74.2,1,v,1,1.1);add(1,start+IMPACT-.1,len-IMPACT+1.2,8,1.35,1,.3)}
+  else music(file,start-.39,end+.66,Math.max(0,(84-end)*((id*3)%8)/8),v,.995,.56)
   add(boom,start+.06,.8,0,.5,.72,.004);add(deep,start+.06,1.1,0,.42,.8,.006)
   for(let j=0;j<21;j++)add(j%3?pop:boom,start+s.d.dig+j*.284,.25,0,j%3?.127:.235,.8+(j%4)*.13,.006,.47*Math.sin(j))
   for(let t of s.impacts.filter((v,i,a)=>!i||i%9===0).slice(0,8))add(boom,start+t,.63,0,.25,.9,.008,-.41)
@@ -125,6 +137,26 @@ export function soundtrack(bank,sims,short=false){
     if(id===15)for(let j=0;j<23;j++)add(shimmer,start+bossAt+a+.18*j,.19,0,.16,.42+.14*Math.sin(j),.007,sinPan(j))
    }
   }
+  for(const w of s.siege?.list??[]){
+   if(w.at<1)continue
+   add(boom,start+w.at,.85,0,.42,.72,.006);add(deep,start+w.at+.05,1.2,0,.4,.66,.008)
+   for(let j=0;j<5;j++)add(pop,start+w.at+1.2+j*.55,.16,0,.15,.55+.07*(j%3),.004,.3*Math.sin(j))
+  }
+  for(const p of s.siege?.patients??[])for(let j=0;j<4;j++)add(shimmer,start+p.th+.3+j*.34,.26,0,.1,j%2?1.05:.8,.006)
+  hold=null
+  if(f){
+   const q=v=>start+f.at+v
+   for(const [v,g] of [[1.35,.95],[1.7,.6],[2.6,.7],[3.8,.7],[5,.7],[6.3,.6],[7.5,.6],[LOST,1]])add(deep,q(v),1.4,0,g,.6,.005,.3*Math.sin(v*3))
+   for(const b of s.fall?.homes??[])add(boom,q(b.ruin),.85,0,.4,.7+.1*(b.id%4),.006,.5*Math.sin(b.id))
+   for(let j=0;j<16;j++)add(shimmer,q(1.5+j*.46),.38,0,.17,j%2?.95:.7,.01)
+   for(const v of [LOST+.5,LOST+1.3,OUT+.3,OUT+1.3,OUT+2.1])add(deep,q(v),.9,0,.34,.5,.02)
+   add(0,q(BACK),9.4,0,.95,1,.25)
+   for(let j=0;j<46;j++)add(j%4?pop:boom,q(BACK+.2+j*.06),.2,0,.15,.85+(j%5)*.1,.004,.6*Math.sin(j*1.7))
+   for(let j=0;j<26;j++)add(j%3?pop:boom,q(BUILD+.3+j*.19),.25,0,j%3?.15:.25,.8+(j%4)*.13,.006,.5*Math.sin(j))
+   for(let j=0;j<3;j++)add(shimmer,q(BUILD+3.6+j*.25),.4,0,.26,1+.15*j,.005)
+   for(const v of [ROUND+.3,ROUND+.55])add(deep,q(v),1.2,0,.8,.7,.004)
+  }
+  hold=f?{at:start+f.at,len:f.len}:null
   if(id!==15){
    const at=start+len
    fx(at-4.11,false,.25,1.16)
@@ -146,6 +178,7 @@ export function soundtrack(bank,sims,short=false){
    for(const t of [98.6,100.9])add(fwee,start+t,.55,0,.16,.75,.05,.3)
   }
  }
+ hold=null
  function sinPan(j){return Math.sin(j*2)*.46}
  add(1,END_AT-.41,END+.41,57,.88,1,1.24)
  for(let a of [0,11.4,19.3,22.7])fx(END_AT+a,true,.48,1)

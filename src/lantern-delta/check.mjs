@@ -8,8 +8,8 @@ assert.equal(parseStory(defaultStory).levels.length,15)
 assert.throws(()=>parseStory({...defaultStory,levels:[]}))
 assert.equal(DURATION-END_AT,30)
 assert.equal(HOOK,11)
-assert.equal(DURATION,1060)
-assert.equal(END_AT,1030)
+assert.equal(DURATION,1187)
+assert.equal(END_AT,1157)
 assert.equal(teams.length,30)
 assert.equal(new Set(teams).size,30)
 assert.equal(new Set(marks.map(m=>m[1])).size,14)
@@ -17,7 +17,7 @@ let cursor=HOOK,all=new Set(),total=0,keys=new Set(),boss=[]
 for(let d of levels){
  let s=choreograph(d,defaultStory.seed)
  assert.equal(d.start,cursor)
- cursor+=d.len
+ cursor+=d.span
  assert.equal(s.n,2*d.id)
  assert.ok(d.bx>1250&&d.bx<2750&&d.by>902&&d.by<1998)
  assert.ok(d.arrival<d.dig&&d.dig<d.ready&&d.ready<d.deploy)

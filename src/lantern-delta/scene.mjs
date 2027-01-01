@@ -48,7 +48,7 @@ export function squad(t,art,s){
  const a=pair(s.d,t)
  for(let k=0;k<s.n;k++){
   if(a&&(a.left===k||a.right===k)||mobilized(s.ops,k,t))continue
-  if(s.d.id===15&&k<2&&t>=84)continue
+  if(s.d.id===15&&k<2&&t>=84||s.away?.(k,t))continue
   let newPair=k>=s.n-2
   if(newPair&&t<(s.d.id===1&&k===0?8.8:s.d.deploy))continue
   if(s.d.id===5&&k===0&&t>=s.d.breach&&t<s.d.deploy+3)continue
