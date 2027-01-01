@@ -87,8 +87,10 @@ at={L['num']:L['start'] for L in EV};end={L['num']:L['start']+L['dur'] for L in 
 def m(n,a,b,bpm,lv,boss=0,calm=0):b=min(b,end[n]-at[n]-.1);P.append((at[n]+a,at[n]+b,bpm,lv,boss,calm))
 # stage M1: three moments
 m('1',.1,2.6,92,2,0,99);m('1',2.8,7,126,5)
-m('8',.1,3.0,104,4,0,1);m('8',4.9,9.2,138,8,1)
-m('MAX',.1,1.9,120,5);m('MAX',2.2,8.4,148,9,1)
+m('4',.1,1.2,96,3,0,1);m('4',1.24,5.4,132,7,1)
+m('8',.1,1.5,100,3,0,1);m('8',1.6,6.0,138,8,1)
+m('12',.1,2.4,112,5,0,1);m('12',2.5,5.1,140,7,1)
+m('MAX',.1,2.2,96,3,0,1);m('MAX',2.35,7.9,150,9,1)
 E.sort()
 rain=[]
 # the ship film's own mixer, fed with this film's times

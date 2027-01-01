@@ -2,13 +2,13 @@
 (async () => {
   const $ = (id) => document.getElementById(id), view = $('film'), ctx = view.getContext('2d', { alpha: false });
   const fmt = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'), status = (m) => ($('status').textContent = m), note = (m) => ($('note').textContent = m);
-  const SOUND = 'mine/am-thanh.m4a?v=1', KEY = 'deep-mine-fortress-script-m1', audio = new Audio(SOUND);
+  const SOUND = 'mine/am-thanh.m4a?v=2', KEY = 'deep-mine-fortress-script-m1b', audio = new Audio(SOUND);
   audio.preload = 'auto';
   let film, position = Math.max(0, +new URLSearchParams(location.search).get('t') || 0), busy = false, cancel = false, pcm;
   try { film = await makeMineFilm({ base: 'mine/' }); } catch (e) { $('summary').textContent = 'Không tải được hình: ' + e.message; return; }
   const DUR = film.dur, seek = $('seek'), steps = $('steps'), title = (L) => (L.num === '?' ? 'Mở đầu' : L.num === '25' ? 'Màn kết' : L.num + ' · ' + L.title);
   seek.max = DUR; position = Math.min(position, DUR - .1);
-  $('summary').textContent = fmt(DUR) + ' · bản thử M1 · 3 cảnh: Level 1, 8 và MAX';
+  $('summary').textContent = fmt(DUR) + ' · bản thử M1 · Level 1 và 4 boss: L4, L8, L12, MAX';
   const levelAt = (t) => [...film.levels].reverse().find((L) => t >= L.t) ?? film.levels[0];
   const list = () => { steps.replaceChildren(...film.levels.map((L) => { const b = document.createElement('button'), s = document.createElement('small'); b.textContent = title(L); s.textContent = fmt(L.t); b.append(s); if (L.boss) b.className = 'boss'; b.onclick = () => go(L.t + .02); return b; })); };
   const marks = () => { seek.value = position; $('clock').textContent = fmt(position) + ' / ' + fmt(DUR); const L = levelAt(position); [...steps.children].forEach((b, i) => b.setAttribute('aria-current', film.levels[i] === L)); };

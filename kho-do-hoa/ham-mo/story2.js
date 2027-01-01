@@ -1,4 +1,4 @@
-// ---------- STAGE M1: three moments, drawn with the real engine of the film ----------
+// ---------- STAGE M1: Level 1 and the four bosses, drawn with the real engine of the film ----------
 // 1 · the smallest mine in the world
 const tubY=t=>t<2.75?-52+3*sin(t*2.2):t<3.75?mix(-52,250,((t-2.75)/1)**1.7):250-26*abs(sin((t-3.75)*9))*exp(-5*(t-3.75))
 const POPS=[[-430,1.55,1,0],[-560,1.8,1,1],[-300,2.05,1,2],[420,1.65,-1,1],[560,1.95,-1,0],[690,2.2,-1,3],[-700,2.3,1,0]]
@@ -14,46 +14,141 @@ LV.push({num:'1',title:'THIS MINE IS MINE',L:1,dur:7.0,nocard:1,noopen:1,hudT:.2
   wallCrack(-96,232,E(4.6,6.9,t),1,3);wallCrack(96,226,E(4.9,7,t),-1,5);if(t>6.3){const w=E(6.3,6.5,t);for(const s of [-1,1]){push(s*(100-34*w),s>0?214:226,s>0?PI:0);curve([-10,-30,10,-12,13,2,10,16,-6,32],K,16,.6);curve([-10,-30,10,-12,13,2,10,16,-6,32],SV,8.6,.6);pop()}}},
  front(t){for(let i=0;i<POPS.length;i++)popper(i,t);squeal(-40,tubY(t)-2,SQ,330,4)},
  sfx:[[.1,'winch'],[1.5,'thud'],[1.6,'n_snap'],[1.85,'n_snap'],[2.2,'n_snap'],[2.75,'zip'],[2.9,'screech'],[3.3,'creak'],[3.75,'crash'],[4.6,'chop'],[5.1,'chop'],[5.6,'chop2'],[6,'chop'],[6.4,'n_glass'],[6.7,'drumfist']]})
+// ---------- acting helpers ----------
+// keys [[t,value(s),how]..]: how 0 soft · 1 speeds up (a blow) · 2 shoots past and settles (a landing)
+const kv=(ks,t)=>{let i=0;while(i<ks.length-1&&t>=ks[i+1][0])i++;if(t<=ks[0][0]||i===ks.length-1)return ks[t<=ks[0][0]?0:i][1];const [a,u]=ks[i],[b,v,h]=ks[i+1],q=(t-a)/(b-a),k=h===1?q**2.6:h===2?1+2.2*(q-1)**3+1.2*(q-1)**2:q*q*(3-2*q);return Array.isArray(u)?u.map((w,j)=>Array.isArray(w)?w.map((z,n)=>mix(z,v[j][n],k)):mix(w,v[j],k)):mix(u,v,k)}
+const hopAt=(t,t0,h=40,d=.5)=>{const q=(t-t0)/d;return q>0&&q<1?h*4*q*(1-q):0}
+const ringAt=(t,t0,x,y,R=300,w=14,col='#fff6dc')=>{const q=(t-t0)/.42;if(q<0||q>1)return;push();alpha(.8*(1-q)**1.4);c.beginPath();c.ellipse(x,y,R*(.3+.7*(1-(1-q)**3)),R*(.3+.7*(1-(1-q)**3))*.9,0,0,TAU);paint(null,K,w*.8*(1-q)+5);paint(null,col,w*.8*(1-q)+1);pop()}
+// the star of a blow: two frames of comic ink
+const bamAt=(t,t0,x,y,r=90,col='#ffe27a')=>{const q=(t-t0)/.16;if(q<0||q>1)return;const P=[],R=r*(.7+.5*q);for(let i=0;i<20;i++){const a=i*TAU/20+.2,z=i%2?R*.5:R*(.9+.35*rand(i+t0*9));P.push(x+z*cos(a),y+z*sin(a))}poly(P,col,K,7);const Q=P.map((v,i)=>mix(v,i%2?y:x,.45));poly(Q,'#fffdf0')}
+// stones thrown from a place, under gravity, with a floor to bounce on
+const throwAt=(t,t0,x,y,n,o={})=>{const q=t-t0;if(q<0||q>(o.life??1.5))return;for(let i=0;i<n;i++){const a=mix(o.a0??-2.9,o.a1??-.25,rand(i*3+t0*5)),v=(o.v??620)*(.45+.75*rand(i*7+t0*3)),g=1500,vx=v*cos(a),vy=v*sin(a);let u=x+vx*q,w=y+vy*q+g*q*q/2;const fl=o.fl;if(fl!==undefined&&w>fl){const tb=(-vy+Math.sqrt(max(0,vy*vy+2*g*(fl-y))))/g,z=q-tb;u=x+vx*tb+vx*.35*min(z,.5);w=fl-max(0,130*z-700*z*z)}push();alpha(1-E((o.life??1.5)-.3,o.life??1.5,q));o.gem?(push(u,w,q*9*(rand(i)-.5)*2),gem([-15*(o.r??1),0,-5,-24*(o.r??1),14*(o.r??1),-9,12,15*(o.r??1),-6,20*(o.r??1)],o.gem,{k:.45,sd:i,ink:4,r:2}),pop()):rubble(u,w-8,(13+20*rand(i+9))*(o.r??1),i+3,o.k||'bone',q*8*(rand(i)-.5));pop()}}
+// 4 · the miner who never clocked out
+const n4={s:.68,X:t=>kv([[.55,560],[.95,372,1],[1.15,360,2],[2.05,360],[2.5,232],[2.75,214],[3.5,214],[3.9,262,0],[4.02,312,1],[4.3,300,2]],t)}
+const n4A=t=>{const s=n4.s,X=n4.X(t),w=(x,y)=>[(x-X)/s,(y-850)/s],near=kv([[.5,[60,-330]],[.95,[30,-470]],[1.1,[34,-474]],[1.18,[-96,-400],1],[1.24,[-118,-44]],[1.9,[-118,-44]],[2.3,[-20,-120]],[2.75,[-60,-46]],[3.45,[-60,-46]],[3.85,[60,-90]],[4.5,[20,-50]],[5.4,[-20,-46]]],t),far=kv([[.9,[-210,-300]],[1.3,[-250,-150]],[2.5,[-230,-210]],[2.72,[-236,-330]],[2.95,w(54,628),1]],t);let f=far;if(t>2.95&&t<4.02){const [a,b,g]=cg4(t);f=w(a+54*cos(g)+72*sin(g),b+54*sin(g)-72*cos(g))}else if(t>=4.02)f=kv([[4.02,w(96,640)],[4.14,w(150,600),2],[4.6,[-250,-250]],[5.5,[-262,-215]]],t);return[near,f]}
+const cg4=t=>t<4.02?kv([[0,[0,690,0]],[2.95,[0,692,0]],[3.06,[-7,692,-.07],1],[3.3,[5,693,.05]],[3.5,[0,694,0]],[3.8,[24,700,.12]],[4.02,[46,706,.24],1]],t):t<4.36?[mix(46,-6,(t-4.02)/.34),mix(706,844,((t-4.02)/.34)**2),mix(.24,-.3,(t-4.02)/.34)]:[-8,844-18*abs(sin((t-4.36)*11))*exp(-5*(t-4.36)),-.14-.16*exp(-5*(t-4.36))]
+LV.push({num:'4',title:'THE NIGHT SHIFT',L:4,at:'rail',dur:5.5,nocard:1,noopen:1,hudT:.2,count:7,has:2,dark:t=>.34-.1*E(.9,1.2,t),only:['za','vn','us','gb','pl','de','ph'],hide:n=>n==='ph',
+ boss:{name:'THE NIGHT SHIFT',hp:[[1.25,1],[5.5,1]]},
+ cam:[[0,150,735,1.5],[.7,190,730,1.56],[1.25,170,720,1.62],[2.2,120,715,1.7],[3.0,90,705,1.78],[3.9,110,705,1.78],[4.4,60,720,1.7],[5.5,90,715,1.82]],
+ crew:{za:[[-3,'crank']],us:[[-3,'loop']],vn:[[-3,['mud',-200],'lamp',0,1]],gb:[[-3,['rail',-346],'tea',0,1],[1.0,t=>[-346,850-hopAt(t,1.24,34)],'tea',1,1]],
+  pl:[[-3,['rail',-190],'hammer',0,1],[.7,t=>[-190-14*E(.9,1.1,t),850-hopAt(t,1.24,56)],0,1,1]],de:[[-3,['rail',-262],'wrench',0,1],[.75,t=>[-262,850-hopAt(t,1.24,46)],'wrench',1,1]],ph:[[-3,['x',0,640],0,0,1]]},
+ spots:{ph:t=>{const p=cg4(t);return[p[0],p[1],60]}},
+ raid:[{f:'rail',s:-1,n:6,from:-14,gap:.2},{f:'mud',s:1,n:5,from:-14,gap:.2},{f:'mud',s:-1,n:5,from:-14,gap:.2,mix:[1,0,3,2]}],
+ lines:[[1.45,'pl','He never clocked out.',1.35],[3.05,'ph','Please be the repair man.',1.0],[4.42,'de','That was not lunch.',.68]],rise:{ph:-172},warn:[],shake:[[.3,4],[.95,20],[1.24,26],[2.5,8],[4.02,14],[4.36,20]],
+ back(t){const [cx,cy,g]=cg4(t),tx=cx+196*sin(g),ty=cy-196*cos(g);if(t<4.02){line(0,-232,tx,ty,K,7);line(0,-232,tx,ty,'#e8d2a0',3)}else{const q=t-4.02,P=[0,-232,20*sin(q*9)*exp(-q),120,-30*sin(q*7)*exp(-q),300,14*sin(q*8),470-60*(1-exp(-6*q))],W=[tx,ty,tx+14*sin(q*12),ty-26,tx+34*sin(q*9+1),ty-52*exp(-q)];for(const Z of [P,W]){curve(Z,K,8);curve(Z,'#e8d2a0',4)}}
+  const a=cg4(t);push(a[0],a[1],a[2]);cage(0,0);crewAt('ph',0,-4,{m:t<1?0:1,d:1,act:t>2.9&&t<4.5?'hang':0,air:hopAt(t,1.24,20)+hopAt(t,4.36,26)});pop()},
+ mid(t){const X=n4.X(t),s=n4.s,k=E(.2,.8,t),b=E(.8,1.0,t);
+  // the tunnel was too low for him, so he made it higher
+  if(b>0){push(0,0);alpha(b);blob([150,846,140,700,176,560,270,492,400,486,540,520,690,640,720,846],'#1b2434',K,11,.4);blob([190,846,184,712,214,590,290,524,400,516,530,552,650,660,676,846],vert(500,350,'#24314a','#121a2c'),null,0,.4);pop();poly([100,846,760,846,760,862,100,862],ROCK.rail[1],K,5)}
+  if(t<1&&k>0)for(const P of [[430,640,404,612,420,584,392,556],[430,640,470,612,462,580,498,552],[430,640,396,664,376,650,350,672],[430,640,468,668,500,660,524,690]])crackLine(P.map((v,j)=>mix(P[j%2],v,k)),9,k)
+  if(t>.62){push();if(t<.95){c.beginPath();c.rect(150,440,560,420);c.clip()}
+   const st=t>1.24&&t<1.5?.1*exp(-9*(t-1.24)):t>.95&&t<1.12?-.05:0,pull=E(3.5,3.85,t)*(1-E(3.9,4.02,t));
+   const beamA=kv([[.8,.1],[1.4,-.05],[2.2,.16],[3,.3],[4.3,.05],[5.5,-.02]],t);
+   nightShift(X,850,{s,A:n4A(t),sq:st,ph:t<1.2?t*3:(t>2.05&&t<2.75)?(t-2.05)*2.9:(t>3.85&&t<4.3?-(t-3.85)*2.4:0),walk:(t>.6&&t<.95)||(t>2.05&&t<2.75)?1:t>3.85&&t<4.2?.8:0,rot:-.07*pull+kv([[.9,.1],[1.24,-.12,1],[1.6,0,2],[3.5,0],[3.85,-.1],[4.02,.17,1],[4.5,.02,2]],t),lean:kv([[.9,.12],[1.24,-.1,1],[1.7,0]],t),head:kv([[1.1,.1],[1.24,-.16,1],[1.6,.04,2],[2.3,.1],[2.9,.28],[3.85,.1],[4.02,.34,1],[4.5,.05],[4.8,-.06],[5.05,.08],[5.3,-.04]],t),jaw:kv([[.8,.2],[1.0,.9],[1.24,.1,1],[1.5,.2],[3.5,.15],[3.85,.05],[4.05,1,1],[4.4,.3],[4.7,.8],[4.9,.3],[5.1,.85],[5.3,.3],[5.5,.7]],t),brow:t>4.5?.45:1,lid:kv([[.9,.05],[1.6,.25],[3.5,.3],[3.85,.42],[4.02,.1,1],[4.6,.38]],t),look:[kv([[1.3,-.6],[2.0,-.7],[2.7,-.5],[4.1,-.5],[4.4,-.7]],t),kv([[1.3,.5],[2.0,.2],[2.5,-.7],[4.0,-.6],[4.4,.5]],t)],grip:kv([[2.6,0],[2.95,.2],[3.05,1,1]],t),lamp:t>1.24&&t<1.5?(sin(t*90)>0?1:.1):1});
+   pop()}
+  // torch on his hat
+  if(t>1){const hx=X-(98+116)*s,hy=850-(244+134)*s,a=PI-.1+kv([[1,.0],[1.5,-.34],[2.2,-.1],[2.9,.42],[4.1,.3],[4.5,-.5],[5.5,-.4]],t);push(hx,hy,a);adding(()=>{c.globalAlpha=.34;poly([0,-9,520,-120,520,120,0,9],hor(0,520,'#fff3b0','#ffe98a66','#ffe98a00'))});pop()}
+  {const q=t-.9;if(q>0&&q<1.5)for(const [vx,vy,P,co] of [[520,-620,[-40,-34,30,-40,44,10,20,40,-36,30],'#e8404a'],[300,-820,[-26,-20,26,-26,20,26,-22,22],'#e8404a'],[640,-420,[-22,-30,30,-10,8,30,-24,20],SV],[120,-700,[-15,-15,15,-15,15,15,-15,15],GD]]){const w=800+vy*q+1400*q*q;if(w<900){push(560+vx*q,min(836,w),q*7);cel(P,[lit(co,.3),co,lit(co,-.35)],{r:5,sh:9});pop()}}}
+  throwAt(t,.9,430,640,16,{k:'rail',v:760,a0:-3.3,a1:.2,fl:846,life:1.7});dust(.9,400,760,9,1.7,200);
+  bamAt(t,1.24,X-118*s-10,820,92);ringAt(t,1.24,X-118*s,836,330,16);throwAt(t,1.24,X-118*s,840,9,{k:'rail',v:520,fl:846,r:.7});dust(1.24,X-90,846,7,1.1,210);wallCrack(X*0+282,852,E(1.24,1.34,t)*.9,1,6);
+  bamAt(t,4.02,92,514,64,'#fff2c0');bamAt(t,4.36,-10,846,80);dust(4.36,0,850,7,1,150);
+  if(t>2.05&&t<2.7)for(const u of [2.3,2.62])dust(u,X+30,850,3,.7,60)},
+ lamps:t=>[[n4.X(t),640,E(.6,1,t)*330,.95,''],[n4.X(t)-230,760,E(1,1.3,t)*260,.8,''],[0,640,200,.9,'']],
+ sfx:[[.1,'n_stomp'],[.3,'drumfist'],[.5,'grind'],[.9,'mega'],[1.22,'boom'],[1.3,'roar'],[2.3,'n_stomp'],[2.6,'n_stomp'],[2.95,'creak'],[3.4,'winch'],[3.7,'creak'],[4.0,'n_snap'],[4.02,'zip'],[4.36,'crash'],[4.7,'roar2']]})
 // 8 · the pillar with a nose
-const kx=t=>300-150*E(5.9,7.2,t),KT=3.05
-const knA=t=>{const w=E(3.5,4.2,t),sn=E(4.35,4.75,t)*(1-E(4.95,5.1,t)),out=E(5.05,5.3,t);const r=[[-62,-96],[62,-96]],u=[[-60,-286],[70,-280]],p=[[-176,-250+20*sin(t*6)],[150,-300+14*sin(t*5)]],s=[[-190,-90],[170,-120]];return r.map((v,i)=>v.map((q,j)=>mix(mix(mix(q,u[i][j],w),s[i][j],out),p[i][j],E(5.9,6.6,t))))}
-const FALL=[[360,5.35,54,-56],[452,5.5,62,-52],[530,5.62,46,-40],[382,5.7,46,-140],[466,5.82,52,-148],[530,5.95,40,-118],[424,6.05,46,-214],[500,6.15,40,-208],[330,6.2,34,-26],[462,6.25,36,-262]]
-LV.push({num:'8',title:'MISTER KNOCKS',L:8,at:'bone',dur:9.2,nocard:1,hudT:.3,count:16,has:4,dark:t=>.36-.12*E(5,5.4,t)+.16*E(6,6.6,t),only:['za','vn','us','gb','pl','de','in','eg','it','ca','jp','kr','br','mx','ph','id'],knk:1,
- boss:{name:'MISTER KNOCKS',hp:[[3.9,1],[9.2,1]]},lost:t=>({'bone+':.9*E(5.5,6,t)}),
- cam:[[0,0,640,1.1],[.5,0,720,1.12],[2.1,90,1215,1.42],[3.3,190,1195,1.9],[4.3,190,1180,1.95],[5.2,200,1180,1.3],[6.4,330,1190,1.24],[7.5,440,1220,1.6],[9.2,500,1240,1.95]],
- crew:{za:[[-3,'crank']],vn:[[-3,['mud',-200],'lamp',0,1]],us:[[-3,'loop']],gb:[[-3,['rail',60+60],'tea',0,1],[1.5,['rail',180],'tea',0,1]],pl:[[-3,['bone',520],'hammer',0,1],[5.25,['bone',546],'scared',1,-1]],de:[[-3,['bone',462],'wrench',0,1],[5.1,['bone',496],'scared',1,-1]],kr:[[-3,['bone',568],'hammer',0,1],[5.4,['bone',596],'push',1,1]],
-  in:[[-3,['bone',150],'scope',0,1],[3.6,['bone',140],'scared',1,1],[4.95,t=>[150-250*(1-exp(-3*(t-4.95))),FY.bone],0,1,1],[6.6,['bone',-180],'scared',1,1]],eg:[[-3,['x',226,FY.bone-138],'brush',0,1],[3.3,['x',226,FY.bone-138],'scared',1,1],[4.95,t=>[226-400*(1-exp(-2.6*(t-4.95))),FY.bone-max(0,138+180*(t-4.95)-900*(t-4.95)**2)],0,1,1],[6.6,['bone',-240],'scared',1,1]],
+const KX=258,kS=.74,PX=448 // PX: the pillar that really was one
+const k8A=t=>{const w=(x,y)=>[(x-KX)/kS,(y-1345)/kS];return[kv([[1.2,[-110,-120]],[1.5,[-250,-250]],[1.75,[-225,-78],2],[2.3,[-225,-90]],[2.85,[-236,-166]],[3.05,[-262,-60],1],[3.6,[-225,-74],2],[4.5,[-225,-80]],[4.85,[-138,-168]],[5.0,[-58,-176],1],[5.12,[-116,-170]],[5.26,[-58,-176],1],[5.6,[-200,-90]]],t),
+  kv([[1.2,[110,-120]],[1.5,[250,-250]],[1.75,[215,-80],2],[1.95,w(404,1210)],[2.05,w(426,1204),1],[2.2,w(402,1210)],[2.3,w(426,1204),1],[2.42,w(404,1210)],[2.52,[276,-250]],[2.66,[262,-340]],[2.86,[100,-376]],[2.96,[94,-380]],[3.01,[224,-372],1],[3.05,w(436,1180)],[3.13,w(442,1180)],[3.6,w(414,1240)],[4.5,[200,-90]],[4.85,[110,-180]],[5.0,[52,-176],1],[5.12,[104,-184]],[5.26,[52,-176],1],[5.6,[190,-90]]],t)]}
+const FALL=[[600,3.42,54,-50],[520,3.5,62,-48],[452,3.56,46,-40],[560,3.64,50,-136],[486,3.72,52,-138],[430,3.82,40,-106],[520,3.9,46,-206],[590,3.96,40,-200],[470,4.0,34,-212],[556,4.06,36,-262]]
+LV.push({num:'8',title:'MISTER KNOCKS',L:8,at:'bone',dur:6.1,nocard:1,hudT:.2,count:16,has:4,dark:t=>.34-.1*E(1.3,1.6,t)+.14*E(3.6,4.2,t),only:['za','vn','us','gb','pl','de','in','eg','it','ca','jp','kr','br','mx','ph','id'],knk:1,
+ boss:{name:'MISTER KNOCKS',hp:[[1.6,1],[6.1,1]]},lost:t=>({'bone+':.9*E(3.6,4.1,t)}),
+ cam:[[0,240,1215,1.62],[.9,240,1205,1.7],[1.7,290,1200,1.72],[2.6,330,1195,1.72],[3.05,350,1195,1.66],[4.0,400,1200,1.5],[4.7,520,1210,1.62],[6.1,500,1212,1.72]],
+ crew:{za:[[-3,'crank']],vn:[[-3,['mud',-200],'lamp',0,1]],us:[[-3,'loop']],gb:[[-3,['rail',180],'tea',0,1]],pl:[[-3,['bone',556],'hammer',0,-1],[2.9,t=>[556+38*E(3.1,3.4,t),1345-hopAt(t,3.05,40)],0,1,-1],[4.3,['bone',594],'hammer',1,-1]],de:[[-3,['bone',508],'wrench',0,-1],[1.9,['bone',508],'wrench',1,-1],[2.9,t=>[508+44*E(3.08,3.4,t),1345-hopAt(t,3.05,44)],0,1,-1],[4.3,['bone',552],'scared',1,-1]],kr:[[-3,['bone',606],'hammer',0,1],[2.9,t=>[606+30*E(3.1,3.5,t),1345-hopAt(t,3.05,36)],0,1,-1],[4.2,['bone',636],'push',1,1]],
+  in:[[-3,['bone',120],'scope',0,1],[1.4,t=>[120-30*E(1.5,1.8,t),1345-hopAt(t,1.5,40)],0,1,1],[2.3,t=>[90-230*E(2.3,3,t),1345-hopAt(t,3.05,40)],0,1,1]],eg:[[-3,['x',182,1345-96],'brush',0,1],[1.3,t=>{const q=max(0,t-1.5);return[182-190*(1-exp(-2.4*q)),min(1345,1345-96-430*q+1150*q*q)]},0,1,1],[2.6,['bone',-190],'scared',1,1]],
   br:[[-3,['bone',-330],'plank',0,1]],mx:[[-3,['bone',-470],'hammer',0,-1]],it:[[-3,'pot']],ca:[[-3,['ice',300],'ice',0,1]],jp:[[-3,['ice',-360],'hammer',0,-1]],ph:[[-3,['rail',-400],'crate',0,-1]],id:[[-3,['rail',400],'bucket',0,1]]},
- raid:[{f:'rail',s:1,n:6,from:-14,gap:.2},{f:'rail',s:-1,n:6,from:-14,gap:.2,mix:[1,0,3,2]},{f:'bone',s:-1,n:5,from:-14,gap:.2,mix:[0,3,1,2]},{f:'bone',s:1,n:7,from:-14,gap:.2,mix:[3,0,1,2,0]},{f:'mud',s:1,n:4,from:-14,gap:.2},{f:'mud',s:-1,n:4,from:-14,gap:.2},{f:'ice',s:1,n:4,from:-14,gap:.2},{f:'ice',s:-1,n:4,from:-14,gap:.2}],
- lines:[[1.75,'eg','This pillar has a nose.',1.5],[3.35,'in','Pillars do not blink.',1.25],[7.1,'kr','We are in the small part!',2.1]],warn:[[4.72,'ACHOO!',0,930]],shake:[[3.1,5],[4.85,22],[5.5,16],[5.9,20],[6.2,16],[8.6,6]],
- back(t){const q9=t-4.9;for(const [i,[u,v]] of [[196,0],[240,0],[218,-46],[218,-92]].entries()){const q=max(0,q9-i*.03),vx=-(260+90*i);if(q>1.6)continue;push(u+vx*(1-exp(-2*q))/1.4,min(FY.bone+v-150*q+700*q*q*(q>0?1:0),FY.bone-(q>0?0:-0)),-q*5*(q<.8?1:.8/q));crate(0,0,46);pop()}const x=kx(t),j=t>4.3&&t<4.85?.9*E(4.3,4.7,t):t>=4.85&&t<5.2?1:t>6?.5+.3*sin(t*7):0;knocks(x,FY.bone,{wake:E(3.0,3.4,t),a:knA(t),jaw:j,ph:max(0,t-5.9)*1.6,walk:t>5.9&&t<7.2,rot:t>4.3&&t<4.85?.07*E(4.3,4.75,t):t>=4.85&&t<5.4?-.16*(1-E(5,5.4,t)):0,cap:1,look:t<4.3?[-.7,.5]:[-.7,0]})},
- mid(t){const x=kx(t);
-  const q=t-4.85;if(q>0&&q<.9){for(let i=0;i<16;i++){const u=rand(i)*.5-.25,d=560*(1-exp(-4*q))*(.5+.6*rand(i+4));puff(x-60-d*cos(u),FY.bone-170+d*sin(u)+40*q,50+130*q,i,.9*(1-q/.9))}for(let i=0;i<7;i++){const r=90+620*q-i*26;if(r>40){c.beginPath();c.arc(x-40,FY.bone-170,r,PI-.5,PI+.5);push();alpha(1-q/.9);paint(null,'#fff',9);pop()}}}
-  // the roof he was holding
-  const y0=FY.bone;if(t>5.1){for(let i=0;i<8;i++){const k=E(5.1+i*.03,5.5+i*.03,t),P=[290+i*46,y0-318+rand(i)*18];for(let q=1;q<5;q++)P.push(P[q*2-2]+(rand(i*3+q)-.5)*46*k,P[q*2-1]-(18+10*rand(i+q))*k);if(k>0)crackLine(P,8,k)}}
-  for(const [i,[fx,t0,r,ly]] of FALL.entries()){const q=t-t0;if(q<0)continue;const h=330+ly,tl=.42,y=q<tl?y0-340+h*(q/tl)**2:y0+ly-8*abs(sin((q-tl)*12))*exp(-7*(q-tl));rubble(fx-100,y,r*1.15,i*7+2,'bone',q<tl?q*5:tl*5)}
-  for(const [i,[fx,t0]] of FALL.entries())if(i%2)dust(t0+.42,fx-100,y0-30,4,1.2,120)},
- front(t){ // the pocket behind the stones: three friends and one lamp
-  if(t>6){push();alpha(E(6,6.5,t));lite(540,FY.bone-96,120,'#ffd070',.4+.08*sin(t*9));pop()}},
- lamps:t=>t>5.6?[[545,FY.bone-50,150,1,''],[kx(t),FY.bone-200,260,.95,'']]:[[300,FY.bone-180,240,.9,'']],
- sfx:[[.1,'winch'],[.9,'chop'],[1.3,'chop'],[2.2,'shaker'],[2.6,'shaker'],[3.05,'eerie'],[3.4,'creak'],[4.3,'charge'],[4.85,'mega'],[5.4,'grind'],[5.6,'crash'],[5.95,'boom'],[6.25,'crash'],[7,'chop'],[7.5,'chop'],[8.2,'n_heart'],[8.7,'n_heart']]})
+ raid:[{f:'rail',s:1,n:6,from:-14,gap:.2},{f:'rail',s:-1,n:6,from:-14,gap:.2,mix:[1,0,3,2]},{f:'bone',s:-1,n:5,from:-14,gap:.2,mix:[0,3,1,2]},{f:'bone',s:1,n:7,from:-14,gap:.2,mix:[3,0,1,2,0]},{f:'ice',s:1,n:4,from:-14,gap:.2},{f:'ice',s:-1,n:4,from:-14,gap:.2}],
+ lines:[[.15,'eg','This pillar has a nose.',1.15],[1.85,'in','Pillars do not knock.',1.1],[4.45,'kr','We are in the small part!',1.55]],warn:[[3.06,'KNOCK!',0,940]],shake:[[1.45,14],[2.05,5],[2.3,6],[3.05,26],[3.5,16],[3.72,20],[3.95,16],[5.0,6],[5.26,6]],
+ back(t){for(const [i,[u,v]] of [[176,0],[172,-46]].entries()){const q=t-1.5;if(q>1.1)continue;const z=max(0,q);push(u-(240+60*i)*z,min(1345,1345+v-200*z+900*z*z),-z*4);crate(0,0,46);pop()}
+  // the real pillar, doing its job until somebody knocks
+  const hit=t>3.05,q=t-3.05,x=PX,y=1345;if(!hit){push(x,y,(t>2.05?.02*exp(-6*(t-2.05))*sin(t*60):0)+(t>2.3?.03*exp(-6*(t-2.3))*sin(t*60):0));cel([-30,-60,-34,0,34,0,30,-60],MK.d,{r:5,sh:12});cel([-25,-170,-29,-58,28,-58,25,-170],MK.c,{r:5,sh:12});cel([-25,-262,-27,-166,27,-166,26,-262],MK.b,{r:5,sh:12});cel([-44,-318,-50,-286,-30,-258,30,-258,50,-286,44,-318],MK.c,{r:5,sh:12});if(t>2.05)crackLine([-25,-150,-6,-138,-12,-120,10,-108],7,E(2.05,2.1,t));if(t>2.3)crackLine([-25,-156,2,-170,-6,-190,20,-204],8,E(2.3,2.35,t));pop()}
+  else{cel([x-30,y-58,x-12,y-44,x+4,y-62,x+28,y-50,x+34,y,x-34,y],MK.d,{r:5,sh:12});for(const [i,[v,co]] of [[-114,MK.c],[-210,MK.b],[-290,MK.c]].entries()){const u=x+(560-90*i)*q*(1-.25*q),w=min(y-22,y+v-(160-60*i)*q+1300*q*q);if(q<.9){push(u,w,q*(7-i*2));cel([-26,-40,26,-38,28,36,4,44,-26,34],co,{r:6,sh:12});pop()}}}},
+ mid(t){const y0=1345,pw=E(2.45,2.85,t)*(1-E(2.95,3.05,t));
+  knocks(KX,y0,{s:kS,wake:kv([[1.28,0],[1.5,.5,1],[1.72,1,2]],t),A:k8A(t),sq:kv([[1.3,0],[1.45,.1],[1.6,-.07],[1.8,0]],t)+(t>3.05?.06*exp(-8*(t-3.05)):0),rot:kv([[2.42,0],[2.9,-.13],[3.05,.17,1],[3.6,.02,2]],t),lean:kv([[2.42,0],[2.9,-.6],[3.05,.15,1],[3.7,0,2]],t),head:kv([[1.5,0],[1.9,.1],[2.4,.1],[2.9,-.08],[3.05,.16,1],[3.8,0],[4.5,-.1],[6.1,-.06]],t),
+   jaw:kv([[1.5,.0],[1.65,.7],[1.9,.15],[2.45,.1],[2.9,.5],[3.05,1,1],[3.5,.3],[4.7,.2],[5.0,.7],[5.15,.3],[5.3,.8],[6.1,.5]],t),brow:kv([[1.5,-.2],[1.8,1],[3.6,1],[4.6,.5]],t),lid:kv([[1.3,.3],[1.5,.0],[1.9,.22],[2.9,.35],[3.05,.02,1],[3.8,.3]],t),look:[kv([[1.5,-.7],[1.9,.8],[3.4,.8],[4.4,-.5],[4.7,.6]],t),kv([[1.5,.3],[2.9,-.1],[3.5,-.5],[4.3,.1]],t)]});
+  // shell of old plaster that falls off when he stretches
+  throwAt(t,1.47,KX-90,y0-170,8,{k:'bone',v:560,a0:-3.3,a1:-1.9,fl:y0,r:.9});throwAt(t,1.48,KX+90,y0-180,8,{k:'bone',v:560,a0:-1.3,a1:.1,fl:y0,r:.9});dust(1.45,KX,y0-60,9,1.5,190);
+  for(const u of [2.05,2.3]){bamAt(t,u,PX-26,1204,40);ringAt(t,u,PX-22,1204,120,9);throwAt(t,u,PX-10,1120,4,{k:'bone',v:160,fl:y0,r:.5})}
+  bamAt(t,3.05,PX-4,1180,96);ringAt(t,3.05,PX,1180,420,20);throwAt(t,3.05,PX,1180,14,{k:'bone',v:900,a0:-1.3,a1:.7,fl:y0});
+  // the roof he was holding: cracks run from the broken pillar, then it comes
+  if(t>3.05)for(let i=0;i<9;i++){const k=E(3.08+abs(i-3)*.05,3.4+abs(i-3)*.05,t),P=[PX-130+i*40,y0-316+rand(i)*14];for(let q=1;q<5;q++)P.push(P[q*2-2]+(rand(i*3+q)-.5)*46*k,P[q*2-1]-(18+10*rand(i+q))*k);if(k>0)crackLine(P,8,k)}
+  for(const [i,[fx,t0,r,ly]] of FALL.entries()){const q=t-t0;if(q<0)continue;const h=330+ly,tl=.38,y=q<tl?y0-340+h*(q/tl)**2:y0+ly-8*abs(sin((q-tl)*12))*exp(-7*(q-tl));rubble(fx-88,y,r*1.15,i*7+2,'bone',q<tl?q*5:tl*5)}
+  for(const [i,[fx,t0]] of FALL.entries())if(i%2)dust(t0+.38,fx-88,y0-30,4,1.2,120);
+  for(const u of [5.0,5.26]){bamAt(t,u,KX-2,1216,44);throwAt(t,u,KX,1216,5,{k:'bone',v:260,fl:y0,r:.5})}},
+ front(t){if(t>3.9){push();alpha(E(3.9,4.4,t));lite(594,1345-96,120,'#ffd070',.4+.08*sin(t*9));pop()}},
+ lamps:t=>[[KX,1345-170,300,.95,''],[PX,1345-180,240*(1-E(3.05,3.5,t)),.9,'']].concat(t>3.8?[[594,1345-50,180,1,'']]:[]),
+ sfx:[[.2,'shaker'],[.7,'shaker'],[1.3,'eerie'],[1.48,'grind'],[1.6,'roar'],[2.05,'n_bonk'],[2.05,'n_hammer'],[2.3,'n_bonk'],[2.3,'n_hammer'],[2.5,'charge'],[3.05,'mega'],[3.07,'boom'],[3.4,'grind'],[3.72,'crash'],[3.95,'boom'],[4.1,'crash'],[5.0,'n_bonk'],[5.26,'n_bonk'],[5.5,'roar2']]})
+// 12 · the queen of quartz
+const fS=.6,FY12=2285
+const f12X=t=>kv([[0,700],[.5,520,0],[.62,520],[1.05,330,0],[1.2,330],[1.6,196,0],[2.5,196],[2.95,214],[3.1,170,1],[3.5,186,2],[4.0,186],[4.35,150]],t)
+// feet: two threes, one stands while the other steps; every foot stays where it was put
+const f12F=t=>{const X=f12X(t),H=[[-235,182],[-40,182],[330,182],[-165,166],[120,166],[400,166]],y0=-182*fS;return H.map(([u,v],i)=>{const g=(i%2)*.11,st=.22,k=floor((t+g)/st),f=sat(((t+g)/st-k)*1.7),a=f12X(k*st-g),b=f12X((k+1)*st-g),x=mix(a,b,f*f*(3-2*f)),l=abs(b-a)>2?sin(f*PI)*52:0;return[(x+u*fS-X)/fS,v-l]})}
+const cg12=t=>{if(t<3.1)return[0,2258+5*sin(t*2),.03*sin(t*1.7)];const q=t-3.1,T1=.62;return q<T1?[0,mix(2258,2799,(q/T1)**2),.12*q]:[0,2799-20*abs(sin((q-T1)*10))*exp(-5*(q-T1)),.1]}
+LV.push({num:'12',title:'LADY FACETS',L:12,at:'gem',dur:5.2,nocard:1,hudT:.2,count:24,has:6,dark:t=>.36,only:ALL.filter(n=>n!=='au'),hide:n=>n==='fr'||n==='co',
+ boss:{name:'LADY FACETS',hp:[[.7,1],[2.05,1],[5.2,1]]},
+ cam:[[0,330,2150,1.62],[.6,330,2150,1.62],[1.5,170,2145,1.72],[2.5,120,2140,1.8],[3.05,110,2145,1.84],[3.35,60,2230,1.5],[3.75,40,2420,1.22],[4.1,60,2330,1.32],[4.5,90,2170,1.8],[5.2,90,2155,1.95]],
+ crew:{jp:[[-3,['gem',-210],'scope',0,1],[1.0,t=>[-210-30*E(1,1.4,t),FY12],0,2,1],[3.0,['gem',-240],'scared',1,1]],kr:[[-3,['gem',-310],'wrench',1,1]],br:[[-3,['gem',-400],'plank',1,1]],ng:[[-3,['gem',-490],'crate',0,1]],th:[[-3,['glow',-300],'bucket'],[3.5,t=>[-300,2805-hopAt(t,3.72,40)],0,1,1]],ph:[[-3,['glow',-200],0,0,1],[3.4,t=>[-200-40*E(3.5,3.7,t),2805-hopAt(t,3.72,50)],0,1,1]]},
+ spots:{fr:t=>{const p=cg12(t);return[p[0]-18,p[1],60]},co:t=>{const p=cg12(t);return[p[0]+18,p[1],60]}},
+ raid:[{f:'gem',s:-1,n:7,from:-14,gap:.2,mix:[4,0,4,3,1]},{f:'glow',s:1,n:6,from:-14,gap:.2,mix:[4,1,3,0,2]},{f:'glow',s:-1,n:6,from:-14,gap:.2},{f:'ice',s:1,n:5,from:-14,gap:.2},{f:'ice',s:-1,n:5,from:-14,gap:.2}],
+ lines:[[.95,'fr','She is wearing our whole budget.',1.45],[2.5,'co','Not the rope. Not the rope.',.85],[4.35,'jp','Light only feeds her.',.8]],rise:{fr:-172,co:-172},warn:[],shake:[[.5,4],[1.05,4],[1.6,5],[3.1,14],[3.72,22]],
+ behind(t){},
+ back(t){const [cx,cy,a]=cg12(t);if(t<3.1){rope(0,FY.ice-20,cy-196)}else{const q=t-3.1;for(const [A,B] of [[[0,FY.ice-20],[18*sin(q*11)*exp(-1.5*q),2030-70*(1-exp(-5*q))]],]){curve([...A,-14*sin(q*9)*exp(-q),1890,...B],K,8);curve([...A,-14*sin(q*9)*exp(-q),1890,...B],'#e8d2a0',4)}curve([cx,cy-196,cx+16*sin(q*12),cy-226-60*min(1,q*2),cx+30*sin(q*9),cy-240-40*min(1,q*2)],K,8);curve([cx,cy-196,cx+16*sin(q*12),cy-226-60*min(1,q*2),cx+30*sin(q*9),cy-240-40*min(1,q*2)],'#e8d2a0',4)}
+  push(cx,cy,a);cage(0,0);crewAt('fr',-20,-4,{m:1,d:1,air:t>3.1&&t<3.72?34*E(3.1,3.4,t):hopAt(t,3.72,30)});crewAt('co',20,-4,{m:1,d:t>2.4&&t<3.1?1:-1,air:t>3.1&&t<3.72?44*E(3.1,3.4,t):hopAt(t,3.72,40)});pop()},
+ mid(t){const X=f12X(t),F=f12F(t),y=FY12-182*fS;
+  // the needle that cuts: back and up, then down like a pen stroke
+  const up=kv([[2.35,0],[2.8,1],[2.98,1.08],[3.1,0,1]],t);if(t>2.35&&t<3.75){const w=kv([[2.35,F[0]],[2.8,[-96,-400]],[2.98,[-60,-420]],[3.1,[(-14-X)/fS,-222],1],[3.26,[(-50-X)/fS,-120],2],[3.45,[(-40-X)/fS,-110]],[3.75,[-235,182]]],t);F[0]=w}
+  const bk=E(2.35,2.85,t)*(1-E(2.98,3.1,t));
+  ladyFacets(X,y+14*bk,{s:fS,F,lean:kv([[0,-.1],[1.6,-.06],[2.0,.06],[2.35,.02],[2.9,.24],[3.1,-.26,1],[3.6,-.06,2],[4.0,-.05],[4.35,-.3],[5.2,-.26]],t),head:kv([[0,0],[1.6,0],[1.95,.24],[2.4,.1],[2.9,.16],[3.1,-.14,1],[4.0,0],[4.4,-.24],[4.7,-.1],[4.9,-.26],[5.1,-.12]],t),tail:kv([[2.35,0],[2.9,-.1],[3.1,.09,1],[3.6,0,2]],t),sway:kv([[0,.5],[.6,-.3],[1.05,.5],[1.3,-.3],[1.6,.5],[2,0],[3,-.3],[3.12,.7,1],[3.7,0]],t),
+   jaw:kv([[2.9,0],[3.1,.9,1],[3.5,.2],[4.4,.1],[4.55,.9],[4.68,.3],[4.8,.9],[4.94,.3],[5.06,.9],[5.2,.4]],t),brow:kv([[0,.5],[1.9,.3],[2.4,.6],[3.0,1.2],[4.3,.4]],t),lid:kv([[0,.2],[1.7,.42],[2.4,.46],[2.95,.3],[3.1,.0,1],[3.6,.3],[4.5,.5]],t),look:[kv([[0,-.6],[1.9,-.7],[2.5,-.8],[4,-.5]],t),kv([[0,.3],[1.9,.5],[2.5,.0],[3.3,.6],[4.3,.9]],t)],spread:kv([[0,.35],[1.6,.4],[1.95,1.12,2],[2.3,1],[4.3,1],[4.6,1.15]],t)});
+  for(let i=1;i<9;i++){const s=i*.22,d=abs(f12X(s)-f12X(s-.22));if(d>14)for(const j of [0,2,4])sparkle(f12X(s)+[-235,-40,330][j/2]*fS,FY12-4,t-s,5,'#ffd6ff',.8)}
+  // the prism light: it goes in white, and comes out as everything except useful
+  const b=E(1.62,1.72,t)*(1-E(2.3,2.45,t));if(b>0){const x0=-206,y0=FY12-34,x1=X+86*fS,y1=y-40*fS;beamLight(x0,y0,x1,y1,b*.8,15,'#fff6d0');adding(()=>{['#ff5a6a','#ffb04a','#fff27a','#6aff9a','#5ac8ff','#b07aff'].forEach((q,i)=>{const a=-1.25+i*.3+.05*sin(t*6),l=300;c.globalAlpha=.5*b;poly([x1,y1,x1+l*cos(a-.07),y1+l*sin(a-.07),x1+l*cos(a+.07),y1+l*sin(a+.07)],q)})});lite(x1,y1,70,'#ffffff',.6*b)}
+  // the stroke itself
+  if(t>3.04&&t<3.3){const q=(t-3.04)/.26;push();alpha(1-q);blob([176,1920,96,1960,10,2036,-60,2118,0,2062,110,1990],'#ffffff',K,4,.5);pop()}
+  bamAt(t,3.1,0,2042,66,'#ffd6ff');throwAt(t,3.1,0,2044,9,{gem:LF.Q,v:460,fl:FY12,r:.6});
+  bamAt(t,3.72,0,2800,90);ringAt(t,3.72,0,2798,300,14);dust(3.72,0,2805,8,1.2,190);throwAt(t,3.72,0,2798,8,{k:'glow',v:480,fl:2803,r:.7})},
+ lamps:t=>[[f12X(t),FY12-150,330,.95,''],[0,cg12(t)[1]-60,210,.9,'']],
+ sfx:[[0,'eerie'],[.1,'n_glass'],[.3,'chop'],[.75,'n_glass'],[.95,'chop'],[1.3,'n_glass'],[1.5,'chop'],[1.65,'harp'],[2.4,'charge'],[3.02,'n_whoosh'],[3.1,'n_snap'],[3.12,'zip'],[3.72,'crash'],[4.5,'n_glass'],[4.75,'harp'],[5.0,'n_glass']]})
 // MAX · what was under the last floor
-const bY=t=>mix(4760,4120,E(1.9,4.2,t))-26*sin(max(0,t-4.2)*1.7),bS=.98
-const bA=t=>{const y=bY(t),g=(d,t0)=>{const k=E(t0,t0+.55,t);return[mix(d*720,d*330,k),mix(-430,(3492-y)/bS,k)]};return[g(-1,3.5),g(1,4.1)]}
-LV.push({num:'MAX',title:'THE BIG BELOW',L:15,at:'deep',dur:8.8,nocard:1,hudT:.2,count:25,has:7,hollow:1,shaft:3500,dark:t=>.3+.1*E(1.2,2.2,t),
- only:ALL.slice(),boss:{name:'THE BIG BELOW',hp:[[4.3,1],[8.8,.97]]},sun:t=>.3+.7*E(4.6,5.2,t),suna:t=>-.1+.11*E(4.3,5,t),
- cam:[[0,0,2000,1.12],[.25,0,2050,1.1],[1.75,0,3230,1.0],[2.6,0,3880,.78],[3.6,0,3880,.7],[5.1,0,3770,.68],[6.4,0,3750,.7],[7.3,-20,3440,1.3],[8.8,-46,3372,1.85]],rise:{za:96},
- crew:{za:[[-3,['ember',-112],0,1,1],[6.4,['ember',-98],'push',2,1]],vn:[[-3,['ember',-196],'lamp',0,1],[4,['ember',-184],'point',1,1],[6.4,['ember',-176],'cheer',2,1]],us:[[-3,['ember',110],'crate',1,1],[4,['ember',150],'scared',1,-1],[6.2,['ember',140],'hammer',2,-1]],gb:[[-3,['gem',120],'tea',0,1]],de:[[-3,['ember',640],'wrench',2,1]],kr:[[-3,'robo']],jp:[[-3,'prism']]},
+const bbN=t=>kv([[0,[760,5300]],[1.2,[760,5000]],[2.15,[330,4130],0],[2.5,[300,4060]],[3.0,[330,4080]],[3.45,[520,4230]],[3.6,[536,4244]],[3.8,[330,3812],1],[4.0,[372,3880],2],[4.8,[392,3900]],[5.5,[384,3890]],[6.0,[400,3905]],[6.35,[470,3990]],[6.9,[440,3980]],[7.4,[500,4060]],[8.2,[520,4110]]],t)
+const bbA=t=>kv([[0,.5],[2.0,.55],[2.3,.2],[2.5,.5],[3.0,.42],[3.45,.18],[3.8,.82,1],[4.0,.66,2],[4.8,.6],[5.6,.56],[6.0,.5],[6.35,.2],[6.6,.34],[6.9,.16],[7.1,.32],[7.4,.16],[8.2,.1]],t)
+const bbC=t=>{const [x,y]=bbN(t),a=bbA(t),s=sin(t*1.6),d=1300*(1-E(.5,2.1,t));return[[-1300,5150+d],[-520,4860+d+30*s],[260,4760+d-30*s],[860,4560+d*.8],[930,4230+d*.5+24*s],[mix(x,930,.42)+150*sin(a),mix(y,4230,.3)+150*cos(a)*.5],[x+20,y+16]]}
+const BRK=i=>6.3+(16-i)*.065 // plates burst from the neck down to the tail; the horns go last
+const HBRK=7.4
+LV.push({num:'MAX',title:'THE BIG BELOW',L:15,at:'deep',dur:8.2,nocard:1,hudT:.2,count:25,has:7,hollow:1,shaft:3500,dark:t=>.4-.16*E(1.7,2.2,t),
+ only:ALL.slice(),boss:{name:'THE BIG BELOW',hp:[[2.0,1],[5.9,1],[6.4,.72],[7.5,.1],[8.2,.06]]},sun:.3,suna:-.1,
+ cam:[[0,0,3330,1.3],[.5,40,3560,1.0],[1.2,260,4150,.9],[1.7,300,4230,.86],[2.3,210,4090,.86],[3.0,240,4060,.86],[3.5,300,4060,.84],[3.8,90,3770,.86],[4.4,30,3630,1.02],[5.1,0,3510,1.22],[5.8,40,3620,1.04],[6.3,200,3840,.84],[7.2,330,3960,.84],[8.2,300,3980,.92]],rise:{za:92,vn:20},
+ crew:{za:[[-3,['ember',-112],0,1,1],[3.7,t=>[-112+14*E(5,5.3,t),3370-hopAt(t,3.8,60)],0,1,1],[5.0,['ember',-98],'push',2,1]],vn:[[-3,['ember',-196],'lamp',0,1],[3.6,t=>[-196,3370-hopAt(t,3.8,56)],0,1,1],[4.4,['ember',-184],'point',1,1],[5.2,['ember',-176],'cheer',2,1]],us:[[-3,['ember',110],'crate',1,1],[3.6,t=>[110+50*E(3.8,4.1,t),3370-hopAt(t,3.8,64)],0,1,-1],[5,['ember',150],'scared',1,-1]],gb:[[-3,['gem',120],'tea',0,1]],de:[[-3,['ember',640],'wrench',2,1]],kr:[[-3,'robo']],jp:[[-3,'prism']],
+  sa:[[-3,['ember',-270],'wrench',0,1],[3.6,t=>[-270,3370-hopAt(t,3.8,44)],0,1,1],[4.5,['ember',-262],'scared',1,1]],tr:[[-3,['ember',210],'bucket',0,-1],[3.6,t=>[210+20*E(3.8,4,t),3370-hopAt(t,3.8,48)],0,1,-1],[4.5,['ember',232],'scared',1,-1]]},
  raid:['gem','glow','ember','ice'].flatMap((f,i)=>[1,-1].map(s=>({f,s,n:f==='ember'?9:8,from:-14,gap:.15,sd:i*3+(s>0?1:0),mix:f==='gem'?[4,0,4,3,1]:f==='glow'?[4,1,3,0,2]:f==='ember'?[3,4,0,3,2,1,4]:[0,1,2,3]}))),
- lines:[[4.7,'vn','That is not a floor.',1.7],[7.2,'za','Squeaky. Do your worst.',1.9]],warn:[[3.55,'IT CLIMBS!',0,950]],shake:[[1.9,8],[4.05,20],[4.65,20],[5.6,10],[6.3,12]],
- back(t){const y=FY.ember;rope(0,FY.glow-420,y-96);gems(0,y-100,58,3,['#8affee','#ffffff','#5ae0e8'],PI/2,.7,3,4);rails('ember',-250,-90);if(t>1.1){const o=E(1.4,1.9,t);if(t<2.4)for(const d of [-1,1])EYE(d*165,mix(4460,bY(t)-86,E(1.9,2.4,t)),76,'#ffb52e',[0,-.5],o*(1-E(2.2,2.4,t)))}if(t>1.9){below(0,bY(t),{s:bS,a:bA(t),jaw:.35+.5*E(4.3,5,t)+.15*sin(t*6),mill:1+2*E(4.6,5.4,t),look:[.1*sin(t),-.6]})}box(-120,y-6,240,16,vert(y-6,16,WL,WDN),K,4.6,4);rails('ember',-118,118);for(const q of [1,2])tub(4,y-12,{roll:t>7?t*9:0},q)},
- glowing(t){},
- sq:t=>E(7.3,7.6,t),
- mid(t){
-  if(t>4.2){const a=bA(t);for(const [i,t0] of [[0,4.05],[1,4.65]])for(let j=0;j<5;j++){const q=t-t0-j*.05;if(q>0&&q<1.3)rubble((i?1:-1)*(300+j*40),3500+700*q*q,26-j*3,j+i*9,'ember',q*4)}wallCrack(-330,3474,E(4.1,4.8,t),1.5,4);wallCrack(330,3474,E(4.7,5.4,t),1.5,8)}
-  // crates that did not hold on
-  for(let i=0;i<4;i++){const q=t-5-i*.28;if(q>0&&q<1.15){push((i%2?60:-50)+i*10,3420+560*q*q,q*5+i);crate(0,18,44);pop()}}},
- front(t){const k=E(4.9,5.2,t)*(1-E(6.5,6.9,t));if(k>0){const y=bY(t)-500,g=E(5.05,5.2,t);beamLight(-292,FY.ember-62,0,FY.ember-66,k,30);beamLight(0,FY.ember-60,0,y,k*g,46);if(g>.5)for(let i=0;i<5;i++){const a=-2.7+i*.56+.1*sin(t*9+i);line(40*cos(a),y+40*sin(a),(120+90*(t*4%1))*cos(a),y+(120+90*(t*4%1))*sin(a),'#fff6c0',7*k)}}squeal(-36,FY.ember-16,SQ,420,4)},
- lamps:t=>[[0,bY(t)-60,760,t>2?.85:0,''],[0,3400,420,.9,''],[0,bY(t)-480,300,E(4.9,5.2,t),'']],
- last(t){const k=E(8.35,8.75,t);if(k>0){push();alpha(k);box(0,0,1920,1080,'#0a0612');pop()}},wrap:0,
- sfx:[[0,'zip'],[1.2,'n_heart'],[1.75,'n_heart'],[1.95,'eerie'],[2.2,'roar'],[3.3,'grind'],[4.05,'boom'],[4.65,'boom'],[5,'harp'],[5.5,'n_glass'],[6,'roar2'],[6.5,'creak'],[7.4,'screech'],[7.9,'creak'],[8.3,'screech']]})
+ lines:[[3.95,'vn','That is not a floor.',1.1],[4.98,'za','Squeaky. Do your worst.',1.0]],warn:[],shake:[[.9,6],[1.5,8],[2.3,16],[3.8,26],[4.1,10],[6.5,10],[6.9,14],[7.3,16]],
+ back(t){const y=FY.ember;rope(0,FY.glow-420,y-96);gems(0,y-100,58,3,['#8affee','#ffffff','#5ae0e8'],PI/2,.7,3,4);rails('ember',-250,-90)
+  // before it has a shape it is only two lights and a sound
+  const o=E(.7,1.1,t)*(1-E(1.5,1.9,t));if(o>0){const [x,yy]=bbN(t);for(const [u,v,r] of [[-60,-150,30],[40,-120,44]])EYE(300+u,4330+v+200*(1-E(.7,1.6,t)),r,'#ffcf3a',[-.3,-.6],o)}
+  if(t>.9){const sh=t>5.5&&t<6.5?9*sin(t*70)*E(5.5,5.8,t):0;
+   bigBelow(sh,0,{C:bbC(t).map(([x,y])=>[x,y]),ha:bbA(t),n:17,
+    jaw:kv([[1.8,.2],[2.2,.25],[2.4,1,0],[2.85,.95],[3.1,.3],[3.5,.15],[3.72,.9,1],[3.82,.3,1],[4.3,.45],[4.6,.25],[5.0,.5],[5.5,.3],[5.9,.2],[6.2,1],[6.8,.7],[7.2,1],[8.2,.5]],t)+(t>2.35&&t<2.9?.05*sin(t*50):0),
+    brow:kv([[1.8,1],[5.4,1],[5.8,-.3],[6.3,-1.1],[8.2,-1.3]],t),lid:kv([[1.8,.3],[2.3,.1],[3.0,.28],[3.5,.36],[3.8,.1,1],[4.5,.26],[5.6,.2],[5.9,-.1]],t),look:[kv([[1.8,-.5],[4.5,-.7],[6.3,-.5],[7.3,.5]],t),kv([[1.8,-.6],[4.5,-.5],[6.3,-.4],[7.3,.7]],t)],
+    ck:E(5.8,6.5,t),brk:i=>{const b=i>=17?HBRK:BRK(i);return t>b?1:.45*E(b-.7,b-.05,t)}})}
+  box(-120,y-6,240,16,vert(y-6,16,WL,WDN),K,4.6,4);rails('ember',-118,118);const jm=hopAt(t,3.8,30,.4);for(const q of [1,2])tub(4,y-12-jm,{roll:t>5.1?t*9:0,a:.16*(t>3.8&&t<4.3?exp(-6*(t-3.8))*sin((t-3.8)*22):0)},q)},
+ sq:t=>E(5.5,5.75,t)*(1-E(7.3,7.9,t)),
+ mid(t){const I=[0,3500];
+  bamAt(t,3.8,I[0]-10,I[1]+14,170);ringAt(t,3.8,I[0],I[1],560,24);throwAt(t,3.8,I[0],I[1]+10,18,{k:'ember',v:900,a0:.1,a1:3.0,life:1.6,r:1.3});dust(3.8,0,3510,9,1.8,260);
+  if(t>3.8){const k=E(3.8,3.95,t);wallCrack(-250,3474,k,1.5,4);wallCrack(250,3474,k,1.5,8);wallCrack(-90,3420,k*.8,1.1,5);wallCrack(96,3424,k*.8,-1.1,7)}
+  for(let i=0;i<5;i++){const q=t-3.85-i*.16;if(q>0&&q<1.15){push((i%2?70:-60)+i*10,3420+560*q*q,q*5+i);crate(0,18,44);pop()}}
+  // the shell comes off
+  if(t>6.4){const Q=spline(bbC(t),19);for(let i=0;i<17;i++){const b=BRK(i);if(t>b&&t<b+1.5){const [x,y]=spline(bbC(b),19)[i+1];throwAt(t,b,x,y-40,5,{gem:i%2?BB.O:BB.U,v:760,life:1.4,r:1.9});throwAt(t,b+.01,x,y,4,{k:'deep',v:560,life:1.4,r:1.8});ringAt(t,b,x,y,210,12,'#c8fff0')}if(t>b-.02&&t<b+.5)lite(x0i(Q,i),y0i(Q,i),170,'#a8ffe8',.3*(1-E(b,b+.5,t)))}}},
+ front(t){if(t>HBRK&&t<HBRK+1){const [x,y]=bbN(HBRK);throwAt(t,HBRK,x+70,y-190,9,{gem:BB.U,v:820,life:1.2,r:2.4});throwAt(t,HBRK,x+150,y-80,7,{gem:BB.O,v:820,life:1.2,r:2.4});throwAt(t,HBRK,x-300,y-170,5,{gem:BB.O,v:640,life:1.2,r:1.7});ringAt(t,HBRK,x-20,y-120,420,20,'#c8fff0')}const k=SQ;squeal(-36,FY.ember-16,k,t>5.9?900:420,t>5.9?6:4)},
+ lamps:t=>{const [x,y]=bbN(t);return[[x-200,y-60,620,t>1.6?E(1.6,2.1,t)*.95:0,''],[820,4400,620,.75*E(1.2,2,t),''],[0,3400,420,.95,''],[0,3560,360,.8*E(3.6,3.9,t),'']]},
+ last(t){const k=E(7.95,8.17,t);if(k>0){push();alpha(k);box(0,0,1920,1080,'#0a0612');pop()}},wrap:0,
+ sfx:[[0,'zip'],[.6,'n_heart'],[1.0,'n_heart'],[1.2,'eerie'],[1.5,'grind'],[1.9,'grind'],[2.35,'roar'],[3.3,'charge'],[3.72,'n_whoosh'],[3.8,'mega'],[3.82,'boom'],[4.1,'crash'],[4.5,'roar2'],[5.5,'screech'],[6.1,'screech'],[6.3,'roar2'],[6.5,'n_glass'],[6.7,'n_glass'],[6.9,'crash'],[7.1,'n_glass'],[7.3,'boom'],[7.5,'n_glass'],[7.7,'harp']]})
+const x0i=(Q,i)=>Q[i+1][0],y0i=(Q,i)=>Q[i+1][1]

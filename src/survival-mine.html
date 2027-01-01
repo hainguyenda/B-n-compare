@@ -10,10 +10,10 @@
 <nav class="survival-worlds" aria-label="Bản đồ Country Survival" data-world-nav="mine"></nav>
 <div class="grid">
 <section class="panel" id="stage">
- <div class="player"><div class="screen" style="background-image:url('mine/cover.webp')"><canvas id="film" width="1920" height="1080" aria-label="Xem trước tập Căn cứ hầm mỏ (bản thử)"></canvas></div>
+ <div class="player"><div class="screen" style="background-image:url('mine/cover.webp?v=2')"><canvas id="film" width="1920" height="1080" aria-label="Xem trước tập Căn cứ hầm mỏ (bản thử)"></canvas></div>
  <div class="pad row ctl"><button id="play" class="go play" disabled>▶ Phát</button><input id="seek" class="bar" type="range" min="0" max="100" step="0.01" value="0" aria-label="Tua phim"><output id="clock" class="clock">0:00</output><label><input type="checkbox" id="sound" checked> Âm thanh</label><button id="full">Toàn màn hình</button></div></div>
  <div class="pad line"><h2>Các level <span class="mut">· vạch đỏ là level có boss</span></h2><div id="steps" class="steps"></div></div>
- <div class="pad line"><h2>Xuất MP4</h2><div class="row"><select id="scope" aria-label="Phạm vi"><option value="all">Cả bản thử</option><option value="level">Level đang chọn</option><option value="clip">Từ đây tới hết</option></select><select id="res" aria-label="Độ phân giải"><option value="1920">1080p</option><option value="1280">720p</option></select><select id="fps" aria-label="Tốc độ khung hình"><option value="60">60 FPS</option><option value="30">30 FPS</option></select><button id="export" class="go" disabled>Xuất MP4</button><button id="cancel" hidden>Hủy xuất</button></div><progress id="progress" max="1" value="0" hidden></progress><p id="status" class="say" role="status"></p><p class="mut hint">Bản thử chỉ có 3 cảnh, 25 giây: Level 1, Level 8 và Level MAX. Dùng Chrome hoặc Edge, để tab mở.</p></div>
+ <div class="pad line"><h2>Xuất MP4</h2><div class="row"><select id="scope" aria-label="Phạm vi"><option value="all">Cả bản thử</option><option value="level">Level đang chọn</option><option value="clip">Từ đây tới hết</option></select><select id="res" aria-label="Độ phân giải"><option value="1920">1080p</option><option value="1280">720p</option></select><select id="fps" aria-label="Tốc độ khung hình"><option value="60">60 FPS</option><option value="30">30 FPS</option></select><button id="export" class="go" disabled>Xuất MP4</button><button id="cancel" hidden>Hủy xuất</button></div><progress id="progress" max="1" value="0" hidden></progress><p id="status" class="say" role="status"></p><p class="mut hint">Bản thử 32 giây: Level 1 và bốn cảnh boss L4, L8, L12, MAX. Dùng Chrome hoặc Edge, để tab mở.</p></div>
 </section>
 <aside class="panel pad">
  <h2>Kịch bản JSON</h2><p class="mut">Sửa tên level, lời thoại và bảng chữ. “at” là giây tính từ đầu level.</p>
@@ -21,6 +21,6 @@
  <textarea id="code" spellcheck="false" aria-label="Kịch bản JSON"></textarea><button id="jsonApply" class="go wide" disabled>Nạp JSON</button><p id="note" class="say" role="status"></p>
 </aside></div>
 </main>
-<script src="survival-worlds.js?v=hub1"></script><script src="mine/export.js?v=1"></script><script src="mine/film.js?v=1"></script><script src="survival-smooth.js?v=1"></script><script src="survival-mine.js?v=1"></script><script src="survival-studio.js?v=1"></script>
+<script src="survival-worlds.js?v=hub1"></script><script src="mine/export.js?v=1"></script><script src="mine/film.js?v=2"></script><script src="survival-smooth.js?v=1"></script><script src="survival-mine.js?v=2"></script><script src="survival-studio.js?v=1"></script>
 
 </body></html>
