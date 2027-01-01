@@ -113,7 +113,7 @@ LV.push({num:'12',title:'LADY FACETS',L:12,at:'gem',dur:5.2,nocard:1,hudT:.2,cou
   // the prism light: it goes in white, and comes out as everything except useful
   const b=E(1.62,1.72,t)*(1-E(2.3,2.45,t));if(b>0){const x0=-206,y0=FY12-34,x1=X+86*fS,y1=y-40*fS;beamLight(x0,y0,x1,y1,b*.8,15,'#fff6d0');adding(()=>{['#ff5a6a','#ffb04a','#fff27a','#6aff9a','#5ac8ff','#b07aff'].forEach((q,i)=>{const a=-1.25+i*.3+.05*sin(t*6),l=300;c.globalAlpha=.5*b;poly([x1,y1,x1+l*cos(a-.07),y1+l*sin(a-.07),x1+l*cos(a+.07),y1+l*sin(a+.07)],q)})});lite(x1,y1,70,'#ffffff',.6*b)}
   // the stroke itself
-  if(t>3.04&&t<3.3){const q=(t-3.04)/.26;push();alpha(1-q);blob([176,1920,96,1960,10,2036,-60,2118,0,2062,110,1990],'#ffffff',K,4,.5);pop()}
+  if(t>3.08&&t<3.3){const q=(t-3.08)/.22;push();alpha(1-q);blob([176,1920,96,1960,10,2036,-60,2118,0,2062,110,1990],'#ffffff',K,4,.5);pop()}
   bamAt(t,3.1,0,2042,66,'#ffd6ff');throwAt(t,3.1,0,2044,9,{gem:LF.Q,v:460,fl:FY12,r:.6});
   bamAt(t,3.72,0,2800,90);ringAt(t,3.72,0,2798,300,14);dust(3.72,0,2805,8,1.2,190);throwAt(t,3.72,0,2798,8,{k:'glow',v:480,fl:2803,r:.7})},
  lamps:t=>[[f12X(t),FY12-150,330,.95,''],[0,cg12(t)[1]-60,210,.9,'']],
@@ -133,7 +133,7 @@ LV.push({num:'MAX',title:'THE BIG BELOW',L:15,at:'deep',dur:8.2,nocard:1,hudT:.2
  lines:[[3.95,'vn','That is not a floor.',1.1],[4.98,'za','Squeaky. Do your worst.',1.0]],warn:[],shake:[[.9,6],[1.5,8],[2.3,16],[3.8,26],[4.1,10],[6.5,10],[6.9,14],[7.3,16]],
  back(t){const y=FY.ember;rope(0,FY.glow-420,y-96);gems(0,y-100,58,3,['#8affee','#ffffff','#5ae0e8'],PI/2,.7,3,4);rails('ember',-250,-90)
   // before it has a shape it is only two lights and a sound
-  const o=E(.7,1.1,t)*(1-E(1.5,1.9,t));if(o>0){const [x,yy]=bbN(t);for(const [u,v,r] of [[-60,-150,30],[40,-120,44]])EYE(300+u,4330+v+200*(1-E(.7,1.6,t)),r,'#ffcf3a',[-.3,-.6],o)}
+  const o=E(.5,.72,t)*(1-E(1.02,1.14,t));if(o>0){const [x,yy]=bbN(t);for(const [u,v,r] of [[-60,-150,30],[40,-120,44]])EYE(300+u,4250+v+60*(1-E(.5,1.1,t)),r,'#ffcf3a',[-.3,-.6],o)}
   if(t>.9){const sh=t>5.5&&t<6.5?9*sin(t*70)*E(5.5,5.8,t):0;
    bigBelow(sh,0,{C:bbC(t).map(([x,y])=>[x,y]),ha:bbA(t),n:17,
     jaw:kv([[1.8,.2],[2.2,.25],[2.4,1,0],[2.85,.95],[3.1,.3],[3.5,.15],[3.72,.9,1],[3.82,.3,1],[4.3,.45],[4.6,.25],[5.0,.5],[5.5,.3],[5.9,.2],[6.2,1],[6.8,.7],[7.2,1],[8.2,.5]],t)+(t>2.35&&t<2.9?.05*sin(t*50):0),
