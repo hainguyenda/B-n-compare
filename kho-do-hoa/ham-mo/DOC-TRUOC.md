@@ -1,0 +1,14 @@
+# Deep Mine Fortress: đọc trước khi sửa
+- Tập hoàn chỉnh 12:42: mở đầu, 15 level, màn kết có QR. Phần mở đầu là `LV[0]`, nên chỉ số trong `still.py` trùng số level.
+- Ghép bằng `build.py` thành `src/mine/film.js`. Sửa ở đây rồi ghép lại, đừng sửa thẳng film.js.
+- `world.js` lớp đất, giếng, Squeaky, thang; `gate.js` cửa riêng từng tầng; `zed.js` 5 loại zombie (thợ đào, râu, đốc công, đá, tinh thể); `crew.js` mũ đèn và chỗ làm; `boss.js` trùm; `story2.js` L1–3, `story3.js` L4–6, `story4.js` L7–9, `story5.js` L10–12, `story6.js` L13–MAX, `ending.js` màn kết, `hook.js` mở đầu; `kit.js` cửa đẩy zombie (`zap`), zombie diễn (`pz`), bồn tắm và thang máy; `play.js` khung hình, bảng độ sâu, thước màu bên phải.
+- Toạ độ tầng ở `FY` (world.js). Tầng nằm yên một chỗ suốt phim; chỉ máy quay đi.
+- Vết hỏng giữ lại tới hết phim: `LOST` (nhánh phải tầng hoá thạch mất từ L8).
+- Luật: zombie chỉ ngã khi có thứ chạm vào hoặc nguyên nhân thấy được; không giảm số zombie; đồ vật là đồ chơi hoạt hình, không có cơ chế vũ khí thật.
+- Squeaky: gài tiếng rít ở L1, tra dầu ở L10, lau dầu và dùng lại ở MAX. Đừng cho nó kêu từ L10 tới trước MAX.
+- **Boss (anh Hải chê bản đầu xấu, vẽ lại hết 01/01/2027):** dùng `cel.js`, không dùng khối chữ nhật và hình tròn ghép. Viền mực dày ngoài (`figure`), ba tông cạnh cứng theo một hướng sáng (`cel`), đá và tinh thể cắt mặt (`gem`), mắt có mí (`look2`). Bốn con khác hẳn nhau về dáng, chất liệu và cách đi.
+- Diễn xuất dùng `kv` (mốc thời gian): lấy đà chậm, ra đòn nhanh (kiểu 1), vọt qua rồi lắng lại (kiểu 2). Mỗi cú đánh phải chạm đúng vật bị hỏng; kiểm bằng `bossrig.py`.
+- Mỗi level phải có `at:` (tầng) để biển level ghi đúng độ sâu, nếu thiếu sẽ hiện 0 METERS DOWN.
+- `spread()` trong crew.js tự tách các bóng đứng trùng chỗ. Đồ trong tầng đang đào đi qua `reveal()`, để hiện dần theo miệng hang.
+- Mở đầu không bao giờ vẽ Mister Knocks (`knocks` tự ẩn khi đang chạy mở đầu).
+- Kiểm: `full.py` (nhảy chỗ, chồng nhau), `bossrig.py`, `nan.py`, `sweep.py`, `seek60.py`, `spike.py 0 763`, `jsontest.py`.
