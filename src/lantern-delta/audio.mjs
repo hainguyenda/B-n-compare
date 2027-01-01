@@ -154,6 +154,8 @@ export function soundtrack(bank,sims,short=false){
    for(let j=0;j<46;j++)add(j%4?pop:boom,q(BACK+.2+j*.06),.2,0,.15,.85+(j%5)*.1,.004,.6*Math.sin(j*1.7))
    for(let j=0;j<26;j++)add(j%3?pop:boom,q(BUILD+.3+j*.19),.25,0,j%3?.15:.25,.8+(j%4)*.13,.006,.5*Math.sin(j))
    for(let j=0;j<3;j++)add(shimmer,q(BUILD+3.6+j*.25),.4,0,.26,1+.15*j,.005)
+   // Footsteps: it walks in, and it walks back.
+   for(const v of [.1,.55,1,ROUND+1.3,ROUND+1.75,ROUND+2.2,ROUND+2.65,ROUND+3.1])add(deep,q(v),.8,0,.45,.55,.01)
    for(const v of [ROUND+.3,ROUND+.55])add(deep,q(v),1.2,0,.8,.7,.004)
   }
   hold=f?{at:start+f.at,len:f.len}:null
