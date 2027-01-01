@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111714"><title>Outpost 17 · Cổng Tây | Countries By Kai</title>
+<style>
+@font-face{font-family:"Barlow Condensed";src:url(../BarlowCondensed_700Bold.ttf);font-weight:700;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#101513;color:#eee9da;font:15px system-ui,sans-serif;font-variant-numeric:tabular-nums}main{width:min(1200px,96vw,calc((100svh - 207px)*1.7778));min-width:min(96vw,660px);margin:0 auto}
+header,nav,.rail,.brand,.right{display:flex;align-items:center;gap:12px}header{justify-content:space-between;margin:16px 0 13px}
+.brand{gap:13px}.mark{clip-path:polygon(50% 0,100% 18%,100% 72%,50% 100%,0 72%,0 18%);background:#f2be5b;color:#121613;font:700 27px/46px "Barlow Condensed",sans-serif;text-align:center;width:42px}
+h1{font:700 26px/1.04 "Barlow Condensed",sans-serif;margin:0;text-transform:uppercase;letter-spacing:.02em}
+small{color:#b8bdb1;font-size:11px;letter-spacing:.09em;text-transform:uppercase}
+header>small{font-weight:700;color:#f1cf8d}
+section{border:1px solid #454937;background:#1b211e;box-shadow:0 18px 45px #0004;border-radius:7px;overflow:hidden}
+figure{margin:0;background:#080c0b;position:relative;aspect-ratio:16/9;cursor:pointer}
+canvas{display:block;width:100%;height:100%;object-fit:contain}
+#status{background:#141a18e6;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:12px;border-radius:6px;font-size:14px;cursor:default}
+button{cursor:pointer;background:#29302c;border:1px solid #414940;color:#eceade;font:inherit;font-weight:600;font-size:14px;padding:9px 14px;border-radius:5px;white-space:nowrap;min-height:40px}
+button:focus-visible,input:focus-visible{outline:2px solid #fff}button:hover{background:#3a413c}
+#play{min-width:106px;background:#f0bb5b;color:#161815;border-color:#f0bb5b}
+.rail{padding:11px 15px;gap:12px}.rail input{min-width:0;flex:1;accent-color:#e9ad50;cursor:pointer;height:24px}
+output{font:700 17px "Barlow Condensed",sans-serif}nav{margin:16px 0 20px;gap:9px}nav button{flex:1;display:flex;align-items:center;gap:10px;padding:10px 11px;background:transparent}
+nav button span{font:700 17px "Barlow Condensed",sans-serif;color:#c4af80}
+nav button[aria-current=true]{border-color:#dca955;background:#27281f}
+nav button[aria-current=true] span{color:#ffd27e}
+:fullscreen{border:0;display:flex;flex-direction:column;justify-content:center;background:black}
+:fullscreen figure{width:100%;aspect-ratio:auto;height:calc(100% - 62px)}
+@media(max-width:800px){main{width:100%;min-width:0}header,nav{margin:12px}section{border-radius:0}nav{display:grid;grid-template-columns:1fr 1fr}.rail{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:7px;padding:8px}.rail input{grid-column:1/-1;grid-row:1;width:100%;margin:0}.rail button{padding:8px;font-size:13px}#play{min-width:92px}output{font-size:15px}.rail #sound{grid-column:4}nav button{font-size:13px;gap:7px;white-space:normal;text-align:left}header>small{letter-spacing:0;font-size:10px}:fullscreen figure{height:calc(100% - 90px)}}
+@media(max-height:490px) and (orientation:landscape){header,nav{display:none}main{width:min(100vw,calc((100svh - 65px)*1.7778));min-width:0}.rail{display:flex}.rail input{flex:1;min-width:15px}}
+</style></head>
+<body><main>
+<header><div class="brand"><b class="mark">17</b><div><small>Countries By Kai</small><h1>Outpost 17 · Cổng Tây</h1></div></div><small>M1 / 40 GIÂY</small></header>
+<section id="player">
+<figure id="stage"><canvas width="1920" height="1080" aria-label="Phim hoạt hình Cổng Tây"></canvas><div id="status" role="status">Đang dựng căn cứ…</div></figure>
+<div class="rail"><button id="play" disabled>▶ Phát</button><output id="time">0:00 / 0:40</output><input type="range" id="seek" min="0" max="2400" value="0" aria-label="Tua phim"><button id="sound">Tắt tiếng</button><button id="full" title="Toàn màn hình" aria-label="Toàn màn hình">⛶</button></div>
+</section>
+<nav aria-label="Cảnh"><button data-at="0"><span>00:00</span>Vỡ cổng</button><button data-at="12"><span>00:12</span>Thiết giáp</button><button data-at="20"><span>00:20</span>Dựng lại</button><button data-at="27"><span>00:27</span>Cú lao thứ hai</button></nav>
+<audio id="audio" preload="auto"></audio>
+</main><script type="module" src="preview.mjs"></script></body></html>

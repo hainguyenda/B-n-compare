@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outpost 17 · V4 · Mùa 2 | Bản Đồ Studio</title>
+<meta name="theme-color" content="#141915">
+<link rel="stylesheet" href="studio.css?v=salvo40">
+<link rel="preload" href="BarlowCondensed_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+</head>
+<body><main>
+<header>
+ <nav><a href="../">Bản Đồ Studio</a><span>›</span><a href="../survival-worlds.html#mua-2">Country Survival</a><span>›</span><b>Mùa 2</b></nav>
+ <div class="channel"><i>★</i> COUNTRIES BY KAI</div>
+</header>
+<div class="title"><div><p class="kicker">MÙA 2 &nbsp; / &nbsp; TẬP 01 &nbsp; / &nbsp; XÂY THÀNH · V4</p><h1>Outpost 17</h1></div>
+ <div class="tabs" role="group" aria-label="Chế độ phim">
+ <button id="film" aria-pressed="true">Tập đầy đủ <small id="runtime">19:47</small></button><button id="short" aria-pressed="false">Short <small>00:11</small></button></div>
+</div>
+<div class="layout">
+ <section id="studio" aria-label="Xem và xuất phim">
+  <div class="frame" id="screen">
+   <canvas id="canvas" width="1920" height="1080" aria-label="Outpost 17"></canvas>
+   <button id="cover" aria-label="Phát phim"><span id="triangle">▶</span></button>
+  </div>
+  <div class="controls">
+   <div class="scrub"><input type="range" id="seek" aria-label="Tua phim" min="0" max="71219" value="0" step="1"><div id="ticks"></div></div>
+   <div class="row">
+    <button id="play" class="gold" title="Phím cách">▶ Phát</button>
+    <button id="back" title="Lùi 5 giây (←)" aria-label="Lùi 5 giây">−5s</button>
+    <button id="next" title="Tiến 5 giây (→)" aria-label="Tiến 5 giây">+5s</button>
+    <output id="time">00:00 / 19:47</output><span class="stretch"></span>
+    <button id="mute" aria-pressed="false">Âm thanh</button><input type="range" id="vol" aria-label="Âm lượng nghe thử" min="0" max="100" value="80">
+    <select id="speed" aria-label="Tốc độ xem"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+    <button id="full" aria-label="Toàn màn hình" title="Toàn màn hình">⛶</button>
+   </div>
+  </div>
+ </section>
+ <aside>
+ <div class="asideHead"><h2>Các cảnh</h2><span id="count">15 MÀN</span></div>
+ <div id="chapters" aria-label="Đến cảnh"></div>
+ </aside>
+</div>
+<section class="desk">
+ <div class="export"><div><b id="format">1920 × 1080 · 60 fps</b><small>MP4 có nhạc và hiệu ứng, không kèm bảng điều khiển.</small></div>
+ <div class="row"><button id="join" title="Xem từ 8 giây trước màn kế tiếp">Xem đoạn nối</button>
+ <select id="fps" aria-label="Tốc độ khung hình xuất"><option value="60">60 fps</option><option value="30">30 fps</option></select>
+ <button id="save" class="primary">↓ &nbsp;Xuất MP4</button><button id="cancel" hidden>Huỷ xuất</button></div></div>
+ <progress id="bar" max="1" value="0" hidden></progress>
+ <p id="message" role="status">Đang chuẩn bị tiền đồn…</p>
+ <details><summary>Kịch bản JSON &nbsp; · &nbsp; Tùy chỉnh tập</summary>
+ <p>Tải JSON mẫu, sửa các màn rồi nhập lại. Bản nhập chỉ áp dụng trong thẻ này. Hỗ trợ cả tệp từ V1.7, V2.1 và V3.</p>
+ <p><b>lines</b> là lời thoại giữa trận của từng màn. Mỗi câu có <b>at</b> (giây tính từ lúc hiện tên màn), <b>who</b> (mã nước, hoặc TRAIN là bác tài) và <b>text</b> (tối đa 44 ký tự, nên dưới 8 từ). Thêm <b>hold</b> nếu muốn câu đứng lâu hơn, từ 0.8 đến 6 giây. Các câu cách nhau ít nhất 1,2 giây. Ở năm màn boss, phần thua và xây lại nằm ở giữa màn nên các câu sau đó cũng tính luôn khoảng này. Bong bóng tự né bảng và mép khung.</p>
+ <p><b>countries</b> đổi thứ tự các nước từ màn 2, mỗi mã chỉ xuất hiện một lần. <b>seconds</b> giảm tối đa 8 giây hoặc tăng 15 giây mỗi màn, điều chỉnh đồng thời tốc độ hình và tiếng. <b>incidentOffset</b> dịch sự cố và viện quân −1, 0 hoặc 1 giây.</p>
+ <p><b>flanks</b> chọn cổng phụ west, east, north hoặc river. Giữ số cổng và tránh trùng với cổng chính. <b>extraWave</b> chọn none, runner, armored, stalker, bat, jumper hoặc digger.</p>
+ <p><b>buildingModule</b> chọn none, scanner để tăng tầm ngắm hoặc barrier để giảm sát thương cổng. <b>bossArmor</b> chọn standard, light hoặc reinforced ở năm màn boss.</p>
+ <div class="row"><button id="get">Tải JSON</button><button id="load">Nhập JSON</button><button id="reset">Dùng bản gốc</button><input type="file" id="json" accept=".json,application/json" hidden></div>
+ </details>
+</section>
+</main>
+<script src="export.js"></script>
+<script type="module" src="player.mjs?v=salvo40"></script></body></html>
