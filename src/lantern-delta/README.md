@@ -8,7 +8,7 @@ Dài 19 phút 47 giây, 71.220 khung hình, 15 màn, 30 quốc gia, 5 boss.
 - 00:00 đến 00:11 — đoàn tàu kẹt giữa bầy zombie, bóng đen LEVEL 1, 10, 14, rồi LEVEL MAX chỉ mở mắt. Không có boss.
 - 00:15 — Việt Nam nhặt được cái còi hỏng, món thắng boss cuối.
 - Mỗi màn đều có lúc cổng sập, zombie tràn vào cắn nhà, đồng đội cáng nhau về giường. Hoả lực giữ nguyên, zombie đông và lì hơn.
-- Năm màn boss thua một lần: mất căn cứ, rút ra ngoài, chiếm lại, xây lại như cũ, ROUND 2. Mốc: 2:38, 6:12, 9:55, 13:40, 18:21.
+- Năm màn boss thua một lần: mất căn cứ, rút ra ngoài, chiếm lại, xây lại như cũ, ROUND 2. Mốc: 2:38, 6:12, 9:55, 13:41, 18:21.
 - 18:56 đến 19:15 — còi, tàu húc văng boss rồi chạy qua giữa thành.
 
 Hàng dưới màn hình đếm zombie từng nước hạ, góc phải là tổng. Bảng cuối phim dùng đúng sổ này.

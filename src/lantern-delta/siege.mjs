@@ -96,6 +96,7 @@ export function besiege(s){
  const swap=(k,t,top)=>{let j=k;for(let i=0;i<top&&gone(j,t);i++)j=(j+1)%top;return j}
  s.events=[...s.events.map(e=>gone(e.k,e.t)?{...e,k:swap(e.k,e.t,e.t>=d.deploy?s.n:max(1,s.n-2))}:e),...g.zombies.map(e=>{const [x,y]=e.local(e.hit);return {id:e.id,t:e.hit,x,y,kind:'save',e,k:e.by,distance:0,range:1,inside:true}})].sort((a,b)=>a.t-b.t)
  if(s.ops)for(const q of s.ops.gates){q.shots=q.shots.filter(a=>a.tank||a.turret||!gone(a.owner,a.t))}
+ if(s.ops)s.ops.shots=s.ops.shots.filter(a=>a.tank||a.turret||!gone(a.owner,a.t))
  if(s.ops)for(const u of s.ops.units)if(!u.tank)u.shots=u.shots.filter(a=>!gone(u.k,a.t))
  return s
 }

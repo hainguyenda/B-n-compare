@@ -111,6 +111,12 @@ for(let seed of [story.seed,0,2147483647]){
   }
  }
  const clock=schedule(sims)
+ {
+  sims[11].rescue=rescue()
+  const track=soundtrack(Array.from({length:5},()=>[new Float32Array(12),new Float32Array(12)]),sims)
+  assert.equal(track.length,DURATION*rate)
+  for(const t of [40,160,172,400,600,830,1102,1142]){const out=new Float32Array(8192);track.read(t*rate,4096,out);assert.ok(out.every(Number.isFinite))}
+ }
  let count=0,rescues=0,joined=0,peaks=[],bosses=[]
  assert.equal(clock.seconds,1187)
  assert.equal(clock.outro,1157)
