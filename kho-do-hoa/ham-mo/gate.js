@@ -2,8 +2,9 @@
 const CC=['#ff5f6d','#f2b33a','#57e6f2','#8fd36a','#c88af0','#ffffff'],wide=()=>620
 let GT={} // 'mud1' -> {op 0 shut..1 open, hp 1..0, t: last blow}
 const gst=(k,s)=>GT[k+(s>0?'+':'-')]||{},gateX=k=>FW[k]+34
-const jolt=(k,s)=>{let a=0;for(const q of S?.touch||[])if(q[4]===k&&q[5]===s){const w=T-q[0];if(w>0&&w<.5)a+=exp(-9*w)*sin(w*44)}const g=gst(k,s);if(g.t!==undefined&&T>g.t&&T<g.t+.7)a+=1.8*exp(-7*(T-g.t))*sin((T-g.t)*40);return a}
-const gate=(k,s)=>{if(!has(k)||!seeY(FY[k]-240,FY[k]+40)||(LOST[k+(s>0?'+':'-')]||0)>=1)return;const g=gst(k,s),j=jolt(k,s);push(s*FW[k]+s*-5*abs(j),FY[k],0,s,1);GATE[k]?.(g.op||0,g.hp??1,j,s);pop()}
+const jolt=(k,s)=>{let a=0;for(const q of S?.touch||[])if(q[4]===k&&q[5]===s){const w=T-q[0];if(w>0&&w<.5)a+=exp(-9*w)*sin(w*44)}for(const q of S?.lv.zap||[])if(q[1]===k&&q[2]===s){const w=T-q[0];if(w>-.3&&w<.6)a+=w<0?-.8*E(-.3,0,w):2.2*exp(-7*w)*cos(w*30)}const g=gst(k,s);if(g.t!==undefined&&T>g.t&&T<g.t+.7)a+=1.8*exp(-7*(T-g.t))*sin((T-g.t)*40);return a}
+const gateAge=(k,s)=>{const lv=S?.lv;if(!lv)return 9;let a=9;const g=lv.dig?.[k];if(g)a=T-g[0]-(g[1]??2)*.94;if(lv.nogate)for(let d=.02;d<.36;d+=.02)if(T-d>=0&&lv.nogate(k,s,T-d)){a=min(a,d);break}return max(0,a)}
+const gate=(k,s)=>{if(!has(k)||!seeY(FY[k]-240,FY[k]+40)||(LOST[k+(s>0?'+':'-')]||0)>=1)return;if(S?.lv.nogate?.(k,s,T))return;const g=gst(k,s),j=jolt(k,s),r=gateAge(k,s)/.34,up=r>=1?1:max(.04,1+2.2*(r-1)**3+1.2*(r-1)**2);push(s*FW[k]+s*-5*abs(j),FY[k],0,s,up);GATE[k]?.(g.op||0,g.hp??1,j,s);pop()}
 const GATE={
  mud(op,hp,j){ // two old mattresses on springs behind planks: whoever pushes, flies
   push(0,0,.02*j);for(const u of [-22,22])for(const v of [-36,-78,-120]){const P=[];for(let i=0;i<9;i++)P.push(-44+i*5-3*j,v+(i%2?-8:8));pathL(P,K,7);pathL(P,SV,3)}
@@ -36,10 +37,10 @@ const sunLamp=(x,y,o={})=>{ // the SUN LAMP: a brass daisy on wheels that throws
 const beamLight=(x,y,u,v,k,w=30,col='#ffe07a')=>{if(k<=0)return;const a=atan2(v-y,u-x),l=hypot(u-x,v-y);push(x,y,a);adding(()=>{for(const [q,z] of [[2.3,.25],[1.35,.4],[.7,.9]]){c.globalAlpha=z*k;box(0,-w*q/2,l,w*q,vert(-w*q/2,w*q,col+'00',q<1?'#ffffff':col,col+'00'))}});for(let i=0;i<9;i++){const q=(T*1.9+i/9)%1;star(l*q,(rand(i+5)-.5)*w*1.4,5+5*rand(i),T*3+i,0)}pop();lite(u,v,w*5,col,.8*k)}
 const rails=(k,x0,x1)=>{const y=FY[k];for(let x=ceil(x0/38)*38;x<x1;x+=38)box(x-5,y-7,11,9,WDN,K,2.6);line(x0,y-9,x1,y-9,K,8);line(x0,y-9,x1,y-9,SV,3.4)}
 const DECO={ // stands on the floor, behind the crew
- mud(){},rail(){rails('rail',-FW.rail+80,FW.rail-80)},
- bone(){if(!KNK)knocks(300,FY.bone,{wake:0})},
+ mud(){},rail(){if(L>4)hole4(1);rails('rail',-FW.rail+80,FW.rail-80)},
+ bone(){if(L>8)ruin();if(!KNK&&L<9){knocks(258,FY.bone,{s:.74,wake:0,lid:S?.lv.peek?.(T)});realPillar()}},
  ice(){const y=FY.ice;for(const [x,co] of [[330,'#8fd3ea'],[410,'#cdf3fb']]){box(x-34,y-96,68,96,vert(y-96,96,'#eafcff',co),K,5,8);box(x-24,y-86,48,34,'#3f7fa8',K,3.4,4);dot(x-8,y-66,8,['#ff8a5a','#ffd24a'][x%3?1:0],K,2.6);dot(x+10,y-64,7,'#ff8ac0',K,2.6);line(x+24,y-44,x+24,y-22,K,5)}},
- gem(){nugget(430,FY.gem,{d:1,dr:.4})},
+ gem(){if(L>8&&(L>9||T>2.6))knocks(-500,FY.gem,{s:.62,wake:0,lid:S?.lv.peek9?.(T)??1.05,look:[.5,-.2]});if(L!==10&&L!==12)nugget(430,FY.gem,{d:1,dr:.4,run:0})},
  glow(){const y=FY.glow;box(-330,y-58,70,58,WL,K,4.6,4);box(-322,y-82,54,26,'#fff',K,4,8);box(-300,y-78,10,18,'#e8404a');box(-306,y-74,22,10,'#e8404a')},
  ember(){const y=FY.ember;push(0,0);for(const s of [-1,1]){gearBig(s*330,y-250,62,T*.5*s);gearBig(s*420,y-300,40,-T*.78*s+.2)}pop();sunLamp(-330,y,{a:SUNA,k:SUNP})}}
 let SUNA=-.1,KNK=0

@@ -11,7 +11,7 @@ function squad(lv,o){ // o: {s, W:t=>edge of the wall (as |x| from o.c), kinds, 
  q.H=t=>q.tH[clamp(floor((t+10)*20),0,N)]
  q.W=t=>{const u=clamp((t+10)*20,0,N),i=floor(u);return mix(q.tab[i],q.tab[i+1],u-i)};q.V=t=>(q.W(t+.05)-q.W(t-.05))/.1
  const mv=new Float32Array(N+2),sm=new Float32Array(N+2);for(let i=1;i<=N;i++)mv[i]=abs(q.tab[i+1]-q.tab[i-1])*10>55?1:0;for(let i=0;i<N+2;i++){let a=0;for(let k=-5;k<=5;k++)a=max(a,mv[clamp(i+k,0,N)]);sm[i]=a}for(let i=0;i<N+2;i++){let a=0;for(let k=-7;k<=7;k++)a+=sm[clamp(i+k,0,N+1)];mv[i]=a/15}q.M=t=>{const u=clamp((t+10)*20,0,N),i=floor(u);return mix(mv[i],mv[i+1],u-i)} // 0 the wall stands · 1 it moves
- const K=o.kinds||['hack','charge','heave','hack','stack','charge','heave'];let t=-10+3*rand(o.sd*5+1),i=floor(rand(o.sd*3+2)*K.length);while(t<lv.dur+3){const k=K[i%K.length],D=PH_LEN[k]*(.92+.2*rand(o.sd+i*7));q.plan.push({t,D,k});t+=D;i++}
+ const K=o.kinds||(o.f!=='top'?['hack','charge','heave','hack','charge','heave']:0)||['hack','charge','heave','hack','stack','charge','heave'];let t=-10+3*rand(o.sd*5+1),i=floor(rand(o.sd*3+2)*K.length);while(t<lv.dur+3){const k=K[i%K.length],D=PH_LEN[k]*(.92+.2*rand(o.sd+i*7));q.plan.push({t,D,k});t+=D;i++}
  return q}
 const phaseAt=(q,t)=>{let i=0;while(i<q.plan.length-1&&q.plan[i+1].t<=t)i++;return q.plan[i]}
 const BACKOFF=(j,p)=>104+34*rand(p.t*3+1) // the whole file backs off together, so nobody runs through anybody

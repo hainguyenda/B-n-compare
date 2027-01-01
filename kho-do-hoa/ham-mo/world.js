@@ -21,7 +21,7 @@ const ROCK={mud:['#d08a52','#a9653a','#77432a','#54301f'],rail:['#8296b4','#5d73
 const DEPTH=[[0,0],[420,40],[850,120],[1345,300],[1795,650],[2285,1200],[2805,2000],[3370,3000],[4150,4444]]
 const depthAt=y=>{if(y<=0)return 0;for(let i=1;i<DEPTH.length;i++)if(y<=DEPTH[i][0])return round(mix(DEPTH[i-1][1],DEPTH[i][1],(y-DEPTH[i-1][0])/(DEPTH[i][0]-DEPTH[i-1][0])));return 4444+round((y-4150)*1.1)}
 let BUILT={top:1},SHAFT=260,LIFTY=0,TUBAT=null,DARK=.3,LOST={} // BUILT[k] 0..1 how far a chamber is dug out · SHAFT how deep the hole is · LOST branches under rubble
-const fi=k=>FLS.indexOf(k),pk=k=>BUILT[k]??0,has=k=>k==='street'||pk(k)>.98
+const fi=k=>FLS.indexOf(k),pk=k=>BUILT[k]??0,has=k=>k==='street'||pk(k)>.98,reveal=(k,fn)=>{const q=pk(k);if(q<.03)return;c.save();if(q<.999){c.beginPath();c.rect(-1800*q-60,FY[k]-460,3600*q+120,560);c.clip()}fn();c.restore()}
 const at=(k,x,y=0)=>[x,(FY[k==='street'?'top':k]??0)+y],FL=()=>0,pod=()=>[0,0,0]
 const FH={top:200,mud:215,rail:235,bone:300,ice:250,gem:290,glow:315,ember:360},FW={top:200,mud:470,rail:560,bone:640,ice:560,gem:610,glow:670,ember:740},roofY=k=>-FH[k]
 const SW=92,TH=158 // half the shaft · height of the side tunnels
@@ -31,7 +31,7 @@ const SHARP={ice:1,gem:1}
 function halfCave(k,s,g=0){ // g: grow the outline by g px (for the rim)
  const y=FY[k],p=PROF[k];c.moveTo(s*(SW-2),y+g);c.lineTo(s*(SW-2),y-p[0][1]-g)
  if(SHARP[k])for(const [x,h] of p)c.lineTo(s*x,y-h-g);else for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],z=p[i+2]||[b[0]+80,TH];c.quadraticCurveTo(s*b[0],y-b[1]-g,s*(i<p.length-2?(b[0]+z[0])/2:b[0]+30),y-(i<p.length-2?(b[1]+z[1])/2:TH)-g)}
- const e=p.at(-1)[0];for(let i=1;i<=9;i++){const x=e+i*150;c.lineTo(s*x,y-TH-g+10*sin(i*2.1+k.length))}c.lineTo(s*(e+1400),y+g);c.closePath()}
+ const e=p.at(-1)[0];for(let i=1;i<=18;i++){const x=e+i*150;c.lineTo(s*x,y-TH-g+10*sin(i*2.1+k.length))}c.lineTo(s*(e+2760),y+g);c.closePath()}
 // ---------- rock ----------
 const chip=(x,y,r,f,sd,w=3)=>{const p=[];for(let i=0;i<7;i++){const a=i*TAU/7+rand(sd+i)*.5,q=r*(.75+.4*rand(sd*3+i));p.push(x+q*cos(a),y+q*.72*sin(a))}blob(p,f,w?K+'55':null,w,.25)}
 function gems(x,y,s,n,cols,a0=-PI/2,sp=1.5,sd=1,ink=4){for(let i=0;i<n;i++){const a=a0+(n>1?i/(n-1)-.5:0)*sp,l=s*(.6+.6*rand(sd+i*3)),w=s*(.15+.1*rand(sd+i)),co=cols[i%cols.length];push(x+6*(i-n/2),y,a+PI/2);poly([-w,4,-w*.9,-l*.72,0,-l,w*.9,-l*.72,w,4],co,K,ink);poly([-w,4,-w*.9,-l*.72,-w*.1,-l*.6,0,4],lit(co,.45));poly([w*.35,4,w*.3,-l*.55,w*.9,-l*.72,w,4],lit(co,-.25));pop()}}
@@ -56,15 +56,16 @@ const rockPic=i=>{const [k,y0,y1]=BAND[i],h=min(1500,y1-y0),[a,m,d]=ROCK[k];retu
  if(k==='deep'){for(let j=0;j<22;j++){const x=R(j+200)*TILE,y=R(j+210)*h;gems(x,y,50+50*R(j),3,['#3f5cb8','#5a8ae0'],-PI/2+(R(j+3)-.5)*6,1.3,j,4)}for(let j=0;j<8;j++){const x=R(j+400)*TILE,y=300+R(j+410)*1100;dot(x,y,46,null,'#5a68b866',8);dot(x,y,22,null,'#5a68b866',6)}}
  },.8)}
 function strata(){const [x0,x1]=edgeX();for(let i=0;i<BAND.length;i++){const [k,y0,y1]=BAND[i];if(!seeY(y0-30,y1+30))continue;const v=rockPic(i),h=min(1500,y1-y0);for(let y=y0;y<y1;y+=h)for(let j=floor((x0-i*370)/TILE);j*TILE+i*370<x1;j++)c.drawImage(v,j*TILE+i*370,y,TILE+1,h+1)}
- for(let i=1;i<BAND.length;i++){const y=BAND[i][1];if(!seeY(y-40,y+40))continue;const P=[x0,y-34],Q=[];for(let x=floor(x0/60)*60;x<=x1+60;x+=60){const u=y+12*sin(x*.011+i*2)+7*sin(x*.031+i);P.push(x,u);Q.push(x,u)}P.push(x1+60,y-34);poly(P,ROCK[BAND[i-1][0]][2]);pathL(Q,K,7);pathL(Q.map((v,j)=>j%2?v+7:v),lit(ROCK[BAND[i][0]][0],.25),5)}}
+ for(let i=1;i<BAND.length;i++){const y=BAND[i][1];if(!seeY(y-40,y+40))continue;const P=[x0,y-64],Q=[];for(let x=floor(x0/60)*60;x<=x1+60;x+=60){const u=y+12*sin(x*.011+i*2)+7*sin(x*.031+i);P.push(x,u);Q.push(x,u)}P.push(x1+60,y-64);{const co=ROCK[BAND[i-1][0]][2],g=c.createLinearGradient(0,y-64,0,y-4);g.addColorStop(0,co+'00');g.addColorStop(1,co);poly(P,g)}pathL(Q,K,7);pathL(Q.map((v,j)=>j%2?v+7:v),lit(ROCK[BAND[i][0]][0],.25),5)}}
 // ---------- chambers ----------
 const inCave=(k,fn)=>{c.save();c.beginPath();halfCave(k,-1);halfCave(k,1);c.rect(-SW-4,FY[k]-PROF[k][0][1],2*SW+8,PROF[k][0][1]);c.clip();fn();c.restore()}
 function cave(k){const q=pk(k);if(q<=0||!seeY(FY[k]-420,FY[k]+60))return;const y=FY[k],[a,m,d,b]=ROCK[k];c.save();if(q<1){c.beginPath();c.rect(-1800*q-60,y-460,3600*q+120,560);c.clip()}
  c.beginPath();halfCave(k,-1);halfCave(k,1);c.lineJoin='round';paint(null,K,15);paint(null,lit(a,.2),8)
- inCave(k,()=>{const g=c.createRadialGradient(0,y-120,60,0,y-120,1000);g.addColorStop(0,lit(b,.16));g.addColorStop(.5,b);g.addColorStop(1,lit(b,-.55));c.fillStyle=g;c.fillRect(-2300,y-430,4600,440);BACK[k]?.(y);box(-2300,y-16,4600,20,lit(d,-.1));box(-2300,y-16,4600,5,lit(m,.2))});c.restore()}
+ inCave(k,()=>{const g=c.createRadialGradient(0,y-120,60,0,y-120,1000);g.addColorStop(0,lit(b,.16));g.addColorStop(.5,b);g.addColorStop(1,lit(b,-.55));c.fillStyle=g;c.fillRect(-3600,y-430,7200,440);BACK[k]?.(y);box(-3600,y-16,7200,20,lit(d,-.1));box(-3600,y-16,7200,5,lit(m,.2))});c.restore()}
 const post=(x,y,h,w=22,co=WD)=>{box(x-w/2,y-h,w,h,hor(x-w/2,w,lit(co,.18),co,lit(co,-.3)),K,4.4,3);line(x-w*.2,y-h+14,x-w*.2,y-16,lit(co,-.35),2.6)}
 const beam=(x0,x1,y,w=22,co=WD)=>{box(x0,y-w/2,x1-x0,w,vert(y-w/2,w,lit(co,.25),co,lit(co,-.3)),K,4.4,3);for(let x=x0+16;x<x1;x+=90)dot(x,y,3.6,SK,K,2)}
-const hangLamp=(x,y,l,col='#ffcf6a',s=1)=>{const a=.07*sin(T*1.5+x);push(x,y,a);line(0,0,0,l,K,4);push(0,l,0,s);poly([-17,8,17,8,9,-8,-9,-8],'#4a5668',K,4);dot(0,12,10,col,K,3.4);pop();pop();lite(x-sin(a)*l,y+l+16,128*s,col,.62)}
+let LOFF=null
+const hangLamp=(x,y,l,col='#ffcf6a',s=1)=>{const off=LOFF&&LOFF(x,y);if(off)col='#4a4454';const a=.07*sin(T*1.5+x);push(x,y,a);line(0,0,0,l,K,4);push(0,l,0,s);poly([-17,8,17,8,9,-8,-9,-8],'#4a5668',K,4);dot(0,12,10,col,K,3.4);pop();pop();if(!off)lite(x-sin(a)*l,y+l+16,128*s,col,.62)}
 const BACK={ // what stands at the back of every chamber: nothing here moves from its place
  mud(y){for(const s of [-1,1]){for(const x of [150,300,440]){post(s*x,y-10,200)}beam(Math.min(s*130,s*460),Math.max(s*130,s*460),y-206);for(let i=0;i<4;i++){const x=s*(200+i*60);curve([x,y-214,x+8,y-196+8*i,x-5,y-176+9*i],'#8a5a34',6)}}
   for(const [x,w] of [[-374,74],[226,66]]){box(x-w/2,y-120,w,8,WL,K,3.4);for(let i=0;i<3;i++){const u=x-w/2+14+i*21;box(u-7,y-142,14,22,['#d8584a','#5a9a8a','#e8b84a'][i],K,3,3)}}
@@ -90,7 +91,7 @@ function shaft(){const y1=SHAFT,y0=max(0,cam.y-560/cam.z),y2=min(y1,cam.y+560/ca
 const LDX=-58 // the ladder that everybody uses, one from top to bottom
 function ladderAll(){const y0=max(-6,cam.y-560/cam.z),y2=min(SHAFT-4,cam.y+560/cam.z);if(y2<=y0||L<2)return;for(const u of [-13,13]){line(LDX+u,y0,LDX+u,y2,K,8);line(LDX+u,y0,LDX+u,y2,WL,3.6)}for(let y=ceil(y0/22)*22;y<y2;y+=22){line(LDX-13,y,LDX+13,y,K,6);line(LDX-13,y,LDX+13,y,WL,2.8)}}
 function floorsFront(){ // the walkway over the shaft on every built floor: a wooden bridge with a hole for the lift
- for(const k of FLS){if(k==='top'||!has(k)||!seeY(FY[k]-30,FY[k]+60))continue;const y=FY[k],d=ROCK[k][2];box(-SW-18,y-6,2*SW+36,13,vert(y-6,13,WL,WD,WDN),K,4,3);for(let i=-3;i<4;i++)line(i*28,y-4,i*28,y+5,'#5a331888',2.6);for(const u of [-SW+6,SW-6])poly([u-10,y+8,u+10,y+8,u+(u<0?-10:10),y+30],SK,K,3.4)}}
+ for(const k of FLS){if(k==='top'||!has(k)||!seeY(FY[k]-30,FY[k]+60)||S?.lv.nobridge?.(k,T))continue;const y=FY[k],d=ROCK[k][2];box(-SW-18,y-6,2*SW+36,13,vert(y-6,13,WL,WD,WDN),K,4,3);for(let i=-3;i<4;i++)line(i*28,y-4,i*28,y+5,'#5a331888',2.6);for(const u of [-SW+6,SW-6])poly([u-10,y+8,u+10,y+8,u+(u<0?-10:10),y+30],SK,K,3.4)}}
 // ---------- the lift and Squeaky, the bathtub on wheels ----------
 function winchTop(x,y,a,s=1){push(x,y,a,s);dot(0,0,34,GK,K,5);dot(0,0,25,GD,K,3);for(let i=0;i<5;i++){const b=i*TAU/5;line(0,0,25*cos(b),25*sin(b),K,6)}dot(0,0,8,SV,K,3);pop()}
 let SQ=0 // 0..1 how loud the wheel is
