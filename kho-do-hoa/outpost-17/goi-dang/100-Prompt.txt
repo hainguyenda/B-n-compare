@@ -1,0 +1,42 @@
+PROMPT THUMBNAIL · DÒNG 100 · MÙA 2 TẬP 1 · OUTPOST 17 · KIỂU SO SÁNH LEVEL 1 / LEVEL MAX (Google Flow)
+
+CÁCH DÙNG TRONG GOOGLE FLOW
+1. Vào labs.google/flow → dự án mới → chế độ tạo ẢNH (Create Image), model Nano Banana.
+2. Khổ ảnh: ngang 16:9 (Landscape). Số ảnh mỗi lần: 4.
+3. Thêm ảnh tham khảo (Ingredients / dấu +) → tải 100-anh-tham-khao-cho-AI.jpg trong thư mục này.
+4. Dán nguyên PROMPT CHÍNH. Chưa ưng thì dán thêm một câu ở CÂU SỬA NHANH.
+5. Tải ảnh đẹp nhất, lưu tên 100-Outpost-17-Level-Max.jpg (1280×720 trở lên, dưới 2 MB).
+Gemini cũng làm được với cùng prompt + ảnh. Không kịp làm thì dùng 100-Outpost-17-Level-Max-DU-PHONG.jpg có sẵn trong thư mục.
+
+===== PROMPT CHÍNH =====
+Create a 16:9 YouTube thumbnail, 1920x1080, for a countryballs vs zombies cartoon animation about defending a base. Use the attached reference sheet: the wooden fence, the fortified outpost seen from above, the giant purple and green siren monster, the zombies and the countryballs with camouflage helmets must keep the same design and colors. Do not copy the sheet's layout, captions or speech bubbles.
+
+STYLE: clean 2D cartoon game art, top-down view tilted slightly so faces are readable, thick dark outlines, bright saturated colors, cel shading, crisp details. Countryballs are perfect round balls covered by their flag, with big white eyes and a green camouflage helmet, no arms, no legs, no mouth.
+
+LAYOUT: split by a bold white diagonal line leaning right. The left part takes 25% of the width, the right part takes 75%.
+
+LEFT SIDE, LEVEL 1: an empty dirt field in warm light. One short, half broken wooden fence. A single scared Vietnam countryball hides behind it. Five green zombies with raised hands almost touch the fence. Simple, small, lonely.
+
+RIGHT SIDE, LEVEL MAX: the same place is now a giant fortified outpost with thick steel walls, round gun towers, cartoon tanks, a helipad, a field hospital with a white cross and warm searchlights. Smoke and small fires, the gate is breaking, a huge crowd of zombies pours in. Big determined countryballs with helmets stand in front: Vietnam, Japan, USA, Germany, United Kingdom, Brazil. The Vietnam ball has a shiny golden whistle on a red ribbon next to it.
+
+BOSS: behind the wall rises a gigantic monster with a green armored head, a dark open mouth full of pointed teeth, two glowing orange eyes, a spinning green glowing core and a crown of purple petals with bone spikes around its body. Purple sound waves come from it. It is the biggest thing in the picture and both eyes are fully visible.
+
+TEXT: exactly two labels in big chunky cartoon letters with a thick black outline. "LEVEL 1" in white at the top left. "LEVEL MAX" in bright yellow at the top right, larger. Keep them inside the frame and do not cover any face. No other text, no logo, no watermark.
+
+FOCUS: at phone size three things must read instantly: one ball behind a broken fence, the giant monster, the team standing against it. Keep the bottom right corner free of important details, because the video length sits there.
+
+===== CÂU SỬA NHANH =====
+- Không chia hai bên: "Redraw it as two scenes split by a bold white diagonal line: LEVEL 1 on the left 25% of the width, LEVEL MAX on the right 75%."
+- Boss chưa rõ: "Make the monster 40% bigger, keep the glowing orange eyes, the teeth, the green core and the purple petals visible, everything else unchanged."
+- Rối mắt: "Remove small background objects and half of the zombies. Keep 6 countryballs, each twice as large."
+- Bóng mọc tay chân hoặc có miệng: "Countryballs must be plain round balls with only eyes and a helmet. Remove all arms, legs and mouths."
+- Không thấy cờ vì mũ: "Make the helmets smaller so at least 70% of every flag is visible."
+- Sai cờ: "Fix the flags: Vietnam is red with one yellow star; Japan is white with a red circle; Brazil is green with a yellow diamond and a blue circle; Germany is black, red, gold from top to bottom; the USA has red and white stripes with a blue corner of white stars; the United Kingdom is the Union Jack."
+- Súng trông thật quá: "Replace every weapon with a chunky colorful toy-like cartoon cannon."
+- Sai chữ: "Keep the picture unchanged. Only fix the text to LEVEL 1 and LEVEL MAX."
+- Chữ bị cắt: "Move both labels fully inside the frame with a clear margin."
+- Hình quá tối: "Brighten the outpost, the countryballs and the monster's eyes, keep the smoke."
+
+===== BẢN THỨ HAI ĐỂ THỬ A/B =====
+Dùng PROMPT CHÍNH, thay đoạn BOSS bằng đoạn dưới:
+BOSS: a gigantic angry boar monster breaks through the steel wall toward the viewer: dark purple spiky hide, a red snout with a gold ring, two huge ivory tusks, small glowing yellow eyes, steel plates bolted on its back. It is the biggest thing in the picture and both eyes are fully visible.

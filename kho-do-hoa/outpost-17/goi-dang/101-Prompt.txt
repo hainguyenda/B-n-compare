@@ -1,0 +1,33 @@
+PROMPT ẢNH BÌA SHORT · DÒNG 101 · OUTPOST 17 (Google Flow)
+
+CÁCH DÙNG TRONG GOOGLE FLOW
+1. Vào labs.google/flow → dự án mới → chế độ tạo ẢNH (Create Image), model Nano Banana.
+2. Khổ ảnh: dọc 9:16 (Portrait). Số ảnh mỗi lần: 4.
+3. Thêm ảnh tham khảo (Ingredients / dấu +) → tải 101-anh-tham-khao-cho-AI.jpg trong thư mục này.
+4. Dán nguyên PROMPT CHÍNH. Chưa ưng thì dán thêm một câu ở CÂU SỬA NHANH.
+5. Tải ảnh đẹp nhất, lưu tên 101-Outpost-17-Short.jpg (1080×1920, dưới 2 MB).
+
+===== PROMPT CHÍNH =====
+Create a vertical 9:16 cover image, 1080x1920, for a YouTube Short of a countryballs vs zombies cartoon animation. Use the attached reference sheet: the red train, the zombies and the countryballs must keep the same design and colors. Do not copy the sheet's layout, captions or speech bubbles.
+
+STYLE: clean 2D cartoon game art, thick dark outlines, bright saturated colors, cel shading, crisp details. Countryballs are perfect round balls covered by their flag, with big scared white eyes and a tiny open mouth. Small white cartoon hands are allowed only on the two balls holding each other.
+
+SCENE: a red and cream passenger train stands still on a dusty road at dusk, purple and orange light. Worried countryballs look out of every window: Brazil, Canada, Australia, India, United Kingdom.
+
+CREW: in the open train door a Japan countryball leans out and holds the hand of a Vietnam countryball hanging outside. The Vietnam ball is the biggest ball in the picture, closest to the viewer, in the middle.
+
+THREAT: three big green zombies pull the Vietnam ball down from below, a whole crowd of zombies with raised hands behind them. Do not show any boss.
+
+TEXT: exactly two labels in big chunky cartoon letters with a thick black outline, inside the top 26% of the image. Line 1 in white: "THE LAST TRAIN". Line 2 in bright yellow, larger: "IS TRAPPED!". Keep a clear margin from the edges and do not cover any face. No other text, no logo, no watermark.
+
+SAFE AREAS: keep the bottom 20% simple, because YouTube covers it with the title and buttons. Keep the right edge between 55% and 85% height free of important details, because the like and comment buttons sit there.
+
+FOCUS: at phone size two things must read instantly: the two balls holding hands and the zombies pulling one of them away.
+
+===== CÂU SỬA NHANH =====
+- Chưa đủ nguy hiểm: "Move the zombies closer and make them 40% bigger, everything else unchanged."
+- Rối mắt: "Remove small background objects and half of the zombies. Make the two countryballs in front twice as large."
+- Bóng mọc tay chân: "Countryballs must be plain round balls. Remove all arms and legs, keep only the one pair of small white hands holding each other."
+- Sai cờ: "Fix the flags: Vietnam is red with one yellow star; Japan is white with a red circle; Brazil is green with a yellow diamond and a blue circle; Canada is red, white, red with a red maple leaf; Australia is dark blue with the Union Jack and white stars; India is orange, white, green with a blue wheel."
+- Sai chữ: "Keep the picture unchanged. Only fix the text to THE LAST TRAIN and IS TRAPPED!."
+- Hình bị ngang: "Make it a vertical 9:16 portrait image, 1080x1920."

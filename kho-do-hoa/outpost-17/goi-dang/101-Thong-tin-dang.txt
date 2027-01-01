@@ -1,0 +1,65 @@
+THÔNG TIN ĐĂNG · DÒNG 101 · SHORT 16 · OUTPOST 17 (TEASER 11 GIÂY)
+Lịch dự kiến: thứ Năm 21/01/2027, 19:00 (giờ VN) = 7:00 sáng ở New York. CHỈ ĐĂNG SAU KHI TẬP OUTPOST 17 (dòng 100) ĐÃ LÊN. Tập dài dời ngày thì dời Short theo.
+File video: anh tự xuất trong app (xem GHI CHÚ SẢN XUẤT), giữ tên app tự đặt (1080×1920, 60 FPS, 11 giây, có tiếng).
+Ảnh bìa: làm theo Prompt-anh-bia-Flow.txt (ảnh tham khảo 101-anh-tham-khao-cho-AI.jpg).
+
+==================================================
+1. TIÊU ĐỀ (dán nguyên, đã có #shorts)
+==================================================
+The Last Train Is TRAPPED! 😱 #shorts #countryballs
+
+TIÊU ĐỀ DỰ PHÒNG (dùng nếu 24 giờ đầu view thấp)
+- DON'T LET GO! 😨 #shorts
+- 30 Families. 0 Signal. 1 Broken Whistle 😱 #shorts
+- 1 Wooden Fence vs 44,704 Zombies: Level 1 to Level MAX #shorts
+
+==================================================
+2. MÔ TẢ (dán từ dòng dưới đến hết phần hashtag)
+==================================================
+The last train is stuck. No signal. And somebody is losing their grip. 😱
+
+▶️ Watch the FULL episode, Level 1 to Level MAX: tap the related video above the title.
+
+🚩 Spotted your flag? Tell us your country!
+📲 SHARE this with a friend from another country.
+🔔 Subscribe to Countries By Kai for the next battle.
+
+Just for fun: a fictional simulation. The order countries join says nothing about real strength.
+#Countryballs #CountrySurvival #ZombieBase #Shorts #Zombie
+
+==================================================
+3. BÌNH LUẬN GHIM (đăng ngay sau khi video lên, rồi ghim)
+==================================================
+🚂 Would you hold on or let go? Drop your flag 👇 Full episode on the channel!
+
+==================================================
+4. TAGS
+==================================================
+countryballs, country survival, last train, zombie train, zombie base, zombie survival, countryballs animation, countryball shorts, level 1 vs level max, level max
+
+==================================================
+5. CÀI ĐẶT KHI ĐĂNG
+==================================================
+- Video liên quan: chọn tập Outpost 17 (dòng 100).
+- Đối tượng: "Không, nội dung này không dành cho trẻ em".
+- Nội dung AI: chọn giống tập dài.
+- Remix: để bật.
+- Ảnh bìa: nếu app YouTube cho chọn ảnh từ thư viện thì dùng ảnh Flow; nếu không, chọn khung khoảng giây 1.
+
+==================================================
+6. SAU KHI ĐĂNG
+==================================================
+- Ghim bình luận ngay, trả lời mọi bình luận trong 60 phút đầu.
+- Không xoá đăng lại trong 7 ngày.
+
+==================================================
+7. ĐO SAU 7 NGÀY
+==================================================
+Ghi cùng các số như các Short trước: lượt xem, tỉ lệ "Đã xem / Đã vuốt qua", % xem, sub từ Short, lượt xem tập Outpost 17 đến từ Short.
+
+==================================================
+GHI CHÚ SẢN XUẤT (không dán lên YouTube)
+==================================================
+https://ban-do-studio.vercel.app/lantern-delta/ → Ctrl+F5 → bấm nút "Short 00:11" ở góc trên bên phải → để 60 fps → bấm "↓ Xuất MP4". Mất vài phút.
+Chữ trên hình: THE LAST TRAIN IS TRAPPED.
+Diễn biến: Nhật nắm tay kéo Việt Nam lên tàu, ba zombie giữ chân (DON'T LET GO!) · thấy cả đoàn tàu kẹt (WE'RE STUCK! NO SIGNAL!) · tuột tay (NO!!) · bóng đen LEVEL 1, LEVEL 10, LEVEL 14 · hai mắt trong bóng tối, LEVEL MAX ?. Không lộ boss và kết quả.
