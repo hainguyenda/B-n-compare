@@ -88,7 +88,7 @@ function rebuild(){
  $('chapters').append(el)
  if(t>0){let tick=document.createElement('i');tick.style.left=100*t/seconds+'%';$('ticks').append(tick)}
  }
- show(0,true);$('cover').hidden=false
+ show(0,true);$('screen').classList.remove('loading');$('cover').hidden=false
  $('cover').style.background=short?'#08182229':'linear-gradient(#1315110d,#13151122)'
 }
 async function download(){
@@ -99,7 +99,7 @@ async function download(){
  const fps=Number($('fps').value)||FPS
  const name='Kai-Outpost-17-'+(short?'Short':'V4')+'-'+fps+'fps.mp4'
  if(!window.VideoEncoder||!window.AudioEncoder)throw Error('Cần Chrome hoặc Edge hỗ trợ H.264 và âm thanh WebCodecs.')
- if(!short&&window.showSaveFilePicker&&window.top===window.self){
+ if(!short&&window.showSaveFilePicker){
  try{
  const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Video MP4',accept:{'video/mp4':['.mp4']}}]})
  sink=await handle.createWritable()

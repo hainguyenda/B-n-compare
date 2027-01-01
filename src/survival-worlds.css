@@ -11,3 +11,5 @@
 .city-studio-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 .city-studio-tab{display:inline-block;border-radius:8px;padding:9px 14px;font-weight:600;font-size:14px;text-decoration:none;color:#eaf8ff;border:1px solid #415b71}
 .city-studio-tab[aria-current="page"]{color:#0d2a29;background:#9af4cf;border-color:#9af4cf}
+/* A page shown inside the studio (survival-frame.js): the studio has the menu and the way back. */
+.in-studio .survival-worlds,.in-studio .top>a{display:none}.in-studio main{padding-top:14px}
