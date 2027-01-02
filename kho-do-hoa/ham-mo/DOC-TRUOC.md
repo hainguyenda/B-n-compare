@@ -12,3 +12,4 @@
 - `spread()` trong crew.js tự tách các bóng đứng trùng chỗ. Đồ trong tầng đang đào đi qua `reveal()`, để hiện dần theo miệng hang.
 - Mở đầu không bao giờ vẽ Mister Knocks (`knocks` tự ẩn khi đang chạy mở đầu).
 - Kiểm: `full.py` (nhảy chỗ, chồng nhau), `bossrig.py`, `nan.py`, `sweep.py`, `seek60.py`, `spike.py 0 763`, `jsontest.py`.
+- Anh Hải (02/01): trùm thua thì phải thấy rõ vì sao. Các bóng bàn nhau bằng thoại ngay trong trận (chữ cỡ 46, trường thứ 5 của `lines`), rồi có bảng chữ nói kết quả. Không cắt sang cảnh khác, không dùng bảng kế hoạch.

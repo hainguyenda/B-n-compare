@@ -61,7 +61,7 @@ function nightShift(x,y,o={}){const A=o.A||[[-40,-46],[-262,-120]],br=sin(T*1.7)
 // (0,0) = the floor between his feet; he faces us, a little to the left. Slabs of old sea floor, one on the other, and each slab moves a beat later.
 // wake 0..1 (0 = a pillar with a nose), A:[left fist, right fist], jaw, brow, look, lean, sq, ph + walk, head, cap
 const MK={a:['#ffe9b8','#e0b56e','#9a6a3c'],b:['#f0bd84','#c5814a','#83492e'],c:['#d8c6a4','#a28a6a','#63503f'],d:['#c08a66','#8a5440','#55302c'],R:['#fff0c6','#ecc888','#cf9c58','#a06f3e','#6c452c'],R2:['#f2c896','#d29560','#aa6a42','#7c4730','#522c26']}
-function knocks(x,y,o={}){if(bare&&HCAM)return;const w=o.wake??1,A=o.A||[[-215,-70],[205,-74]],ln=o.lean||0,J=(o.jaw||0)*w,br=sin(T*1.5)*3*w,bw=o.brow??.8,ph=o.ph||0,wk=o.walk||0,RIM='#8fe0d0',sg=v=>mix(.58,1,v),W=sg(w)
+function knocks(x,y,o={}){if(bare===1&&HCAM)return;const w=o.wake??1,A=o.A||[[-215,-70],[205,-74]],ln=o.lean||0,J=(o.jaw||0)*w,br=sin(T*1.5)*3*w,bw=o.brow??.8,ph=o.ph||0,wk=o.walk||0,RIM='#8fe0d0',sg=v=>mix(.58,1,v),W=sg(w)
  const lag=i=>ln*(i*26)+2.2*sin(T*1.5-i*.5)*w
  push(x,y,o.rot||0,(o.s??1)*(1+(o.sq||0)*.45),(o.s??1)*(1-(o.sq||0)))
  // a slab: outline, colour, bands of sediment inside
@@ -202,8 +202,8 @@ function bigBelow(x,y,o={}){const C=o.C||[[700,900],[760,560],[560,300],[300,210
 function babyHead(o={}){const J=o.jaw||0,S=['#f2fff6','#a6f2dc','#5cc4ba'],L=o.look||[-.5,0],ld=o.lid??0
  for(const [u,v,a,s] of [[-40,-128,.35,1],[-128,-150,-.02,.9]]){push(u,v,a,s);cel([-24,16,-20,-26,0,-52,20,-26,26,16],['#fffbe8','#f4dca8','#c49a5c'],{sm:.5,sh:9,hi:5,ink:5});pop()}
  cel([66,-50,20,-122,-80,-158,-196,-150,-300,-112,-366,-46,-358,26,-288,76,-160,104,-40,98,56,62],S,{sm:.55,sh:30,hi:12,rim:'#7fe8ff',rw:5,over:()=>{facP([-380,30,-260,46,-120,54,60,40,60,130,-400,130],'#f6fff4aa');for(const [u,v,r] of [[10,-50,11],[-16,-86,8],[20,-10,7],[-60,-122,9]])dot(u,v,r,'#5cc4ba');dot(-226,16,30,'#ff9ab8aa',null,0,18);dot(-76,20,34,'#ff9ab8aa',null,0,20)}})
- const E0={look:L,lid:ld,skin:'#7fd8c8',col:['#ffffff','#f2fff8','#bfe6da'],pu:.66,low:.06};look2(-262,-58,33,40,{...E0,tl:.16});look2(-142,-54,46,50,{...E0,tl:-.16})
+ if(ld>.9){for(const [u,v,r] of [[-262,-50,30],[-142,-46,42]]){nib([u-r,v-4,u-r*.5,v+12,u+r*.5,v+12,u+r,v-4],11);for(const q of [-.75,0,.75])nib([u+r*q,v+9-5*q*q,u+r*q*1.25,v+24-7*q*q],7)}}else{const E0={look:L,lid:ld,skin:'#7fd8c8',col:['#ffffff','#f2fff8','#bfe6da'],pu:.66,low:.06};look2(-262,-58,33,40,{...E0,tl:.16});look2(-142,-54,46,50,{...E0,tl:-.16})
  if(!INKP&&ld<.5)for(const [u,v,r] of [[-262,-58,33],[-142,-54,46]]){dot(u+L[0]*r*.5+r*.16,v+L[1]*r*.5+r*.24,r*.15,'#ffffff')}
- nib([-346,-22,-336,-30,-326,-24],6);nib([-318,-34,-308,-40,-300,-32],5)
+ }nib([-346,-22,-336,-30,-326,-24],6);nib([-318,-34,-308,-40,-300,-32],5)
  if(J>.25){cel([-300,36,-250,42,-214,34,-226,42+44*J,-256,52+56*J,-288,44+40*J],['#8a2a4a','#6a1c3a','#3a0e22'],{r:12,sh:6,hi:0,ink:5});teeth([[-272,40,-254,41,-262,56]],undefined,3)}else{nib([-312,26,-280,46,-236,48,-200,32],9);teeth([[-266,46,-248,47,-256,62]],undefined,3)}
  nib([-188,-112,-150,-122,-112,-112],8,'#3a9a92');nib([-296,-108,-266,-114,-240,-106],7,'#3a9a92')}
