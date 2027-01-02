@@ -28,8 +28,8 @@ function showNew(lv){for(const [t0,text,good,wy] of lv.warn||[]){const t=T-t0;if
  for(const [t0,name,sub] of lv.show||[]){const t=T-t0;if(t<0||t>2.6)continue;const q=sat(t/.18),f=1-E(2.35,2.6,t);c.font='52px '+F1;const w=max(520,c.measureText(name).width+190);push(960,(lv.boss?216:190)-50*(1-q));alpha(q*f);plaque(-w/2,-46,w,sub?98:84,['#2f7a7c','#174648']);box(-w/2+16,-30,92,sub?66:54,GL,K,3.4,8);label('NEW',-w/2+62,sub?4:-2,32,'#7a3a12',null,0,'center',F1);label(name,-w/2+126,sub?-8:-2,50,'#fff',K,9,'left',F1);if(sub)label(sub,-w/2+128,31,25,GL,K,5,'left',F1);pop()}
  if(lv.qr){const [t0,t1,sd]=lv.qr;if(T>t0&&T<t1){const k=E(t0,t0+.4,T)*(1-E(t1-.35,t1,T));sd<0?qrCard(26,150,k,13,-1):qrCard(1386,150,k)}}}
 function talk(lv){
- for(const [t0,n,text,len] of lv.lines||[]){const t=T-t0,D=len??2.5;if(t<0||t>D)continue;const p=S.spot(n);if(!p)continue
-  const X=960+(p.x-cam.x)*cam.z,Y=540+(p.y-(p.top??54)-(p.air||0)-TV((lv.rise||{})[n],T,0)-cam.y)*cam.z-12,q=sat(t/.13),f=1-E(D-.2,D,t);const fs=n==='big'?56:37;c.font=fs+'px '+F1;const w=c.measureText(text).width+52,bx=clean?clamp(X,w/2+232,1688-w/2):clamp(X,w/2+20,1900-w/2),by=clamp(Y-46,190,1020)
+ for(const [t0,n,text,len,sz] of lv.lines||[]){const t=T-t0,D=len??2.5;if(t<0||t>D)continue;const p=S.spot(n);if(!p)continue
+  const X=960+(p.x-cam.x)*cam.z,Y=540+(p.y-(p.top??54)-(p.air||0)-TV((lv.rise||{})[n],T,0)-cam.y)*cam.z-12,q=sat(t/.13),f=1-E(D-.2,D,t);const fs=n==='big'?56:sz||37;c.font=fs+'px '+F1;const w=c.measureText(text).width+52,bx=clean?clamp(X,w/2+232,1688-w/2):clamp(X,w/2+20,1900-w/2),by=clamp(Y-46,190,1020)
   push(bx,by+34,0,q*(1+.12*sin(q*PI)));alpha(f);c.beginPath();c.roundRect(-w/2,-50-fs/2,w,48+fs/2,24);const a=clamp(X-bx,-w/2+34,w/2-34);paint(n==='big'?'#efe6ff':'#fff',K,5);poly([a-13,-5,a+13,-5,a+2,17],n==='big'?'#efe6ff':'#fff',K,5);box(a-14,-12,28,9,n==='big'?'#efe6ff':'#fff');label(text,0,-26-fs*.22,fs,'#2a1430',null,0,'center',F1);pop()}
 }
 const buried=w=>{if(!HOLLOW&&abs(w.x)<=SW&&w.y>SHAFT+44&&w.y<5000)return 1;for(const k of FLS)if(k!=='top'&&pk(k)<.55&&w.y-FY[k]<34&&w.y-FY[k]>-130&&abs(w.x)>SW-10)return 1;return 0}

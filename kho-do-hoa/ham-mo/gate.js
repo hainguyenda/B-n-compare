@@ -40,7 +40,7 @@ const DECO={ // stands on the floor, behind the crew
  mud(){},rail(){if(L>4)hole4(1);rails('rail',-FW.rail+80,FW.rail-80)},
  bone(){if(L>8)ruin();if(!KNK&&L<9){knocks(258,FY.bone,{s:.74,wake:0,lid:S?.lv.peek?.(T)});realPillar()}},
  ice(){const y=FY.ice;for(const [x,co] of [[330,'#8fd3ea'],[410,'#cdf3fb']]){box(x-34,y-96,68,96,vert(y-96,96,'#eafcff',co),K,5,8);box(x-24,y-86,48,34,'#3f7fa8',K,3.4,4);dot(x-8,y-66,8,['#ff8a5a','#ffd24a'][x%3?1:0],K,2.6);dot(x+10,y-64,7,'#ff8ac0',K,2.6);line(x+24,y-44,x+24,y-22,K,5)}},
- gem(){if(L>8&&(L>9||T>2.6))knocks(-500,FY.gem,{s:.62,wake:0,lid:S?.lv.peek9?.(T)??1.05,look:[.5,-.2]});if(L!==10&&L!==12)nugget(430,FY.gem,{d:1,dr:.4,run:0})},
+ gem(){if(L>9)knocks(-500,FY.gem,{s:.62,wake:0,lid:S?.lv.peek9?.(T)??1.05,look:[.5,-.2]});if(L!==10&&L!==12)nugget(430,FY.gem,{d:1,dr:.4,run:0})},
  glow(){const y=FY.glow;box(-330,y-58,70,58,WL,K,4.6,4);box(-322,y-82,54,26,'#fff',K,4,8);box(-300,y-78,10,18,'#e8404a');box(-306,y-74,22,10,'#e8404a')},
  ember(){const y=FY.ember;push(0,0);for(const s of [-1,1]){gearBig(s*330,y-250,62,T*.5*s);gearBig(s*420,y-300,40,-T*.78*s+.2)}pop();sunLamp(-330,y,{a:SUNA,k:SUNP})}}
 let SUNA=-.1,KNK=0

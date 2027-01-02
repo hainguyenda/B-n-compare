@@ -2,7 +2,7 @@
 (async () => {
   const $ = (id) => document.getElementById(id), view = $('film'), ctx = view.getContext('2d', { alpha: false });
   const fmt = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'), status = (m) => ($('status').textContent = m), note = (m) => ($('note').textContent = m);
-  const SOUND = 'mine/am-thanh.m4a?v=3', KEY = 'deep-mine-fortress-script', audio = new Audio(SOUND);
+  const SOUND = 'mine/am-thanh.m4a?v=4', KEY = 'deep-mine-fortress-script', audio = new Audio(SOUND);
   audio.preload = 'auto';
   let film, position = Math.max(0, +new URLSearchParams(location.search).get('t') || 0), busy = false, cancel = false, pcm;
   try { film = await makeMineFilm({ base: 'mine/' }); } catch (e) { $('summary').textContent = 'Không tải được hình: ' + e.message; return; }

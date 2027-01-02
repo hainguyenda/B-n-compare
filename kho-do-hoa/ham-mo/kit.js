@@ -46,3 +46,6 @@ function drawCage(lv,t){const q=lv.cage?.(t);if(!q)return;const [x,y,a=0,cut]=q;
 const inRide=(lv,n,t)=>[...(lv.ride||[]),...(lv.tubin||[])].find(r=>r[0]===n&&t>=r[1]&&t<r[2])
 function rideSpot(lv,n,t){const r=(lv.ride||[]).find(r=>r[0]===n&&t>=r[1]&&t<r[2]);if(r){const p=lv.cage(t);return{x:p[0]+r[3],y:p[1],top:60,air:0}}const u=(lv.tubin||[]).find(r=>r[0]===n&&t>=r[1]&&t<r[2]);if(u){const p=lv.tub(t);return{x:p[0]+u[3],y:p[1]-69,top:56,air:0}}return null}
 const LV_=L=>LV.find(l=>l.L===L)||LV[0]
+
+// somebody sleeps
+const zzz=(x,y,t,s=1,n=3)=>{for(let i=0;i<n;i++){const q=(t*.42+i/n)%1;push(x+70*s*q+12*sin(q*7),y-150*s*q,.12*sin(q*6),s*(.5+.9*q));alpha(sat(q*6)*(1-q*q));label('Z',0,0,52,'#fff',K,10,'center',F1);pop()}}
